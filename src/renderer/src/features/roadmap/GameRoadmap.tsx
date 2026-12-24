@@ -1,4 +1,4 @@
-import { nextSubphase, siblings } from '../../../../shared/phase-groups'
+import { effectiveBranch, nextSubphase, siblings } from '../../../../shared/phase-groups'
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import {
@@ -110,6 +110,7 @@ function GamePlans({ project, identity }: { project: ProjectView; identity: stri
     phases.find((item) => item.status === 'In progress') ??
     phases.find((item) => !['Archived', 'Complete'].includes(item.status)) ??
     phases[0]
+  const branch = phase ? effectiveBranch(phases, phase) : ''
   const level = phase ? siblings(phases, phase) : []
   const index = phase ? level.indexOf(phase) : -1
   const subNumber = phase && nextSubphase(phases, phase.number)
@@ -162,7 +163,7 @@ function GamePlans({ project, identity }: { project: ProjectView; identity: stri
     try {
       const result = await window.studio.repository(project.id, {
         type: 'branch',
-        branch: phase.branch,
+        branch,
       })
       if (!result.ok) setError(result.error)
     } catch {
@@ -227,7 +228,10 @@ function GamePlans({ project, identity }: { project: ProjectView; identity: stri
               <article className="road-detail" aria-labelledby="road-phase-title">
                 <Banner plan={asPlan(phase)} />
                 <div className="road-meta">
-                  <Branch name={phase.branch} repo={repository} open={() => void openBranch()} />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Branch name={branch} repo={repository} open={() => void openBranch()} />
+                    {branch && !phase.branch && <small>Inherited from parent</small>}
+                  </div>
                   <div className="phase-actions">
                     {phase.dependsOn.length ? 'Depends on' : 'No prerequisites'}
                     {phase.dependsOn.map((id) => {

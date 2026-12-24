@@ -1,3 +1,4 @@
+import { parentPhase } from '../../../../shared/phase-groups'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { phaseStates, type GamePhase, type GamePhaseDraft } from '../../../../shared/game-roadmap'
@@ -69,6 +70,10 @@ function ConflictView({ draft, phases, revision, change }: EditorProps) {
 export function PhaseEditor(props: EditorProps) {
   const { draft, phases, revision, branches, busy, change, save } = props
   const p = draft.phase
+  const parent = parentPhase(
+    phases.filter((item) => item.id !== draft.id),
+    p.number,
+  )
   const conflict = revision !== draft.revision
   const patch = (value: Partial<GamePhaseDraft>) => change({ ...draft, phase: { ...p, ...value } })
   const moveCheck = (index: number, direction: number) => {
@@ -135,10 +140,16 @@ export function PhaseEditor(props: EditorProps) {
             <input
               list="phase-branches"
               maxLength={160}
-              placeholder="Optional"
+              placeholder={parent?.branch ? 'Inherit ' + parent.branch : 'Optional'}
               value={p.branch}
               onChange={(e) => patch({ branch: e.target.value })}
             />
+            {parent && (
+              <small className="text-muted-foreground">
+                Leave blank to follow phase {parent.number}
+                {parent.branch ? ' (' + parent.branch + ')' : ''}.
+              </small>
+            )}
           </label>
           <datalist id="phase-branches">
             {branches.map((branch) => (

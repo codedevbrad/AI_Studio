@@ -1,12 +1,27 @@
 type Numbered = { number: string }
 
+function parentNumber(number: string) {
+  const match = /^(\d+)\.[1-9]$/.exec(number)
+  return match ? Number(match[1]) : undefined
+}
+
+export function parentPhase<T extends Numbered>(plans: T[], number: string) {
+  const parent = parentNumber(number)
+  if (parent === undefined) return undefined
+  return plans.find((p) => /^\d+$/.test(p.number) && Number(p.number) === parent)
+}
+
+export function effectiveBranch<T extends Numbered & { branch: string }>(plans: T[], phase: T) {
+  return phase.branch || parentPhase(plans, phase.number)?.branch || ''
+}
+
 // Match 4.5 to either 4 or 04. Preserve the project's chosen order within each level.
 export function phaseGroups<T extends Numbered>(plans: T[]) {
   const groups = new Map<number, T[]>()
   for (const p of plans) if (/^\d+$/.test(p.number)) groups.set(Number(p.number), [])
   const roots = plans.filter((p) => {
-    const match = /^(\d+)\.([1-9])$/.exec(p.number)
-    const children = match && groups.get(Number(match[1]))
+    const parent = parentNumber(p.number)
+    const children = parent === undefined ? undefined : groups.get(parent)
     if (!children) return true
     children.push(p)
     return false

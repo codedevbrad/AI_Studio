@@ -34,7 +34,7 @@ Start with the shared identity model. Bring employees into the office, verify th
 | [05.8 · Integration and verification](05.8-verification.md) | 05.1–05.7 |
 | [05.9 · Skills Library and agent identities](05.9-skills.md) | 05.1, 05.2, 05.3, 05.6 |
 
-The milestone branch is `phase-five`. The Dev Roadmap currently requires a unique branch label for each entry. The nine child labels reserve names for planning and do not imply published branches or separate releases.
+All nine subphases inherit `phase-five`. Each keeps its own brief, checklist and status on the shared milestone branch.
 
 ## Scope
 

@@ -1,3 +1,4 @@
+import { parentPhase } from '../../shared/phase-groups'
 import { lstat, open, realpath } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { PhasePlan } from '../../shared/roadmap'
@@ -78,7 +79,6 @@ function parseIndex(lines: string[]): Entry[] {
     const [phase, outcome, dependsOn, status, ref] = row
     const [, number, title, file] =
       /^\[(\d{2}(?:\.\d)?)\s*·\s*(\S[^\]]*)\]\((\d{2}(?:\.\d)?-[a-z0-9-]+\.md)\)$/.exec(phase ?? '') ?? []
-    const branch = branchCell.exec(ref ?? '')?.[1]
     if (
       row.length !== 5 ||
       !title ||
@@ -95,8 +95,10 @@ function parseIndex(lines: string[]): Entry[] {
         'Check roadmap row ' + (i + 1) + ' in README.md for phase order, link or status.',
       )
     }
-    if (!branch || branch.length > 64 || branches.has(branch)) {
-      throw new PlanError('Phase ' + number + ' needs a unique branch like `phase-one` in README.md.')
+    const parent = parentPhase(entries, number)
+    const branch = ref === '' || ref === 'Inherit' ? parent?.branch : branchCell.exec(ref ?? '')?.[1]
+    if (!branch || branch.length > 64 || (branches.has(branch) && branch !== parent?.branch)) {
+      throw new PlanError('Phase ' + number + ' needs its own branch or its parent’s branch in README.md.')
     }
     branches.add(branch)
     entries.push({ number, title: title.trim(), file, branch, outcome, dependsOn, status })
