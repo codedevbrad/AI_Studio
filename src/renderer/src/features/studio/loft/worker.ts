@@ -1,5 +1,5 @@
 import { brush, type Context } from './pixels'
-import { pose } from './motion'
+import { pose, type Activity } from './motion'
 
 const ink = '#1b1425'
 const rim = '#ffc175'
@@ -7,6 +7,9 @@ const palettes = [
   ['#452637','#874253','#b45956','#e88963','#ffbc7a'],
   ['#142431','#253b3a','#405548','#65805a','#bec779'],
   ['#2f203b','#493354','#715075','#956382','#f49e85'],
+  ['#231b34','#32304c','#46557d','#6487ae','#ffbc87'],
+  ['#6b392f','#ac532e','#d97736','#e5a849','#ffdb8a'],
+  ['#59404e','#93675f','#c59c88','#e6c6ad','#ffdd96'],
 ] as const
 
 function chair(c: Context) {
@@ -112,13 +115,13 @@ function head(c: Context, seat: number) {
   }
 }
 
-export function worker(c: Context, seat: number, time: number) {
+export function worker(c: Context, id: number, time: number, state: Activity) {
+  const seat = [0,1,2,1,2,0,2,0,1,1,0,2][id % 12]!
   const { box, tile, stroke } = brush(c)
-  const { lean, rise, wrist, reach, activity } = pose(seat,time)
-  const [shadow, dark, cloth, light, edge] = palettes[seat]!
+  const { lean, rise, wrist, reach, activity } = pose(id,time,state)
+  const [shadow, dark, cloth, light, edge] = palettes[(id*5 + Math.floor(id/3)*2 + Math.floor(id/9)) % palettes.length]!
   c.save()
-  c.translate([112,290,529][seat]!,0)
-  if (seat === 2) c.scale(-1,1)
+  if (id % 3 === 2) c.scale(-1,1)
   // Bent legs and sneakers behind the seat.
   for (const x of [-6,22]) {
     stroke(ink,x,296,x+12,318,16)

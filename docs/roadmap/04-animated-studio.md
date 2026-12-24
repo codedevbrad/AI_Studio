@@ -13,17 +13,27 @@
 3. Add pan, zoom, reset, desk selection and keyboard equivalents. Grow the office across rows and floors. Keep feed and playtest panels stationary.
 4. Separate environmental animation from employee work states. Provide idle, work, review, blocked and rest animations driven by explicit state. Support reduced motion and pause rendering when hidden.
 
-## Three-person desk prototype
+## Full studio
 
-Open Studio, try Pause and Play, then use Expand desk and Esc. Watch one worker through a typing burst, a mouse reach and a pause to read. Check whether the animation feels comfortable at both sizes. The workers illustrate motion independently of live agents, assignments and game data.
+The overview shows four groups of three at their own workstations. Use the arrows or team names for World Art, Design, Audio or Gameplay. Select a desk to highlight it. Use the frame button to return to the whole room. Zoom in and drag to pan. Expand studio keeps the same animated scene running in a larger view.
 
-The [desk background](../../src/renderer/src/features/studio/loft/desk.png) was generated for this prototype with OpenAI ImageGen using the user-supplied [attic reference](../design/studiofeel/attic-studio.png). The scene uses original procedural pixel artwork for the workers, chairs, coffee and weather. The room and furniture are one static background for this review. Review asset rights again before distribution.
+With the camera focused, Left and Right cycle through teams. Shift with Left or Right pans horizontally. Up and Down pan vertically. Plus and minus control zoom, Home resets and Esc closes the expanded view. Tab through desks and press Enter to select one.
 
-Run `npm run verify` for gesture and skylight tests and an isolated Electron run. The desktop test samples the moving layers at each seat, both mugs and the windows, compares a static wall region, and exercises playback and window expansion. Future milestones cover scalable seating, camera control and live worker states.
+The default 12 seats fill one row. The layout selector supports 0, 4, 8, 12, 16, 24, 36 and 48 seats. The studio pages through two rows per floor and wraps to the first team after the last occupied bay. Only the visible row is drawn. SQLite stores the size, row, team, selected desk and camera per project.
+
+Without a project, Simulated demonstrates idle, typing, review, blocked and resting poses. Opening a project defaults to Idle. Toggle the mode to preview work. These workers never start an agent or update a task. Settings and the system reduced-motion preference start the scene paused. Camera controls remain usable.
+
+## Art and code
+
+OpenAI ImageGen adapted the user-supplied [attic reference](../design/studiofeel/attic-studio.png) into the [empty room](../../src/renderer/src/features/studio/loft/attic.png) for this project and the earlier [prototype plate](../../src/renderer/src/features/studio/loft/desk.png). The background contains the fixed architecture, shelving, lamps and wooden counters. The studio code draws separate lighting, workstation furniture, screens, chairs, people, cat, drinks and weather. No third-party sprite packs or fonts were added. Confirm rights to the supplied reference before external distribution.
+
+## Verification
+
+Run `npm run verify` and `npm run smoke:dev`. The automated checks cover layout bounds and collisions, mode timing, saved views across restarts, sampled pixels, keyboard navigation, compact windows, project switching and cleanup. The office is a preview until Phase 5 supplies real employee records.
 
 ## Exit checks
 
 - [x] Prototype three independently animated workers, skylight rain, steaming coffee, pause and resume in the Studio panel.
-- [ ] Exercise empty, four-, eight- and sixteen-seat layouts in a development fixture. Check camera bounds, nameplates, accessible selection and desk collisions.
-- [ ] Resize and switch projects repeatedly. Confirm textures, tickers, listeners and canvases are released.
-- [ ] Verify a project with no active tasks shows no false work. The office remains navigable with motion disabled.
+- [x] Exercise empty, four-, eight- and sixteen-seat layouts in a development fixture. Check camera bounds, nameplates, accessible selection and desk collisions.
+- [x] Resize and switch projects repeatedly. Confirm textures, tickers, listeners and canvases are released.
+- [x] Verify a project with no active tasks shows no false work. The office remains navigable with motion disabled.

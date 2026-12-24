@@ -41,6 +41,7 @@ app.once('browser-window-created', (_event, window) => {
       assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
         'projects',
         'onProjectsChanged',
+        'loft',
         'getRoadmap',
         'openRoadmapLink',
         'getRuntime',
@@ -72,10 +73,13 @@ app.once('browser-window-created', (_event, window) => {
       await until('!!document.querySelector(".office canvas")')
       await require('./smoke-loft.cjs')({ evaluate, click, until })
       await snapshot('smoke')
-      await click('[aria-label="Expand desk"]')
+      await click('[aria-label="Expand studio"]')
       await until('!!document.querySelector("dialog.office[open] canvas")')
       await snapshot('loft')
-      await click('[aria-label="Restore desk"]')
+      await click('[data-team="1"]')
+      await until('document.querySelector(".loft-layers").clientWidth > 3 * document.querySelector(".loft-frame").clientWidth')
+      await snapshot('team')
+      await click('[aria-label="Restore studio"]')
       await until('!!document.querySelector("section.office canvas")')
       await click('nav a[href="/projects"]')
       await until('!!document.querySelector("[data-projects] .project-card")')
@@ -119,6 +123,29 @@ app.once('browser-window-created', (_event, window) => {
       assert.equal((await action('refresh')).projects[0].kind, 'plan')
       await click('[data-select-project]')
       await until('document.querySelector(".toolbar h1")?.textContent==="Summit"')
+      await until('!!document.querySelector(".office canvas")')
+      assert.equal(await evaluate(`document.querySelector('[aria-label="Simulate worker activity"]').getAttribute('aria-pressed')`),'false')
+      await click('[data-seat="4"]')
+      await until(`document.querySelector('.loft-status').textContent.includes('Desk 5')`)
+      assert.equal((await evaluate('window.studio.loft('+JSON.stringify(id)+',null)')).desk,4)
+      for (const w of [865,1120]) {
+        window.setContentSize(w,760)
+        await evaluate('window.previousCanvas = document.querySelector(".office canvas"); true')
+        await click('nav a[href="/settings"]')
+        await until('!window.previousCanvas.isConnected && window.previousCanvas.dataset.released==="true"')
+        await click('nav a[href="/studio"]')
+        await until(`document.querySelector('.loft-status')?.textContent.includes('Desk 5')`)
+        assert.equal(await evaluate('document.querySelectorAll(".office canvas").length'),1)
+      }
+      await evaluate('delete window.previousCanvas')
+      await click('.project-switcher button')
+      await until('document.querySelector(".project-switcher a").textContent==="No project open"')
+      await click('nav a[href="/projects"]')
+      await until('!!document.querySelector(".project-card")')
+      await click('.project-card')
+      await until('!!document.querySelector("[data-select-project]")')
+      await click('[data-select-project]')
+      await until(`document.querySelector('.loft-status')?.textContent.includes('Desk 5')`)
       await require('./smoke-roadmap.cjs')(window, { evaluate, click, until, snapshot })
       assert.equal((await action('refresh')).activeId, id)
       await click('.project-switcher a')
@@ -135,7 +162,7 @@ app.once('browser-window-created', (_event, window) => {
       await require('./smoke-projects.cjs')(profile, action)
       await click('nav a[href="/studio"]')
       await until('!!document.querySelector(".office")')
-      await click('.caption button')
+      await click('[aria-label="View original artwork"]')
       await until('document.querySelector("dialog").open')
       await click('dialog button')
       await until('!document.querySelector("dialog").open')
@@ -170,6 +197,11 @@ app.once('browser-window-created', (_event, window) => {
       await until('document.querySelectorAll(".pane").length === 2')
       await until('document.querySelector(".office canvas")?.dataset.playing === "false"')
       assert.equal(await evaluate('document.querySelectorAll(".office canvas").length'), 1)
+      await evaluate('document.querySelector(".loft-frame").focus()')
+      await key('Right')
+      await until('document.querySelector(".loft-status").textContent === "World Art"')
+      await key('Home')
+      await until('document.querySelector(".loft-status").textContent === "All teams"')
       const range = 'document.querySelector("aside input")'
       await evaluate(range + '.focus()')
       contents.sendInputEvent({ type: 'keyDown', keyCode: 'Right' })

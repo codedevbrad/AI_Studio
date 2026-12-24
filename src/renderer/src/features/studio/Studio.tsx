@@ -41,7 +41,7 @@ export function Studio() {
             gridTemplateRows: checklist ? 'minmax(220px,1fr) max(144px, ' + height + '%)' : '1fr',
           }}
         >
-          <Loft artwork={() => preview.current?.showModal()} />
+          <Loft key={active?.id ?? "preview"} project={active?.id} artwork={() => preview.current?.showModal()} />
           {checklist && (
             <section className="panel pane">
               <div className="bar">

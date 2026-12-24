@@ -11,7 +11,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [01 · Foundation](01-foundation.md) | A reproducible Electron app with process boundaries and project guidance | — | Complete | `phase-one` |
 | [02 · Application shell](02-application-shell.md) | Accessible navigation, studio layout and visual system | 01 | Complete | `phase-two` |
 | [03 · Projects and persistence](03-projects.md) | Local database, independent Unreal projects and the studio roadmap | 01, 02 | Complete | `phase-three` |
-| [04 · Animated studio](04-animated-studio.md) | Expandable pixel-art office with camera controls | 02, 03 | Current | `phase-four` |
+| [04 · Animated studio](04-animated-studio.md) | Expandable pixel-art office with camera controls | 02, 03 | Complete | `phase-four` |
 | [05 · Team management](05-team.md) | Persistent employees, leads, departments and desks | 03, 04 | Planned | `phase-five` |
 | [06 · Tasks and assignments](06-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05 | Planned | `phase-six` |
 | [07 · Codex activity](07-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 06 | Planned | `phase-seven` |

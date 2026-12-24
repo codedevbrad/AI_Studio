@@ -9,25 +9,36 @@ function noise(n: number) {
 
 export function rain(c: Context, time: number) {
   const { box, stroke } = brush(c)
+  c.save()
+  c.beginPath()
+  c.moveTo(160,168)
+  c.lineTo(254,93)
+  c.lineTo(1466,93)
+  c.lineTo(1550,168)
+  c.lineTo(1512,235)
+  c.lineTo(190,235)
+  c.closePath()
+  c.rect(120,166,1500,11)
+  c.clip('evenodd')
   for (const [i, pane] of panes.entries()) {
     c.save()
     c.beginPath()
-    c.moveTo(pane[0],11)
-    c.lineTo(pane[1],11)
-    c.lineTo(pane[3],69)
-    c.lineTo(pane[2],69)
+    c.moveTo(pane[0],93)
+    c.lineTo(pane[1],93)
+    c.lineTo(pane[3],235)
+    c.lineTo(pane[2],235)
     c.clip()
-    box('#25286035',70,11,500,58)
+    box('#25286035',140,93,1440,142)
     for (let j=0; j<60; j++) {
       const seed = i*150+j
       const cycle = time * (.85 + noise(seed + 87) * 2) + noise(seed)
       const age = cycle % 1
-      const y = Math.floor(11 + 58 * age)
-      const x = Math.floor(pane[0] - 22 + noise(seed + 3000 + Math.floor(cycle) * 53)*122 - age*9)
-      stroke(j%3 ? '#d7dcff66' : '#c6cafaab',x,y,x+1,y-3-j%6,1)
+      const y = Math.floor(93 + 142 * age)
+      const x = Math.floor(pane[0] - 22 + noise(seed + 3000 + Math.floor(cycle) * 53)*176 - age*14)
+      stroke(j%3 ? '#d7dcff66' : '#c6cafaab',x,y,x+2,y-6-j%10,2)
       if (j < 14) {
         const drop = (time * (.19 + noise(seed)*.24) + noise(seed+92)) % 1
-        const h = Math.floor(11 + drop * 57)
+        const h = Math.floor(93 + drop * 141)
         const [left,right] = bounds(pane,h)
         const u = Math.round(left+(right-left)*noise(seed+14))
         stroke('#e2ecff52',u,h,u+Math.sign(pane[0]-300)*2,h-9,1)
@@ -35,18 +46,19 @@ export function rain(c: Context, time: number) {
       }
       if (age > .91 && j%2 === 0) {
         const d = Math.floor((age-.91)*45)
-        box('#eff6ffca',x-d,67-d%3,2,1)
-        box('#d5e1ffac',x+d,68-d%3,1,1)
+        box('#eff6ffca',x-d,233-d%3,2,1)
+        box('#d5e1ffac',x+d,234-d%3,1,1)
       }
     }
     c.restore()
   }
+  c.restore()
 }
 
-export function coffee(c: Context, time: number) {
+export function coffee(c: Context, time: number, locations: number[]) {
   const { box, tile } = brush(c)
-  for (const x of [212,410]) {
-    const y = 249
+  for (const x of locations) {
+    const y = 597
     box('#70353588',x-9,y+1,22,2)
     tile('#63343a',x+4,y-10,8,9,1)
     tile('#ffd793',x+5,y-9,6,7,1)

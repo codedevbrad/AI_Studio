@@ -204,9 +204,11 @@ export class ProjectDatabase {
   }
 
   remove(id: string) {
-    if (!this.db.prepare('DELETE FROM projects WHERE id = ?').run(id).changes) {
-      throw new Error('Project not found.')
-    }
+    transaction(this.db, () => {
+      if (!this.db.prepare('DELETE FROM projects WHERE id = ?').run(id).changes)
+        throw new Error('Project not found.')
+      this.db.prepare('DELETE FROM settings WHERE key = ?').run('loft:' + id)
+    })
   }
 
   select(id: string | null) {

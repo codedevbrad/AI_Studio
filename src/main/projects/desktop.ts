@@ -1,3 +1,4 @@
+import { loftChannel } from '../../shared/loft'
 import { join } from 'node:path'
 import { app, dialog, nativeImage, type BrowserWindow } from 'electron'
 import { changedChannel, projectChannel, type ProjectReply } from '../../shared/projects'
@@ -69,6 +70,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
       return service.request(args[0])
     },
   )
+  contents.ipc.handle(loftChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.loft(args[0], args[1]) ?? null
+  })
   // Finish any in-flight scaffold before Windows tears down the last window.
   window.once('close', (event) => {
     if (!service) return

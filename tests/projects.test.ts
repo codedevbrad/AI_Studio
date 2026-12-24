@@ -261,3 +261,20 @@ describe('project requests', () => {
     }
   }, 10000)
 })
+
+it('persists camera settings only for the active project and clears them on removal',async () => {
+  const a=(await create('plan','A')).activeId!
+  const view={count:16,row:1,team:1,desk:3,x:.4,y:.5,zoom:3}
+  expect(service.loft(a,view)).toEqual(view)
+  const b=(await create('plan','B')).activeId!
+  expect(service.loft(a,null)).toBeNull()
+  expect(service.loft(a,view)).toBeNull()
+  expect(service.loft(b,{...view,zoom:0})).toBeNull()
+  expect(service.loft(b,null)).toMatchObject({count:12,zoom:1})
+  await run({type:'select',id:a})
+  await service.close()
+  start()
+  expect(service.loft(a,null)).toEqual(view)
+  await run({type:'remove',id:a})
+  expect(db.getSetting('loft:'+a)).toBeNull()
+})

@@ -1,52 +1,84 @@
 .office {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  overflow: hidden;
-  background: #100e16;
-  container-type: inline-size;
+  display:grid;
+  grid-template-rows:minmax(0,1fr) auto;
+  overflow:hidden;
+  background:#100e16;
+  container-type:inline-size;
 }
-.loft-scene {
-  display: grid;
-  place-items: center;
-  container-type: size;
+.loft-scene { position:relative; container-type:size; display:grid; place-items:center; }
+.loft-frame {
+  position:relative;
+  width:min(100cqw,177.6833cqh);
+  aspect-ratio:1672/941;
+  overflow:hidden;
+  touch-action:none;
+  cursor:grab;
+  user-select:none;
 }
-.loft-layers {
-  position: relative;
-  width: min(100cqw, 177.77778cqh);
-  aspect-ratio: 16/9;
+.loft-frame:active { cursor:grabbing; }
+.loft-frame:focus-visible, .caption select:focus-visible { outline:2px solid var(--primary); outline-offset:-2px; }
+.loft-layers, .loft-layers img, .loft-layers canvas { position:absolute; max-width:none; max-height:none; pointer-events:none; }
+.loft-layers img, .loft-layers canvas { inset:0; width:100%; height:100%; }
+.loft-layers :is(img,canvas) { image-rendering:pixelated; }
+@media (prefers-reduced-motion: no-preference) {
+  .loft-frame[data-motion=true]:not(:active) :is(.loft-layers,.loft-seat) {
+    transition: left .26s ease-out, top .26s ease-out, width .26s ease-out, height .26s ease-out;
+  }
 }
-.loft-layers img, .loft-layers canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.loft-seat[aria-pressed=true] span { bottom:auto; top:6%; }
+.loft-seat:focus-visible span { bottom:auto; top:6%; }
+.office button, .caption select { cursor:pointer; }
+.office button { display:flex; align-items:center; justify-content:center; gap:6px; }
+.office button:disabled { opacity:.45; cursor:default; }
+.office svg { width:16px; height:16px; }
+.loft-seat { position:absolute; transform:translate(-50%,-50%); border-radius:7px; }
+.loft-seat span {
+  position:absolute; bottom:100%; font-size:11px; padding:2px 6px; border-radius:4px;
+  background:#16141ce8; color:var(--primary); font-weight:650; white-space:nowrap;
+  opacity:0;
 }
-.loft-layers canvas { image-rendering: pixelated; }
+.loft-seat:is(:focus-visible,:hover,[aria-pressed=true]) { outline:2px solid var(--primary); }
+.loft-seat:is(:focus-visible,:hover,[aria-pressed=true]) span { opacity:1; }
+.loft-status, .loft-tools, .loft-teams, .loft-next, .loft-prev {
+  position:absolute;
+  display:flex;
+  align-items:center;
+  background:#101114eb;
+  border:1px solid #ffffff29;
+  border-radius:7px;
+  font-size:12px;
+  font-weight:600;
+}
+.loft-status { top:10px; left:10px; padding:6px 10px; }
+.loft-tools { top:10px; right:10px; }
+.loft-tools button { width:32px; height:30px; }
+.loft-next,.loft-prev { top:50%; transform:translateY(-50%); width:30px; height:52px; color:var(--primary); }
+.loft-next { right:6px; }
+.loft-prev { left:6px; }
+.loft-next svg,.loft-prev svg { width:26px; height:26px; stroke-width:3; }
+.loft-teams { bottom:8px; left:50%; transform:translateX(-50%); padding:3px; white-space:nowrap; gap:3px; }
+.loft-teams button { padding:6px 12px; border-radius:4px; color:#e4e0de; }
+.loft-teams button[aria-pressed=true] { color:var(--primary); background:#343e22; box-shadow:inset 0 0 0 1px var(--primary); }
+.office button:not(.loft-seat):enabled:hover { color:var(--primary); background:#ffffff10; }
 .office .caption {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 14px;
-  background: #18171c;
-  border-top: 1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; gap:4px;
+  padding:8px 10px; background:#18171c; border-top:1px solid var(--border);
 }
-.caption span {
-  font: 600 11px monospace;
-  letter-spacing: 1px;
-  color: var(--primary);
+.loft-actions, .loft-options { display:flex; align-items:center; gap:5px; }
+.caption select,.caption button {
+  background:#202126; border:1px solid #ffffff21; padding:0 8px; border-radius:5px;
+  font-size:12px; font-weight:550; height:30px;
 }
-.caption p { font-size: 12px; color: var(--muted-foreground); }
-@container (width < 450px) {
-  .caption b { display: none; }
-  .caption button { padding-inline: 8px; }
-  .office .caption { padding-inline: 8px; }
+.loft-options button[aria-pressed=true] { color:var(--primary); }
+@container (width < 550px) {
+  .loft-teams button { padding:5px 7px; font-size:11px; }
+  .loft-teams svg, .caption b { display:none; }
+  .caption button,.caption select { padding:0 4px; font-size:11px; }
+  .office .caption { padding:5px; flex-wrap:wrap; }
 }
-dialog.office {
-  width: 100vw;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  border: none;
-  border-radius: 0;
+@container (height < 265px) {
+  .loft-teams { bottom:2px; }
+  .loft-teams button { padding:3px 6px; }
+  .loft-status,.loft-tools { top:3px; }
 }
-dialog.office img { max-height: none; }
+dialog.office { width:100vw; height:100dvh; max-width:none; max-height:none; border:none; border-radius:0; }

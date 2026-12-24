@@ -1,5 +1,11 @@
 # Change history
 
+## Phase 4 · Animated studio
+
+- Expanded the attic into four groups of three. Added team cycling, selectable desks, camera controls, keyboard navigation and preview rows for up to 48 seats.
+- Added department-specific workstation art and a sleeping cat. The preview uses simulated states. Projects open with idle workers.
+- Saved camera and seating choices per project in SQLite. Added layout, persistence and Electron resource cleanup tests.
+
 ## Phase 4 · Desk prototype
 
 - Added a three-person simulated studio with falling rain, droplets on the skylights, hot coffee and individual typing, mouse and review animations.

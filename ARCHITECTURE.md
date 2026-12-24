@@ -4,7 +4,13 @@
 
 [Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.
 
-The [session store](src/renderer/src/app/preferences.ts) retains panel sizes, visibility and motion preferences across route changes until reload. The [loft artwork](docs/design/studiofeel/attic-studio.png) remains available from the prototype's artwork button. The [desk prototype](src/renderer/src/features/studio/loft/Loft.tsx) loads PixiJS on the Studio route. A transparent canvas with separate weather, coffee and worker sprites shares a 640 × 360 coordinate system with the background. The Pixi canvas renderer uses no-eval polyfills. Its private ticker caps effects at 30 FPS, steps poses at 10 FPS, stops when paused or hidden and is destroyed on unmount. Runtime diagnostics live in Settings.
+The [session store](src/renderer/src/app/preferences.ts) retains panel sizes, visibility and motion preferences across route changes until reload. The [loft artwork](docs/design/studiofeel/attic-studio.png) remains available from Studio. Runtime diagnostics live in Settings.
+
+## Phase 4 studio
+
+[Loft](src/renderer/src/features/studio/loft/Loft.tsx) mounts a private PixiJS canvas stage aligned to the 1672 × 941 room. The no-eval polyfills preserve the desktop CSP. Independent layers draw the weather, lighting, desks, steam, workers and foreground cat. Effects run at up to 30 FPS and character poses at 10 FPS. Visibility, motion settings and playback govern the ticker. Unmount releases the ticker, sprites, textures, sources, canvas and listeners. Camera movement transforms the scene while controls and adjacent panels stay fixed.
+
+The [layout model](src/renderer/src/features/studio/loft/layout.ts) maps logical coordinates and seat IDs into rows. The [validated layout](src/shared/loft.ts) crosses a window-scoped IPC channel for the active game only. Main owns the SQLite settings and deletes those preferences with the registration. The preview without a project is transient. No work states are written to the database.
 
 ## Phase 1 runtime
 
