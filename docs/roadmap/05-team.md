@@ -1,20 +1,52 @@
-# 05 · Employees, departments and leads
+# 05 · Team management
 
-[Roadmap](README.md) · [Next phase](06-tasks.md)
+[Roadmap](README.md) · [First subphase](05.1-foundation.md) · [Next phase](06-tasks.md)
 
-**Goal** — Give each studio employee a persistent identity, duties and a desk.
+**Goal** — Give employees a persistent identity, a place in the animated studio and reusable skills that adapt to each game.
 
 **Depends on** — Phase 03 repositories, Phase 04 office interactions and Phase 04.5 game navigation.
 
 ## Deliverables
 
-1. Store employee profiles, appearance, role, specialisation, responsibilities and optional personality. Represent project membership, leads, departments and desk assignment separately so the same person can serve multiple projects.
-2. Support adding, editing, reassigning and archiving employees. Provide editable department presets covering production, design, engineering, AI, art, animation, audio, UI/UX, QA, technical art and narrative.
-3. Connect the team list and office selection to the same profile view. Display capacity, current assignments, previous work and any separately configured agent connection.
-4. Define status rules for available, planning, working, waiting, reviewing, blocked, error and offline. Keep runtime connectivity distinct from planned staffing. Use text alongside colour.
+1. 05.1 · Data model and architecture — Keep shared employee identities separate from each game’s staffing decisions.
+2. 05.2 · Employee directory — Recruit a shared employee into a game without duplicating their identity.
+3. 05.3 · Departments and leads — Give each game its own departments, reporting structure and leadership.
+4. 05.4 · Pixel-art appearance editor — Make each employee recognisable in the directory and the animated attic.
+5. 05.5 · Seating and studio integration — Show the selected game’s actual team at their assigned desks in the animated loft.
+6. 05.6 · Profiles and camera navigation — Reach the same employee profile from the Team screen or an animated desk.
+7. 05.7 · Capacity and status — Show planned workload across games and distinguish it from observed agent activity.
+8. 05.8 · Integration and verification — Verify the complete staffing workflow in Electron and document repeatable acceptance checks.
+9. 05.9 · Skills Library and agent identities — Give employees reusable expertise across games and apply each game’s instructions only within its own workspace.
+
+## Plan and review order
+
+Start with the shared identity model. Bring employees into the office, verify the staffing workflow in 05.8, then repeat those checks with the Skills Library in 05.9. All nine subphases are planned. The parent stays open until all nine have evidence.
+
+| Subphase | Prerequisites |
+| --- | --- |
+| [05.1 · Data model and architecture](05.1-foundation.md) | 03, 04, 04.5 |
+| [05.2 · Employee directory](05.2-employees.md) | 05.1 |
+| [05.3 · Departments and leads](05.3-departments.md) | 05.2 |
+| [05.4 · Pixel-art appearance editor](05.4-appearance.md) | 05.2 |
+| [05.5 · Seating and studio integration](05.5-seating.md) | 05.3, 05.4 |
+| [05.6 · Profiles and camera navigation](05.6-profiles.md) | 05.5 |
+| [05.7 · Capacity and status](05.7-capacity.md) | 05.3, 05.6 |
+| [05.8 · Integration and verification](05.8-verification.md) | 05.1–05.7 |
+| [05.9 · Skills Library and agent identities](05.9-skills.md) | 05.1, 05.2, 05.3, 05.6 |
+
+The milestone branch is `phase-five`. The Dev Roadmap currently requires a unique branch label for each entry. The nine child labels reserve names for planning and do not imply published branches or separate releases.
+
+## Scope
+
+The studio owns employee profiles and shared skills. Each game owns its team membership, department structure, leads, desks, capacity allocations and project instructions. A change to a project assignment must leave other games intact. Employee profiles show actual recorded information and explicit empty states.
+
+The technical director reviews changes. Codex can assist with planning and handoff. Task ownership arrives in [Phase 6](06-tasks.md), recorded activity in [Phase 7](07-codex-activity.md), authorised execution in [Phase 8](08-agent-orchestration.md) and measured usage in [Phase 9](09-usage.md). An employee or skill record never starts an agent.
 
 ## Exit checks
 
 - [ ] Create eight distinct profiles, assign a lead, move one employee to another department and confirm persistence after restart.
 - [ ] Prevent duplicate desk assignments and invalid lead relationships. Keep historical references intact when archiving a profile.
 - [ ] Show cross-project commitments without exposing unrelated task details. Creating a virtual employee never starts a model session.
+- [ ] Select the same employee from Team and the animated office. Verify appearance, location, status, accessibility and game isolation.
+- [ ] Assign shared and project-specific skills, switch games and verify that only the correct instructions appear. Review the proposed handoff without executing it.
+- [ ] Record evidence for 05.1 through 05.9, including the final integrated regression run.
