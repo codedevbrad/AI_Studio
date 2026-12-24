@@ -1,0 +1,52 @@
+.office {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: #100e16;
+  container-type: inline-size;
+}
+.loft-scene {
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.loft-layers {
+  position: relative;
+  width: min(100cqw, 177.77778cqh);
+  aspect-ratio: 16/9;
+}
+.loft-layers img, .loft-layers canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.loft-layers canvas { image-rendering: pixelated; }
+.office .caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+  background: #18171c;
+  border-top: 1px solid var(--border);
+}
+.caption span {
+  font: 600 11px monospace;
+  letter-spacing: 1px;
+  color: var(--primary);
+}
+.caption p { font-size: 12px; color: var(--muted-foreground); }
+@container (width < 450px) {
+  .caption b { display: none; }
+  .caption button { padding-inline: 8px; }
+  .office .caption { padding-inline: 8px; }
+}
+dialog.office {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+}
+dialog.office img { max-height: none; }

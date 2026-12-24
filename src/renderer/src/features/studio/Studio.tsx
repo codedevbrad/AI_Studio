@@ -1,7 +1,8 @@
+import { Loft } from './loft/Loft'
 import { Health } from '@/features/projects/common'
 import { useLibrary } from '@/features/projects/store'
 import { useRef } from 'react'
-import { Activity, ClipboardCheck, ListChecks, Maximize2, PanelRight, X } from 'lucide-react'
+import { Activity, ClipboardCheck, ListChecks, PanelRight, X } from 'lucide-react'
 import { usePreferences } from '@/app/preferences'
 import { Button } from '@/components/ui/button'
 import attic from '../../../../../docs/design/studiofeel/attic-studio.png'
@@ -40,19 +41,7 @@ export function Studio() {
             gridTemplateRows: checklist ? 'minmax(220px,1fr) max(144px, ' + height + '%)' : '1fr',
           }}
         >
-          <section aria-label="Office concept" className="office panel">
-            <img src={attic} alt="Pixel art of a rainy attic studio with four groups of desks" />
-            <div className="caption">
-              <div>
-                <span>STUDIO CONCEPT</span>
-                <h2>Rainy loft</h2>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => preview.current?.showModal()}>
-                <Maximize2 />
-                View artwork
-              </Button>
-            </div>
-          </section>
+          <Loft artwork={() => preview.current?.showModal()} />
           {checklist && (
             <section className="panel pane">
               <div className="bar">

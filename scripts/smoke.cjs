@@ -69,7 +69,14 @@ app.once('browser-window-created', (_event, window) => {
         require('node:fs').writeFileSync('out/' + name + '.png', image.toPNG())
       }
       await until('document.querySelector(".office img")?.naturalWidth > 0')
+      await until('!!document.querySelector(".office canvas")')
+      await require('./smoke-loft.cjs')({ evaluate, click, until })
       await snapshot('smoke')
+      await click('[aria-label="Expand desk"]')
+      await until('!!document.querySelector("dialog.office[open] canvas")')
+      await snapshot('loft')
+      await click('[aria-label="Restore desk"]')
+      await until('!!document.querySelector("section.office canvas")')
       await click('nav a[href="/projects"]')
       await until('!!document.querySelector("[data-projects] .project-card")')
       await snapshot('library')
@@ -161,6 +168,8 @@ app.once('browser-window-created', (_event, window) => {
       await until('document.activeElement.getAttribute("href") === "/studio"')
       await key('Enter')
       await until('document.querySelectorAll(".pane").length === 2')
+      await until('document.querySelector(".office canvas")?.dataset.playing === "false"')
+      assert.equal(await evaluate('document.querySelectorAll(".office canvas").length'), 1)
       const range = 'document.querySelector("aside input")'
       await evaluate(range + '.focus()')
       contents.sendInputEvent({ type: 'keyDown', keyCode: 'Right' })

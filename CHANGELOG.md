@@ -1,5 +1,11 @@
 # Change history
 
+## Phase 4 · Desk prototype
+
+- Added a three-person simulated studio with falling rain, droplets on the skylights, hot coffee and individual typing, mouse and review animations.
+- Added playback and expansion controls. The original attic reference remains accessible.
+- Added motion tests and Electron pixel checks. The wider office awaits review.
+
 ## Phase 3 · Local review
 
 - Added a studio-wide Roadmap page with phase progress, checklist filters, deliverables and GitHub links. It reloads local plans and Git references independently of the selected game.

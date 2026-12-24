@@ -6,7 +6,7 @@ A local Windows companion for Unreal Engine. Plan and review work here, then ope
 
 Open **Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
 
-The animated office, agent dispatch, asset review and usage reports are planned. See the [12-phase roadmap](docs/roadmap/README.md) for their acceptance criteria.
+Studio opens a [three-person desk prototype](docs/roadmap/04-animated-studio.md). Pause or expand it to review the simulated activity. The full office, agent dispatch, asset review and usage reports are planned. See the [12-phase roadmap](docs/roadmap/README.md) for their acceptance criteria.
 
 ## Start on Windows
 

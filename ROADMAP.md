@@ -8,7 +8,7 @@
 
 **Phase 3 complete** — [Project management and SQLite](docs/roadmap/03-projects.md) and the [developer Roadmap page](docs/roadmap/03-projects.md#development-roadmap) are ready for local review. [Game workspaces](docs/roadmap/03-projects.md#game-workspaces) default to `C:\coding\codex\games`. Each game owns its Git repository, development history, Unreal project, assets and Codex instructions.
 
-Next is [Phase 4, the animated studio](docs/roadmap/04-animated-studio.md).
+**Phase 4 in progress** — Review the [three-person desk prototype](docs/roadmap/04-animated-studio.md) before expanding the studio.
 
 | Sequence | Product outcome |
 | --- | --- |
