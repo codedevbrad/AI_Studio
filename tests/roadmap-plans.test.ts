@@ -39,7 +39,9 @@ it('reads the checkout and accounts for every numbered phase exactly once', asyn
   expect(plans.map((plan) => plan.file)).toEqual(
     files.filter((file) => /^\d\d(?:\.\d)?-.*\.md$/.test(file)).sort(),
   )
-  expect(new Set(plans.map((plan) => plan.branch)).size).toBe(plans.length)
+  const children = plans.filter(plan => plan.number.startsWith('05.'))
+  expect(children.map(plan => plan.branch)).toEqual(Array(9).fill('phase-five'))
+  expect(plans.find(plan => plan.number === '04.5')?.branch).toBe('phase-four-five')
 })
 
 it('joins the index and brief using the correct sections, preserving UTF-8, code and checkbox state', async () => {
@@ -113,4 +115,18 @@ it('inserts a fractional milestone without renumbering the following phase', asy
   await writeFile(join(folder,'01.5-bridge.md'),brief.replace('# 01 ', '# 01.5 '))
   await writeFile(join(folder,'02-stage.md'),brief.replace('# 01 ', '# 02 '))
   expect((await readPlans(root)).map(p => p.number)).toEqual(['01','01.5','02'])
+})
+
+it.each(['', 'Inherit', '`phase-one`'])('resolves a shared branch cell %s', async cell => {
+  const table = index + '\n| [01.1 · Child](01.1-child.md) | Try | 01 | Planned | ' + cell + ' |'
+  const { root, folder } = await fixture(table)
+  await writeFile(join(folder,'01.1-child.md'),brief.replace('# 01 ', '# 01.1 '))
+  expect((await readPlans(root))[1]?.branch).toBe('phase-one')
+})
+
+it.each(['bogus', '`phase-x/hidden`', '`phase-one`'])('rejects invalid or unrelated overrides %s', async cell => {
+  const table = index + '\n| [02 · Other](02-other.md) | Try | 01 | Planned | `phase-two` |' +
+    '\n| [02.1 · Child](02.1-child.md) | Try | 02 | Planned | ' + cell + ' |'
+  const { root } = await fixture(table)
+  await expect(readPlans(root)).rejects.toThrow(/README\.md/)
 })

@@ -7,7 +7,7 @@ const repository = 'https://github.com/codedevbrad/AI_Studio'
 export async function getRoadmap(root: string): Promise<RoadmapReply> {
   try {
     const plans = await readPlans(root)
-    const git = await readBranches(root, plans.map((plan) => plan.branch))
+    const git = await readBranches(root, [...new Set(plans.map((plan) => plan.branch))])
     return { ok: true, plans, git }
   } catch (error) {
     if (error instanceof PlanError) return { ok: false, error: error.message }

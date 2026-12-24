@@ -56,6 +56,11 @@ module.exports = async function checkRoadmap(window, { evaluate, click, until, s
         await evaluate('Array.from(document.querySelectorAll("[data-done]"), el => el.dataset.done === "true")'),
         checked[i],
       )
+      if (plan.number.startsWith('05.') || plan.number === '04.5') {
+        const expected = plan.number === '04.5' ? 'phase-four-five' : 'phase-five'
+        assert.equal(plan.branch, expected)
+        assert.ok(await evaluate('document.querySelector(".road-branch").textContent.includes(' + JSON.stringify(expected) + ')'))
+      }
       const tracked = roadmap.git.branches[plan.branch].tracked
       assert.equal(await evaluate('!!document.querySelector("button.road-branch")'), tracked)
       if (tracked && !checkedLink) {

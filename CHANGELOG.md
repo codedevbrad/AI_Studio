@@ -1,5 +1,9 @@
 # Change history
 
+## Roadmap branch inheritance
+
+- Dev Roadmap and Game Roadmap subphases can share a parent branch or use their own. Phase 5.1–5.9 follow `phase-five`. Phase 4.5 retains `phase-four-five`.
+
 ## Roadmap navigation
 
 - Grouped subphases .1–.9 under their numbered parent on both roadmaps. Each keeps its own status, branch and checklist.

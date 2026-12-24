@@ -6,6 +6,10 @@ Open **this repository root** as the Codex workspace. Keep the project guidance 
 
 Open the game's own root for game work. Read its AGENTS file and current handoff. For the Design with Codex option, discuss `Documentation/Roadmap/Planning.md` before creating phases. Follow the [game roadmap format](projects.md#game-roadmap). Refresh Studio after external edits and review conflicts before saving. Keep AI Studio milestones in [the application index](roadmap/README.md).
 
+## Planned employee skills
+
+[Phase 5.9](roadmap/05.9-skills.md) describes a future Skills Library for reusable studio workflows, employee specialisations and game-specific guidance. The plan includes assignment review and approved per-game exports. The repository skills below are for developing AI Studio itself. Planning the library does not install or enable any new skills.
+
 ## Project workflows
 
 | Invoke | Example |

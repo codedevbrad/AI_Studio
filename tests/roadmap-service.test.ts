@@ -82,3 +82,14 @@ it('reloads edited checkboxes without changing the recorded phase status, even w
     await rm(checkout, { recursive: true, force: true })
   }
 })
+
+it('uses the verified shared ref for children and the independent ref for 04.5', async () => {
+  const open = vi.fn()
+  for (const [number, branch] of [['05.1','phase-five'],['05.9','phase-five'],['04.5','phase-four-five']] as const) {
+    vi.mocked(readBranches).mockResolvedValueOnce({
+      available: true, originMatches: true, branches: { [branch]: { local:true, tracked:true } },
+    })
+    expect(await openRoadmapLink(root, 'phase:'+number, open)).toEqual({ok:true})
+    expect(open).toHaveBeenLastCalledWith(repo+'/tree/'+branch)
+  }
+})
