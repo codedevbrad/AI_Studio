@@ -40,4 +40,4 @@ Run desktop tests in a graphical Windows session. Stop the dev server before bui
 - [Agent instructions](AGENTS.md) and [Codex workflows](docs/codex.md) explain how to contribute.
 - [Development guide](docs/development.md) covers dependency choices, testing and troubleshooting.
 - [Roadmap](ROADMAP.md) gives the next deliverable. [Change history](CHANGELOG.md) records what shipped.
-- [Studio concept](docs/design/studio-reference.png) preserves the eight-person office direction for Phases 2 and 4.
+- [Studio concept](docs/design/studiofeel/studio-reference.png) preserves the eight-person office direction for Phases 2 and 4.

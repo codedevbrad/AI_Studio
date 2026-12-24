@@ -13,7 +13,7 @@ Work from the repository root. AI Studio is a Windows desktop companion to Unrea
 - Use npm and the committed lockfile. Keep TypeScript strict and respect main, preload, shared and renderer boundaries. Scope native operations to the selected project.
 - Build one verifiable behaviour at a time. Keep demo data and fixtures separate. Report unavailable features clearly. Never invent agents, completed work, token balances or test results.
 - Keep secrets out of source, IPC payloads, logs and screenshots. Keep game files intact during tests. Use disposable fixtures for mutations.
-- Do not add a live game viewport or launch Unreal as part of studio startup. Preserve the [eight-person reference](docs/design/studio-reference.png) as design guidance.
+- Do not add a live game viewport or launch Unreal as part of studio startup. Preserve the [eight-person reference](docs/design/studiofeel/studio-reference.png) as design guidance.
 
 ## Workflow and handoff
 

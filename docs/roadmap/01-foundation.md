@@ -30,4 +30,4 @@ Windows, Node 26.5.0 and npm 11.17.0. A clean install initially left the Electro
 
 ## Handover to Phase 2
 
-No outstanding setup blockers on the tested machine. Start the shell from [the office reference](../design/studio-reference.png). Preserve the working diagnostic capability and update the smoke test if its screen moves. The dashboard, game project writes, employee records, agent dispatch and billing reads belong to later phases.
+No outstanding setup blockers on the tested machine. Start the shell from [the office reference](../design/studiofeel/studio-reference.png). Preserve the working diagnostic capability and update the smoke test if its screen moves. The dashboard, game project writes, employee records, agent dispatch and billing reads belong to later phases.
