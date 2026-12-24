@@ -1,5 +1,10 @@
 # Change history
 
+## 5.1 · Staffing foundation
+
+- Added version 4 of the SQLite library, a pre-upgrade snapshot, team identity and membership records, and transactional project-scoped staffing requests.
+- Added `npm run test:team` for the isolated staffing tests.
+
 ## Roadmap branch inheritance
 
 - Dev Roadmap and Game Roadmap subphases can share a parent branch or use their own. Phase 5.1–5.9 follow `phase-five`. Phase 4.5 retains `phase-four-five`.

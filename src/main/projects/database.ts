@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync } from 'node:fs'
 import { dirname, win32 } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import type { TeamReply } from '../../shared/team'
+import { teamSchema } from '../team/schema.ts'
+import { applyTeamAction, bumpTeamRevision, TeamError, checkTeamSchema } from '../team/store.ts'
 import type { Project, WorkspacePreferences } from '../../shared/projects'
 
 // Append migrations. PRAGMA user_version is the number applied successfully.
@@ -45,6 +48,7 @@ const migrations = [
     collapsed INTEGER NOT NULL CHECK(collapsed IN (0,1)),
     page TEXT NOT NULL
   ) STRICT;`,
+  teamSchema,
 ]
 
 const projectColumns = `id, name, description, artwork, kind, root, descriptor, engine, archived,
@@ -80,11 +84,12 @@ function schemaVersion(db: DatabaseSync) {
   return Number(db.prepare('PRAGMA user_version').get()?.user_version)
 }
 
-function transaction(db: DatabaseSync, write: () => void) {
+function transaction<T>(db: DatabaseSync, write: () => T): T {
   db.exec('BEGIN IMMEDIATE')
   try {
-    write()
+    const result = write()
     db.exec('COMMIT')
+    return result
   } catch (error) {
     if (db.isTransaction) db.exec('ROLLBACK')
     throw error
@@ -160,6 +165,7 @@ export class ProjectDatabase {
         db.prepare('SELECT project_id FROM selection WHERE singleton = 1').get()
         db.prepare('SELECT key, value FROM settings LIMIT 0').all()
       }
+      if (version >= 4) checkTeamSchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -248,6 +254,7 @@ export class ProjectDatabase {
       if (!this.db.prepare('DELETE FROM projects WHERE id = ?').run(id).changes)
         throw new Error('Project not found.')
       this.db.prepare('DELETE FROM settings WHERE key = ?').run('loft:' + id)
+      bumpTeamRevision(this.db)
     })
   }
 
@@ -266,6 +273,21 @@ export class ProjectDatabase {
   active(): string | null {
     const row = this.db.prepare('SELECT project_id FROM selection WHERE singleton = 1').get()
     return typeof row?.project_id === 'string' ? row.project_id : null
+  }
+
+  team(projectId: string, action: unknown): TeamReply {
+    try {
+      const team = transaction(this.db, () => applyTeamAction(this.db, projectId, action))
+      return { ok: true, team }
+    } catch (error) {
+      return {
+        ok: false,
+        error:
+          error instanceof TeamError
+            ? error.message
+            : 'Unable to access the team. Refresh and try again.',
+      }
+    }
   }
 
   preferences(id: string, next: WorkspacePreferences | null): WorkspacePreferences {

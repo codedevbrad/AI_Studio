@@ -1,3 +1,4 @@
+import type { TeamReply } from '../../shared/team'
 import { validView, defaultView } from '../../shared/loft'
 import { randomUUID } from 'node:crypto'
 import { realpath } from 'node:fs/promises'
@@ -102,6 +103,21 @@ export class ProjectService {
       () => {},
       () => {},
     )
+    return task
+  }
+
+  // Staffing lives entirely in SQLite. A disconnected game drive must not prevent planning.
+  team(id: unknown, action: unknown): Promise<TeamReply> {
+    const task = this.pending.then((): TeamReply => {
+      try {
+        if (this.closed || typeof id !== 'string' || id !== this.db.active())
+          return { ok: false, error: 'Open the selected game before changing its team.' }
+        return this.db.team(id, action)
+      } catch {
+        return { ok: false, error: 'Unable to access the team. Refresh the directory and retry.' }
+      }
+    })
+    this.pending = task.then(() => {})
     return task
   }
 

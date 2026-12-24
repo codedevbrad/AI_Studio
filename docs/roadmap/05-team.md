@@ -20,7 +20,7 @@
 
 ## Plan and review order
 
-Start with the shared identity model. Bring employees into the office, verify the staffing workflow in 05.8, then repeat those checks with the Skills Library in 05.9. All nine subphases are planned. The parent stays open until all nine have evidence.
+Start with the shared identity model. Bring employees into the office, verify the staffing workflow in 05.8, then repeat those checks with the Skills Library in 05.9. Track each subphase in the [roadmap index](README.md). The parent stays open until all nine have evidence.
 
 | Subphase | Prerequisites |
 | --- | --- |

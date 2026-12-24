@@ -21,6 +21,7 @@
     "test:repositories": "vitest run tests/repositories",
     "test:project-setup": "vitest run tests/project-setup",
     "test:workspaces": "vitest run tests/workspace tests/database tests/projects tests/project-setup tests/game-roadmap tests/repositories",
+    "test:team": "vitest run tests/team-",
     "test:projects": "vitest run tests/database.test.ts tests/workspace.test.ts tests/projects.test.ts",
     "recover:library": "node scripts/recover.mjs",
     "test:watch": "vitest",

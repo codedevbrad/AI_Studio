@@ -1,0 +1,69 @@
+export const teamChannel = 'studio:team'
+
+export interface Profile {
+  name: string
+  role: string
+  specialisation: string
+  seniority: string
+  responsibilities: string
+  personality: string
+  colour: string
+}
+
+export interface Employee extends Profile {
+  id: string
+  archived: boolean
+}
+
+// Reporting and lead references always use employee IDs within this game.
+export interface Membership {
+  id: string
+  employeeId: string
+  role: string
+  departmentId: string | null
+  managerId: string | null
+  allocation: number
+  desk: number | null
+}
+
+export interface DepartmentFields {
+  name: string
+  icon: string
+  colour: string
+  description: string
+}
+
+export interface Department extends DepartmentFields {
+  id: string
+  leadId: string | null
+}
+
+export interface TeamSnapshot {
+  revision: number
+  employees: Employee[]
+  members: Membership[]
+  departments: Department[]
+  leadId: string | null
+  history: { id: string; at: string; message: string }[]
+}
+
+export type TeamMutation =
+  | { type: 'create'; profile: Profile; join: boolean }
+  | { type: 'edit'; employeeId: string; profile: Profile }
+  | { type: 'recruit' | 'remove' | 'archive' | 'restore'; employeeId: string }
+  | { type: 'addDepartment'; fields: DepartmentFields }
+  | { type: 'editDepartment'; departmentId: string; fields: DepartmentFields }
+  | { type: 'moveDepartment'; departmentId: string; direction: -1 | 1 }
+  | { type: 'retireDepartment'; departmentId: string }
+  | { type: 'lead'; departmentId: string | null; employeeId: string | null }
+  | {
+      type: 'assign'
+      employeeId: string
+      departmentId: string | null
+      managerId: string | null
+      role: string
+      allocation: number
+    }
+
+export type TeamAction = { type: 'read' } | (TeamMutation & { revision: number })
+export type TeamReply = { ok: true; team: TeamSnapshot } | { ok: false; error: string }

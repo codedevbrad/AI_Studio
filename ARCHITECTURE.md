@@ -1,5 +1,13 @@
 # AI Studio architecture
 
+## Phase 5 staffing
+
+The [team contract](src/shared/team.ts) connects React to a window-scoped preload method. Electron validates the sender, argument count and selected game inside the project queue. Staffing stays available to plans and disconnected games because no game files are accessed. The [team store](src/main/team/store.ts) validates the payload and checks the active game again inside the SQLite transaction. A successful mutation returns a new snapshot. Any staffing write invalidates older forms across the studio because a shared profile may affect several games.
+
+[Schema version 4](src/main/team/schema.ts) uses UUIDs for employees, memberships, departments, reporting lines, desk assignments and history events. Each employee has one shared identity. Project membership owns the local role, department and allocation. Composite foreign keys keep managers, leads and occupied desks in the same game. Lead references use the employee ID within a project or department. History retains the employee ID and a timestamped description. The renderer receives the directory, active game's roster and its latest 100 events. Project removal cascades staffing records while preserving the shared directory.
+
+The planned 05.9 skill identifier is a studio UUID independent of name and version. Assignments will reference that ID and an employee ID, with an additional project ID for local overrides. No skill definitions, agent sessions or credentials are provisioned here.
+
 ## Phase 2 workspace
 
 [Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.

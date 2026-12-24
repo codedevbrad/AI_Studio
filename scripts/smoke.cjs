@@ -41,6 +41,7 @@ app.once('browser-window-created', (_event, window) => {
       assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
         'projects',
         'onProjectsChanged',
+        'team',
         'loft',
         'workspace',
         'repository',
@@ -116,6 +117,9 @@ app.once('browser-window-created', (_event, window) => {
       await until('!!document.querySelector("[data-project-details]")')
       const id = (await action('refresh')).activeId
       assert.ok(id)
+      const teamRequest = (game) => evaluate('window.studio.team(' + JSON.stringify(game) + ',{type:"read"})')
+      assert.equal((await teamRequest('wrong-game')).ok, false)
+      assert.deepEqual((await teamRequest(id)).team.employees, [])
       await click('[data-edit-project]')
       await fill('project-name', 'Summit')
       await click('[data-save-project]')

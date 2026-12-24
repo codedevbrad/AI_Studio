@@ -12,7 +12,7 @@
 
 **Phase 4.5 complete** — [Project workspaces](docs/roadmap/04.5-workspaces.md) include individual game roadmaps, setup recovery and source control.
 
-**Phase 5 planned** — [Team management](docs/roadmap/05-team.md) spans nine subphases, from [employee data and architecture](docs/roadmap/05.1-foundation.md) through the [Skills Library and employee skill assignments](docs/roadmap/05.9-skills.md). Shared skills follow employees across games. Project instructions stay with the selected game. Agent execution remains in Phase 8.
+**Phase 5 in progress** — [Team management](docs/roadmap/05-team.md) spans nine subphases, from [employee data and architecture](docs/roadmap/05.1-foundation.md) through the [Skills Library and employee skill assignments](docs/roadmap/05.9-skills.md). Shared skills follow employees across games. Project instructions stay with the selected game. Agent execution remains in Phase 8.
 
 | Sequence | Product outcome |
 | --- | --- |
