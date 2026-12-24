@@ -41,6 +41,10 @@ Create a profile with a name, default role, optional background, portrait colour
 
 Recruit adds an existing person to this game. Remove ends only this membership. Archive releases all memberships, leadership, reporting links and seats across games while keeping the historical records. Restore returns the person to the directory. Recruit them again to bring them back to a team.
 
+Open **Departments** to choose a project lead, customise a preset or add a department. Assign a member's local role, department, manager and planned allocation. Choose a department lead from its members. Transferring that lead clears the old position. Move or unassign everyone before retiring a department. History shows the latest 100 events for the selected game.
+
+The directory holds up to 500 profiles including archived employees. Each game can have up to 100 departments.
+
 ### Game roadmap
 
 Choose **Empty roadmap**, **Unreal Engine template** (12 editable phases) or **Design with Codex** (a planning brief in `Planning.md` to discuss in chat). This option never starts an agent. Existing games can initialize a roadmap explicitly. A planning record needs a game folder first.
@@ -84,6 +88,7 @@ Use a temporary directory for experiments. Never exercise removal or relinking o
 
 | Command | Coverage |
 | --- | --- |
+| `npm run test:team` | Staffing persistence, employee lifecycle, rosters, department transfers and reporting rules |
 | `npm run test:projects` | SQLite migration, recovery, persistence, Git isolation, author retry, descriptors, mapping, project lifecycle and watchers |
 | `npm run test:workspaces` | Library, workspace, setup, roadmap, local Git and simulated GitHub scenarios |
 | `npm run test:project-setup` | Wizard validation, cancellation and recovery |

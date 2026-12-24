@@ -117,8 +117,8 @@ function snapshot(db: DatabaseSync, projectId: string): TeamSnapshot {
       .prepare(employees)
       .all()
       .map((row) => ({ ...row, archived: row.archived === 1 })) as TeamSnapshot['employees'],
-    members: db.prepare(members).all(projectId) as unknown as TeamSnapshot['members'],
-    departments: db.prepare(departments).all(projectId) as unknown as TeamSnapshot['departments'],
+    members: roster(db, projectId),
+    departments: groups(db, projectId),
     leadId: typeof leadId === 'string' ? leadId : null,
     history: db.prepare(history).all(projectId) as unknown as TeamSnapshot['history'],
   }
@@ -229,6 +229,212 @@ function changeEmployee(db: DatabaseSync, projectId: string, action: Row) {
   }
 }
 
+function roster(db: DatabaseSync, projectId: string) {
+  return db.prepare(members).all(projectId) as unknown as TeamSnapshot['members']
+}
+
+function groups(db: DatabaseSync, projectId: string) {
+  return db.prepare(departments).all(projectId) as unknown as TeamSnapshot['departments']
+}
+
+function department(list: TeamSnapshot['departments'], value: unknown) {
+  const key = id(value)
+  const group = list.find((row) => row.id === key)
+  ensure(group, 'Choose a department in this game.')
+  return group
+}
+
+function departmentFields(value: unknown) {
+  record(value)
+  exact(value, 'name', 'icon', 'colour', 'description')
+  const name = text(value.name, 'department name', 80, true)
+  return {
+    name,
+    nameKey: name.normalize('NFC').toLowerCase(),
+    icon: text(value.icon, 'icon', 40, true),
+    colour: colour(value.colour),
+    description: text(value.description, 'description', 1000, false, true),
+  }
+}
+
+function changeDepartment(db: DatabaseSync, projectId: string, action: Row) {
+  const list = groups(db, projectId)
+  const current = action.type === 'addDepartment' ? null : department(list, action.departmentId)
+  if (action.type === 'moveDepartment' && current) {
+    exact(action, 'type', 'revision', 'departmentId', 'direction')
+    ensure(action.direction === -1 || action.direction === 1, 'Choose a direction.')
+    const index = list.indexOf(current)
+    const destination = index + action.direction
+    ensure(list[destination], 'The department cannot move any further.')
+    list.splice(index, 1)
+    list.splice(destination, 0, current)
+    const update = db.prepare('UPDATE departments SET position=? WHERE project_id=? AND id=?')
+    list.forEach((item, index) => update.run(index, projectId, item.id))
+    log(db, projectId, null, 'Moved ' + current.name + ' to position ' + (destination + 1) + '.')
+    return
+  }
+  if (action.type === 'retireDepartment' && current) {
+    exact(action, 'type', 'revision', 'departmentId')
+    ensure(
+      !roster(db, projectId).some((m) => m.departmentId === current.id),
+      'Unassign or transfer every member before retiring a department.',
+    )
+    db.prepare('DELETE FROM departments WHERE project_id=? AND id=?').run(projectId, current.id)
+    log(db, projectId, null, 'Retired ' + current.name + '.')
+    return
+  }
+  exact(action, 'type', 'revision', 'fields', ...(current ? ['departmentId'] : []))
+  const fields = departmentFields(action.fields)
+  const duplicate = db
+    .prepare('SELECT id FROM departments WHERE project_id=? AND name_key=?')
+    .get(projectId, fields.nameKey)
+  ensure(
+    !duplicate || duplicate.id === current?.id,
+    'That department name is already in use in this game.',
+  )
+  if (current) {
+    db.prepare(
+      `UPDATE departments SET name=:name,name_key=:nameKey,icon=:icon,colour=:colour,description=:description
+      WHERE project_id=:projectId AND id=:id`,
+    ).run({ projectId, id: current.id, ...fields })
+    log(
+      db,
+      projectId,
+      null,
+      current.name === fields.name
+        ? 'Updated ' + current.name + '.'
+        : 'Renamed ' + current.name + ' to ' + fields.name + '.',
+    )
+  } else {
+    ensure(list.length < 100, 'A game can have up to 100 departments.')
+    db.prepare(
+      `INSERT INTO departments(id,project_id,name,name_key,icon,colour,description,position)
+      VALUES(:id,:projectId,:name,:nameKey,:icon,:colour,:description,
+        (SELECT COALESCE(MAX(position),-1)+1 FROM departments WHERE project_id=:projectId))`,
+    ).run({ id: randomUUID(), projectId, ...fields })
+    log(db, projectId, null, 'Added ' + fields.name + '.')
+  }
+}
+
+function changeLead(db: DatabaseSync, projectId: string, action: Row) {
+  exact(action, 'type', 'revision', 'departmentId', 'employeeId')
+  const group =
+    action.departmentId === null ? null : department(groups(db, projectId), action.departmentId)
+  const employeeId = action.employeeId === null ? null : id(action.employeeId)
+  const prior = group ? group.leadId : db.prepare(lead).get(projectId)?.employee_id
+  const priorId = typeof prior === 'string' ? prior : null
+  const previous = priorId ? employee(db, priorId).name : ''
+  let name = ''
+  if (employeeId) {
+    const member = roster(db, projectId).find((m) => m.employeeId === employeeId)
+    ensure(member, 'Choose a member of this game as lead.')
+    ensure(
+      !group || member.departmentId === group.id,
+      'A department lead must belong to that department.',
+    )
+    name = employee(db, employeeId).name
+  }
+  if (group) {
+    db.prepare('DELETE FROM department_leads WHERE project_id=? AND department_id=?').run(
+      projectId,
+      group.id,
+    )
+    if (employeeId)
+      db.prepare(
+        'INSERT INTO department_leads(project_id,department_id,employee_id) VALUES(?,?,?)',
+      ).run(projectId, group.id, employeeId)
+  } else {
+    db.prepare('DELETE FROM project_leads WHERE project_id=?').run(projectId)
+    if (employeeId)
+      db.prepare('INSERT INTO project_leads(project_id,employee_id) VALUES(?,?)').run(
+        projectId,
+        employeeId,
+      )
+  }
+  const scope = group?.name ?? 'the project'
+  const message = employeeId
+    ? name +
+      ' now leads ' +
+      scope +
+      (priorId && priorId !== employeeId ? ', replacing ' + previous : '') +
+      '.'
+    : priorId
+      ? previous + ' stepped down as lead of ' + scope + '.'
+      : 'Cleared the lead for ' + scope + '.'
+  log(db, projectId, employeeId ?? priorId, message)
+}
+
+function assign(db: DatabaseSync, projectId: string, action: Row) {
+  exact(action, 'type', 'revision', 'departmentId', 'employeeId', 'managerId', 'role', 'allocation')
+  const employeeId = id(action.employeeId)
+  const managerId = action.managerId === null ? null : id(action.managerId)
+  const role = text(action.role, 'project role', 80, true)
+  const { allocation } = action
+  ensure(
+    typeof allocation === 'number' &&
+      Number.isInteger(allocation) &&
+      allocation >= 0 &&
+      allocation <= 100,
+    'Allocation must be a whole percentage between 0 and 100.',
+  )
+  const byId = new Map(roster(db, projectId).map((m) => [m.employeeId, m]))
+  const member = byId.get(employeeId)
+  ensure(member, 'Choose a member of this game.')
+  const list = groups(db, projectId)
+  const next = action.departmentId === null ? null : department(list, action.departmentId)
+  const previous = list.find((d) => d.id === member.departmentId)
+  const seen = new Set([employeeId])
+  for (let current = managerId; current !== null;) {
+    ensure(!seen.has(current), 'Employees cannot report to themselves or form a reporting cycle.')
+    seen.add(current)
+    const manager = byId.get(current)
+    ensure(manager, 'Choose a manager on this team.')
+    current = manager.managerId
+  }
+  const name = employee(db, employeeId).name
+  if (previous?.leadId === employeeId && previous.id !== next?.id) {
+    db.prepare('DELETE FROM department_leads WHERE project_id=? AND department_id=?').run(
+      projectId,
+      previous.id,
+    )
+    log(db, projectId, employeeId, name + ' stepped down as lead of ' + previous.name + '.')
+  }
+  db.prepare(
+    'UPDATE memberships SET department_id=?,role=?,allocation=? WHERE project_id=? AND employee_id=?',
+  ).run(next?.id ?? null, role, allocation, projectId, employeeId)
+  if (managerId === null) {
+    db.prepare('DELETE FROM reporting_lines WHERE project_id=? AND employee_id=?').run(
+      projectId,
+      employeeId,
+    )
+  } else {
+    db.prepare(
+      `INSERT INTO reporting_lines(id,project_id,employee_id,manager_id) VALUES(?,?,?,?)
+      ON CONFLICT(project_id,employee_id) DO UPDATE SET manager_id=excluded.manager_id`,
+    ).run(randomUUID(), projectId, employeeId, managerId)
+  }
+  const transfer =
+    previous?.id === next?.id
+      ? ''
+      : ' Moved from ' +
+        (previous?.name ?? 'unassigned') +
+        ' to ' +
+        (next?.name ?? 'unassigned') +
+        '.'
+  const manager =
+    managerId === member.managerId
+      ? ''
+      : managerId
+        ? ' Reports to ' + employee(db, managerId).name + '.'
+        : ' Manager cleared.'
+  log(
+    db,
+    projectId,
+    employeeId,
+    name + ' · ' + role + ' (' + allocation + '%).' + transfer + manager,
+  )
+}
+
 function mutate(db: DatabaseSync, projectId: string, action: Row) {
   switch (action.type) {
     case 'create': {
@@ -261,6 +467,15 @@ function mutate(db: DatabaseSync, projectId: string, action: Row) {
     case 'archive':
     case 'restore':
       return changeEmployee(db, projectId, action)
+    case 'addDepartment':
+    case 'editDepartment':
+    case 'moveDepartment':
+    case 'retireDepartment':
+      return changeDepartment(db, projectId, action)
+    case 'lead':
+      return changeLead(db, projectId, action)
+    case 'assign':
+      return assign(db, projectId, action)
     default:
       throw new TeamError('Unknown team action.')
   }

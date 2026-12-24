@@ -120,6 +120,19 @@ module.exports = async ({
   await page('inspiration')
   await switchGame('Hollow Keep')
   await count(8)
+  await require('./smoke-departments.cjs')({
+    view,
+    team,
+    select,
+    maya,
+    click,
+    rendered,
+    until,
+    fill,
+    snapshot,
+    fits,
+    reload,
+  })
   console.log(
     'Team smoke passed including creation, filtering, archive, recruitment and project isolation',
   )

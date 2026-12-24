@@ -1,5 +1,6 @@
+import { Departments } from './Departments'
 import { useEffect, useRef, useState } from 'react'
-import { Archive, BookUser, RefreshCw, Users } from 'lucide-react'
+import { Archive, Network, BookUser, RefreshCw, Users } from 'lucide-react'
 import type { TeamAction, TeamMutation, TeamSnapshot } from '../../../../shared/team'
 import type { ProjectView } from '../../../../shared/projects'
 import { Button } from '@/components/ui/button'
@@ -8,6 +9,7 @@ import './team.css'
 
 const tabs = [
   ['team', 'Project team', Users],
+  ['departments', 'Departments', Network],
   ['directory', 'Employee directory', BookUser],
   ['archived', 'Archived', Archive],
 ] as const
@@ -62,6 +64,7 @@ export function Team({ project }: { project: ProjectView }) {
     !!team && send(id, { ...action, revision: team.revision })
   const counts = {
     team: team?.members.length,
+    departments: team?.departments.length,
     directory: team?.employees.filter((e) => !e.archived).length,
     archived: team?.employees.filter((e) => e.archived).length,
   }
@@ -113,7 +116,10 @@ export function Team({ project }: { project: ProjectView }) {
           Opening directory…
         </p>
       )}
-      {team && (
+      {team && view === 'departments' && (
+        <Departments team={team} projectName={project.name} busy={busy} error={error} run={run} />
+      )}
+      {team && view !== 'departments' && (
         <Directory
           key={view}
           team={team}

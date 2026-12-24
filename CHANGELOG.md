@@ -1,5 +1,10 @@
 # Change history
 
+## 5.3 · Departments and leads
+
+- Added editable department presets and custom departments, project and department leads, reporting lines, allocation and assignment history per game.
+- Added tests for transfers, lead eligibility and reporting cycles, plus an eight-person Electron walkthrough.
+
 ## 5.2 · Employee directory
 
 - Added a Team workspace with searchable cards and list views, filters, pixel portraits and a five-step creation flow. Employees can be recruited across games, removed from one roster or archived studio-wide.

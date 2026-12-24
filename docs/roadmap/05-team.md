@@ -42,10 +42,14 @@ The studio owns employee profiles and shared skills. Each game owns its team mem
 
 The technical director reviews changes. Codex can assist with planning and handoff. Task ownership arrives in [Phase 6](06-tasks.md), recorded activity in [Phase 7](07-codex-activity.md), authorised execution in [Phase 8](08-agent-orchestration.md) and measured usage in [Phase 9](09-usage.md). An employee or skill record never starts an agent.
 
+## Batch 1 handoff
+
+05.1–05.3 are complete on `phase-five`. The team tests cover persistence, desk uniqueness, history and assignment rules. The Electron walkthrough checks an eight-person roster and department transfers. Continue with [05.4 · Pixel-art appearance editor](05.4-appearance.md). The animated office still uses its existing preview roster until 05.5.
+
 ## Exit checks
 
-- [ ] Create eight distinct profiles, assign a lead, move one employee to another department and confirm persistence after restart.
-- [ ] Prevent duplicate desk assignments and invalid lead relationships. Keep historical references intact when archiving a profile.
+- [x] Create eight distinct profiles, assign a lead, move one employee to another department and confirm persistence after restart.
+- [x] Prevent duplicate desk assignments and invalid lead relationships. Keep historical references intact when archiving a profile.
 - [ ] Show cross-project commitments without exposing unrelated task details. Creating a virtual employee never starts a model session.
 - [ ] Select the same employee from Team and the animated office. Verify appearance, location, status, accessibility and game isolation.
 - [ ] Assign shared and project-specific skills, switch games and verify that only the correct instructions appear. Review the proposed handoff without executing it.
