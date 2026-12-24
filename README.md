@@ -4,7 +4,9 @@ A local Windows companion for Unreal Engine. Plan and review work here, then ope
 
 **Phase 3 adds a persistent project library.** Open Projects to create an independent game workspace, link an existing Unreal descriptor, or save a plan. Use Settings to choose the games folder and back up the library. The [project guide](docs/projects.md) covers Git setup, folder monitoring, manual testing and recovery.
 
-Open **Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
+**Phase 4.5 adds [game workspaces](docs/projects.md#game-workspace).** Select a game and open Studio. Switch games from the collapsible sidebar, edit the game's Markdown roadmap and inspect its Git history. Set up GitHub only when ready to confirm the account, destination and visibility.
+
+Open **Dev Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
 
 Open the [animated studio](docs/roadmap/04-animated-studio.md) to explore four teams of three. Choose a desk or team, cycle with Left and Right, and use Home to reset. Workers are simulated. A selected project starts in Idle and remembers its desk layout and camera.
 
@@ -28,7 +30,8 @@ Use **Check again** to repeat the query. Close the window to stop development. T
 | `npm run typecheck` | Check strict TypeScript for desktop code and renderer separately |
 | `npm run lint` | Enforce import boundaries and catch React hook mistakes |
 | `npm run test:projects` | Exercise the project lifecycle, Git setup and SQLite recovery with disposable fixtures |
-| `npm run test:roadmap` | Check roadmap parsing and Git branch detection |
+| `npm run test:roadmap` | Check app and game roadmaps, changes on disk and branch detection |
+| `npm run test:workspaces` | Run the project, setup, game roadmap and Git integration suites without contacting GitHub |
 | `npm test` or `npm run test:watch` | Run Vitest once or watch for changes |
 | `npm run build` | Produce desktop, preload and renderer bundles in `out/` |
 | `npm run check` | Run type checks, lint, tests and production build |

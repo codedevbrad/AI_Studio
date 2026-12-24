@@ -22,7 +22,7 @@ Use npm from the repository root to update a dependency. Review the manifest, lo
 
 ## Maintaining the roadmap
 
-In [the phase index](roadmap/README.md), keep the columns `Phase | Outcome | Depends on | Status | Branch` in order. Link each row to its matching two-digit brief. Use Planned, Current or Complete and a unique inline-code branch name such as `phase-one`. In each brief, keep a single `**Goal** — …` line, a numbered list starting at 1 under `## Deliverables`, and one `- [ ]` or `- [x]` item per line under `## Exit checks`.
+In [the phase index](roadmap/README.md), keep the columns `Phase | Outcome | Depends on | Status | Branch` in order. Link each row to its matching zero-padded brief, including intermediate milestones such as `04.5-workspaces.md`. Use Planned, Current or Complete and a unique inline-code branch name such as `phase-one`. In each brief, keep a single `**Goal** — …` line, a numbered list starting at 1 under `## Deliverables`, and one `- [ ]` or `- [x]` item per line under `## Exit checks`.
 
 Run `npm run test:roadmap` after editing these files. **Refresh** rereads local files and Git references without fetching. A phase link to GitHub requires a matching `refs/remotes/origin` entry from the last sync and an `origin` pointing to `codedevbrad/AI_Studio`. If a published branch is missing, sync the studio checkout and refresh.
 
@@ -36,7 +36,7 @@ Run `npm run test:roadmap` after editing these files. **Refresh** rereads local 
 | Dev server or CSP | Run `npm run smoke:dev` then `npm run verify`. |
 | Layout | Run `npm run smoke -- -- --snapshot` for a capture under `out/smoke.png`. Inspect keyboard navigation, scaling and resize manually as needed. |
 
-Desktop smoke runs in a hidden window using a fresh temporary profile. It exercises the project form and SQLite lifecycle, local Git workspace creation, a synthetic Unreal descriptor, a cover and a backup. Native dialog responses are substituted in the test. See the [project guide](projects.md) for manual checks. It checks the expected URL, bridge surface, lack of renderer Node globals, in-memory database result, displayed versions and loaded CSS. It does not exercise GPU acceleration, game rendering, account access or human playtests.
+Desktop smoke runs in a hidden window using a fresh temporary profile. It exercises the project form and SQLite lifecycle, local Git workspace creation, a synthetic Unreal descriptor, a cover and a backup. The [workspace scenarios](../scripts/smoke-workspaces.cjs) cover the five-page sidebar, project isolation, a conflicting file edit, restored selection and layout at three widths. Native dialog responses are substituted in the test. Run `npm run test:workspaces` for isolated Git and simulated GitHub operations. No smoke test creates a remote. See the [project guide](projects.md) for manual checks. It checks the expected URL, bridge surface, lack of renderer Node globals, in-memory database result, displayed versions and loaded CSS. It does not exercise GPU acceleration, game rendering, account access or human playtests.
 
 ## Troubleshooting
 

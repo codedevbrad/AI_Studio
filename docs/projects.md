@@ -4,7 +4,7 @@
 
 ## Start a project
 
-Open **Projects** in the top bar, then choose a starting point. In a populated library, click **New project** first.
+Open **Projects** and choose **New project** or a starting point. Work through Details, Unreal, Source control, Roadmap and Review. Check the proposed local folder, initial branch and GitHub destination before saving. A new workspace proposes a private repository. Choose **Set up later** for an entirely local project. A plan or import starts with GitHub deferred.
 
 | Choice | What happens |
 | --- | --- |
@@ -20,7 +20,7 @@ Each new game gets an independent repository. The game README and AGENTS files e
 
 Store original source assets in **Assets**. Create the real Unreal game inside **Unreal** using Unreal Engine, then select its descriptor in the project's details. Studio creates no Unreal binaries and never starts the engine. Store build output in **Builds**. Local build outputs, generated engine files and databases are excluded from the scaffold's first Git commit.
 
-The initial scaffold commit needs Git on PATH and a configured author identity. If it fails, review the connection message and use **Retry Git setup**. Modified template files, staged edits or custom Git configuration may require a manual commit. For existing imports, **Initialize Git** requires confirmation and stages no content. Creating a project never creates or pushes a GitHub remote.
+The initial scaffold commit needs Git on PATH and a configured author identity. If it fails, review the connection message and use **Retry Git setup**. Modified template files, staged edits or custom Git configuration may require a manual commit. For existing imports, **Initialize Git** requires confirmation and stages no content. Local creation and publishing are separate. Review the next action in project details or Project Settings.
 
 ### Manage projects
 
@@ -28,6 +28,26 @@ The initial scaffold commit needs Git on PATH and a configured author identity. 
 2. Click **Open Studio** to select it. The upper-right project name returns to details. The adjacent close button clears the selection. The library, selection and folder settings survive a restart.
 3. Use **Choose** or **Change** to map local directories. SQLite stores these machine-specific choices. A plan converted to a workspace keeps mapped asset, build and documentation paths. Its Unreal location becomes the new Unreal folder.
 4. **Archive** hides a project from Current and clears its active selection. Open Archived to restore it. **Remove from Studio** deletes the local registration after confirmation. Both preserve the actual game directory and Git history. Back up the library first to keep a recoverable copy of notes and covers.
+
+## Game workspace
+
+**Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Inspiration & Thoughts, Game Roadmap, Source Control and Project Settings. Inspiration & Thoughts is intentionally blank. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.
+
+### Game roadmap
+
+Choose **Empty roadmap**, **Unreal Engine template** (12 editable phases) or **Design with Codex** (a planning brief in `Planning.md` to discuss in chat). This option never starts an agent. Existing games can initialize a roadmap explicitly. A planning record needs a game folder first.
+
+- Use **New phase** or **Edit phase** for the number, title, goal, description, dependencies, Git branch, deliverables, exit checks and verification. A branch association records intent. It does not create or switch branches.
+- Set Planned, In progress, Blocked, Review, Complete or Archived. Checking the last box never completes a phase automatically. Review evidence and use **Mark complete** explicitly. **Reopen** resumes work. Reordering preserves file identity. Archive removes a phase from totals and keeps its notes. Confirmed deletion removes its Markdown file. Remove dependent links first.
+- Files live under `Documentation/Roadmap/` at the game root even if another documentation folder is mapped. Commit changes in the game repository. AI Studio reads disk edits every five seconds while visible, on focus and on refresh. When a conflict appears, compare the changed fields before continuing with the draft or discarding it. Drafts survive navigation within the session. Save before closing the app.
+- For external edits, keep the YAML `id` equal to the lowercase filename stem, such as `phase-01` in `phase-01.md`. Keep numbers unique and reference IDs under `depends_on`. Use the existing Goal, Deliverables, Exit checks and Verification headings. Put other notes under separate second-level headings. The optional `<!-- studio-order: phase-01 phase-02 -->` line in `README.md` controls ordering. Keep within 100 phases, 64 KiB per document and 2 MiB total.
+
+### Git and GitHub
+
+1. Open Source Control for local changes, branch comparisons, recent commits and Git LFS readiness. These checks work offline. Use Git to fetch changes, then **Refresh** for updated comparisons and phase links. Review binary storage before adding Unreal assets. The generated attributes mark Unreal packages as binary without enabling LFS.
+2. For GitHub, install GitHub CLI and use `gh auth login` outside Studio. **Check account** verifies the current user. Never paste credentials into a project field. Use **Create on GitHub** for a new empty repository, or **Connect existing** with `owner/name` or a GitHub URL. Review owner, name and visibility. Public visibility must be chosen explicitly.
+3. After saving, continue in the project details panel. Confirm creation or connection. Replacing an origin preserves it under a separate remote name. If a remote was created but linking failed, retry with **Connect if already created**. Check out or reconcile existing histories in Git when Studio cannot verify a shared history.
+4. If requested, approve the first publication separately. Only the unmodified generated initial commit in a clean managed workspace can be sent to an empty destination. Review the commit, branch and author details. Imported games, modified histories and later pushes require Git. Studio never force pushes. To defer a step, reopen Project Settings later. Skipping setup leaves Source Control available.
 
 ## What sync means here
 
@@ -56,6 +76,10 @@ Use a temporary directory for experiments. Never exercise removal or relinking o
 | Command | Coverage |
 | --- | --- |
 | `npm run test:projects` | SQLite migration, recovery, persistence, Git isolation, author retry, descriptors, mapping, project lifecycle and watchers |
+| `npm run test:workspaces` | Library, workspace, setup, roadmap, local Git and simulated GitHub scenarios |
+| `npm run test:project-setup` | Wizard validation, cancellation and recovery |
+| `npm run test:repositories` | Git history and branch states, connection checks and simulated publication |
+| `npm run test:roadmap` | AI Studio and editable game roadmap formats, progress and file safety |
 | `npm run smoke` | Build and drive the desktop interface with an isolated profile. Use a disposable repository and simulated picker selections for the file and backup steps. |
 | `npm run verify` | Strict TypeScript, lint, all unit and integration tests, build and production desktop checks |
 | `npm run smoke -- -- --snapshot` | Also capture local previews in `out/` for visual review |

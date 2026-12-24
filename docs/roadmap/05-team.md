@@ -4,7 +4,7 @@
 
 **Goal** — Give each studio employee a persistent identity, duties and a desk.
 
-**Depends on** — Phase 03 repositories and Phase 04 office interactions.
+**Depends on** — Phase 03 repositories, Phase 04 office interactions and Phase 04.5 game navigation.
 
 ## Deliverables
 

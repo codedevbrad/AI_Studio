@@ -12,6 +12,16 @@ The [session store](src/renderer/src/app/preferences.ts) retains panel sizes, vi
 
 The [layout model](src/renderer/src/features/studio/loft/layout.ts) maps logical coordinates and seat IDs into rows. The [validated layout](src/shared/loft.ts) crosses a window-scoped IPC channel for the active game only. Main owns the SQLite settings and deletes those preferences with the registration. The preview without a project is transient. No work states are written to the database.
 
+## Phase 4.5 game workspaces
+
+[ProjectShell](src/renderer/src/app/ProjectShell.tsx) scopes five pages to the active game. Routes live under `/projects/:projectId` with suffixes `studio`, `inspiration`, `roadmap/:phaseId?`, `source-control` and `settings`. The unscoped application roadmap stays at `/roadmap`. The animated office releases its renderer on route changes. Reload and game switching read the destination and sidebar state from SQLite.
+
+The window-scoped [IPC handlers](src/main/projects/desktop.ts) verify the frame and argument count. Main checks the active ID again inside the project queue before roadmap and repository work. Application-level account and access checks accept no game paths. SQLite migration 3 adds per-game preferences and setup checkpoints with cascading removal. Older file-backed databases get a snapshot before migration. Project setup stores user choices and the next step. The Git repository remains authoritative for the actual connection. Recovery rechecks the destination before repeating a step.
+
+The [game roadmap service](src/main/game-roadmap/service.ts) owns bounded Markdown reads and writes in the selected project's Documentation/Roadmap directory. It validates IDs, fields, dependencies and the content revision. Existing files are rechecked before replacement. Concurrent changes trigger review in the editor. Drafts are session-local and keyed by game ID and root. The [shared presentation](src/renderer/src/features/roadmap/Presentation.tsx) renders both roadmap views. Only the game feature supplies editing callbacks.
+
+The [repository service](src/main/repositories/service.ts) separates local Git inspection from GitHub actions. Only validated operations cross the bridge. Git runs outside the game directory with a fixed argument list and explicit repository root. The [GitHub adapter](src/main/repositories/github.ts) uses GitHub CLI for authentication and fixed HTTPS destinations. Native dialogs confirm remote changes and publication. First publication compares the full committed tree with the expected workspace files and verifies the remote branch afterward. Tests substitute the host adapter while using disposable real local repositories.
+
 ## Phase 1 runtime
 
 AI Studio is a single local Electron application with three separately bundled execution contexts. Each has one entry point. Shared contracts are compiled into their consumers. The desktop app can start independently of Codex and Unreal.

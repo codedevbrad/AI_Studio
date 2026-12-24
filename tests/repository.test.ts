@@ -7,12 +7,16 @@ const read = (path: string) => readFileSync(path, 'utf8')
 const roadmap = 'docs/roadmap'
 const skills = '.agents/skills'
 
-it('indexes each of the twelve phase briefs with a verification section', () => {
+it('indexes numbered and intermediate phase briefs with a verification section', () => {
   const index = read(join(roadmap, 'README.md'))
-  const briefs = readdirSync(roadmap).filter(name => /^\d\d-.*\.md$/.test(name)).sort()
-  expect(briefs.length).toBeGreaterThanOrEqual(12)
-  for (const [i, name] of briefs.entries()) {
+  const briefs = readdirSync(roadmap).filter(name => /^\d\d(?:\.\d+)?-.*\.md$/.test(name)).sort()
+  const numbered = briefs.filter(name => /^\d\d-/.test(name))
+  expect(numbered.length).toBeGreaterThanOrEqual(12)
+  expect(briefs).toContain('04.5-workspaces.md')
+  for (const [i, name] of numbered.entries()) {
     expect(name.slice(0, 2)).toBe(String(i + 1).padStart(2, '0'))
+  }
+  for (const name of briefs) {
     expect(index).toContain('(' + name + ')')
     expect(read(join(roadmap, name))).toContain('## Exit checks')
   }

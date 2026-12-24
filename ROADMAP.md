@@ -10,7 +10,7 @@
 
 **Phase 4 complete** — The [animated studio](docs/roadmap/04-animated-studio.md) includes four teams, an expandable seating preview and per-project camera controls.
 
-**Phase 4.5 in progress** — [Project workspaces](docs/roadmap/04.5-workspaces.md) adds individual game roadmaps and source control before [employee records](docs/roadmap/05-team.md).
+**Phase 4.5 complete** — [Project workspaces](docs/roadmap/04.5-workspaces.md) include individual game roadmaps, setup recovery and source control. [Employee records](docs/roadmap/05-team.md) are next.
 
 | Sequence | Product outcome |
 | --- | --- |
@@ -19,4 +19,4 @@
 | 07–09 | Activity evidence, authorized execution and usage reporting |
 | 10–12 | Revision reviews, Unreal handover and tested Windows distribution |
 
-The **Roadmap** page reads phase status from [the index](docs/roadmap/README.md) and progress from each linked brief’s exit checks. Mark a check done in the brief after verifying it. When all checks pass, record the outcome in [CHANGELOG.md](CHANGELOG.md) and update the index to Complete. See the [development guide](docs/development.md#maintaining-the-roadmap) for the required format.
+The **Dev Roadmap** page reads phase status from [the index](docs/roadmap/README.md) and progress from each linked brief’s exit checks. Mark a check done in the brief after verifying it. When all checks pass, record the outcome in [CHANGELOG.md](CHANGELOG.md) and update the index to Complete. See the [development guide](docs/development.md#maintaining-the-roadmap) for the required format.

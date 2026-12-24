@@ -1,5 +1,12 @@
 # Change history
 
+## Phase 4.5 · Game workspaces
+
+- Added five project pages, a collapsible sidebar and a game switcher. SQLite restores navigation per game and records incomplete setup.
+- Added a five-step wizard for new workspaces, imports and planning records. GitHub creation, linking and first publication each have explicit review steps.
+- Added editable Markdown roadmaps for individual games, with an empty start, an Unreal template or a Codex planning brief. The app's Dev Roadmap stays read-only and accepts intermediate phases.
+- Added local branch comparisons, commit history, working changes, Git LFS checks and GitHub links. See the [project guide](docs/projects.md) and [Phase 4.5 acceptance record](docs/roadmap/04.5-workspaces.md).
+
 ## Phase 4 · Animated studio
 
 - Expanded the attic into four groups of three. Added team cycling, selectable desks, camera controls, keyboard navigation and preview rows for up to 48 seats.

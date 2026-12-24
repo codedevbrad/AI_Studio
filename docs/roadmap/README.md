@@ -12,7 +12,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [02 · Application shell](02-application-shell.md) | Accessible navigation, studio layout and visual system | 01 | Complete | `phase-two` |
 | [03 · Projects and persistence](03-projects.md) | Local database, independent Unreal projects and the studio roadmap | 01, 02 | Complete | `phase-three` |
 | [04 · Animated studio](04-animated-studio.md) | Expandable pixel-art office with camera controls | 02, 03 | Complete | `phase-four` |
-| [04.5 · Project workspaces](04.5-workspaces.md) | Game roadmaps, project navigation and source control | 01–04 | Current | `phase-four-five` |
+| [04.5 · Project workspaces](04.5-workspaces.md) | Game roadmaps, project navigation and source control | 01–04 | Complete | `phase-four-five` |
 | [05 · Team management](05-team.md) | Persistent employees, leads, departments and desks | 03, 04, 04.5 | Planned | `phase-five` |
 | [06 · Tasks and assignments](06-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05 | Planned | `phase-six` |
 | [07 · Codex activity](07-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 06 | Planned | `phase-seven` |
@@ -24,7 +24,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 
 ## How to use these plans
 
-The Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. GitHub links depend on the local remote-tracking refs for AI Studio.
+The Dev Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. GitHub links depend on the local remote-tracking refs for AI Studio.
 
 1. Open the active phase. Check its prerequisites against the repository and choose the next deliverable.
 2. Work in small, testable increments. Keep features whose prerequisites are missing out of the active UI.

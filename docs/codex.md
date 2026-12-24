@@ -2,6 +2,10 @@
 
 Open **this repository root** as the Codex workspace. Keep the project guidance and skills versioned with the app. Starting a new session here gives Codex the appropriate project context. No global skills or provider credentials are required.
 
+## Planning a game
+
+Open the game's own root for game work. Read its AGENTS file and current handoff. For the Design with Codex option, discuss `Documentation/Roadmap/Planning.md` before creating phases. Follow the [game roadmap format](projects.md#game-roadmap). Refresh Studio after external edits and review conflicts before saving. Keep AI Studio milestones in [the application index](roadmap/README.md).
+
 ## Project workflows
 
 | Invoke | Example |
