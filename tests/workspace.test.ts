@@ -103,7 +103,9 @@ describe('game workspace creation', () => {
       [second, 'second'],
     ] as const) {
       expect(game.gitIssue).toBeNull()
-      expect(normalize(git(game.root, 'rev-parse', '--show-toplevel'))).toBe(await realpath(game.root))
+      expect(normalize(git(game.root, 'rev-parse', '--show-toplevel'))).toBe(
+        await realpath(game.root),
+      )
       expect(git(game.root, 'status', '--porcelain')).toBe('')
       expect(git(game.root, 'rev-list', '--count', 'HEAD')).toBe('1')
       expect(git(game.root, 'remote')).toBe('')
@@ -183,6 +185,7 @@ describe('game workspace creation', () => {
     const { root } = await createWorkspace(games, 'Hooks', 'id')
     git(root, 'config', 'user.name', 'Local Fixture')
     git(root, 'config', 'user.email', 'local@example.invalid')
+    await mkdir(join(root, '.git/hooks'), { recursive: true })
     await writeFile(join(root, '.git/hooks/pre-commit'), '#!/bin/sh\nexit 1\n', { mode: 0o755 })
     expect(await setupGit(root, 'workspace')).toBeNull()
     expect(git(root, 'rev-list', '--count', 'HEAD')).toBe('1')

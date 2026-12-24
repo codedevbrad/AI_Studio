@@ -1,6 +1,12 @@
 import { loftChannel } from '../shared/loft'
 import { roadmapChannel, roadmapLinkChannel } from '../shared/roadmap'
-import { projectChannel, changedChannel } from '../shared/projects'
+import {
+  projectChannel,
+  changedChannel,
+  workspaceChannel,
+  repositoryChannel,
+  gameChannel,
+} from '../shared/projects'
 import { contextBridge, ipcRenderer } from 'electron'
 import { runtimeChannel, type StudioBridge } from '../shared/studio'
 
@@ -14,6 +20,9 @@ const bridge: StudioBridge = {
     }
   },
   loft: (id, view) => ipcRenderer.invoke(loftChannel, id, view),
+  workspace: (id, value) => ipcRenderer.invoke(workspaceChannel, id, value),
+  repository: (id, action) => ipcRenderer.invoke(repositoryChannel, id, action),
+  gameRoadmap: (id, action) => ipcRenderer.invoke(gameChannel, id, action),
   getRoadmap: () => ipcRenderer.invoke(roadmapChannel),
   openRoadmapLink: (target) => ipcRenderer.invoke(roadmapLinkChannel, target),
   getRuntime: () => ipcRenderer.invoke(runtimeChannel),

@@ -5,8 +5,16 @@ import { realpath } from 'node:fs/promises'
 import type { Library, Project, ProjectAction, ProjectReply } from '../../shared/projects'
 import { ProjectDatabase } from './database'
 import { createWorkspace, setupGit, workspaceDestination } from './workspace'
-import { checkManifest, directory, moveRoot, projectView, withDescriptor, within } from './unreal'
-import { parseAction } from './validation'
+import {
+  checkManifest,
+  readDescriptor,
+  directory,
+  moveRoot,
+  projectView,
+  withDescriptor,
+  within,
+} from './unreal'
+import { isPreference, parseAction } from './validation'
 import { ProjectMonitor } from './monitor'
 
 export interface ProjectDialogs {
@@ -71,6 +79,39 @@ export class ProjectService {
     return task
   }
 
+  // Run in the same queue as selection and relinking, with identity checked at execution.
+  async withActive<T>(id: unknown, run: (project: Project) => Promise<T>): Promise<T> {
+    const task = this.pending.then(async () => {
+      if (this.closed || typeof id !== 'string' || id !== this.db.active())
+        throw new Error('Select this game in Studio first.')
+      const project = this.db.get(id)
+      if (project.archived) throw new Error('Archived game.')
+      if (project.root) {
+        if ((await realpath(project.root)) !== project.root) throw new Error('Relink game folder.')
+        if (project.kind === 'workspace') await checkManifest(project.root, id)
+        if (project.kind === 'import') {
+          const file = project.descriptor
+          if (!file || (await realpath(file)) !== file || !within(project.root, file))
+            throw new Error('Relink game descriptor.')
+          await readDescriptor(file)
+        }
+      }
+      return run(project)
+    })
+    this.pending = task.then(
+      () => {},
+      () => {},
+    )
+    return task
+  }
+
+  preferences(id: unknown, value: unknown) {
+    if (this.closed || typeof id !== 'string' || id !== this.db.active()) return null
+    if (value !== null && !isPreference(value)) return null
+    const saved = this.db.preferences(id, value)
+    return isPreference(saved) ? saved : null
+  }
+
   async close() {
     this.closed = true
     await this.pending
@@ -91,7 +132,9 @@ export class ProjectService {
         try {
           const parsed: unknown = JSON.parse(saved)
           if (validView(parsed)) return parsed
-        } catch { /* Ignore malformed preferences. */ }
+        } catch {
+          /* Ignore malformed preferences. */
+        }
       }
       return defaultView
     }
@@ -108,7 +151,12 @@ export class ProjectService {
     const records = this.db.list()
     const activeId = this.db.active()
     const current = records.find((p) => p.id === activeId)
-    const identity = JSON.stringify([current?.id, current?.root, current?.paths, current?.descriptor])
+    const identity = JSON.stringify([
+      current?.id,
+      current?.root,
+      current?.paths,
+      current?.descriptor,
+    ])
     if (this.monitoring !== identity) this.warning = null
     this.monitoring = identity
     await this.monitor.follow(current ?? null)
@@ -134,7 +182,9 @@ export class ProjectService {
         .list()
         .some(
           (other) =>
-            other.id !== id && other.root && (within(other.root, target) || within(target, other.root)),
+            other.id !== id &&
+            other.root &&
+            (within(other.root, target) || within(target, other.root)),
         )
     ) {
       throw new Error(
@@ -146,9 +196,15 @@ export class ProjectService {
   private async provision(p: Project): Promise<Project> {
     const parent = await directory(this.gamesRoot())
     this.checkRoot(workspaceDestination(parent, p.name), p.id)
-    const workspace = await createWorkspace(parent, p.name, p.id)
+    const workspace = await createWorkspace(parent, p.name, p.id, p.setup)
     const paths = { ...workspace.paths, ...p.paths, unreal: workspace.paths.unreal! }
-    return { ...p, ...workspace, paths, kind: 'workspace' }
+    return {
+      ...p,
+      ...workspace,
+      paths,
+      kind: 'workspace',
+      ...(p.setup ? { setupStep: p.setup.remote === 'later' ? 'done' : 'remote' } : {}),
+    }
   }
 
   private async create(action: Extract<ProjectAction, { type: 'create' }>): Promise<boolean> {
@@ -156,6 +212,9 @@ export class ProjectService {
     const { name, description, kind } = action
     let p: Project = {
       id: randomUUID(),
+      ...(action.setup
+        ? { setup: action.setup, setupStep: kind === 'import' ? 'roadmap' : 'done' }
+        : {}),
       kind,
       name,
       description,
@@ -222,6 +281,11 @@ export class ProjectService {
       throw new Error('Restore this archived project first.')
     let next = { ...p }
     switch (action.type) {
+      case 'setupStep':
+        if (!p.setup || this.db.active() !== p.id)
+          throw new Error('Open this game to resume setup.')
+        next.setupStep = action.step
+        break
       case 'provision':
         if (p.kind !== 'plan' || p.root)
           throw new Error('Only a planning record can become a new workspace.')
@@ -257,18 +321,22 @@ export class ProjectService {
         if (!file) return true
         next = await withDescriptor(p, file)
         if (next.kind === 'import') next.gitIssue = null
+        if (p.kind === 'plan' && next.setup) next.setupStep = 'roadmap'
         break
       }
       case 'map': {
         if (action.key === 'unreal' && p.descriptor)
           throw new Error('Relink the Unreal descriptor instead.')
-        const folder = await this.dialogs.folder('Choose the ' + action.key + ' folder for ' + p.name)
+        const folder = await this.dialogs.folder(
+          'Choose the ' + action.key + ' folder for ' + p.name,
+        )
         if (!folder) return true
         next.paths = { ...p.paths, [action.key]: await directory(folder) }
         break
       }
       case 'relinkRoot': {
-        if (p.kind !== 'workspace') throw new Error('Choose the Unreal descriptor to relink this game.')
+        if (p.kind !== 'workspace')
+          throw new Error('Choose the Unreal descriptor to relink this game.')
         const folder = await this.dialogs.folder('Locate the moved game workspace')
         if (!folder) return true
         const root = await directory(folder)
@@ -283,7 +351,7 @@ export class ProjectService {
         if (p.kind === 'workspace') await checkManifest(p.root, p.id)
         else if ((await projectView(p)).status === 'Disconnected')
           throw new Error('Relink the .uproject first.')
-        next.gitIssue = await setupGit(p.root, p.kind)
+        next.gitIssue = await setupGit(p.root, p.kind, p.setup)
         break
       }
       default:

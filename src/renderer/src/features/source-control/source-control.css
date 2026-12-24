@@ -1,0 +1,62 @@
+.source-control {
+  max-width: 1080px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(16px, 3vw, 32px);
+  gap: 16px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.source-control .bar {
+  flex-wrap: wrap;
+}
+.source-control ul {
+  max-height: 290px;
+  overflow: auto;
+  padding: 8px 16px;
+}
+.source-control li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.source-control li + li {
+  border-top: 1px solid var(--border);
+}
+.source-control details summary {
+  color: var(--primary);
+  cursor: pointer;
+}
+.source-control form {
+  display: grid;
+  gap: 14px;
+}
+.source-control button {
+  min-height: 32px;
+  height: auto;
+  max-width: 100%;
+  padding-block: 6px;
+}
+.source-control button svg {
+  flex-shrink: 0;
+}
+.source-control input:not([type='checkbox']) {
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: block;
+  background: var(--background);
+  padding: 10px;
+  cursor: text;
+}
+.source-control .source-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr));
+  gap: 14px;
+}
+.source-control label {
+  min-width: 0;
+}

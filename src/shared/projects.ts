@@ -1,7 +1,28 @@
-export const pathKeys = ['unreal', 'assets', 'builds', 'documentation', 'references', 'reports'] as const
+export const pathKeys = [
+  'unreal',
+  'assets',
+  'builds',
+  'documentation',
+  'references',
+  'reports',
+] as const
 export type PathKey = (typeof pathKeys)[number]
 
+export interface SetupOptions {
+  mode: 'empty' | 'unreal' | 'codex'
+  remote: 'later' | 'create' | 'connect'
+  owner: string
+  repo: string
+  url: string
+  visibility: 'private' | 'public'
+  push: boolean
+  branch: string
+}
+
+export type SetupStep = 'roadmap' | 'remote' | 'push' | 'done'
 export interface Project {
+  setup?: SetupOptions
+  setupStep?: SetupStep
   id: string
   name: string
   description: string
@@ -26,7 +47,14 @@ export interface ProjectView extends Project {
 
 export type ProjectAction =
   | { type: 'refresh' | 'pickRoot' | 'resetRoot' | 'close' | 'backup' }
-  | { type: 'create'; kind: Project['kind']; name: string; description: string }
+  | {
+      type: 'create'
+      kind: Project['kind']
+      name: string
+      description: string
+      setup?: SetupOptions
+    }
+  | { type: 'setupStep'; id: string; step: SetupStep }
   | { type: 'edit'; id: string; name: string; description: string }
   | { type: 'map'; id: string; key: PathKey }
   | {
@@ -53,7 +81,16 @@ export interface Library {
 }
 
 export type ProjectReply =
-  { ok: true; library: Library; cancelled: boolean } | { ok: false; error: string }
+  | { ok: true; library: Library; cancelled: boolean }
+  | { ok: false; error: string }
 
 export const projectChannel = 'studio:projects'
 export const changedChannel = 'studio:projects-changed'
+
+export interface WorkspacePreferences {
+  collapsed: boolean
+  page: string
+}
+export const workspaceChannel = 'studio:workspace-preferences'
+export const gameChannel = 'studio:game-roadmap'
+export const repositoryChannel = 'studio:repository'

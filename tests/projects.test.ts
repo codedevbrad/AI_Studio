@@ -1,5 +1,16 @@
+import { execFileSync } from 'node:child_process'
+import { isScaffold } from '../src/main/projects/workspace'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises'
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  realpath,
+  rename,
+  rm,
+  writeFile,
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -45,7 +56,10 @@ const create = (kind: 'plan' | 'import' | 'workspace', name = '') =>
 async function fixture(folder: string, name = 'Game', association = '5.5') {
   await mkdir(join(folder, 'Content'), { recursive: true })
   const result = join(folder, name + '.uproject')
-  await writeFile(result, '\uFEFF' + JSON.stringify({ FileVersion: 3, EngineAssociation: association }))
+  await writeFile(
+    result,
+    '\uFEFF' + JSON.stringify({ FileVersion: 3, EngineAssociation: association }),
+  )
   return realpath(result)
 }
 
@@ -53,7 +67,10 @@ beforeEach(async () => {
   temp = await mkdtemp(base)
   vi.stubEnv('HOME', temp)
   vi.stubEnv('XDG_CONFIG_HOME', join(temp, '.config'))
-  await writeFile(join(temp, '.gitconfig'), '[user]\nname = Studio Test\nemail = test@example.invalid\n')
+  await writeFile(
+    join(temp, '.gitconfig'),
+    '[user]\nname = Studio Test\nemail = test@example.invalid\n',
+  )
   selected = null
   changed.mockClear()
   backup = join(temp, 'copy.sqlite')
@@ -234,7 +251,12 @@ describe('project requests', () => {
     await run({ type: 'map', key: 'assets', id })
     const created = await run({ type: 'provision', id })
     expect(created.projects).toHaveLength(1)
-    expect(created.projects[0]).toMatchObject({ id, kind: 'workspace', git: true, paths: { assets } })
+    expect(created.projects[0]).toMatchObject({
+      id,
+      kind: 'workspace',
+      git: true,
+      paths: { assets },
+    })
     await expect(run({ type: 'provision', id })).rejects.toThrow(/planning record/)
     expect(await readdir(assets)).toEqual([])
   }, 15000)
@@ -246,7 +268,10 @@ describe('project requests', () => {
     const monitor = new ProjectMonitor(changed, vi.fn(), 80)
     try {
       await monitor.follow(db.get(id))
-      await writeFile(selected, JSON.stringify({ FileVersion: 3, EngineAssociation: 'custom-fork' }))
+      await writeFile(
+        selected,
+        JSON.stringify({ FileVersion: 3, EngineAssociation: 'custom-fork' }),
+      )
       await vi.waitFor(() => expect(changed).toHaveBeenCalled(), { timeout: 4000 })
       expect((await refresh()).projects[0]?.engine).toBe('custom-fork')
       await create('plan', 'Different')
@@ -262,19 +287,119 @@ describe('project requests', () => {
   }, 10000)
 })
 
-it('persists camera settings only for the active project and clears them on removal',async () => {
-  const a=(await create('plan','A')).activeId!
-  const view={count:16,row:1,team:1,desk:3,x:.4,y:.5,zoom:3}
-  expect(service.loft(a,view)).toEqual(view)
-  const b=(await create('plan','B')).activeId!
-  expect(service.loft(a,null)).toBeNull()
-  expect(service.loft(a,view)).toBeNull()
-  expect(service.loft(b,{...view,zoom:0})).toBeNull()
-  expect(service.loft(b,null)).toMatchObject({count:12,zoom:1})
-  await run({type:'select',id:a})
+it('persists camera settings only for the active project and clears them on removal', async () => {
+  const a = (await create('plan', 'A')).activeId!
+  const view = { count: 16, row: 1, team: 1, desk: 3, x: 0.4, y: 0.5, zoom: 3 }
+  expect(service.loft(a, view)).toEqual(view)
+  const b = (await create('plan', 'B')).activeId!
+  expect(service.loft(a, null)).toBeNull()
+  expect(service.loft(a, view)).toBeNull()
+  expect(service.loft(b, { ...view, zoom: 0 })).toBeNull()
+  expect(service.loft(b, null)).toMatchObject({ count: 12, zoom: 1 })
+  await run({ type: 'select', id: a })
   await service.close()
   start()
-  expect(service.loft(a,null)).toEqual(view)
-  await run({type:'remove',id:a})
-  expect(db.getSetting('loft:'+a)).toBeNull()
+  expect(service.loft(a, null)).toEqual(view)
+  await run({ type: 'remove', id: a })
+  expect(db.getSetting('loft:' + a)).toBeNull()
+})
+
+describe('game workspace boundaries', () => {
+  const options = {
+    mode: 'empty',
+    remote: 'create',
+    owner: 'example',
+    repo: 'island',
+    url: '',
+    visibility: 'private',
+    push: true,
+    branch: 'first-playable',
+  } as const
+
+  it('rejects unexpected setup keys, unsafe refs and embedded credentials', () => {
+    const input = { type: 'create', name: 'Game', kind: 'workspace', description: '' }
+    for (const invalid of [
+      { branch: '--format' },
+      { branch: 'HEAD' },
+      { branch: 'x..y' },
+      { branch: 'a.lock' },
+      { remote: 'connect', url: 'https://me:pw@github.com/org/game' },
+      { remote: 'connect', url: 'https://github.com/org/game?token=123' },
+      { repo: '..' },
+      { mode: 'other' },
+      { push: 1 },
+      { token: 'secret' },
+    ])
+      expect(() => parseAction({ ...input, setup: { ...options, ...invalid } })).toThrow()
+  })
+
+  it('restores per-game navigation and rejects writes queued behind a switch', async () => {
+    const first = (await create('plan', 'One')).activeId!
+    const preference = { page: 'roadmap/phase-01', collapsed: true }
+    expect(service.preferences(first, preference)).toEqual(preference)
+    expect(service.preferences(first, { ...preference, page: '../settings' })).toBeNull()
+    expect(service.preferences(first, { ...preference, collapsed: 1 })).toBeNull()
+    const second = (await create('plan', 'Two')).activeId!
+    expect(service.preferences(second, null)).toEqual({ page: 'studio', collapsed: false })
+    expect(service.preferences(first, preference)).toBeNull()
+    const selecting = run({ type: 'select', id: first })
+    const write = vi.fn(async () => true)
+    await expect(service.withActive(second, write)).rejects.toThrow()
+    expect(write).not.toHaveBeenCalled()
+    await selecting
+    await service.close()
+    start()
+    expect(db.active()).toBe(first)
+    expect(service.preferences(first, null)).toEqual(preference)
+  })
+
+  it('refuses to retarget operations after a linked Unreal file disappears', async () => {
+    selected = await fixture(join(temp, 'Imported'))
+    const id = (await create('import')).activeId!
+    expect(await service.withActive(id, async (p) => p.kind)).toBe('import')
+    await rename(selected, selected + '.moved')
+    const callback = vi.fn(async () => true)
+    await expect(service.withActive(id, callback)).rejects.toThrow()
+    expect(callback).not.toHaveBeenCalled()
+  })
+
+  it.each(['empty', 'unreal', 'codex'] as const)(
+    'seeds %s and restores the setup step',
+    async (mode) => {
+      selected = join(temp, 'Games')
+      await mkdir(selected)
+      await run({ type: 'pickRoot' })
+      const setup = { ...options, mode }
+      const id = (
+        await run({ type: 'create', kind: 'workspace', name: 'Island', description: '', setup })
+      ).activeId!
+      const game = db.get(id)
+      expect(game.gitIssue).toBeNull()
+      expect(game.setupStep).toBe('remote')
+      const root = game.root!
+      const plan = join(root, 'Documentation', 'Roadmap')
+      expect(existsSync(join(plan, 'README.md'))).toBe(true)
+      expect(existsSync(join(plan, 'Planning.md'))).toBe(mode === 'codex')
+      expect((await readdir(plan)).filter((x) => x.startsWith('phase-'))).toHaveLength(
+        mode === 'unreal' ? 12 : 0,
+      )
+      expect(await readFile(join(root, '.git', 'HEAD'), 'utf8')).toContain(
+        'refs/heads/first-playable',
+      )
+      expect(await isScaffold(game)).toBe(true)
+      await run({ type: 'setupStep', id, step: 'push' })
+      await service.close()
+      start()
+      expect(db.get(id)).toMatchObject({ setup, setupStep: 'push' })
+      expect(await isScaffold({ ...game, id: 'different' })).toBe(false)
+      const git = (...args: string[]) =>
+        execFileSync('git', ['-C', root, ...args], { windowsHide: true })
+      await writeFile(join(root, 'private.txt'), 'Private game notes')
+      git('add', 'private.txt')
+      git('commit', '-q', '--amend', '--no-edit')
+      expect(await isScaffold(game)).toBe(false)
+      await rename(root, root + '-moved')
+      await expect(service.withActive(id, async () => true)).rejects.toThrow()
+    },
+  )
 })

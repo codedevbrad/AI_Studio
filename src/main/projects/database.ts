@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync } from 'node:fs'
 import { dirname, win32 } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import type { Project } from '../../shared/projects'
+import type { Project, WorkspacePreferences } from '../../shared/projects'
 
 // Append migrations. PRAGMA user_version is the number applied successfully.
 const migrations = [
@@ -35,19 +35,40 @@ const migrations = [
     project_id TEXT REFERENCES projects(id) ON DELETE SET NULL
   ) STRICT;
   INSERT INTO selection VALUES (1, NULL);`,
+  `CREATE TABLE project_setup_operations (
+    project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+    options TEXT NOT NULL CHECK (json_valid(options)),
+    step TEXT NOT NULL CHECK (step IN ('roadmap','remote','push','done'))
+  ) STRICT;
+  CREATE TABLE project_preferences (
+    project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+    collapsed INTEGER NOT NULL CHECK(collapsed IN (0,1)),
+    page TEXT NOT NULL
+  ) STRICT;`,
 ]
 
-const query = `
-  SELECT id, name, description, artwork, kind, root, descriptor, engine, archived,
-    createdAt, updatedAt, lastOpenedAt, gitIssue,
-    (SELECT json_group_object(role, location) FROM project_paths WHERE project_id = projects.id) AS paths
+const projectColumns = `id, name, description, artwork, kind, root, descriptor, engine, archived,
+  createdAt, updatedAt, lastOpenedAt, gitIssue,
+  (SELECT json_group_object(role, location) FROM project_paths WHERE project_id = projects.id) AS paths`
+const priorQuery = `SELECT ${projectColumns} FROM projects`
+const query = `SELECT ${projectColumns},
+  (SELECT options FROM project_setup_operations WHERE project_id=projects.id) AS options,
+  (SELECT step FROM project_setup_operations WHERE project_id=projects.id) AS step
   FROM projects`
 
 type StoredRow = Omit<Project, 'archived' | 'paths'> & { archived: number; paths: string }
 
 function decode(row: Record<string, unknown>): Project {
-  const { archived, paths, ...fields } = row as StoredRow
-  return { ...fields, archived: archived === 1, paths: JSON.parse(paths) }
+  const { archived, paths, options, step, ...fields } = row as StoredRow & {
+    options: string | null
+    step: NonNullable<Project['setupStep']>
+  }
+  return {
+    ...fields,
+    archived: archived === 1,
+    paths: JSON.parse(paths),
+    ...(options ? { setup: JSON.parse(options), setupStep: step } : {}),
+  }
 }
 
 // NOCASE only folds ASCII. Preserve the actual path separately for display and I/O.
@@ -80,7 +101,9 @@ function migrate(db: DatabaseSync, file: string) {
   const version = schemaVersion(db)
   if (version === migrations.length) return
   if (!Number.isInteger(version) || version < 0 || version > migrations.length) {
-    throw new Error('Unsupported studio database version. Check the installed version of AI Studio.')
+    throw new Error(
+      'Unsupported studio database version. Check the installed version of AI Studio.',
+    )
   }
   if (version > 0 && file !== ':memory:') {
     snapshot(db, file + '.before-v' + (version + 1) + '-' + randomUUID() + '.sqlite')
@@ -131,7 +154,9 @@ export class ProjectDatabase {
       }
       db.prepare('SELECT id, root_key, descriptor_key FROM projects LIMIT 0').all()
       if (version >= 2) {
-        db.prepare(query + ' LIMIT 0').all()
+        db.prepare((version >= 3 ? query : priorQuery) + ' LIMIT 0').all()
+        if (version >= 3)
+          db.prepare('SELECT project_id,collapsed,page FROM project_preferences LIMIT 0').all()
         db.prepare('SELECT project_id FROM selection WHERE singleton = 1').get()
         db.prepare('SELECT key, value FROM settings LIMIT 0').all()
       }
@@ -176,7 +201,7 @@ export class ProjectDatabase {
             root=:root, root_key=:rootKey, descriptor=:descriptor, descriptor_key=:descriptorKey,
             engine=:engine, archived=:archived, createdAt=:createdAt, updatedAt=:updatedAt,
             lastOpenedAt=:lastOpenedAt, gitIssue=:gitIssue WHERE id=:id`
-      const { paths, ...fields } = project
+      const { paths, setup, setupStep, ...fields } = project
       try {
         const result = this.db.prepare(sql).run({
           ...fields,
@@ -186,8 +211,13 @@ export class ProjectDatabase {
         })
         if (!result.changes) throw new Error('Project not found.')
       } catch (error) {
-        if (error instanceof Error && error.message.includes('UNIQUE constraint failed: projects.')) {
-          throw new Error('This project, folder or Unreal file is already registered.', { cause: error })
+        if (
+          error instanceof Error &&
+          error.message.includes('UNIQUE constraint failed: projects.')
+        ) {
+          throw new Error('This project, folder or Unreal file is already registered.', {
+            cause: error,
+          })
         }
         throw error
       }
@@ -197,8 +227,18 @@ export class ProjectDatabase {
         'INSERT INTO project_paths (project_id, role, location) VALUES (?, ?, ?)',
       )
       for (const [key, path] of Object.entries(paths)) add.run(project.id, key, path)
+      if (setup && setupStep) {
+        this.db
+          .prepare(
+            `INSERT INTO project_setup_operations(project_id,options,step) VALUES (?,?,?)
+          ON CONFLICT(project_id) DO UPDATE SET options=excluded.options,step=excluded.step`,
+          )
+          .run(project.id, JSON.stringify(setup), setupStep)
+      }
       if (project.archived) {
-        this.db.prepare('UPDATE selection SET project_id = NULL WHERE project_id = ?').run(project.id)
+        this.db
+          .prepare('UPDATE selection SET project_id = NULL WHERE project_id = ?')
+          .run(project.id)
       }
     })
   }
@@ -226,6 +266,22 @@ export class ProjectDatabase {
   active(): string | null {
     const row = this.db.prepare('SELECT project_id FROM selection WHERE singleton = 1').get()
     return typeof row?.project_id === 'string' ? row.project_id : null
+  }
+
+  preferences(id: string, next: WorkspacePreferences | null): WorkspacePreferences {
+    if (next) {
+      this.db
+        .prepare(
+          `INSERT INTO project_preferences(project_id,collapsed,page) VALUES (?,?,?)
+        ON CONFLICT(project_id) DO UPDATE SET collapsed=excluded.collapsed,page=excluded.page`,
+        )
+        .run(id, Number(next.collapsed), next.page)
+      return next
+    }
+    const saved = this.db
+      .prepare('SELECT collapsed,page FROM project_preferences WHERE project_id=?')
+      .get(id)
+    return { collapsed: saved?.collapsed === 1, page: String(saved?.page ?? 'studio') }
   }
 
   getSetting(key: string): string | null {

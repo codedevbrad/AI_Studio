@@ -1,3 +1,6 @@
+import type { RepositoryAction, RepositoryReply } from './repositories'
+import type { GameRoadmapAction, GameRoadmapReply } from './game-roadmap'
+import type { WorkspacePreferences } from './projects'
 import type { LoftView } from './loft'
 import type { RoadmapLinkReply, RoadmapReply, RoadmapTarget } from './roadmap'
 import type { ProjectAction, ProjectReply } from './projects'
@@ -15,6 +18,9 @@ export interface StudioBridge {
   projects(action: ProjectAction): Promise<ProjectReply>
   onProjectsChanged(listener: () => void): () => void
   loft(id: string, view: LoftView | null): Promise<LoftView | null>
+  workspace(id: string, value: WorkspacePreferences | null): Promise<WorkspacePreferences | null>
+  repository(id: string, action: RepositoryAction): Promise<RepositoryReply>
+  gameRoadmap(id: string, action: GameRoadmapAction): Promise<GameRoadmapReply>
   getRoadmap(): Promise<RoadmapReply>
   openRoadmapLink(target: RoadmapTarget): Promise<RoadmapLinkReply>
   getRuntime(): Promise<RuntimeInfo>

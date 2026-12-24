@@ -1,7 +1,65 @@
-import { pathKeys, type ProjectAction } from '../../shared/projects'
+import { parseRepo } from '../repositories/policy'
+import {
+  pathKeys,
+  type ProjectAction,
+  type SetupOptions,
+  type WorkspacePreferences,
+} from '../../shared/projects'
 
 function invalid(): never {
   throw new Error('Invalid project request.')
+}
+
+export function validBranch(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(value) &&
+    !value.includes('..') &&
+    !/(?:\.lock|\.)$/i.test(value) &&
+    value.toLowerCase() !== 'head'
+  )
+}
+
+function options(value: unknown): SetupOptions {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) invalid()
+  const { mode, remote, owner, repo, url, visibility, push, branch } = value as SetupOptions
+  if (
+    Object.keys(value).length !== 8 ||
+    !['empty', 'unreal', 'codex'].includes(mode) ||
+    !['later', 'create', 'connect'].includes(remote) ||
+    !['private', 'public'].includes(visibility) ||
+    !validBranch(branch) ||
+    typeof push !== 'boolean' ||
+    typeof owner !== 'string' ||
+    typeof repo !== 'string' ||
+    typeof url !== 'string'
+  )
+    invalid()
+  const slug = owner + '/' + repo
+  if (remote === 'create' && (parseRepo(slug) !== slug || /^\.+$/.test(repo))) invalid()
+  if (remote === 'connect' && !parseRepo(url))
+    throw new Error('Enter a GitHub repository URL without credentials or query parameters.')
+  return {
+    mode,
+    remote,
+    owner: remote === 'create' ? owner : '',
+    repo: remote === 'create' ? repo : '',
+    url: remote === 'connect' ? url : '',
+    visibility,
+    push: remote !== 'later' && push,
+    branch,
+  }
+}
+
+export function isPreference(value: unknown): value is WorkspacePreferences {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const { collapsed, page } = value as WorkspacePreferences
+  return (
+    Object.keys(value).length === 2 &&
+    typeof collapsed === 'boolean' &&
+    typeof page === 'string' &&
+    /^(studio|source-control|settings|inspiration|roadmap(?:\/[a-zA-Z0-9_-]{1,120})?)$/.test(page)
+  )
 }
 
 // No path or SQL string crosses from the renderer. Every file selection is native.
@@ -23,21 +81,41 @@ export function parseAction(value: unknown): ProjectAction {
     return { type }
   }
   if (type === 'create' || type === 'edit') {
-    if (typeof name !== 'string' || name.length > 80 || [...name].some((c) => c.charCodeAt(0) < 32)) {
+    if (
+      typeof name !== 'string' ||
+      name.length > 80 ||
+      [...name].some((c) => c.charCodeAt(0) < 32)
+    ) {
       throw new Error('Use a project name of up to 80 characters on one line.')
     }
-    if (typeof description !== 'string' || description.length > 2000 || description.includes('\0')) {
+    if (
+      typeof description !== 'string' ||
+      description.length > 2000 ||
+      description.includes('\0')
+    ) {
       throw new Error('Use a description of up to 2,000 characters.')
     }
     if (!name.trim() && !(type === 'create' && kind === 'import'))
       throw new Error('Enter a project name.')
     if (type === 'create') {
-      exact('kind', 'name', 'description')
+      exact('kind', 'name', 'description', 'setup')
       if (kind !== 'plan' && kind !== 'workspace' && kind !== 'import') invalid()
-      return { type, kind, name: name.trim(), description: description.trim() }
+      return {
+        type,
+        kind,
+        name: name.trim(),
+        description: description.trim(),
+        ...(fields.setup === undefined ? {} : { setup: options(fields.setup) }),
+      }
     }
   }
   if (typeof id !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) invalid()
+  if (type === 'setupStep') {
+    exact('id', 'step')
+    const step = fields.step
+    if (step !== 'roadmap' && step !== 'remote' && step !== 'push' && step !== 'done') invalid()
+    return { type, id, step }
+  }
   if (type === 'edit') {
     exact('id', 'name', 'description')
     return { type, id, name: (name as string).trim(), description: (description as string).trim() }

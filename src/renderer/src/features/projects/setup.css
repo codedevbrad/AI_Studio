@@ -1,0 +1,122 @@
+.project-create {
+  gap: 16px;
+  padding-top: 20px;
+}
+.project-create fieldset {
+  gap: 18px;
+}
+.project-create h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.setup-progress {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.setup-progress li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 2px solid var(--border);
+  padding: 8px 0 12px;
+}
+.setup-progress li[aria-current] {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.setup-progress li[data-complete='true'] {
+  border-color: #5c7a33;
+}
+.setup-progress span {
+  border-radius: 6px;
+  background: var(--muted);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.setup-progress [aria-current] span {
+  background: var(--primary);
+  color: var(--background);
+}
+.setup-progress svg {
+  width: 14px;
+  height: 14px;
+  color: var(--primary);
+}
+.setup-check {
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.setup-check input {
+  flex-shrink: 0;
+}
+.setup-summary {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 12px;
+  font-size: 14px;
+}
+.setup-summary dt {
+  color: var(--muted-foreground);
+}
+.setup-summary code {
+  font-size: 12px;
+  margin-top: 6px;
+}
+.setup-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.setup-location {
+  display: grid;
+  align-items: start;
+  gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.setup-location > svg {
+  margin-top: 3px;
+}
+.setup-note {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+.setup-note code,
+.setup-note strong {
+  color: var(--foreground);
+}
+@media (max-width: 760px) {
+  .setup-progress {
+    font-size: 12px;
+  }
+  .setup-progress li {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .setup-fields {
+    grid-template-columns: 1fr;
+  }
+  .setup-location {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .setup-location button {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .setup-summary {
+    grid-template-columns: 94px minmax(0, 1fr);
+  }
+}

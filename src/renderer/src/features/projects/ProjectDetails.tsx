@@ -15,6 +15,7 @@ import { useNavigate, useParams } from 'react-router'
 import { routes } from '@/app/routes'
 import { Button } from '@/components/ui/button'
 import { Cover } from './Cover'
+import { SetupPanel } from './SetupPanel'
 import { Feedback, Health, LibraryLink, ProjectFields } from './common'
 import { pathKeys, useLibrary, type PathKey, type ProjectView } from './store'
 
@@ -119,7 +120,14 @@ function EditProject({ project, finish }: { project: ProjectView; finish: () => 
   const [description, setDescription] = useState(project.description)
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (await run({ type: 'edit', id: project.id, name: name.trim(), description: description.trim() }))
+    if (
+      await run({
+        type: 'edit',
+        id: project.id,
+        name: name.trim(),
+        description: description.trim(),
+      })
+    )
       finish()
   }
   return (
@@ -180,7 +188,8 @@ function Locations({ project, initialize }: { project: ProjectView; initialize: 
             </>
           ) : (
             <span>
-              Choose a .uproject file{kind === 'workspace' ? ' inside this workspace' : ''} when ready.
+              Choose a .uproject file{kind === 'workspace' ? ' inside this workspace' : ''} when
+              ready.
             </span>
           )}
         </div>
@@ -363,6 +372,7 @@ export function ProjectDetails() {
               ))}
             </ul>
           )}
+          <SetupPanel key={id} project={project} />
           <Locations project={project} initialize={() => changeAction('git')} />
         </>
       )}
@@ -403,7 +413,9 @@ export function ProjectDetails() {
           </Button>
         </div>
       )}
-      {action && <ConfirmAction project={project} action={action} dismiss={() => changeAction(null)} />}
+      {action && (
+        <ConfirmAction project={project} action={action} dismiss={() => changeAction(null)} />
+      )}
     </div>
   )
 }

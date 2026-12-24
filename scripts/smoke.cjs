@@ -20,7 +20,7 @@ app.commandLine.appendSwitch('studio-smoke')
 setTimeout(() => {
   console.error('Desktop smoke test timed out')
   app.exit(1)
-}, 45000)
+}, 90000)
 
 app.once('browser-window-created', (_event, window) => {
   const contents = window.webContents
@@ -42,6 +42,9 @@ app.once('browser-window-created', (_event, window) => {
         'projects',
         'onProjectsChanged',
         'loft',
+        'workspace',
+        'repository',
+        'gameRoadmap',
         'getRoadmap',
         'openRoadmapLink',
         'getRuntime',
@@ -77,7 +80,9 @@ app.once('browser-window-created', (_event, window) => {
       await until('!!document.querySelector("dialog.office[open] canvas")')
       await snapshot('loft')
       await click('[data-team="1"]')
-      await until('document.querySelector(".loft-layers").clientWidth > 3 * document.querySelector(".loft-frame").clientWidth')
+      await until(
+        'document.querySelector(".loft-layers").clientWidth > 3 * document.querySelector(".loft-frame").clientWidth',
+      )
       await snapshot('team')
       await click('[aria-label="Restore studio"]')
       await until('!!document.querySelector("section.office canvas")')
@@ -102,10 +107,11 @@ app.once('browser-window-created', (_event, window) => {
       await click('a[href="/projects/new"]')
       await until('!!document.querySelector("#project-name")')
       await snapshot('new-project')
-      await click('input[value="plan"]')
       await fill('project-name', 'Northbound')
       await fill('project-description', 'A winter exploration game')
-      await until('document.querySelector("input:checked").value==="plan"')
+      await click('[data-next-step]')
+      await click('input[value="plan"]')
+      for (let i = 0; i < 3; i++) await click('[data-next-step]')
       await click('[data-create-project]')
       await until('!!document.querySelector("[data-project-details]")')
       const id = (await action('refresh')).activeId
@@ -124,18 +130,25 @@ app.once('browser-window-created', (_event, window) => {
       await click('[data-select-project]')
       await until('document.querySelector(".toolbar h1")?.textContent==="Summit"')
       await until('!!document.querySelector(".office canvas")')
-      assert.equal(await evaluate(`document.querySelector('[aria-label="Simulate worker activity"]').getAttribute('aria-pressed')`),'false')
+      assert.equal(
+        await evaluate(
+          `document.querySelector('[aria-label="Simulate worker activity"]').getAttribute('aria-pressed')`,
+        ),
+        'false',
+      )
       await click('[data-seat="4"]')
       await until(`document.querySelector('.loft-status').textContent.includes('Desk 5')`)
-      assert.equal((await evaluate('window.studio.loft('+JSON.stringify(id)+',null)')).desk,4)
-      for (const w of [865,1120]) {
-        window.setContentSize(w,760)
+      assert.equal((await evaluate('window.studio.loft(' + JSON.stringify(id) + ',null)')).desk, 4)
+      for (const w of [865, 1120]) {
+        window.setContentSize(w, 760)
         await evaluate('window.previousCanvas = document.querySelector(".office canvas"); true')
         await click('nav a[href="/settings"]')
-        await until('!window.previousCanvas.isConnected && window.previousCanvas.dataset.released==="true"')
+        await until(
+          '!window.previousCanvas.isConnected && window.previousCanvas.dataset.released==="true"',
+        )
         await click('nav a[href="/studio"]')
         await until(`document.querySelector('.loft-status')?.textContent.includes('Desk 5')`)
-        assert.equal(await evaluate('document.querySelectorAll(".office canvas").length'),1)
+        assert.equal(await evaluate('document.querySelectorAll(".office canvas").length'), 1)
       }
       await evaluate('delete window.previousCanvas')
       await click('.project-switcher button')
@@ -160,6 +173,16 @@ app.once('browser-window-created', (_event, window) => {
       await until('!!document.querySelector("[data-projects]")')
       assert.equal((await action('refresh')).projects.length, 0)
       await require('./smoke-projects.cjs')(profile, action)
+      await require('./smoke-workspaces.cjs')({
+        profile,
+        window,
+        action,
+        until,
+        click,
+        snapshot,
+        evaluate,
+        fill,
+      })
       await click('nav a[href="/studio"]')
       await until('!!document.querySelector(".office")')
       await click('[aria-label="View original artwork"]')
@@ -214,7 +237,10 @@ app.once('browser-window-created', (_event, window) => {
       ]) {
         window.setContentSize(width, height)
         await wait(200)
-        assert.equal(await evaluate('document.querySelector("main").scrollWidth <= innerWidth'), true)
+        assert.equal(
+          await evaluate('document.querySelector("main").scrollWidth <= innerWidth'),
+          true,
+        )
         assert.equal(await evaluate('document.querySelector(".office").clientHeight >= 210'), true)
         assert.equal(
           await evaluate(

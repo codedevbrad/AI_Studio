@@ -43,6 +43,26 @@ describe('SQLite project library', () => {
     rmSync(folder, { recursive: true, force: true })
   })
 
+  it('upgrades v2 in place, keeps its backup and cascades workspace preferences', () => {
+    db.insert(project('legacy', { paths: { assets: 'D:/Art' } }))
+    db.select('legacy')
+    const saved = db.get('legacy')
+    db.close()
+    const old = new DatabaseSync(file)
+    old.exec(
+      'DROP TABLE project_preferences; DROP TABLE project_setup_operations; PRAGMA user_version=2',
+    )
+    old.close()
+    db = new ProjectDatabase(file)
+    expect(db.get('legacy')).toEqual(saved)
+    expect(db.active()).toBe('legacy')
+    expect(readdirSync(folder).filter((path) => path.includes('.before-v3-'))).toHaveLength(1)
+    db.preferences('legacy', { collapsed: true, page: 'settings' })
+    db.remove('legacy')
+    db.insert(saved)
+    expect(db.preferences('legacy', null)).toEqual({ collapsed: false, page: 'studio' })
+  })
+
   it('keeps same-named projects, artwork, mappings and selection isolated across restart', () => {
     const planning = project('plan')
     const island = project('game', {
@@ -80,7 +100,9 @@ describe('SQLite project library', () => {
     db.insert(a)
     db.insert(project('b'))
     db.insert(project('c'))
-    expect(() => db.insert(project('d', { root: 'c:\\games\\ÎLE\\' }))).toThrow(/already registered/)
+    expect(() => db.insert(project('d', { root: 'c:\\games\\ÎLE\\' }))).toThrow(
+      /already registered/,
+    )
     expect(() =>
       db.update(
         project('b', {
@@ -149,7 +171,9 @@ describe('SQLite project library', () => {
     db.close()
     // Recreate the first schema with an unexpected table that conflicts midway through v2.
     const fixture = new DatabaseSync(file)
-    fixture.exec('DROP TABLE project_paths; DROP TABLE selection; PRAGMA user_version = 1')
+    fixture.exec(
+      'DROP TABLE project_setup_operations; DROP TABLE project_preferences; DROP TABLE project_paths; DROP TABLE selection; PRAGMA user_version = 1',
+    )
     fixture.close()
     expect(() => new ProjectDatabase(file)).toThrow(/settings already exists/)
     const inspection = new DatabaseSync(file)
