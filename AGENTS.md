@@ -15,6 +15,15 @@ Work from the repository root. AI Studio is a Windows desktop companion to Unrea
 - Keep secrets out of source, IPC payloads, logs and screenshots. Keep game files intact during tests. Use disposable fixtures for mutations.
 - Do not add a live game viewport or launch Unreal as part of studio startup. Preserve the [eight-person reference](docs/design/studiofeel/studio-reference.png) as design guidance.
 
+## Git workflow for AI Studio
+
+- Use `develop` for integration. Before editing, check for local changes and start a new branch from an up-to-date `develop`. Use fast-forward updates to avoid accidental merges.
+- Use the roadmap's `phase-*` branch name for a planned milestone. Merge completed work into `develop` and retain the phase branch locally and on GitHub as a historical snapshot.
+- Use short-lived `feature/<description>` branches for enhancements and `fix/<description>` branches for bug fixes. Record these changes in the change log without adding a roadmap phase.
+- When authorized to integrate, push the work branch and merge it into `develop` with a merge commit. Run `npm run verify` on the merged checkout. If verification fails, keep both branches and resolve the failure before publishing the merge.
+- Push the verified `develop` and confirm its GitHub tip matches local HEAD. Before deleting a temporary branch locally and remotely, verify both branch tips are included in that published history and cleanup is authorized. Never delete unmerged work.
+- Reserve `main` for approved stable releases from `develop`. Keep game repositories independent of this application workflow.
+
 ## Workflow and handoff
 
 Use [the project skills](docs/codex.md) when applicable. Run `npm run check` for code changes. Add `npm run smoke` after building for desktop changes. For development server or CSP changes, run `npm run smoke:dev` before `npm run verify`. For docs-only changes run `npm test` to validate links and skill metadata.
