@@ -1,6 +1,6 @@
 # 04 · Animated pixel-art studio
 
-[Roadmap](README.md) · [Next phase](05-team.md)
+[Roadmap](README.md) · [Next phase](04.5-workspaces.md)
 
 **Goal** — Make the warm loft the centre of the experience while keeping larger teams easy to navigate.
 

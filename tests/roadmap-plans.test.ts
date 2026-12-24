@@ -37,7 +37,7 @@ it('reads the checkout and accounts for every numbered phase exactly once', asyn
   const plans = await readPlans(process.cwd())
   const files = await readdir('docs/roadmap')
   expect(plans.map((plan) => plan.file)).toEqual(
-    files.filter((file) => /^\d\d-.*\.md$/.test(file)).sort(),
+    files.filter((file) => /^\d\d(?:\.\d)?-.*\.md$/.test(file)).sort(),
   )
   expect(new Set(plans.map((plan) => plan.branch)).size).toBe(plans.length)
 })
@@ -104,4 +104,13 @@ it('rejects hard-linked phases and reports missing files without leaking absolut
   await expect(readPlans(root)).rejects.toMatchObject({
     message: expect.stringMatching(/^Check docs\/roadmap\/01-shell\.md\./),
   })
+})
+
+it('inserts a fractional milestone without renumbering the following phase', async () => {
+  const table = index + '\n| [01.5 · Bridge](01.5-bridge.md) | Link | 01 | Planned | `phase-one-five` |' +
+    '\n| [02 · Stage](02-stage.md) | Test | 01.5 | Planned | `phase-two` |'
+  const {root,folder} = await fixture(table)
+  await writeFile(join(folder,'01.5-bridge.md'),brief.replace('# 01 ', '# 01.5 '))
+  await writeFile(join(folder,'02-stage.md'),brief.replace('# 01 ', '# 02 '))
+  expect((await readPlans(root)).map(p => p.number)).toEqual(['01','01.5','02'])
 })

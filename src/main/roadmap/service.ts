@@ -23,7 +23,7 @@ export async function openRoadmapLink(
 ): Promise<RoadmapLinkReply> {
   let url = repository
   if (target !== 'repository') {
-    if (typeof target !== 'string' || !/^phase:\d{2}$/.test(target))
+    if (typeof target !== 'string' || !/^phase:\d{2}(?:\.\d)?$/.test(target))
       return { ok: false, error: 'Unknown roadmap destination.' }
     const reply = await getRoadmap(root)
     if (!reply.ok) return reply

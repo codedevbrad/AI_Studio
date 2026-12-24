@@ -6,7 +6,7 @@ const { shell } = require('electron')
 
 module.exports = async function checkRoadmap(window, { evaluate, click, until, snapshot }) {
   const folder = join(process.cwd(), 'docs/roadmap')
-  const files = readdirSync(folder).filter((file) => /^\d\d-.*\.md$/.test(file)).sort()
+  const files = readdirSync(folder).filter((file) => /^\d\d(?:\.\d)?-.*\.md$/.test(file)).sort()
   const read = (file) => readFileSync(join(folder, file), 'utf8')
   const checked = files.map((file) => {
     const lines = read(file).split('## Exit checks')[1].split(/\r?\n## /)[0]

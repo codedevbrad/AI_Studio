@@ -1,6 +1,6 @@
 # AI Studio roadmap
 
-[Open the 12 phase plans](docs/roadmap/README.md) for dependencies, deliverables and exit checks.
+[Open the phase plans](docs/roadmap/README.md) for dependencies, deliverables and exit checks.
 
 **Phase 1 • Foundation complete** — [Acceptance record](docs/roadmap/01-foundation.md). The first milestone establishes a reproducible Electron application, validates the process boundary and gives future sessions a project guide.
 
@@ -8,7 +8,9 @@
 
 **Phase 3 complete** — [Project management and SQLite](docs/roadmap/03-projects.md) and the [developer Roadmap page](docs/roadmap/03-projects.md#development-roadmap) are ready for local review. [Game workspaces](docs/roadmap/03-projects.md#game-workspaces) default to `C:\coding\codex\games`. Each game owns its Git repository, development history, Unreal project, assets and Codex instructions.
 
-**Phase 4 complete** — The [animated studio](docs/roadmap/04-animated-studio.md) includes four teams, an expandable seating preview and per-project camera controls. Next is [Phase 5, employee records](docs/roadmap/05-team.md).
+**Phase 4 complete** — The [animated studio](docs/roadmap/04-animated-studio.md) includes four teams, an expandable seating preview and per-project camera controls.
+
+**Phase 4.5 in progress** — [Project workspaces](docs/roadmap/04.5-workspaces.md) adds individual game roadmaps and source control before [employee records](docs/roadmap/05-team.md).
 
 | Sequence | Product outcome |
 | --- | --- |

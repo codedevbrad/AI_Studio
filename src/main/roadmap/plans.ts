@@ -54,6 +54,13 @@ function cells(line: string): string[] {
 
 type Entry = Omit<PhasePlan, 'goal' | 'deliverables' | 'checks'>
 
+function nextPhase(previous: string | undefined, next: string) {
+  const prior = Number(previous ?? 0)
+  const n = Number(next)
+  if (!next.includes('.')) return n === Math.floor(prior) + 1
+  return prior >= 1 && n > prior && Math.floor(n) === Math.floor(prior)
+}
+
 function parseIndex(lines: string[]): Entry[] {
   const header = lines.findIndex(
     (line) => cells(line).join('|') === 'Phase|Outcome|Depends on|Status|Branch',
@@ -70,7 +77,7 @@ function parseIndex(lines: string[]): Entry[] {
     const row = cells(line)
     const [phase, outcome, dependsOn, status, ref] = row
     const [, number, title, file] =
-      /^\[(\d{2})\s*·\s*(\S[^\]]*)\]\((\d{2}-[a-z0-9-]+\.md)\)$/.exec(phase ?? '') ?? []
+      /^\[(\d{2}(?:\.\d)?)\s*·\s*(\S[^\]]*)\]\((\d{2}(?:\.\d)?-[a-z0-9-]+\.md)\)$/.exec(phase ?? '') ?? []
     const branch = branchCell.exec(ref ?? '')?.[1]
     if (
       row.length !== 5 ||
@@ -78,8 +85,8 @@ function parseIndex(lines: string[]): Entry[] {
       !number ||
       !file ||
       file.length > 100 ||
-      file.slice(0, 2) !== number ||
-      Number(number) !== entries.length + 1 ||
+      !file.startsWith(number + '-') ||
+      !nextPhase(entries.at(-1)?.number, number) ||
       !outcome ||
       !dependsOn ||
       (status !== 'Current' && status !== 'Complete' && status !== 'Planned')
@@ -146,7 +153,7 @@ export async function readPlans(root: string): Promise<PhasePlan[]> {
   }
   const entries = parseIndex(await readDocument(folder, indexName))
   const plans: PhasePlan[] = []
-  // The two-digit sequence caps the brief count at 99. Read one bounded file at a time.
+  // Numbered milestones may include one decimal place. Read one bounded file at a time.
   for (const entry of entries) plans.push(parseBrief(entry, await readDocument(folder, entry.file)))
   return plans
 }
