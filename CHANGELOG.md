@@ -1,5 +1,10 @@
 # Change history
 
+## Roadmap navigation
+
+- Grouped subphases .1–.9 under their numbered parent on both roadmaps. Each keeps its own status, branch and checklist.
+- Added **New subphase** for games. Moving a parent keeps the group together. Moving a child reorders it among siblings.
+
 ## Phase 4.5 · Game workspaces
 
 - Added five project pages, a collapsible sidebar and a game switcher. SQLite restores navigation per game and records incomplete setup.

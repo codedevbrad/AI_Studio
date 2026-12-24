@@ -1,3 +1,4 @@
+import { phaseGroups } from '../../../../shared/phase-groups'
 import { useState } from 'react'
 import { Check, ChevronDown, Circle, CircleCheck, CircleDashed, ListChecks } from 'lucide-react'
 import type { PhasePlan } from '../../../../shared/roadmap'
@@ -56,6 +57,53 @@ export function PhaseList({
   selected: string
   select: (id: string) => void
 }) {
+  const groups = phaseGroups(plans)
+  const [collapsed, setCollapsed] = useState<string[]>([])
+  const activeGroup = groups.find((g) => g.children.some((p) => (p.id ?? p.number) === selected))
+    ?.parent.number
+  const [previous, setPrevious] = useState(selected)
+  if (previous !== selected) {
+    setPrevious(selected)
+    if (activeGroup) setCollapsed(collapsed.filter((key) => key !== activeGroup))
+  }
+
+  function row(plan: VisualPlan) {
+    const Icon =
+      plan.status === 'Complete'
+        ? Check
+        : plan.status === 'Current' || plan.status === 'In progress'
+          ? CircleDashed
+          : Circle
+    return (
+      <button
+        type="button"
+        data-phase={plan.number}
+        data-phase-id={plan.id}
+        data-state={plan.status}
+        aria-pressed={selected === (plan.id ?? plan.number)}
+        onClick={() => select(plan.id ?? plan.number)}
+        title={plan.id ? plan.status + ' · ' + plan.title : plan.outcome}
+      >
+        <span className="road-node">
+          <Icon aria-hidden="true" />
+        </span>
+        <span className="sr-only">{plan.status} phase </span>
+        <span className="road-number">{plan.number}</span>
+        <span>{plan.title}</span>
+        <span className="road-count">
+          {doneCount(plan)}/{plan.checks.length}
+        </span>
+      </button>
+    )
+  }
+
+  function option(p: VisualPlan) {
+    return (
+      <option key={p.number} value={p.id ?? p.number}>
+        {p.number} · {p.title} — {p.status} ({doneCount(p)}/{p.checks.length})
+      </option>
+    )
+  }
   return (
     <section className="road-index" aria-label="Phases">
       <div className="road-labels">
@@ -63,34 +111,41 @@ export function PhaseList({
         <span>Checks</span>
       </div>
       <ol>
-        {plans.map((plan) => {
-          const Icon =
-            plan.status === 'Complete'
-              ? Check
-              : plan.status === 'Current' || plan.status === 'In progress'
-                ? CircleDashed
-                : Circle
+        {groups.map(({ parent, children }) => {
+          const number = parent.number
+          const expanded = !collapsed.includes(number)
+          if (!children.length) return <li key={number}>{row(parent)}</li>
           return (
-            <li key={plan.number}>
-              <button
-                type="button"
-                data-phase={plan.number}
-                data-phase-id={plan.id}
-                data-state={plan.status}
-                aria-pressed={selected === (plan.id ?? plan.number)}
-                onClick={() => select(plan.id ?? plan.number)}
-                title={plan.id ? plan.status + ' · ' + plan.title : plan.outcome}
+            <li key={number}>
+              <div className="phase-parent" data-current-child={activeGroup === number}>
+                <button
+                  className="phase-toggle"
+                  type="button"
+                  data-toggle-phase={number}
+                  aria-label={
+                    (expanded ? 'Collapse' : 'Expand') + ' phase ' + number + ' subphases'
+                  }
+                  aria-expanded={expanded}
+                  aria-controls={'children-' + number}
+                  onClick={() =>
+                    setCollapsed(
+                      expanded ? [...collapsed, number] : collapsed.filter((key) => key !== number),
+                    )
+                  }
+                >
+                  <ChevronDown aria-hidden="true" />
+                </button>
+                {row(parent)}
+              </div>
+              <ol
+                hidden={!expanded}
+                id={'children-' + number}
+                aria-label={'Phase ' + number + ' subphases'}
               >
-                <span className="road-node">
-                  <Icon aria-hidden="true" />
-                </span>
-                <span className="sr-only">{plan.status} phase </span>
-                <span className="road-number">{plan.number}</span>
-                <span>{plan.title}</span>
-                <span className="road-count">
-                  {doneCount(plan)}/{plan.checks.length}
-                </span>
-              </button>
+                {children.map((p) => (
+                  <li key={p.number}>{row(p)}</li>
+                ))}
+              </ol>
             </li>
           )
         })}
@@ -98,11 +153,16 @@ export function PhaseList({
       <label className="road-picker">
         Phase
         <select value={selected} onChange={(event) => select(event.target.value)}>
-          {plans.map((p) => (
-            <option key={p.number} value={p.id ?? p.number}>
-              {p.number} · {p.title} — {p.status} ({doneCount(p)}/{p.checks.length})
-            </option>
-          ))}
+          {groups.map(({ parent, children }) =>
+            children.length ? (
+              <optgroup key={parent.number} label={'Phase ' + parent.number + ' · ' + parent.title}>
+                {option(parent)}
+                {children.map(option)}
+              </optgroup>
+            ) : (
+              option(parent)
+            ),
+          )}
         </select>
       </label>
     </section>

@@ -1,3 +1,4 @@
+import { nextSubphase, siblings } from '../../../../shared/phase-groups'
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import {
@@ -109,7 +110,9 @@ function GamePlans({ project, identity }: { project: ProjectView; identity: stri
     phases.find((item) => item.status === 'In progress') ??
     phases.find((item) => !['Archived', 'Complete'].includes(item.status)) ??
     phases[0]
-  const index = phase ? phases.indexOf(phase) : -1
+  const level = phase ? siblings(phases, phase) : []
+  const index = phase ? level.indexOf(phase) : -1
+  const subNumber = phase && nextSubphase(phases, phase.number)
   // Pin the default selection before a status change or reorder can move it.
   const base = '/projects/' + project.id + '/roadmap'
   const selected = phase?.id
@@ -124,12 +127,17 @@ function GamePlans({ project, identity }: { project: ProjectView; identity: stri
     setConfirm('')
     void navigate(base + (id ? '/' + id : ''))
   }
-  function edit(item?: GamePhase) {
+  function edit(item?: GamePhase, number?: string) {
     if (busy) return
     const original = item ? fields(item) : null
     setConfirm('')
     setError('')
-    changeDraft({ id: item?.id ?? null, original, revision, phase: original ?? blank(phases) })
+    changeDraft({
+      id: item?.id ?? null,
+      original,
+      revision,
+      phase: original ?? { ...blank(phases), ...(number ? { number } : {}) },
+    })
   }
   async function save() {
     if (!draft) return
@@ -242,6 +250,16 @@ function GamePlans({ project, identity }: { project: ProjectView; identity: stri
                   <p className="mx-6 mt-4 whitespace-pre-wrap">{phase.description}</p>
                 )}
                 <fieldset className="phase-actions mx-6 mt-4" disabled={busy}>
+                  {subNumber && (
+                    <Button
+                      data-new-subphase
+                      size="sm"
+                      variant="outline"
+                      onClick={() => edit(undefined, subNumber)}
+                    >
+                      <Plus /> New subphase
+                    </Button>
+                  )}
                   <Button data-edit-phase size="sm" onClick={() => edit(phase)}>
                     <Pencil />
                     Edit phase
@@ -261,7 +279,7 @@ function GamePlans({ project, identity }: { project: ProjectView; identity: stri
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={index === phases.length - 1}
+                    disabled={index === level.length - 1}
                     aria-label="Move phase down"
                     title="Move phase down"
                     onClick={() =>
