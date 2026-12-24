@@ -1,3 +1,4 @@
+import { siblings } from '../../shared/phase-groups'
 import { randomUUID } from 'node:crypto'
 import type { GamePhase, GameRoadmapAction, GameRoadmapReply } from '../../shared/game-roadmap'
 import type { Project } from '../../shared/projects'
@@ -99,11 +100,12 @@ async function apply(project: Project, action: GameRoadmapAction) {
   const existing = entry?.phase
   if (action.type !== 'create' && !existing) throw new Conflict()
   if (action.type === 'move') {
-    const target = index + action.direction
-    requirePlan(phases[target], 'Cannot move the phase any further.')
-    const [moved] = phases.splice(index, 1)
-    if (!moved) throw new Conflict()
-    phases.splice(target, 0, moved)
+    if (!existing) throw new Conflict()
+    const level = siblings(phases, existing)
+    const neighbor = level[level.indexOf(existing) + action.direction]
+    requirePlan(neighbor, 'Cannot move the phase any further.')
+    phases[phases.indexOf(neighbor)] = existing
+    phases[index] = neighbor
     const marker = '<!-- studio-order: ' + phases.map((p) => p.id).join(' ') + ' -->'
     const text =
       guide && orderLine.test(guide)

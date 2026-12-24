@@ -289,3 +289,31 @@ button.road-branch:hover { text-decoration: underline; }
   .road-head h1 { font-size: 24px; }
   .road-head { gap: 8px; }
 }
+
+.road-index .phase-parent {
+  display: grid;
+  grid-template-columns: 26px minmax(0,1fr);
+  align-items: center;
+}
+.road-index li .phase-toggle {
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  padding: 0;
+  color: var(--muted-foreground);
+}
+.phase-toggle svg { width: 16px; height: 16px; }
+.phase-toggle[aria-expanded=false] svg { transform: rotate(-90deg); }
+.road-index [data-current-child=true] .phase-toggle { color: var(--primary); }
+.road-index ol ol {
+  margin: 1px 0 3px 12px;
+  padding: 0 0 0 13px;
+  border-left: 1px solid var(--border);
+}
+.road-index .phase-parent [data-phase], .road-index ol ol [data-phase] {
+  padding-inline: 7px 11px;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.road-index ol ol [data-phase] { font-size: 13px; }
+.road-index ol[hidden] { display: none; }

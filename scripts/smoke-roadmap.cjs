@@ -26,6 +26,14 @@ module.exports = async function checkRoadmap(window, { evaluate, click, until, s
     await evaluate('Array.from(document.querySelectorAll(".road-progress strong"), el => el.textContent)'),
     [finished + ' of ' + files.length, String(checked.flat().filter(Boolean).length), String(checked.flat().filter(v => !v).length)],
   )
+  const toggle = '[data-toggle-phase="04"]'
+  await click(toggle)
+  assert.equal(await evaluate('document.querySelector(\'[data-phase="04.5"]\').closest("ol").hidden'), true)
+  await click('[data-phase="04"]')
+  assert.equal(await evaluate('document.querySelector(".road-detail h2").textContent'), 'Animated studio')
+  await click(toggle)
+  await click('[data-phase="04.5"]')
+  assert.equal(await evaluate('document.querySelector(\'[data-phase="04.5"]\').offsetWidth > 0'), true)
   await snapshot('roadmap')
   const open = shell.openExternal
   const opened = []
@@ -79,6 +87,7 @@ module.exports = async function checkRoadmap(window, { evaluate, click, until, s
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth && document.querySelector("main").scrollWidth <= document.querySelector("main").clientWidth'), true, 'Roadmap overflow at ' + pixels)
   }
   await until('document.querySelector(".road-picker select").offsetWidth > 0')
+  assert.equal(await evaluate('document.querySelector(\'.road-picker optgroup option[value="04.5"]\') !== null'),true)
   await evaluate('document.querySelector(".road-picker select").value="01"; document.querySelector(".road-picker select").dispatchEvent(new Event("change", {bubbles:true}))')
   await until('document.querySelector("[data-phase][aria-pressed=true]").dataset.phase === "01"')
   assert.equal(await evaluate('document.documentElement.scrollHeight <= innerHeight'), true, 'Unexpected compact scrollbar')
