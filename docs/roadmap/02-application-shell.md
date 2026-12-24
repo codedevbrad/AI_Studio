@@ -15,6 +15,10 @@
 
 ## Exit checks
 
-- [ ] Navigate the available screens with only a keyboard. Every interactive element has a clear label and focus state.
-- [ ] Inspect the layout at laptop and desktop widths and with Windows display scaling. Long project names and feed entries leave controls usable.
-- [ ] Verify empty panels never claim activity, test success or a connected provider. The shell works without Unreal installed.
+- [x] Navigate the available screens with only a keyboard. Every interactive element has a clear label and focus state.
+- [x] Inspect the layout at laptop and desktop widths and with Windows display scaling. Long project names and feed entries leave controls usable.
+- [x] Verify empty panels never claim activity, test success or a connected provider. The shell works without Unreal installed.
+
+## Verification
+
+The development and production Electron smoke tests exercised Studio and Settings, keyboard navigation, artwork preview, toggles, reset, reduced motion, diagnostic retry and keyboard resizing. Checked widths from 680 to 1440, simulated long labels and repeated the production test with a 125% device scale factor. No project or Unreal installation was used. The office remains static and both panels are empty pending real project data.

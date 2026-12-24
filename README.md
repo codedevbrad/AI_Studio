@@ -2,9 +2,9 @@
 
 A local Windows companion for Unreal Engine. Plan and review work here, then open the game yourself in Unreal for playtesting.
 
-**Phase 1 delivers a runnable desktop foundation.** The startup screen queries Electron through a sandboxed bridge, shows real runtime versions and lets you repeat the check. It uses an in-memory SQLite query. It requires no game, account, API key or Unreal installation.
+**Phase 2 provides Studio and Settings.** Studio displays the rainy loft concept with collapsible, adjustable empty panels. Settings controls session preferences and queries Electron through a sandboxed bridge, shows real runtime versions and lets you repeat the check. It uses an in-memory SQLite query. It requires no game, account, API key or Unreal installation.
 
-The office, project database, agent dispatch, asset review and usage reports are planned. See the [12-phase roadmap](docs/roadmap/README.md) for their acceptance criteria.
+The animated office, project database, agent dispatch, asset review and usage reports are planned. See the [12-phase roadmap](docs/roadmap/README.md) for their acceptance criteria.
 
 ## Start on Windows
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Installation downloads the locked Electron binary when it is missing from the local cache. A successful launch shows **Desktop bridge connected** with versions for Electron, Chromium, Node.js and SQLite. The Node.js version on screen belongs to Electron. Your terminal may report a different one.
+Installation downloads the locked Electron binary when it is missing from the local cache. Open Settings to see **Desktop bridge connected** with versions for Electron, Chromium, Node.js and SQLite. The Node.js version on screen belongs to Electron. Your terminal may report a different one.
 
 Use **Check again** to repeat the query. Close the window to stop development. To launch a production build locally, use `npm start`. Installer packaging is planned for [Phase 12](docs/roadmap/12-windows-release.md).
 

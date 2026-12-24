@@ -1,5 +1,11 @@
 # Change history
 
+## Phase 2 · Local review
+
+- Added separate Studio and Settings routes, a static loft preview and an accessible artwork dialog.
+- Added adjustable, collapsible feed and checklist panels, responsive stacking and session preferences.
+- Moved runtime diagnostics to Settings. Expanded desktop smoke coverage to include navigation, keyboard input and resizing.
+
 ## 0.1.0 · Phase 1 foundation
 
 - Scaffolded a Windows Electron app with strict TypeScript, React, Tailwind, shadcn/ui configuration and a local Button.

@@ -15,7 +15,7 @@ Run `npm run dev` for renderer refresh. Use `npm run dev -- --watch` when changi
 | Tailwind CSS 4 + shadcn/ui | Theme and locally owned components. [components.json](../components.json) maps aliases. The first Button uses Radix Slot, CVA and [cn](../src/renderer/src/lib/utils.ts). Review generated source before taking updates. |
 | Lucide React | Small SVG interface icons with text labels. |
 | Node SQLite | Use Electron's bundled SQLite without a separate native module rebuild. The probe opens no persistent store. |
-| Zustand, PixiJS, Chokidar | Installed for UI state, office rendering and scoped file observation respectively. No store, game loop or watcher runs yet. |
+| Zustand, PixiJS, Chokidar | Installed for UI state, office rendering and scoped file observation respectively. Zustand holds session preferences. No game loop or watcher runs yet. |
 | ESLint, Vitest, YAML | Static rules, tests and skill metadata validation. |
 
 Use npm from the repository root to update a dependency. Review the manifest, lockfile and any lifecycle scripts. Run `npm run verify` after the change. Keep toolchain upgrades separate from unrelated features where practical.

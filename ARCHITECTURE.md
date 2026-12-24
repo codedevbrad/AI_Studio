@@ -1,12 +1,18 @@
 # AI Studio architecture
 
+## Phase 2 workspace
+
+[Shell](src/renderer/src/app/Shell.tsx) wraps the Studio and Settings features. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.
+
+The [session store](src/renderer/src/app/preferences.ts) retains panel sizes, visibility and motion preferences across route changes until reload. The [loft artwork](docs/design/studiofeel/attic-studio.png) is a static reference. Replace the preview with the Pixi stage in Phase 4. Runtime diagnostics live in Settings.
+
 ## Phase 1 runtime
 
 AI Studio is a single local Electron application with three separately bundled execution contexts. Each has one entry point. Shared contracts are compiled into their consumers. The desktop app can start independently of Codex and Unreal.
 
 ```text
 React renderer                   Isolated preload              Electron main
-App.tsx                          index.ts                      index.ts
+Runtime.tsx                      index.ts                      index.ts
   │                                 │                             │
   ├─ window.studio.getRuntime() ───►├─ invoke('studio:runtime') ─►├─ verify window, frame, arguments
   │                                 │                             ├─ read process.versions

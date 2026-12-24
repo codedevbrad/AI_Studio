@@ -4,7 +4,7 @@
 
 **Phase 1 • Foundation complete** — [Acceptance record](docs/roadmap/01-foundation.md). The first milestone establishes a reproducible Electron application, validates the process boundary and gives future sessions a project guide.
 
-**Next planned increment** — [Phase 2 • Application shell](docs/roadmap/02-application-shell.md). Start with a resizable charcoal workspace, lime accents and keyboard-accessible navigation using the [eight-person concept](docs/design/studiofeel/studio-reference.png). Leave the office, feed and playtest panels empty until they have data.
+**Phase 2 complete** — [Studio and Settings](docs/roadmap/02-application-shell.md) are ready for local review. Next is [Phase 3 project management and SQLite](docs/roadmap/03-projects.md).
 
 | Sequence | Product outcome |
 | --- | --- |
