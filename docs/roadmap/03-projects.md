@@ -52,10 +52,16 @@ games/
 
 ## Exit checks
 
-- [ ] Create two projects and restart. Verify project identity, selection and edits persist and remain isolated.
-- [ ] Exercise paths with spaces, mixed case and Unicode. Reject invalid descriptors and duplicates with useful feedback.
-- [ ] Test failed migration rollback and recovery from a backup on a disposable database.
-- [ ] Import, relink and archive a fixture. Verify no Unreal files were modified or deleted.
-- [ ] Create two disposable game workspaces. Confirm each Git root is its own game folder, a commit in one leaves the other and AI Studio unchanged, and generated files stay untracked.
-- [ ] Verify game-specific instructions, source assets and development history survive restart and removal from Studio. Check missing Git identity and retry.
-- [ ] Link an Unreal descriptor after planning. Move the fixture and verify detection, explicit relinking and watcher cleanup without changing game files.
+- [x] Create two projects and restart. Verify project identity, selection and edits persist and remain isolated.
+- [x] Exercise paths with spaces, mixed case and Unicode. Reject invalid descriptors and duplicates with useful feedback.
+- [x] Test failed migration rollback and recovery from a backup on a disposable database.
+- [x] Import, relink and archive a fixture. Verify no Unreal files were modified or deleted.
+- [x] Create two disposable game workspaces. Confirm each Git root is its own game folder, a commit in one leaves the other and AI Studio unchanged, and generated files stay untracked.
+- [x] Verify game-specific instructions, source assets and development history survive restart and removal from Studio. Check missing Git identity and retry.
+- [x] Link an Unreal descriptor after planning. Move the fixture and verify detection, explicit relinking and watcher cleanup without changing game files.
+
+## Verification record
+
+The [project guide](../projects.md) covers creation, linking, backup, recovery and manual acceptance. Run `npm run test:projects` for 27 focused checks. The full `npm run verify` run passed with 45 tests and a production Electron smoke test. The development launch passed with `npm run smoke:dev` as well.
+
+The desktop checks use an isolated profile, temporary Git repositories, a fixture descriptor and simulated native selections. Opening a real game in Unreal remains a manual step.

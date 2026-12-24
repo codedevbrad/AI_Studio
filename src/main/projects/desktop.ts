@@ -1,0 +1,80 @@
+import { join } from 'node:path'
+import { app, dialog, nativeImage, type BrowserWindow } from 'electron'
+import { changedChannel, projectChannel, type ProjectReply } from '../../shared/projects'
+import { checkRequest } from '../policy'
+import { ProjectDatabase } from './database'
+import { readBounded } from './unreal'
+import { ProjectService, type ProjectDialogs } from './service'
+
+function nativeDialogs(window: BrowserWindow): ProjectDialogs {
+  async function choose(title: string, extensions?: string[]) {
+    const result = await dialog.showOpenDialog(window, {
+      title,
+      properties: extensions ? ['openFile'] : ['openDirectory', 'createDirectory'],
+      filters: extensions ? [{ name: title, extensions }] : [],
+    })
+    return result.canceled ? null : (result.filePaths[0] ?? null)
+  }
+  return {
+    folder: (title) => choose(title),
+    descriptor: () => choose('Select Unreal project', ['uproject']),
+    async artwork() {
+      const path = await choose('Select project cover', ['png', 'jpg', 'jpeg'])
+      if (!path) return null
+      const image = nativeImage.createFromBuffer(await readBounded(path, 5 * 1024 * 1024))
+      if (image.isEmpty()) throw new Error('Choose a readable PNG or JPEG image.')
+      const { width, height } = image.getSize()
+      const scale = Math.min(1, 480 / width, 320 / height)
+      const thumbnail = image.resize({
+        width: Math.max(1, Math.round(width * scale)),
+        height: Math.max(1, Math.round(height * scale)),
+      })
+      return 'data:image/jpeg;base64,' + thumbnail.toJPEG(82).toString('base64')
+    },
+    async backup() {
+      const stamp = new Date().toISOString().replaceAll(':', '-').slice(0, 19)
+      const target = await dialog.showSaveDialog(window, {
+        title: 'Save a new studio database backup',
+        defaultPath: join(app.getPath('documents'), 'AI-Studio-' + stamp + '.sqlite'),
+        filters: [{ name: 'SQLite backup', extensions: ['sqlite'] }],
+      })
+      return target.canceled ? null : (target.filePath ?? null)
+    },
+  }
+}
+
+export function registerProjects(window: BrowserWindow, page: string) {
+  const contents = window.webContents
+  let service: ProjectService | undefined
+  const changed = () => {
+    if (!contents.isDestroyed() && contents.getURL() === page) contents.send(changedChannel)
+  }
+  contents.ipc.handle(
+    projectChannel,
+    (event, ...args: unknown[]): Promise<ProjectReply> | ProjectReply => {
+      checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
+      try {
+        service ??= new ProjectService(
+          new ProjectDatabase(join(app.getPath('userData'), 'studio.sqlite')),
+          nativeDialogs(window),
+          changed,
+        )
+      } catch {
+        return {
+          ok: false,
+          error:
+            'Cannot open studio.sqlite. Check permissions or recover from a backup before retrying.',
+        }
+      }
+      return service.request(args[0])
+    },
+  )
+  // Finish any in-flight scaffold before Windows tears down the last window.
+  window.once('close', (event) => {
+    if (!service) return
+    event.preventDefault()
+    void service.close().finally(() => {
+      if (!window.isDestroyed()) window.destroy()
+    })
+  })
+}

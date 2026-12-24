@@ -4,9 +4,11 @@
 
 **Phase 1 • Foundation complete** — [Acceptance record](docs/roadmap/01-foundation.md). The first milestone establishes a reproducible Electron application, validates the process boundary and gives future sessions a project guide.
 
-**Phase 2 complete** — [Studio and Settings](docs/roadmap/02-application-shell.md) are ready for local review. Next is [Phase 3 project management and SQLite](docs/roadmap/03-projects.md).
+**Phase 2 complete** — [Studio and Settings](docs/roadmap/02-application-shell.md) are ready for local review.
 
-**Phase 3 workspace decision** — [Game workspaces](docs/roadmap/03-projects.md#game-workspaces) default to `C:\coding\codex\games`. Each game owns its Git repository, development history, Unreal project, assets and Codex instructions.
+**Phase 3 complete** — [Project management and SQLite](docs/roadmap/03-projects.md) are ready for local review. [Game workspaces](docs/roadmap/03-projects.md#game-workspaces) default to `C:\coding\codex\games`. Each game owns its Git repository, development history, Unreal project, assets and Codex instructions.
+
+Next is [Phase 4, the animated studio](docs/roadmap/04-animated-studio.md).
 
 | Sequence | Product outcome |
 | --- | --- |

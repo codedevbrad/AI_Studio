@@ -2,8 +2,16 @@ export const builtPage = 'studio://app/index.html'
 
 export function developmentPage(server: string): string {
   const url = new URL(server)
-  if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port ||
-      url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+  if (
+    url.protocol !== 'http:' ||
+    url.hostname !== '127.0.0.1' ||
+    !url.port ||
+    url.username ||
+    url.password ||
+    url.pathname !== '/' ||
+    url.search ||
+    url.hash
+  ) {
     throw new Error('Expected the local AI Studio development server')
   }
   return url.href
@@ -25,8 +33,9 @@ export function checkRequest(
   mainFrame: { url: string },
   expectedPage: string,
   args: unknown[],
+  expectedCount = 0,
 ): void {
-  if (frame !== mainFrame || frame.url !== expectedPage || args.length !== 0) {
-    throw new Error('Invalid runtime request')
+  if (frame !== mainFrame || frame.url !== expectedPage || args.length !== expectedCount) {
+    throw new Error('Invalid studio request')
   }
 }

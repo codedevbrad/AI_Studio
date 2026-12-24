@@ -3,13 +3,24 @@ const assert = require('node:assert/strict')
 const { URL } = require('node:url')
 const { setTimeout: wait } = require('node:timers/promises')
 
+const { mkdtempSync, rmSync } = require('node:fs')
+const { join } = require('node:path')
+const profile = mkdtempSync(join(require('node:os').tmpdir(), 'studio-check-'))
 app.setName('AI Studio Smoke')
+app.setPath('userData', profile)
+app.on('quit', () => {
+  try {
+    rmSync(profile, { recursive: true, force: true })
+  } catch {
+    /* Chromium may retain its cache until exit. */
+  }
+})
 app.disableHardwareAcceleration()
 app.commandLine.appendSwitch('studio-smoke')
 setTimeout(() => {
   console.error('Desktop smoke test timed out')
   app.exit(1)
-}, 20000)
+}, 45000)
 
 app.once('browser-window-created', (_event, window) => {
   const contents = window.webContents
@@ -27,7 +38,11 @@ app.once('browser-window-created', (_event, window) => {
       const server = process.env.ELECTRON_RENDERER_URL
       assert.equal(contents.getURL(), server ? new URL(server).href : 'studio://app/index.html')
       assert.equal(await evaluate("typeof require + '/' + typeof process"), 'undefined/undefined')
-      assert.deepEqual(await evaluate('Object.keys(window.studio)'), ['getRuntime'])
+      assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
+        'projects',
+        'onProjectsChanged',
+        'getRuntime',
+      ])
       const info = await evaluate('window.studio.getRuntime()')
       assert.equal(info.app, require('../package.json').version)
       assert.equal(info.electron, process.versions.electron)
@@ -51,6 +66,62 @@ app.once('browser-window-created', (_event, window) => {
       }
       await until('document.querySelector(".office img")?.naturalWidth > 0')
       await snapshot('smoke')
+      await click('nav a[href="/projects"]')
+      await until('!!document.querySelector("[data-projects] .project-card")')
+      await snapshot('library')
+      const fill = async (id, value) => {
+        await evaluate(`(() => {
+          const input=document.getElementById(${JSON.stringify(id)})
+          Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input),'value').set.call(input,${JSON.stringify(value)})
+          input.dispatchEvent(new Event('input',{bubbles:true}))
+        })()`)
+      }
+      const action = async (type, extra = {}) => {
+        const reply = await evaluate(
+          'window.studio.projects(' + JSON.stringify({ type, ...extra }) + ')',
+        )
+        assert.equal(reply.ok, true, reply.error)
+        return reply.library
+      }
+      assert.equal((await action('refresh')).projects.length, 0)
+      await click('a[href="/projects/new"]')
+      await until('!!document.querySelector("#project-name")')
+      await snapshot('new-project')
+      await click('input[value="plan"]')
+      await fill('project-name', 'Northbound')
+      await fill('project-description', 'A winter exploration game')
+      await until('document.querySelector("input:checked").value==="plan"')
+      await click('[data-create-project]')
+      await until('!!document.querySelector("[data-project-details]")')
+      const id = (await action('refresh')).activeId
+      assert.ok(id)
+      await click('[data-edit-project]')
+      await fill('project-name', 'Summit')
+      await click('[data-save-project]')
+      await until('document.querySelector("main h1")?.textContent==="Summit"')
+      window.setContentSize(1120, 850)
+      await snapshot('details')
+      await click('[data-provision-project]')
+      await until('!!document.querySelector("dialog[open]")')
+      await click('dialog button:first-child')
+      await until('!document.querySelector("dialog[open]")')
+      assert.equal((await action('refresh')).projects[0].kind, 'plan')
+      await click('[data-select-project]')
+      await until('document.querySelector(".toolbar h1")?.textContent==="Summit"')
+      await click('.project-switcher a')
+      await click('[data-archive-project]')
+      await until('!!document.querySelector("[data-restore-project]")')
+      assert.equal((await action('refresh')).activeId, null)
+      await click('[data-restore-project]')
+      await until('!!document.querySelector("[data-remove-project]:not(:disabled)")')
+      await click('[data-remove-project]')
+      await until('!!document.querySelector("dialog[open]")')
+      await click('[data-confirm-action]')
+      await until('!!document.querySelector("[data-projects]")')
+      assert.equal((await action('refresh')).projects.length, 0)
+      await require('./smoke-projects.cjs')(profile, action)
+      await click('nav a[href="/studio"]')
+      await until('!!document.querySelector(".office")')
       await click('.caption button')
       await until('document.querySelector("dialog").open')
       await click('dialog button')
@@ -71,14 +142,14 @@ app.once('browser-window-created', (_event, window) => {
       await click('main section button')
       await click('main label:last-child input')
       await until('document.querySelector(".shell").dataset.reduced === "true"')
-      window.setContentSize(1120, 840)
+      window.setContentSize(1100, 920)
       await snapshot('settings')
       const key = async (keyCode) => {
         contents.sendInputEvent({ type: 'keyDown', keyCode })
         contents.sendInputEvent({ type: 'keyUp', keyCode })
         await wait(80)
       }
-      await evaluate('document.querySelector("nav a:last-child").focus()')
+      await evaluate('document.querySelector("nav a:nth-child(2)").focus()')
       contents.sendInputEvent({ type: 'keyDown', keyCode: 'Tab', modifiers: ['shift'] })
       contents.sendInputEvent({ type: 'keyUp', keyCode: 'Tab', modifiers: ['shift'] })
       await until('document.activeElement.getAttribute("href") === "/studio"')
@@ -116,6 +187,7 @@ app.once('browser-window-created', (_event, window) => {
       console.log('Desktop smoke passed', contents.getURL(), info.electron, info.sqlite)
       window.close()
     } catch (error) {
+      console.error(await contents.executeJavaScript('document.body.innerText.slice(0,500)'))
       console.error(error)
       app.exit(1)
     }

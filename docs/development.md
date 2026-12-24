@@ -14,8 +14,8 @@ Run `npm run dev` for renderer refresh. Use `npm run dev -- --watch` when changi
 | TypeScript 6 | Compatible with the locked typescript-eslint version. Recheck peer ranges together before upgrading. |
 | Tailwind CSS 4 + shadcn/ui | Theme and locally owned components. [components.json](../components.json) maps aliases. The first Button uses Radix Slot, CVA and [cn](../src/renderer/src/lib/utils.ts). Review generated source before taking updates. |
 | Lucide React | Small SVG interface icons with text labels. |
-| Node SQLite | Use Electron's bundled SQLite without a separate native module rebuild. The probe opens no persistent store. |
-| Zustand, PixiJS, Chokidar | Installed for UI state, office rendering and scoped file observation respectively. Zustand holds session preferences. No game loop or watcher runs yet. |
+| Node SQLite | Use Electron's bundled SQLite without a separate native module rebuild. The library uses a file under Electron user data. Only the runtime probe uses memory. |
+| Zustand, PixiJS, Chokidar | Installed for UI state, office rendering and scoped file observation respectively. Zustand holds session preferences. Chokidar watches active project locations. The office game loop is planned. |
 | ESLint, Vitest, YAML | Static rules, tests and skill metadata validation. |
 
 Use npm from the repository root to update a dependency. Review the manifest, lockfile and any lifecycle scripts. Run `npm run verify` after the change. Keep toolchain upgrades separate from unrelated features where practical.
@@ -30,7 +30,7 @@ Use npm from the repository root to update a dependency. Review the manifest, lo
 | Dev server or CSP | Run `npm run smoke:dev` then `npm run verify`. |
 | Layout | Run `npm run smoke -- -- --snapshot` for a capture under `out/smoke.png`. Inspect keyboard navigation, scaling and resize manually as needed. |
 
-Desktop smoke runs in a hidden window. It checks the expected URL, bridge surface, lack of renderer Node globals, in-memory database result, displayed versions and loaded CSS. It does not exercise GPU acceleration, game rendering, account access or human playtests.
+Desktop smoke runs in a hidden window using a fresh temporary profile. It exercises the project form and SQLite lifecycle, local Git workspace creation, a synthetic Unreal descriptor, a cover and a backup. Native dialog responses are substituted in the test. See the [project guide](projects.md) for manual checks. It checks the expected URL, bridge surface, lack of renderer Node globals, in-memory database result, displayed versions and loaded CSS. It does not exercise GPU acceleration, game rendering, account access or human playtests.
 
 ## Troubleshooting
 

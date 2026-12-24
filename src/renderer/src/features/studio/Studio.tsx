@@ -1,3 +1,5 @@
+import { Health } from '@/features/projects/common'
+import { useLibrary } from '@/features/projects/store'
 import { useRef } from 'react'
 import { Activity, ClipboardCheck, ListChecks, Maximize2, PanelRight, X } from 'lucide-react'
 import { usePreferences } from '@/app/preferences'
@@ -6,11 +8,14 @@ import attic from '../../../../../docs/design/studiofeel/attic-studio.png'
 
 export function Studio() {
   const { feed, checklist, width, height, update } = usePreferences()
+  const active = useLibrary((state) => state.projects.find((p) => p.id === state.activeId))
   const preview = useRef<HTMLDialogElement>(null)
   return (
     <div className="workspace">
       <div className="toolbar">
-        <h1 className="mr-auto text-xl font-semibold">Studio</h1>
+        <h1 className="min-w-0 truncate text-xl font-semibold">{active?.name ?? 'Studio'}</h1>
+        {active && <Health status={active.status} />}
+        <span className="mr-auto" />
         <Button
           size="sm"
           variant="outline"

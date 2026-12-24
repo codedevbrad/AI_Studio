@@ -17,6 +17,8 @@
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.renderer.json",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
+    "test:projects": "vitest run tests/database.test.ts tests/workspace.test.ts tests/projects.test.ts",
+    "recover:library": "node scripts/recover.mjs",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "smoke": "electron-vite preview --entry scripts/smoke.cjs",

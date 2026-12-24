@@ -2,6 +2,8 @@ export const routes = {
   studio: '/studio',
   settings: '/settings',
   projects: '/projects',
+  newProject: '/projects/new',
+  project: '/projects/:projectId',
   team: '/projects/:projectId/team',
   tasks: '/projects/:projectId/tasks',
   roadmap: '/projects/:projectId/roadmap',

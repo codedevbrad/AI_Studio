@@ -2,13 +2,13 @@
 
 A local Windows companion for Unreal Engine. Plan and review work here, then open the game yourself in Unreal for playtesting.
 
-**Phase 2 provides Studio and Settings.** Studio displays the rainy loft concept with collapsible, adjustable empty panels. Settings controls session preferences and queries Electron through a sandboxed bridge, shows real runtime versions and lets you repeat the check. It uses an in-memory SQLite query. It requires no game, account, API key or Unreal installation.
+**Phase 3 adds a persistent project library.** Open Projects to create an independent game workspace, link an existing Unreal descriptor, or save a plan. Use Settings to choose the games folder and back up the library. The [project guide](docs/projects.md) covers Git setup, folder monitoring, manual testing and recovery.
 
-The animated office, project database, agent dispatch, asset review and usage reports are planned. See the [12-phase roadmap](docs/roadmap/README.md) for their acceptance criteria.
+The animated office, agent dispatch, asset review and usage reports are planned. See the [12-phase roadmap](docs/roadmap/README.md) for their acceptance criteria.
 
 ## Start on Windows
 
-Install Node.js 24.11+ within the 24.x line or Node 26.x, with npm 11+. Use PowerShell in the folder containing `package.json`. For a fresh checkout run
+Install Node.js 24.11+ within the 24.x line or Node 26.x, with npm 11+ and Git on PATH. Use PowerShell in the folder containing `package.json`. For a fresh checkout run
 
 ```powershell
 npm ci
@@ -25,6 +25,7 @@ Use **Check again** to repeat the query. Close the window to stop development. T
 | --- | --- |
 | `npm run typecheck` | Check strict TypeScript for desktop code and renderer separately |
 | `npm run lint` | Enforce import boundaries and catch React hook mistakes |
+| `npm run test:projects` | Exercise the project lifecycle, Git setup and SQLite recovery with disposable fixtures |
 | `npm test` or `npm run test:watch` | Run Vitest once or watch for changes |
 | `npm run build` | Produce desktop, preload and renderer bundles in `out/` |
 | `npm run check` | Run type checks, lint, tests and production build |

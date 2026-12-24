@@ -1,3 +1,4 @@
+import type { ProjectAction, ProjectReply } from './projects'
 export const runtimeChannel = 'studio:runtime'
 
 export interface RuntimeInfo {
@@ -9,5 +10,7 @@ export interface RuntimeInfo {
 }
 
 export interface StudioBridge {
+  projects(action: ProjectAction): Promise<ProjectReply>
+  onProjectsChanged(listener: () => void): () => void
   getRuntime(): Promise<RuntimeInfo>
 }

@@ -1,3 +1,4 @@
+import { Storage } from './Storage'
 import { defaults, usePreferences } from '@/app/preferences'
 import { Button } from '@/components/ui/button'
 import { Runtime } from './Runtime'
@@ -34,6 +35,7 @@ export function Settings() {
           </label>
         ))}
       </section>
+      <Storage/>
       <Runtime />
     </div>
   )

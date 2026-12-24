@@ -45,7 +45,13 @@ ESLint guards static imports. Separate TypeScript settings help catch accidental
 
 Keep one package until a second independently released application needs shared code. Add feature folders when the first behaviour exists. Avoid empty layers or placeholder services.
 
-For example, adding project registration in [Phase 3](docs/roadmap/03-projects.md) would introduce a shared project summary, a main operation using a native picker, a repository implementation and a renderer project selector. The bridge would expose a capability such as `pickProject()`. The renderer would receive a stable project ID and display metadata. Later operations resolve IDs against main-owned roots.
+[Project contracts](src/shared/projects.ts) define a closed set of library operations. The [preload](src/preload/index.ts) exposes project actions and a change subscription without exposing IPC channels. The window-scoped handler verifies the frame and argument count. [Validation](src/main/projects/validation.ts) rejects unknown fields, renderer paths and invalid IDs. Native pickers supply locations and cover images. A selected cover becomes a bounded JPEG thumbnail.
+
+The [project service](src/main/projects/service.ts) serializes requests. [SQLite](src/main/projects/database.ts) stores identities, folder mappings, last selection, thumbnails, engine metadata and settings. Connection health is recomputed from disk. The main process owns the SQLite connection, checks migrations and closes resources on exit. A single-instance lock avoids competing editable windows on the same profile.
+
+[Workspace creation](src/main/projects/workspace.ts) uses exclusive folder creation. Filesystem operations cannot roll back together with SQLite. On failure preserve files and report the partial result. The manifest records initial relative paths. Local changes stay in SQLite. Imported games are read in place. Git setup for existing imports requires a separate action.
+
+[ProjectMonitor](src/main/projects/monitor.ts) observes only registered paths of the active project. Chokidar notifications and a periodic stat check invalidate the renderer cache. Queries also reconcile folder and descriptor health on startup, project actions and refresh. No asset replication occurs.
 
 1. Start with the smallest observable outcome and name the owner of the data.
 2. Define a narrow request and result. Give expected failures recoverable codes. Log only sanitized diagnostics.
@@ -53,7 +59,7 @@ For example, adding project registration in [Phase 3](docs/roadmap/03-projects.m
 4. Bind a single preload method. Keep user-interface state local to React or Zustand. Dispose subscriptions, timers and Pixi resources when their owner unmounts.
 5. Test the rule and one failure path. Exercise the actual desktop boundary for changes to privileges or startup.
 
-## Planned data ownership
+## Data ownership
 
 | Phase | Authority | Invariant |
 | --- | --- | --- |
@@ -63,4 +69,4 @@ For example, adding project registration in [Phase 3](docs/roadmap/03-projects.m
 | 08–09 | Supported provider run records and usage observations | Treat missing capabilities as unavailable. Estimates, allowance units, token counts and charges stay distinct. |
 | 10–11 | Asset revisions, build output and technical director decisions | Bind reviews to revisions. Track build outcome separately from manual playtest results. |
 
-These integrations have no active connections in Phase 1. The only database is the short-lived [runtime probe](src/main/runtime.ts). See [the roadmap](docs/roadmap/README.md) for gates before enabling each capability.
+The [runtime probe](src/main/runtime.ts) still uses an isolated in-memory query. Game records live in the persistent studio database. See [the roadmap](docs/roadmap/README.md) for gates before enabling each capability.

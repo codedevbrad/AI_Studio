@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, net, protocol, session } from 'electron'
 import { runtimeChannel } from '../shared/studio'
 import { builtPage, checkRequest, developmentPage, rendererFile } from './policy'
+import { registerProjects } from './projects/desktop'
 import { getRuntime } from './runtime'
 
 protocol.registerSchemesAsPrivileged([
@@ -20,9 +21,10 @@ function configureSession(): void {
 }
 
 async function openStudio(): Promise<void> {
-  const page = import.meta.env.DEV && process.env.ELECTRON_RENDERER_URL
-    ? developmentPage(process.env.ELECTRON_RENDERER_URL)
-    : builtPage
+  const page =
+    import.meta.env.DEV && process.env.ELECTRON_RENDERER_URL
+      ? developmentPage(process.env.ELECTRON_RENDERER_URL)
+      : builtPage
   const window = new BrowserWindow({
     title: 'AI Studio',
     width: 1120,
@@ -50,16 +52,29 @@ async function openStudio(): Promise<void> {
     return getRuntime()
   })
 
+  registerProjects(window, page)
   await window.loadURL(page)
   if (app.isPackaged || !app.commandLine.hasSwitch('studio-smoke')) window.show()
 }
 
 app.on('window-all-closed', () => app.quit())
 
-app.whenReady().then(async () => {
-  configureSession()
-  await openStudio()
-}).catch((error: unknown) => {
-  console.error('AI Studio failed to start', error)
-  app.exit(1)
-})
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    const current = BrowserWindow.getAllWindows()[0]
+    if (current?.isMinimized()) current.restore()
+    current?.focus()
+  })
+  app
+    .whenReady()
+    .then(async () => {
+      configureSession()
+      await openStudio()
+    })
+    .catch((error: unknown) => {
+      console.error('AI Studio failed to start', error)
+      app.exit(1)
+    })
+}

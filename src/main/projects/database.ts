@@ -1,0 +1,242 @@
+import { randomUUID } from 'node:crypto'
+import { closeSync, mkdirSync, openSync } from 'node:fs'
+import { dirname, win32 } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import type { Project } from '../../shared/projects'
+
+// Append migrations. PRAGMA user_version is the number applied successfully.
+const migrations = [
+  `CREATE TABLE projects (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+    description TEXT NOT NULL,
+    artwork TEXT,
+    kind TEXT NOT NULL CHECK (kind IN ('plan', 'workspace', 'import')),
+    root TEXT,
+    root_key TEXT UNIQUE,
+    descriptor TEXT,
+    descriptor_key TEXT UNIQUE,
+    engine TEXT,
+    archived INTEGER NOT NULL CHECK (archived IN (0, 1)),
+    createdAt TEXT NOT NULL,
+    updatedAt TEXT NOT NULL,
+    lastOpenedAt TEXT,
+    gitIssue TEXT
+  ) STRICT;`,
+  `CREATE TABLE project_paths (
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    role TEXT NOT NULL CHECK (role IN ('unreal','assets','builds','documentation','references','reports')),
+    location TEXT NOT NULL,
+    PRIMARY KEY (project_id, role)
+  ) STRICT;
+  CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;
+  CREATE TABLE selection (
+    singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+    project_id TEXT REFERENCES projects(id) ON DELETE SET NULL
+  ) STRICT;
+  INSERT INTO selection VALUES (1, NULL);`,
+]
+
+const query = `
+  SELECT id, name, description, artwork, kind, root, descriptor, engine, archived,
+    createdAt, updatedAt, lastOpenedAt, gitIssue,
+    (SELECT json_group_object(role, location) FROM project_paths WHERE project_id = projects.id) AS paths
+  FROM projects`
+
+type StoredRow = Omit<Project, 'archived' | 'paths'> & { archived: number; paths: string }
+
+function decode(row: Record<string, unknown>): Project {
+  const { archived, paths, ...fields } = row as StoredRow
+  return { ...fields, archived: archived === 1, paths: JSON.parse(paths) }
+}
+
+// NOCASE only folds ASCII. Preserve the actual path separately for display and I/O.
+function pathKey(path: string | null) {
+  return path === null ? null : win32.normalize(path).replace(/\\+$/, '').toLowerCase()
+}
+
+function schemaVersion(db: DatabaseSync) {
+  return Number(db.prepare('PRAGMA user_version').get()?.user_version)
+}
+
+function transaction(db: DatabaseSync, write: () => void) {
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    write()
+    db.exec('COMMIT')
+  } catch (error) {
+    if (db.isTransaction) db.exec('ROLLBACK')
+    throw error
+  }
+}
+
+function snapshot(db: DatabaseSync, destination: string) {
+  // SQLite would otherwise accept an existing empty file. Reserve this path exclusively.
+  closeSync(openSync(destination, 'wx'))
+  db.prepare('VACUUM INTO ?').run(destination)
+}
+
+function migrate(db: DatabaseSync, file: string) {
+  const version = schemaVersion(db)
+  if (version === migrations.length) return
+  if (!Number.isInteger(version) || version < 0 || version > migrations.length) {
+    throw new Error('Unsupported studio database version. Check the installed version of AI Studio.')
+  }
+  if (version > 0 && file !== ':memory:') {
+    snapshot(db, file + '.before-v' + (version + 1) + '-' + randomUUID() + '.sqlite')
+  }
+  transaction(db, () => {
+    for (const sql of migrations.slice(version)) db.exec(sql)
+    db.exec('PRAGMA user_version = ' + migrations.length)
+  })
+}
+
+export class ProjectDatabase {
+  private readonly db: DatabaseSync
+
+  readonly file: string
+
+  constructor(file: string) {
+    this.file = file
+    if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true })
+    this.db = new DatabaseSync(file, { enableForeignKeyConstraints: true, timeout: 3000 })
+    try {
+      migrate(this.db, file)
+    } catch (error) {
+      this.db.close()
+      throw error
+    }
+  }
+
+  close() {
+    if (this.db.isOpen) this.db.close()
+  }
+
+  backup(destination: string) {
+    snapshot(this.db, destination)
+  }
+
+  // Restore to a fresh database, leaving the original intact for diagnosis.
+  static restoreBackup(source: string, destination: string) {
+    const db = new DatabaseSync(source, { readOnly: true })
+    try {
+      const version = schemaVersion(db)
+      if (
+        version < 1 ||
+        version > migrations.length ||
+        db.prepare('PRAGMA integrity_check').get()?.integrity_check !== 'ok' ||
+        db.prepare('PRAGMA foreign_key_check').get()
+      ) {
+        throw new Error('Invalid or incompatible studio backup.')
+      }
+      db.prepare('SELECT id, root_key, descriptor_key FROM projects LIMIT 0').all()
+      if (version >= 2) {
+        db.prepare(query + ' LIMIT 0').all()
+        db.prepare('SELECT project_id FROM selection WHERE singleton = 1').get()
+        db.prepare('SELECT key, value FROM settings LIMIT 0').all()
+      }
+      snapshot(db, destination)
+    } finally {
+      db.close()
+    }
+  }
+
+  list(): Project[] {
+    return this.db
+      .prepare(query + ' ORDER BY archived, updatedAt DESC, id')
+      .all()
+      .map(decode)
+  }
+
+  get(id: string): Project {
+    const row = this.db.prepare(query + ' WHERE id = ?').get(id)
+    if (!row) throw new Error('Project not found.')
+    return decode(row)
+  }
+
+  insert(project: Project) {
+    this.write(project, 'insert')
+  }
+
+  update(project: Project) {
+    this.write(project, 'update')
+  }
+
+  private write(project: Project, mode: 'insert' | 'update') {
+    transaction(this.db, () => {
+      const sql =
+        mode === 'insert'
+          ? `INSERT INTO projects
+            (id, name, description, artwork, kind, root, root_key, descriptor, descriptor_key, engine,
+              archived, createdAt, updatedAt, lastOpenedAt, gitIssue)
+           VALUES
+            (:id, :name, :description, :artwork, :kind, :root, :rootKey, :descriptor, :descriptorKey,
+              :engine, :archived, :createdAt, :updatedAt, :lastOpenedAt, :gitIssue)`
+          : `UPDATE projects SET name=:name, description=:description, artwork=:artwork, kind=:kind,
+            root=:root, root_key=:rootKey, descriptor=:descriptor, descriptor_key=:descriptorKey,
+            engine=:engine, archived=:archived, createdAt=:createdAt, updatedAt=:updatedAt,
+            lastOpenedAt=:lastOpenedAt, gitIssue=:gitIssue WHERE id=:id`
+      const { paths, ...fields } = project
+      try {
+        const result = this.db.prepare(sql).run({
+          ...fields,
+          rootKey: pathKey(project.root),
+          descriptorKey: pathKey(project.descriptor),
+          archived: Number(project.archived),
+        })
+        if (!result.changes) throw new Error('Project not found.')
+      } catch (error) {
+        if (error instanceof Error && error.message.includes('UNIQUE constraint failed: projects.')) {
+          throw new Error('This project, folder or Unreal file is already registered.', { cause: error })
+        }
+        throw error
+      }
+
+      this.db.prepare('DELETE FROM project_paths WHERE project_id = ?').run(project.id)
+      const add = this.db.prepare(
+        'INSERT INTO project_paths (project_id, role, location) VALUES (?, ?, ?)',
+      )
+      for (const [key, path] of Object.entries(paths)) add.run(project.id, key, path)
+      if (project.archived) {
+        this.db.prepare('UPDATE selection SET project_id = NULL WHERE project_id = ?').run(project.id)
+      }
+    })
+  }
+
+  remove(id: string) {
+    if (!this.db.prepare('DELETE FROM projects WHERE id = ?').run(id).changes) {
+      throw new Error('Project not found.')
+    }
+  }
+
+  select(id: string | null) {
+    transaction(this.db, () => {
+      if (id !== null) {
+        const result = this.db
+          .prepare('UPDATE projects SET lastOpenedAt = ? WHERE id = ? AND archived = 0')
+          .run(new Date().toISOString(), id)
+        if (!result.changes) throw new Error('Project is archived or missing.')
+      }
+      this.db.prepare('UPDATE selection SET project_id = ? WHERE singleton = 1').run(id)
+    })
+  }
+
+  active(): string | null {
+    const row = this.db.prepare('SELECT project_id FROM selection WHERE singleton = 1').get()
+    return typeof row?.project_id === 'string' ? row.project_id : null
+  }
+
+  getSetting(key: string): string | null {
+    const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get(key)
+    return typeof row?.value === 'string' ? row.value : null
+  }
+
+  setSetting(key: string, value: string) {
+    this.db
+      .prepare(
+        `INSERT INTO settings (key, value) VALUES (?, ?)
+      ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+      )
+      .run(key, value)
+  }
+}

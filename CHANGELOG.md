@@ -1,5 +1,12 @@
 # Change history
 
+## Phase 3 · Local review
+
+- Added the SQLite project library, persistent selection, editing, covers, archive, restore and removal of registrations while preserving game files.
+- Added planning records, independent game workspaces with Git history, and native Unreal project linking. Studio checks registered paths and supports explicit relinking.
+- Added storage settings, library backups and recovery into a new database. See the [project guide](docs/projects.md) for instructions and repeatable tests.
+- Added 27 project tests and expanded Electron checks to exercise the library with an isolated profile.
+
 ## Phase 2 · Local review
 
 - Added separate Studio and Settings routes, a static loft preview and an accessible artwork dialog.

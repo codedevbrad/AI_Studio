@@ -24,7 +24,7 @@ const boundaries = (files, group) => ({
 export default defineConfig(
   { ignores: ['out/**', 'dist/**', 'coverage/**'] },
   js.configs.recommended,
-  { files: ['scripts/*.cjs'], languageOptions: { globals: {
+  { files: ['scripts/*.{cjs,mjs}'], languageOptions: { globals: {
     process: 'readonly', console: 'readonly', setTimeout: 'readonly',
   } } },
   { files: ['**/*.{ts,tsx}'], extends: [ts.configs.recommended] },

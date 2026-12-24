@@ -1,17 +1,27 @@
 import { useEffect, useRef } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router'
-import { Folder, LayoutDashboard, Settings2 } from 'lucide-react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Folder, LayoutDashboard, Settings2, X } from 'lucide-react'
 import { routes } from './routes'
 import { usePreferences } from './preferences'
+import { observeLibrary, useLibrary } from '@/features/projects/store'
+import { projectURL } from '@/features/projects/common'
 
 export function Shell() {
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
   const motion = usePreferences((state) => state.motion)
+  const { projects, activeId, busy, loaded, error, run, warning } = useLibrary()
+  const active = projects.find((p) => p.id === activeId)
+  const isStudio = pathname === routes.studio || pathname.endsWith('/studio')
+  useEffect(observeLibrary, [])
   useEffect(() => {
     main.current?.focus()
-    document.title = pathname === routes.studio ? 'Studio · AI Studio' : 'Settings · AI Studio'
+    main.current?.scrollTo(0, 0)
   }, [pathname])
+  useEffect(() => {
+    const title = isStudio ? 'Studio' : pathname === routes.settings ? 'Settings' : 'Projects'
+    document.title = (active ? active.name + ' · ' : '') + title + ' · AI Studio'
+  }, [pathname, isStudio, active])
   return (
     <div className="shell" data-reduced={motion}>
       <header>
@@ -29,17 +39,47 @@ export function Shell() {
             <LayoutDashboard />
             Studio
           </NavLink>
+          <NavLink to={routes.projects}>
+            <Folder />
+            Projects
+          </NavLink>
           <NavLink to={routes.settings}>
             <Settings2 />
             Settings
           </NavLink>
         </nav>
-        <span className="flex min-w-0 items-center justify-end gap-2 text-sm text-muted-foreground">
-          <Folder className="shrink-0" />
-          <span className="truncate">No project open</span>
-        </span>
+        <div className="project-switcher">
+          <Link
+            to={active ? projectURL(active.id) : routes.projects}
+            className="truncate hover:text-primary"
+            title={active ? active.name + ' · ' + active.status : 'Open project library'}
+          >
+            {active?.name ?? (loaded ? 'No project open' : error ? 'Library unavailable' : 'Loading…')}
+          </Link>
+          {active && (
+            <button
+              type="button"
+              aria-label="Close active project"
+              title="Close active project"
+              disabled={busy}
+              onClick={() => void run({ type: 'close' })}
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </div>
       </header>
       <main ref={main} tabIndex={-1}>
+        {warning && (
+          <p role="status" className="p-3 text-amber-200">
+            {warning}
+          </p>
+        )}
+        {isStudio && error && (
+          <Link className="block p-3 text-destructive" to={routes.projects}>
+            {error} Open library
+          </Link>
+        )}
         <Outlet />
       </main>
     </div>
