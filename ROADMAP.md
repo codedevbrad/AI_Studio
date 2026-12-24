@@ -6,6 +6,8 @@
 
 **Phase 2 complete** — [Studio and Settings](docs/roadmap/02-application-shell.md) are ready for local review. Next is [Phase 3 project management and SQLite](docs/roadmap/03-projects.md).
 
+**Phase 3 workspace decision** — [Game workspaces](docs/roadmap/03-projects.md#game-workspaces) default to `C:\coding\codex\games`. Each game owns its Git repository, development history, Unreal project, assets and Codex instructions.
+
 | Sequence | Product outcome |
 | --- | --- |
 | 01–03 | Desktop foundation, shell and independent project records |
