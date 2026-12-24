@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Studio Electron IPC"
+  short_description: "Implement a typed desktop capability end to end"
+  default_prompt: "Use $studio-ipc to add a narrow desktop capability and test its failure cases."

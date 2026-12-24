@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Studio Unreal Review"
+  short_description: "Check Unreal work and prepare a playtest handoff"
+  default_prompt: "Use $studio-unreal-review to review project changes and prepare a manual Unreal playtest checklist."

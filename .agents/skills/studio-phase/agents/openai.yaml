@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Studio Phase Handoff"
+  short_description: "Scope a phase and verify roadmap progress"
+  default_prompt: "Use $studio-phase to check the current milestone and prepare the next handoff."

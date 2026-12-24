@@ -1,0 +1,43 @@
+# AI Studio
+
+A local Windows companion for Unreal Engine. Plan and review work here, then open the game yourself in Unreal for playtesting.
+
+**Phase 1 delivers a runnable desktop foundation.** The startup screen queries Electron through a sandboxed bridge, shows real runtime versions and lets you repeat the check. It uses an in-memory SQLite query. It requires no game, account, API key or Unreal installation.
+
+The office, project database, agent dispatch, asset review and usage reports are planned. See the [12-phase roadmap](docs/roadmap/README.md) for their acceptance criteria.
+
+## Start on Windows
+
+Install Node.js 24.11+ within the 24.x line or Node 26.x, with npm 11+. Use PowerShell in the folder containing `package.json`. For a fresh checkout run
+
+```powershell
+npm ci
+npm run dev
+```
+
+Installation downloads the locked Electron binary when it is missing from the local cache. A successful launch shows **Desktop bridge connected** with versions for Electron, Chromium, Node.js and SQLite. The Node.js version on screen belongs to Electron. Your terminal may report a different one.
+
+Use **Check again** to repeat the query. Close the window to stop development. To launch a production build locally, use `npm start`. Installer packaging is planned for [Phase 12](docs/roadmap/12-windows-release.md).
+
+## Verification
+
+| Command | Scope |
+| --- | --- |
+| `npm run typecheck` | Check strict TypeScript for desktop code and renderer separately |
+| `npm run lint` | Enforce import boundaries and catch React hook mistakes |
+| `npm test` or `npm run test:watch` | Run Vitest once or watch for changes |
+| `npm run build` | Produce desktop, preload and renderer bundles in `out/` |
+| `npm run check` | Run type checks, lint, tests and production build |
+| `npm run smoke` | Build and open the app in hidden Electron, check the UI and bridge, then close |
+| `npm run verify` | Run the full check followed by a production smoke test |
+| `npm run smoke:dev` | Exercise the Vite development path in hidden Electron |
+
+Run desktop tests in a graphical Windows session. Stop the dev server before building. The development and production commands share `out/`, so run `npm run verify` after `smoke:dev` to refresh the production bundles.
+
+## Project guide
+
+- [Architecture](ARCHITECTURE.md) covers data flow, process ownership and extension points.
+- [Agent instructions](AGENTS.md) and [Codex workflows](docs/codex.md) explain how to contribute.
+- [Development guide](docs/development.md) covers dependency choices, testing and troubleshooting.
+- [Roadmap](ROADMAP.md) gives the next deliverable. [Change history](CHANGELOG.md) records what shipped.
+- [Studio concept](docs/design/studio-reference.png) preserves the eight-person office direction for Phases 2 and 4.

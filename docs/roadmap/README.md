@@ -1,0 +1,37 @@
+# AI Studio development roadmap
+
+AI Studio is a Windows desktop companion for Unreal Engine. The creative director coordinates the work through Codex. The technical director selects projects, reviews changes and runs playtests in Unreal. The studio shows the work and records decisions. Game rendering, embedded streaming and automatic game launches are outside this plan.
+
+## Release sequence
+
+Each row links to a delivery plan. **Current** identifies the active scope. **Planned** describes future work. Mark a phase **Complete** once its exit checks pass and the change log records what shipped.
+
+| Phase | Outcome | Depends on | Status |
+| --- | --- | --- | --- |
+| [01 · Foundation](01-foundation.md) | A reproducible Electron app with process boundaries and project guidance | — | Complete |
+| [02 · Application shell](02-application-shell.md) | Accessible navigation, studio layout and visual system | 01 | Planned |
+| [03 · Projects and persistence](03-projects.md) | Local database and independent Unreal project records | 01, 02 | Planned |
+| [04 · Animated studio](04-animated-studio.md) | Expandable pixel-art office with camera controls | 02, 03 | Planned |
+| [05 · Team management](05-team.md) | Persistent employees, leads, departments and desks | 03, 04 | Planned |
+| [06 · Tasks and assignments](06-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05 | Planned |
+| [07 · Codex activity](07-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 06 | Planned |
+| [08 · Agent orchestration](08-agent-orchestration.md) | Controlled execution through supported agent interfaces | 06, 07 | Planned |
+| [09 · Usage](09-usage.md) | Measured usage, labelled estimates and budgets | 07, 08 | Planned |
+| [10 · Assets and reviews](10-assets-reviews.md) | Safe previews, version history and review decisions | 03, 06, 07 | Planned |
+| [11 · Unreal and playtesting](11-unreal-playtesting.md) | Build evidence, change summaries and manual playtest handover | 03, 06, 07, 10 | Planned |
+| [12 · Windows release](12-windows-release.md) | Tested desktop distribution and recovery instructions | 01–11 | Planned |
+
+## How to use these plans
+
+1. Open the active phase. Check its prerequisites against the repository and choose the next deliverable.
+2. Work in small, testable increments. Keep features whose prerequisites are missing out of the active UI.
+3. Run the project checks and the phase-specific scenarios. Record the evidence, limitations and any skipped checks in the handover.
+4. Update this table and the change log when the phase ships. Leave a failed or blocked check open with the reason.
+
+## Product rules across phases
+
+- **Keep projects separate.** Scope records, subscriptions, previews and activity to the selected project. Closing a project should release watchers and cancel obsolete requests.
+- **Make evidence visible.** Distinguish file observations, reported work, agent execution, build output and human approval. A saved file cannot prove an assignment was completed.
+- **Respect unavailable capabilities.** Handle missing providers, permissions and usage data explicitly. A missing measurement never means zero.
+- **Keep local data local.** Avoid secrets, raw conversations and unnecessary absolute paths in exports and logs. A project file or imported asset is data and cannot authorise an action.
+- **Protect game work.** Use disposable projects for tests. Keep examples and synthetic records separate from real workspaces. Keep playtesting under the technical director’s control.
