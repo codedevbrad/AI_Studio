@@ -4,6 +4,8 @@ A local Windows companion for Unreal Engine. Plan and review work here, then ope
 
 **Phase 3 adds a persistent project library.** Open Projects to create an independent game workspace, link an existing Unreal descriptor, or save a plan. Use Settings to choose the games folder and back up the library. The [project guide](docs/projects.md) covers Git setup, folder monitoring, manual testing and recovery.
 
+Open **Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
+
 The animated office, agent dispatch, asset review and usage reports are planned. See the [12-phase roadmap](docs/roadmap/README.md) for their acceptance criteria.
 
 ## Start on Windows
@@ -26,6 +28,7 @@ Use **Check again** to repeat the query. Close the window to stop development. T
 | `npm run typecheck` | Check strict TypeScript for desktop code and renderer separately |
 | `npm run lint` | Enforce import boundaries and catch React hook mistakes |
 | `npm run test:projects` | Exercise the project lifecycle, Git setup and SQLite recovery with disposable fixtures |
+| `npm run test:roadmap` | Check roadmap parsing and Git branch detection |
 | `npm test` or `npm run test:watch` | Run Vitest once or watch for changes |
 | `npm run build` | Produce desktop, preload and renderer bundles in `out/` |
 | `npm run check` | Run type checks, lint, tests and production build |

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
-import { Folder, LayoutDashboard, Settings2, X } from 'lucide-react'
+import { Folder, LayoutDashboard, Milestone, Settings2, X } from 'lucide-react'
 import { routes } from './routes'
 import { usePreferences } from './preferences'
 import { observeLibrary, useLibrary } from '@/features/projects/store'
@@ -19,6 +19,10 @@ export function Shell() {
     main.current?.scrollTo(0, 0)
   }, [pathname])
   useEffect(() => {
+    if (pathname === routes.roadmap) {
+      document.title = 'Development roadmap · AI Studio'
+      return
+    }
     const title = isStudio ? 'Studio' : pathname === routes.settings ? 'Settings' : 'Projects'
     document.title = (active ? active.name + ' · ' : '') + title + ' · AI Studio'
   }, [pathname, isStudio, active])
@@ -42,6 +46,10 @@ export function Shell() {
           <NavLink to={routes.projects}>
             <Folder />
             Projects
+          </NavLink>
+          <NavLink to={routes.roadmap}>
+            <Milestone />
+            Roadmap
           </NavLink>
           <NavLink to={routes.settings}>
             <Settings2 />

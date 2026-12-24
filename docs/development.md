@@ -20,6 +20,12 @@ Run `npm run dev` for renderer refresh. Use `npm run dev -- --watch` when changi
 
 Use npm from the repository root to update a dependency. Review the manifest, lockfile and any lifecycle scripts. Run `npm run verify` after the change. Keep toolchain upgrades separate from unrelated features where practical.
 
+## Maintaining the roadmap
+
+In [the phase index](roadmap/README.md), keep the columns `Phase | Outcome | Depends on | Status | Branch` in order. Link each row to its matching two-digit brief. Use Planned, Current or Complete and a unique inline-code branch name such as `phase-one`. In each brief, keep a single `**Goal** — …` line, a numbered list starting at 1 under `## Deliverables`, and one `- [ ]` or `- [x]` item per line under `## Exit checks`.
+
+Run `npm run test:roadmap` after editing these files. **Refresh** rereads local files and Git references without fetching. A phase link to GitHub requires a matching `refs/remotes/origin` entry from the last sync and an `origin` pointing to `codedevbrad/AI_Studio`. If a published branch is missing, sync the studio checkout and refresh.
+
 ## Test matrix
 
 | Change | Evidence |

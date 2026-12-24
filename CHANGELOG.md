@@ -2,6 +2,8 @@
 
 ## Phase 3 · Local review
 
+- Added a studio-wide Roadmap page with phase progress, checklist filters, deliverables and GitHub links. It reloads local plans and Git references independently of the selected game.
+- Added `npm run test:roadmap` and desktop checks for progress totals, branch destinations, filtering, refresh and compact navigation.
 - Added the SQLite project library, persistent selection, editing, covers, archive, restore and removal of registrations while preserving game files.
 - Added planning records, independent game workspaces with Git history, and native Unreal project linking. Studio checks registered paths and supports explicit relinking.
 - Added storage settings, library backups and recovery into a new database. See the [project guide](docs/projects.md) for instructions and repeatable tests.

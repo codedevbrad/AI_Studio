@@ -1,0 +1,41 @@
+import type { RoadmapLinkReply, RoadmapReply } from '../../shared/roadmap'
+import { readBranches } from './git'
+import { PlanError, readPlans } from './plans'
+
+const repository = 'https://github.com/codedevbrad/AI_Studio'
+
+export async function getRoadmap(root: string): Promise<RoadmapReply> {
+  try {
+    const plans = await readPlans(root)
+    const git = await readBranches(root, plans.map((plan) => plan.branch))
+    return { ok: true, plans, git }
+  } catch (error) {
+    if (error instanceof PlanError) return { ok: false, error: error.message }
+    return { ok: false, error: 'Cannot read the AI Studio roadmap. Check docs/roadmap and try again.' }
+  }
+}
+
+// The renderer selects a destination by ID. Neither URLs nor raw Git ref names cross in.
+export async function openRoadmapLink(
+  root: string,
+  target: unknown,
+  open: (url: string) => Promise<void>,
+): Promise<RoadmapLinkReply> {
+  let url = repository
+  if (target !== 'repository') {
+    if (typeof target !== 'string' || !/^phase:\d{2}$/.test(target))
+      return { ok: false, error: 'Unknown roadmap destination.' }
+    const reply = await getRoadmap(root)
+    if (!reply.ok) return reply
+    const plan = reply.plans.find((row) => 'phase:' + row.number === target)
+    if (!plan || !reply.git.originMatches || !reply.git.branches[plan.branch]?.tracked)
+      return { ok: false, error: 'No matching branch on origin. Refresh the roadmap to check again.' }
+    url += '/tree/' + encodeURIComponent(plan.branch)
+  }
+  try {
+    await open(url)
+    return { ok: true }
+  } catch {
+    return { ok: false, error: 'Could not open GitHub. Check your default browser and try again.' }
+  }
+}

@@ -1,3 +1,4 @@
+import { roadmapChannel, roadmapLinkChannel } from '../shared/roadmap'
 import { projectChannel, changedChannel } from '../shared/projects'
 import { contextBridge, ipcRenderer } from 'electron'
 import { runtimeChannel, type StudioBridge } from '../shared/studio'
@@ -11,6 +12,8 @@ const bridge: StudioBridge = {
       ipcRenderer.removeListener(changedChannel, update)
     }
   },
+  getRoadmap: () => ipcRenderer.invoke(roadmapChannel),
+  openRoadmapLink: (target) => ipcRenderer.invoke(roadmapLinkChannel, target),
   getRuntime: () => ipcRenderer.invoke(runtimeChannel),
 }
 

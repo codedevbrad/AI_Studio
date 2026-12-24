@@ -2,7 +2,7 @@
 
 ## Phase 2 workspace
 
-[Shell](src/renderer/src/app/Shell.tsx) wraps the Studio and Settings features. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.
+[Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.
 
 The [session store](src/renderer/src/app/preferences.ts) retains panel sizes, visibility and motion preferences across route changes until reload. The [loft artwork](docs/design/studiofeel/attic-studio.png) is a static reference. Replace the preview with the Pixi stage in Phase 4. Runtime diagnostics live in Settings.
 
@@ -38,6 +38,7 @@ ESLint guards static imports. Separate TypeScript settings help catch accidental
 - The development server binds to IPv4 loopback. Development allows the React refresh preamble, hot styles and local WebSocket connection. The built page uses the stricter [HTML policy](src/renderer/index.html). The production bundle discards the development URL override.
 - The window denies unsolicited navigation, redirects, popups and permission grants. Node integration and webviews are off. Never turn off the sandbox to resolve an integration issue.
 - Handlers belong to one window's `webContents.ipc`. [Request policy](src/main/policy.ts) verifies the current top frame, expected page and zero arguments before runtime access. For a future input-bearing call, validate its schema, size, project membership and authorization in main.
+- The [roadmap bridge](src/shared/studio.ts) exposes `getRoadmap()` and `openRoadmapLink(target)`. The [main service](src/main/roadmap/service.ts) reads plans and local Git metadata from the AI Studio checkout independently of the selected game. It accepts only the repository or a validated phase identifier and constructs fixed GitHub destinations in main. The renderer cannot pass arbitrary URLs or shell commands.
 - Return plain data. Keep process handles, filesystem access, SQL, raw IPC, API keys and outbound command selection inside main. Renderer input and imported project text are untrusted.
 - The smoke harness disables GPU acceleration for a hidden diagnostic run. Production uses Electron defaults. This check makes no claim about PixiJS or game rendering performance.
 

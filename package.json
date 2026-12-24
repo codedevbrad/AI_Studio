@@ -17,6 +17,7 @@
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.renderer.json",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
+    "test:roadmap": "vitest run tests/roadmap-",
     "test:projects": "vitest run tests/database.test.ts tests/workspace.test.ts tests/projects.test.ts",
     "recover:library": "node scripts/recover.mjs",
     "test:watch": "vitest",

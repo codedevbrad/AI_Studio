@@ -6,22 +6,24 @@ AI Studio is a Windows desktop companion for Unreal Engine. The creative directo
 
 Each row links to a delivery plan. **Current** identifies the active scope. **Planned** describes future work. Mark a phase **Complete** once its exit checks pass and the change log records what shipped.
 
-| Phase | Outcome | Depends on | Status |
-| --- | --- | --- | --- |
-| [01 · Foundation](01-foundation.md) | A reproducible Electron app with process boundaries and project guidance | — | Complete |
-| [02 · Application shell](02-application-shell.md) | Accessible navigation, studio layout and visual system | 01 | Complete |
-| [03 · Projects and persistence](03-projects.md) | Local database and independent Unreal project records | 01, 02 | Complete |
-| [04 · Animated studio](04-animated-studio.md) | Expandable pixel-art office with camera controls | 02, 03 | Planned |
-| [05 · Team management](05-team.md) | Persistent employees, leads, departments and desks | 03, 04 | Planned |
-| [06 · Tasks and assignments](06-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05 | Planned |
-| [07 · Codex activity](07-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 06 | Planned |
-| [08 · Agent orchestration](08-agent-orchestration.md) | Controlled execution through supported agent interfaces | 06, 07 | Planned |
-| [09 · Usage](09-usage.md) | Measured usage, labelled estimates and budgets | 07, 08 | Planned |
-| [10 · Assets and reviews](10-assets-reviews.md) | Safe previews, version history and review decisions | 03, 06, 07 | Planned |
-| [11 · Unreal and playtesting](11-unreal-playtesting.md) | Build evidence, change summaries and manual playtest handover | 03, 06, 07, 10 | Planned |
-| [12 · Windows release](12-windows-release.md) | Tested desktop distribution and recovery instructions | 01–11 | Planned |
+| Phase | Outcome | Depends on | Status | Branch |
+| --- | --- | --- | --- | --- |
+| [01 · Foundation](01-foundation.md) | A reproducible Electron app with process boundaries and project guidance | — | Complete | `phase-one` |
+| [02 · Application shell](02-application-shell.md) | Accessible navigation, studio layout and visual system | 01 | Complete | `phase-two` |
+| [03 · Projects and persistence](03-projects.md) | Local database, independent Unreal projects and the studio roadmap | 01, 02 | Complete | `phase-three` |
+| [04 · Animated studio](04-animated-studio.md) | Expandable pixel-art office with camera controls | 02, 03 | Planned | `phase-four` |
+| [05 · Team management](05-team.md) | Persistent employees, leads, departments and desks | 03, 04 | Planned | `phase-five` |
+| [06 · Tasks and assignments](06-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05 | Planned | `phase-six` |
+| [07 · Codex activity](07-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 06 | Planned | `phase-seven` |
+| [08 · Agent orchestration](08-agent-orchestration.md) | Controlled execution through supported agent interfaces | 06, 07 | Planned | `phase-eight` |
+| [09 · Usage](09-usage.md) | Measured usage, labelled estimates and budgets | 07, 08 | Planned | `phase-nine` |
+| [10 · Assets and reviews](10-assets-reviews.md) | Safe previews, version history and review decisions | 03, 06, 07 | Planned | `phase-ten` |
+| [11 · Unreal and playtesting](11-unreal-playtesting.md) | Build evidence, change summaries and manual playtest handover | 03, 06, 07, 10 | Planned | `phase-eleven` |
+| [12 · Windows release](12-windows-release.md) | Tested desktop distribution and recovery instructions | 01–11 | Planned | `phase-twelve` |
 
 ## How to use these plans
+
+The Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. GitHub links depend on the local remote-tracking refs for AI Studio.
 
 1. Open the active phase. Check its prerequisites against the repository and choose the next deliverable.
 2. Work in small, testable increments. Keep features whose prerequisites are missing out of the active UI.

@@ -41,6 +41,8 @@ app.once('browser-window-created', (_event, window) => {
       assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
         'projects',
         'onProjectsChanged',
+        'getRoadmap',
+        'openRoadmapLink',
         'getRuntime',
       ])
       const info = await evaluate('window.studio.getRuntime()')
@@ -60,7 +62,9 @@ app.once('browser-window-created', (_event, window) => {
       }
       const snapshot = async (name) => {
         if (!process.argv.includes('--snapshot')) return
-        await wait(600)
+        // A hidden Chromium window can return the frame preceding its latest paint.
+        await contents.capturePage()
+        await wait(400)
         const image = await contents.capturePage()
         require('node:fs').writeFileSync('out/' + name + '.png', image.toPNG())
       }
@@ -108,6 +112,8 @@ app.once('browser-window-created', (_event, window) => {
       assert.equal((await action('refresh')).projects[0].kind, 'plan')
       await click('[data-select-project]')
       await until('document.querySelector(".toolbar h1")?.textContent==="Summit"')
+      await require('./smoke-roadmap.cjs')(window, { evaluate, click, until, snapshot })
+      assert.equal((await action('refresh')).activeId, id)
       await click('.project-switcher a')
       await click('[data-archive-project]')
       await until('!!document.querySelector("[data-restore-project]")')

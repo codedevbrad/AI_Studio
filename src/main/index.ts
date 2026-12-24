@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, net, protocol, session } from 'electron'
 import { runtimeChannel } from '../shared/studio'
 import { builtPage, checkRequest, developmentPage, rendererFile } from './policy'
+import { registerRoadmap } from './roadmap/desktop'
 import { registerProjects } from './projects/desktop'
 import { getRuntime } from './runtime'
 
@@ -53,6 +54,7 @@ async function openStudio(): Promise<void> {
   })
 
   registerProjects(window, page)
+  registerRoadmap(window, page)
   await window.loadURL(page)
   if (app.isPackaged || !app.commandLine.hasSwitch('studio-smoke')) window.show()
 }
