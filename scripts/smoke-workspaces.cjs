@@ -20,7 +20,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
     const loaded = once(window.webContents, 'did-finish-load')
     window.webContents.reload()
     await loaded
-    await until('document.querySelectorAll(".game-pages a").length === 5')
+    await until('document.querySelectorAll(".game-pages a").length === 6')
   }
   const page = (name) => click('.game-pages a[href$="/' + name + '"]')
   const rendered = (selector) => until('!!document.querySelector(' + JSON.stringify(selector) + ')')
@@ -82,6 +82,9 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await until('!document.querySelector("[data-resume-setup]")')
   assert.equal((await action('refresh')).projects.find((p) => p.id === game.id).setupStep, 'done')
   await click('[data-select-project]')
+  await rendered('.game-content .office canvas')
+  await require('./smoke-team.cjs')({window, action, click, until, snapshot, evaluate, fill, page, rendered, fits, switchGame, reload, game})
+  await page('studio')
   await rendered('.game-content .office canvas')
   await fits('Studio')
   await snapshot('workspace')

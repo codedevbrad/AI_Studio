@@ -1,0 +1,346 @@
+.emp-directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+.emp-controls,
+.emp-layout,
+.emp-intro,
+.emp-actions,
+.emp-meta,
+.emp-dialog-actions,
+.emp-enrol,
+.emp-palette {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.emp-controls,
+.emp-actions,
+.emp-meta,
+.emp-dialog-actions,
+.emp-palette {
+  flex-wrap: wrap;
+}
+
+.emp-layout,
+.emp-search,
+.emp-field :is(input, textarea, select) {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  min-width: 0;
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 400;
+}
+
+.emp-layout {
+  gap: 2px;
+  padding: 3px;
+}
+.emp-layout button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 32px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--muted-foreground);
+}
+.emp-layout button:hover {
+  background: var(--card);
+}
+.emp-layout [aria-pressed='true'],
+.emp-controls button[aria-expanded='true'] {
+  background: #2a3420;
+  color: var(--primary);
+}
+
+.emp-search {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  height: 40px;
+  padding-inline: 12px;
+  flex: 1 1 235px;
+  gap: 10px;
+}
+
+.emp-search svg {
+  color: var(--muted-foreground);
+  flex: none;
+}
+.emp-search input {
+  cursor: text;
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  height: 100%;
+}
+
+.emp-search:focus-within,
+.emp-field :is(input, textarea, select):focus-visible {
+  border-color: var(--primary);
+  outline: 1px solid var(--primary);
+}
+
+.emp-filters:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr));
+  gap: 12px;
+  padding: 16px;
+}
+
+.emp-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.emp-field small {
+  margin-left: 6px;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.emp-field :is(input, textarea, select) {
+  padding: 9px 11px;
+  width: 100%;
+}
+.emp-field :is(input, textarea) {
+  cursor: text;
+}
+.emp-field textarea {
+  resize: vertical;
+}
+.emp-field select {
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.emp-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 58px 18px;
+  text-align: center;
+}
+.emp-empty h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.emp-empty p {
+  color: var(--muted-foreground);
+  max-width: 44ch;
+  font-size: 14px;
+}
+
+.emp-cards {
+  display: grid;
+  gap: 13px;
+}
+.emp-cards[data-layout='grid'] {
+  grid-template-columns: repeat(auto-fill, minmax(min(255px, 100%), 1fr));
+}
+
+.emp-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 14px;
+  padding: 16px;
+}
+.emp-card:hover,
+.emp-card:focus-within {
+  border-color: #59626b;
+}
+
+.emp-intro {
+  gap: 13px;
+  min-width: 0;
+}
+.emp-portrait {
+  display: block;
+  background: var(--card);
+  border-radius: 10px;
+  aspect-ratio: 1;
+  width: 100%;
+  height: auto;
+}
+
+.emp-intro .emp-portrait,
+.emp-palette .emp-portrait {
+  width: 56px;
+  flex: none;
+}
+.emp-meta {
+  gap: 6px;
+  color: var(--muted-foreground);
+  align-self: start;
+}
+.emp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: var(--muted);
+}
+.emp-tag svg {
+  flex: none;
+}
+.emp-actions {
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.emp-actions button {
+  padding-inline: 10px;
+  gap: 6px;
+}
+.emp-cards[data-layout='list'] {
+  gap: 6px;
+}
+.emp-cards[data-layout='list'] .emp-card {
+  padding: 12px;
+  gap: 10px;
+}
+.emp-cards[data-layout='list'] .emp-portrait {
+  width: 40px;
+}
+
+@container (min-width:600px) {
+  .emp-cards[data-layout='list'] .emp-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) auto;
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 14px;
+  }
+  .emp-cards[data-layout='list'] .emp-meta {
+    align-self: center;
+  }
+  .emp-cards[data-layout='list'] .emp-actions {
+    padding-top: 0;
+    border: none;
+  }
+}
+
+@container (max-width:550px) {
+  .emp-search {
+    flex-basis: 100%;
+  }
+  .emp-controls {
+    gap: 6px;
+  }
+  .emp-controls [data-slot='button'] {
+    padding-inline: 9px;
+  }
+}
+
+dialog.emp-dialog {
+  color: var(--foreground);
+  width: min(540px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 22px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.emp-dialog > * + * {
+  margin-top: 20px;
+}
+.emp-dialog p {
+  color: var(--muted-foreground);
+}
+.emp-dialog p strong {
+  color: var(--foreground);
+}
+.emp-dialog form {
+  position: static;
+  outline: none;
+}
+.emp-dialog :is(select, textarea, input) {
+  font-size: 14px;
+}
+.emp-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.emp-steps li {
+  flex: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-foreground);
+  padding-bottom: 9px;
+  border-bottom: 2px solid var(--border);
+}
+.emp-steps li[data-reached='true'] {
+  border-color: #64823a;
+  color: var(--foreground);
+}
+.emp-steps li[aria-current='step'] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.emp-palette {
+  gap: 12px;
+}
+.emp-palette legend {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.emp-palette span {
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  color: var(--background);
+}
+.emp-palette input:not(:checked) + span svg {
+  visibility: hidden;
+}
+.emp-palette input:checked + span {
+  outline: 1px solid white;
+  outline-offset: 3px;
+}
+.emp-palette input:focus-visible + span {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+.emp-enrol {
+  cursor: pointer;
+  font-weight: 600;
+}
+.emp-enrol input {
+  flex: none;
+}
+.emp-review > div {
+  display: grid;
+  grid-template-columns: 32% minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.emp-review dt {
+  color: var(--muted-foreground);
+}
+.emp-review dd {
+  white-space: pre-wrap;
+}
+.emp-dialog-actions {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 4px;
+}

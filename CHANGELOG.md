@@ -1,5 +1,10 @@
 # Change history
 
+## 5.2 · Employee directory
+
+- Added a Team workspace with searchable cards and list views, filters, pixel portraits and a five-step creation flow. Employees can be recruited across games, removed from one roster or archived studio-wide.
+- Added an isolated Electron walkthrough covering two project rosters, reload and profile changes.
+
 ## 5.1 · Staffing foundation
 
 - Added version 4 of the SQLite library, a pre-upgrade snapshot, team identity and membership records, and transactional project-scoped staffing requests.

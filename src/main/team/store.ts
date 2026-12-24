@@ -139,6 +139,96 @@ function recruit(db: DatabaseSync, projectId: string, employeeId: string, role: 
   )
 }
 
+function employee(db: DatabaseSync, employeeId: string) {
+  const row = db.prepare('SELECT name,role,archived FROM employees WHERE id=?').get(employeeId)
+  ensure(row, 'This employee is missing. Refresh the directory.')
+  return { name: String(row.name), role: String(row.role), archived: row.archived === 1 }
+}
+
+function release(
+  db: DatabaseSync,
+  projectId: string,
+  employeeId: string,
+  name: string,
+  archive: boolean,
+) {
+  const leadership = db
+    .prepare(
+      `SELECT 'project' AS scope FROM project_leads WHERE project_id=? AND employee_id=?
+    UNION ALL SELECT d.name FROM department_leads l JOIN departments d ON d.id=l.department_id
+    WHERE l.project_id=? AND l.employee_id=?`,
+    )
+    .all(projectId, employeeId, projectId, employeeId)
+  // Composite foreign keys also release the seat, leads and both sides of reporting lines.
+  const result = db
+    .prepare('DELETE FROM memberships WHERE project_id=? AND employee_id=?')
+    .run(projectId, employeeId)
+  ensure(result.changes, 'This employee does not belong to the current game.')
+  if (leadership.length)
+    log(
+      db,
+      projectId,
+      employeeId,
+      name + ' stepped down as lead of ' + leadership.map((row) => row.scope).join(' and ') + '.',
+    )
+  log(
+    db,
+    projectId,
+    employeeId,
+    name + (archive ? ' was archived and left the team.' : ' left the team.'),
+  )
+}
+
+function changeEmployee(db: DatabaseSync, projectId: string, action: Row) {
+  exact(action, 'type', 'revision', 'employeeId', ...(action.type === 'edit' ? ['profile'] : []))
+  const employeeId = id(action.employeeId)
+  const current = employee(db, employeeId)
+  ensure(
+    action.type === 'restore' ? current.archived : !current.archived,
+    current.archived ? 'Restore this employee first.' : 'This employee is already active.',
+  )
+  switch (action.type) {
+    case 'edit': {
+      const p = profile(action.profile)
+      db.prepare(
+        `UPDATE employees SET name=:name,role=:role,specialisation=:specialisation,seniority=:seniority,
+        responsibilities=:responsibilities,personality=:personality,colour=:colour WHERE id=:id`,
+      ).run({ id: employeeId, ...p })
+      log(db, projectId, employeeId, 'Updated the shared profile for ' + p.name + '.')
+      return
+    }
+    case 'recruit': {
+      ensure(
+        !db
+          .prepare('SELECT 1 FROM memberships WHERE project_id=? AND employee_id=?')
+          .get(projectId, employeeId),
+        'This employee is already on this team.',
+      )
+      recruit(db, projectId, employeeId, current.role)
+      log(db, projectId, employeeId, current.name + ' joined as ' + current.role + '.')
+      return
+    }
+    case 'remove':
+      return release(db, projectId, employeeId, current.name, false)
+    case 'archive': {
+      const games = db
+        .prepare('SELECT project_id FROM memberships WHERE employee_id=?')
+        .all(employeeId)
+      for (const game of games) release(db, String(game.project_id), employeeId, current.name, true)
+      db.prepare('UPDATE employees SET archived=1 WHERE id=?').run(employeeId)
+      if (!games.some((game) => game.project_id === projectId))
+        log(db, projectId, employeeId, 'Archived ' + current.name + '.')
+      return
+    }
+    case 'restore':
+      db.prepare('UPDATE employees SET archived=0 WHERE id=?').run(employeeId)
+      log(db, projectId, employeeId, 'Restored ' + current.name + ' to the directory.')
+      return
+    default:
+      throw new TeamError('Unknown directory action.')
+  }
+}
+
 function mutate(db: DatabaseSync, projectId: string, action: Row) {
   switch (action.type) {
     case 'create': {
@@ -165,6 +255,12 @@ function mutate(db: DatabaseSync, projectId: string, action: Row) {
       )
       return
     }
+    case 'edit':
+    case 'recruit':
+    case 'remove':
+    case 'archive':
+    case 'restore':
+      return changeEmployee(db, projectId, action)
     default:
       throw new TeamError('Unknown team action.')
   }

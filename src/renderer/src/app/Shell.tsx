@@ -24,19 +24,22 @@ export function Shell() {
       return
     }
     const section = pathname.split('/')[3]
-    const title = isStudio
-      ? 'Studio'
-      : pathname === routes.settings
-        ? 'Settings'
-        : section === 'inspiration'
-          ? 'Inspiration & Thoughts'
-          : section === 'roadmap'
-            ? 'Game Roadmap'
-            : section === 'source-control'
-              ? 'Source Control'
-              : section === 'settings'
-                ? 'Project Settings'
-                : 'Projects'
+    const title =
+      section === 'team'
+        ? 'Team'
+        : isStudio
+          ? 'Studio'
+          : pathname === routes.settings
+            ? 'Settings'
+            : section === 'inspiration'
+              ? 'Inspiration & Thoughts'
+              : section === 'roadmap'
+                ? 'Game Roadmap'
+                : section === 'source-control'
+                  ? 'Source Control'
+                  : section === 'settings'
+                    ? 'Project Settings'
+                    : 'Projects'
     document.title = (active ? active.name + ' · ' : '') + title + ' · AI Studio'
   }, [pathname, isStudio, active])
   return (

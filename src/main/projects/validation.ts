@@ -58,7 +58,7 @@ export function isPreference(value: unknown): value is WorkspacePreferences {
     Object.keys(value).length === 2 &&
     typeof collapsed === 'boolean' &&
     typeof page === 'string' &&
-    /^(studio|source-control|settings|inspiration|roadmap(?:\/[a-zA-Z0-9_-]{1,120})?)$/.test(page)
+    /^(studio|team|source-control|settings|inspiration|roadmap(?:\/[a-zA-Z0-9_-]{1,120})?)$/.test(page)
   )
 }
 

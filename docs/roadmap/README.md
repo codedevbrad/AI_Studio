@@ -15,7 +15,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [04.5 · Project workspaces](04.5-workspaces.md) | Game roadmaps, project navigation and source control | 01–04 | Complete | `phase-four-five` |
 | [05 · Team management](05-team.md) | Shared employees, animated workstations, Skills Library and skill assignments | 03, 04, 04.5 | Current | `phase-five` |
 | [05.1 · Data model and architecture](05.1-foundation.md) | Keep shared employee identities separate from each game’s staffing decisions. | 03, 04, 04.5 | Complete | Inherit |
-| [05.2 · Employee directory](05.2-employees.md) | Recruit a shared employee into a game without duplicating their identity. | 05.1 | Planned | Inherit |
+| [05.2 · Employee directory](05.2-employees.md) | Recruit a shared employee into a game without duplicating their identity. | 05.1 | Complete | Inherit |
 | [05.3 · Departments and leads](05.3-departments.md) | Give each game its own departments, reporting structure and leadership. | 05.2 | Planned | Inherit |
 | [05.4 · Pixel-art appearance editor](05.4-appearance.md) | Make each employee recognisable in the directory and the animated attic. | 05.2 | Planned | Inherit |
 | [05.5 · Seating and studio integration](05.5-seating.md) | Show the selected game’s actual team at their assigned desks in the animated loft. | 05.3, 05.4 | Planned | Inherit |

@@ -11,18 +11,21 @@ import {
   PanelLeftOpen,
   Settings2,
   Users,
+  PanelsTopLeft,
 } from 'lucide-react'
 import { projectURL } from '@/features/projects/common'
 import { ProjectDetails } from '@/features/projects/Projects'
 import { useLibrary, type ProjectView } from '@/features/projects/store'
 import { GameRoadmap } from '@/features/roadmap/GameRoadmap'
 import { SourceControl } from '@/features/source-control/SourceControl'
+import { Team } from '@/features/team/Team'
 import { Studio } from '@/features/studio/Studio'
 import { routes } from './routes'
 import './project-shell.css'
 
 const pages = [
-  ['studio', 'Studio', Users],
+  ['studio', 'Studio', PanelsTopLeft],
+  ['team', 'Team', Users],
   ['inspiration', 'Inspiration & Thoughts', Lightbulb],
   ['roadmap', 'Game Roadmap', Map],
   ['source-control', 'Source Control', GitBranch],
@@ -187,6 +190,7 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
           </p>
         )}
         {page === 'studio' && <Studio />}
+        {page === 'team' && <Team key={id} project={project} />}
         {page === 'inspiration' && (
           <div className="project-page">
             <h1>Inspiration &amp; Thoughts</h1>

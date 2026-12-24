@@ -33,6 +33,14 @@ The initial scaffold commit needs Git on PATH and a configured author identity. 
 
 **Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Inspiration & Thoughts, Game Roadmap, Source Control and Project Settings. Inspiration & Thoughts is intentionally blank. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.
 
+### Employees
+
+Open **Team** from a selected game's sidebar. Project team shows the current roster. Employee directory lists active employees across the studio. Archived holds inactive profiles. Search by name, role or specialisation and use filters to narrow the results. Capacity filters use the selected game's planned allocation.
+
+Create a profile with a name, default role, optional background, portrait colour and duties. Review whether the employee will join this game immediately. Portrait colours are available now. Animated character customisation comes in 05.4. Editing a shared profile changes it everywhere. A membership keeps its assigned role when the shared default changes.
+
+Recruit adds an existing person to this game. Remove ends only this membership. Archive releases all memberships, leadership, reporting links and seats across games while keeping the historical records. Restore returns the person to the directory. Recruit them again to bring them back to a team.
+
 ### Game roadmap
 
 Choose **Empty roadmap**, **Unreal Engine template** (12 editable phases) or **Design with Codex** (a planning brief in `Planning.md` to discuss in chat). This option never starts an agent. Existing games can initialize a roadmap explicitly. A planning record needs a game folder first.
