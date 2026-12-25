@@ -140,7 +140,7 @@ export function Departments({ team, projectName, busy, run, error }: Departments
     return (
       <li className="dept-person" key={m.id}>
         <div className="dept-avatar">
-          <Portrait name={person.name} colour={person.colour} />
+          <Portrait id={person.id} appearance={person.appearance} name={person.name} colour={person.colour} />
         </div>
         <div className="min-w-0">
           <div className="dept-line font-semibold">

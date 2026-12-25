@@ -1,7 +1,10 @@
+import type { Appearance } from './appearance'
+
 export const workforceChannel = 'studio:workforce'
 export const teamChannel = 'studio:team'
 
 export interface Profile {
+  appearance?: Appearance
   name: string
   role: string
   specialisation: string

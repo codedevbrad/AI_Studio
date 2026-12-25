@@ -259,7 +259,7 @@ export function Directory({
           {emptyTeam && candidates.length > 0 ? (
             <div className="emp-preview">
               {candidates.slice(0, 3).map((e) => (
-                <Portrait key={e.id} name={e.name} colour={e.colour} />
+                <Portrait key={e.id} id={e.id} appearance={e.appearance} name={e.name} colour={e.colour} />
               ))}
             </div>
           ) : (
@@ -306,7 +306,7 @@ export function Directory({
               aria-label={e.name}
             >
               <div className="emp-intro">
-                <Portrait name={e.name} colour={e.colour} />
+                <Portrait id={e.id} appearance={e.appearance} name={e.name} colour={e.colour} />
                 <div className="min-w-0">
                   <h3 title={e.name} className="truncate text-base font-semibold">
                     {e.name}

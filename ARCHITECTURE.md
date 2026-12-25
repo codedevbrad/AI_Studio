@@ -14,6 +14,8 @@ The planned 05.9 skill identifier is a studio UUID independent of name and versi
 
 The read-only `workforce()` bridge returns active profiles and a revision for the creation wizard. [Staffing rules](src/shared/staffing.ts) reserve specialists before filling gaps. [Main process checks](src/main/team/staffing.ts) require one ordered group per preset, unique active employees and a matching revision. The service checks before filesystem work and again within the project insert transaction. Staffing and project records roll back together. Previously created folders remain recoverable if registration fails.
 
+[Appearance](src/shared/appearance.ts) is shared employee data. Migration 6 adds an optional validated JSON value. The existing profile colour supplies garment colour. For profiles without a saved look, the immutable employee ID supplies deterministic defaults. The editor paints the same seated character used by the loft into a local canvas. Pose, facing, zoom and pause are preview state only.
+
 ## Phase 2 workspace
 
 [Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.

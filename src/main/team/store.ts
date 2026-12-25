@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Profile, TeamSnapshot } from '../../shared/team'
+import { parseAppearance } from '../../shared/appearance.ts'
 import { presets, workforce } from '../../shared/workforce.ts'
 import type { StaffingPlan, WorkforceSnapshot } from '../../shared/staffing'
 import {
@@ -39,8 +40,22 @@ function colour(value: unknown) {
   return value
 }
 
-function profile(value: unknown): Profile {
+function checkedAppearance(value: unknown) {
+  try {
+    return parseAppearance(value)
+  } catch {
+    throw new TeamError('Choose a valid employee appearance.')
+  }
+}
+
+function savedAppearance(value: unknown) {
+  ensure(typeof value === 'string' && value.length <= 2048, 'Invalid saved appearance.')
+  return checkedAppearance(JSON.parse(value))
+}
+
+function profile(value: unknown): Omit<Profile, 'appearance'> & { appearance: string | null } {
   record(value)
+  const hasAppearance = Object.hasOwn(value, 'appearance')
   exact(
     value,
     'name',
@@ -50,6 +65,7 @@ function profile(value: unknown): Profile {
     'responsibilities',
     'personality',
     'colour',
+    ...(hasAppearance ? ['appearance'] : []),
   )
   return {
     name: text(value.name, 'name', 80, true),
@@ -59,12 +75,13 @@ function profile(value: unknown): Profile {
     responsibilities: text(value.responsibilities, 'responsibilities', 2000, false, true),
     personality: text(value.personality, 'personality', 1000, false, true),
     colour: colour(value.colour),
+    appearance: hasAppearance ? JSON.stringify(checkedAppearance(value.appearance)) : null,
   }
 }
 
 const directoryLimit = 500
-const addEmployee = `INSERT INTO employees(id,name,role,specialisation,seniority,responsibilities,personality,colour)
-  VALUES(:id,:name,:role,:specialisation,:seniority,:responsibilities,:personality,:colour)`
+const addEmployee = `INSERT INTO employees(id,name,role,specialisation,seniority,responsibilities,personality,colour,appearance)
+  VALUES(:id,:name,:role,:specialisation,:seniority,:responsibilities,:personality,:colour,:appearance)`
 
 // Run under the startup transaction. Matching IDs include archived and renamed
 // profiles. Only missing identities are added, in preset priority order.
@@ -84,8 +101,9 @@ export function seedWorkforce(db: DatabaseSync) {
   bumpTeamRevision(db)
 }
 
-const employees = `SELECT id,name,role,specialisation,seniority,responsibilities,personality,colour,archived
-  FROM employees ORDER BY rowid`
+const employeeColumns =
+  'id,name,role,specialisation,seniority,responsibilities,personality,colour,archived'
+const employees = `SELECT ${employeeColumns},appearance FROM employees ORDER BY rowid`
 const members = `SELECT m.id,m.employee_id AS employeeId,m.role,m.department_id AS departmentId,
     r.manager_id AS managerId,m.allocation,d.desk
   FROM memberships m
@@ -109,9 +127,14 @@ function revision(db: DatabaseSync) {
   return value
 }
 
-export function checkTeamSchema(db: DatabaseSync) {
+export function checkTeamSchema(db: DatabaseSync, version: number) {
   revision(db)
-  for (const query of [employees, members, departments, lead, history]) db.prepare(query)
+  const people = version >= 6 ? employees : `SELECT ${employeeColumns} FROM employees`
+  for (const query of [people, members, departments, lead, history]) db.prepare(query)
+  if (version >= 6) {
+    const appearances = db.prepare('SELECT appearance FROM employees WHERE appearance IS NOT NULL')
+    for (const row of appearances.iterate()) savedAppearance(row.appearance)
+  }
 }
 
 export function bumpTeamRevision(db: DatabaseSync) {
@@ -122,7 +145,11 @@ function directory(db: DatabaseSync) {
   return db
     .prepare(employees)
     .all()
-    .map((row) => ({ ...row, archived: row.archived === 1 })) as TeamSnapshot['employees']
+    .map(({ archived, appearance, ...row }) => ({
+      ...row,
+      archived: archived === 1,
+      ...(appearance === null ? {} : { appearance: savedAppearance(appearance) }),
+    })) as TeamSnapshot['employees']
 }
 
 export function readWorkforce(db: DatabaseSync): WorkforceSnapshot {
@@ -226,7 +253,8 @@ function changeEmployee(db: DatabaseSync, projectId: string, action: Row) {
       const p = profile(action.profile)
       db.prepare(
         `UPDATE employees SET name=:name,role=:role,specialisation=:specialisation,seniority=:seniority,
-        responsibilities=:responsibilities,personality=:personality,colour=:colour WHERE id=:id`,
+        responsibilities=:responsibilities,personality=:personality,colour=:colour,
+        appearance=coalesce(:appearance,appearance) WHERE id=:id`,
       ).run({ id: employeeId, ...p })
       log(db, projectId, employeeId, 'Updated the shared profile for ' + p.name + '.')
       return

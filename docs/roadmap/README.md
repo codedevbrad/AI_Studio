@@ -17,7 +17,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [05.1 · Data model and architecture](05.1-foundation.md) | Keep shared employee identities separate from each game’s staffing decisions. | 03, 04, 04.5 | Complete | Inherit |
 | [05.2 · Employee directory](05.2-employees.md) | Recruit a shared employee into a game without duplicating their identity. | 05.1 | Complete | Inherit |
 | [05.3 · Departments and leads](05.3-departments.md) | Give each game its own departments, reporting structure and leadership. | 05.2 | Complete | Inherit |
-| [05.4 · Pixel-art appearance editor](05.4-appearance.md) | Make each employee recognisable in the directory and the animated attic. | 05.2 | Planned | Inherit |
+| [05.4 · Pixel-art appearance editor](05.4-appearance.md) | Make each employee recognisable in the directory and the animated attic. | 05.2 | Current | Inherit |
 | [05.5 · Seating and studio integration](05.5-seating.md) | Show the selected game’s actual team at their assigned desks in the animated loft. | 05.3, 05.4 | Planned | Inherit |
 | [05.6 · Profiles and camera navigation](05.6-profiles.md) | Reach the same employee profile from the Team screen or an animated desk. | 05.5 | Planned | Inherit |
 | [05.7 · Capacity and status](05.7-capacity.md) | Show planned workload across games and distinguish it from observed agent activity. | 05.3, 05.6 | Planned | Inherit |

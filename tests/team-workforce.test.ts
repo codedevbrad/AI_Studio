@@ -93,7 +93,8 @@ it('fills only free directory slots, counting archived records toward capacity',
   inspect((sql) => {
     sql.exec('BEGIN; DELETE FROM employees;')
     const add = sql.prepare(
-      `INSERT INTO employees VALUES(?, 'Custom', 'Artist', '', '', '', '', '#ffffff', ?)`,
+      `INSERT INTO employees(id,name,role,specialisation,seniority,responsibilities,personality,colour,archived)
+       VALUES(?, 'Custom', 'Artist', '', '', '', '', '#ffffff', ?)`,
     )
     for (let i = 0; i < 499; i++) add.run(randomUUID(), i % 2)
     sql.exec('COMMIT')

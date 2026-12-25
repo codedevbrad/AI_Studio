@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 module.exports = async ({
   click,
+  window,
   until,
   snapshot,
   evaluate,
@@ -58,8 +59,7 @@ module.exports = async ({
   await fill('employee-name', 'Maya')
   await fill('employee-role', 'Environment artist')
   await click('[data-employee-next]')
-  await click('[data-colour]')
-  await snapshot('employee-appearance')
+  await require('./smoke-appearance.cjs')({ click, evaluate, until, snapshot, team, window })
   await click('[data-employee-next]')
   await fill('employee-specialisation', 'Landscape')
   await fill('employee-responsibilities', 'Review forest lighting')
@@ -98,6 +98,31 @@ module.exports = async ({
       },
     })
   }
+  await reload()
+  await count(8)
+  const saved = await team({ type: 'read' })
+  const look = saved.employees.find((e) => e.id === maya).appearance
+  assert.equal(look.clothing, 'jacket')
+  assert.equal(look.hair, 'bun')
+  assert.equal(look.headwear, 'cap')
+  assert.ok(look.headphones && look.glasses)
+  const editMaya = '[data-employee-id="' + maya + '"] [data-edit-employee]'
+  await click(editMaya)
+  await rendered('[data-worker-preview]')
+  await click('[data-headwear="none"]')
+  await click('.emp-dialog [aria-label=Close]')
+  assert.deepEqual(await team({ type: 'read' }), saved)
+  await click('nav a[href="/settings"]')
+  await rendered('[data-runtime=ready]')
+  await click('main label:last-child input')
+  await until('document.querySelector(".shell").dataset.reduced === "true"')
+  await click('nav a[href="/studio"]')
+  await rendered('.game-pages')
+  await page('team')
+  await rendered(editMaya)
+  await click(editMaya)
+  await rendered('[data-worker-preview][data-reduced="true"][data-paused="true"]')
+  await click('.emp-dialog [aria-label=Close]')
   await reload()
   await count(8)
   await fits('Team directory')

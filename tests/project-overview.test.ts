@@ -74,7 +74,7 @@ it('upgrades a v4 studio with its existing game, profile edits and memberships i
   const project = original.db.get(id)
   await original.service.close()
   const old = new DatabaseSync(file)
-  old.exec('DROP TABLE game_overviews; PRAGMA user_version=4')
+  old.exec('ALTER TABLE employees DROP COLUMN appearance; DROP TABLE game_overviews; PRAGMA user_version=4')
   old.close()
   const upgraded = open()
   expect(upgraded.db.get(id)).toEqual(project)

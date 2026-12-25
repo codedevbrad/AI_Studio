@@ -64,6 +64,9 @@ const migrations = [
     project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
     details TEXT NOT NULL CHECK(json_valid(details))
   ) STRICT;`,
+  `ALTER TABLE employees ADD COLUMN appearance TEXT
+    CHECK (appearance IS NULL OR (length(appearance) <= 2048 AND json_valid(appearance)
+      AND json_type(appearance) = 'object'))`,
 ]
 
 const projectColumns = `id, name, description, artwork, kind, root, descriptor, engine, archived,
@@ -186,7 +189,7 @@ export class ProjectDatabase {
         db.prepare('SELECT project_id FROM selection WHERE singleton = 1').get()
         db.prepare('SELECT key, value FROM settings LIMIT 0').all()
       }
-      if (version >= 4) checkTeamSchema(db)
+      if (version >= 4) checkTeamSchema(db, version)
       snapshot(db, destination)
     } finally {
       db.close()

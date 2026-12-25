@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react'
 import type { Employee, Profile, TeamMutation } from '../../../../shared/team'
 import { Button } from '@/components/ui/button'
+import { defaultAppearance, type Appearance } from '../../../../shared/appearance'
+import { AppearanceEditor } from './AppearanceEditor'
 import { Portrait } from './Portrait'
 
 interface EditorProps {
@@ -54,16 +56,6 @@ export function EmployeeDialog({
   )
 }
 
-const colours = {
-  Lime: '#bafa34',
-  Citrus: '#ffc146',
-  Tangerine: '#ff8c66',
-  Rose: '#ff89ab',
-  Lavender: '#bd98ff',
-  Sky: '#79b5ff',
-  Teal: '#66dedc',
-  Mint: '#81e4a7',
-}
 const steps = ['Identity', 'Appearance', 'Duties', 'Assignment', 'Review']
 const fields = {
   name: 'Name',
@@ -82,7 +74,7 @@ const limits = {
   personality: 1000,
 }
 
-function draftOf(initial?: Employee): Profile {
+function draftOf(initial?: Employee): Profile & { appearance: Appearance } {
   const {
     name = '',
     role = '',
@@ -90,9 +82,19 @@ function draftOf(initial?: Employee): Profile {
     specialisation = '',
     responsibilities = '',
     personality = '',
-    colour = colours.Sky,
+    colour = '#79b5ff',
+    appearance = defaultAppearance(initial?.id ?? crypto.randomUUID()),
   } = initial ?? {}
-  return { name, role, seniority, specialisation, responsibilities, personality, colour }
+  return {
+    name,
+    role,
+    seniority,
+    specialisation,
+    responsibilities,
+    personality,
+    colour,
+    appearance,
+  }
 }
 
 export function EmployeeEditor({
@@ -114,7 +116,9 @@ export function EmployeeEditor({
   useEffect(() => {
     const el = form.current!
     el.closest('dialog')?.scrollTo(0, 0)
-    const field = el.querySelector<HTMLElement>('input:not([type=radio]),textarea,input:checked')
+    const field = el.querySelector<HTMLElement>(
+      'input:not([type]),textarea,.look-preview button[aria-pressed=true],input:checked',
+    )
     ;(field ?? el).focus({ preventScroll: true })
   }, [stage])
 
@@ -190,13 +194,15 @@ export function EmployeeEditor({
       >
         <fieldset className="grid gap-4 min-w-0" disabled={busy}>
           {editing && (
-            <p>
-              Changes apply to this employee across games. Existing project roles stay separate.
-            </p>
+            <p>This profile and appearance update in every game. Project roles stay separate.</p>
           )}
-          {!editing && stage > 0 && (
+          {!editing && stage > 1 && (
             <div className="emp-intro">
-              <Portrait name={profile.name} colour={profile.colour} />
+              <Portrait
+                name={profile.name}
+                colour={profile.colour}
+                appearance={profile.appearance}
+              />
               <div>
                 <h3 className="text-lg font-semibold">{profile.name}</h3>
                 <p>{profile.role}</p>
@@ -204,34 +210,13 @@ export function EmployeeEditor({
             </div>
           )}
           {(editing || stage === 0) && (
-            <>
+            <div className={editing ? 'look-identity' : 'grid gap-4'}>
               {field('name')}
               {field('role')}
               {field('seniority')}
-            </>
+            </div>
           )}
-          {(editing || stage === 1) && (
-            <fieldset className="emp-palette">
-              <legend>Portrait colour</legend>
-              {editing && <Portrait name={profile.name} colour={profile.colour} />}
-              {Object.entries(colours).map(([name, colour]) => (
-                <label key={name} title={name}>
-                  <input
-                    data-colour={name}
-                    aria-label={name}
-                    type="radio"
-                    name="colour"
-                    className="sr-only"
-                    checked={colour.toLowerCase() === profile.colour.toLowerCase()}
-                    onChange={() => setProfile({ ...profile, colour })}
-                  />
-                  <span style={{ backgroundColor: colour }}>
-                    <Check size={16} />
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-          )}
+          {(editing || stage === 1) && <AppearanceEditor profile={profile} onChange={setProfile} />}
           {(editing || stage === 2) && (
             <>
               {field('specialisation')}
@@ -273,7 +258,9 @@ export function EmployeeEditor({
                   <dd>{join ? projectName : 'Studio directory only'}</dd>
                 </div>
               </dl>
-              <p>Creating an employee saves a profile. No agent session will start.</p>
+              <p>
+                The profile and appearance are shared across games. No agent session will start.
+              </p>
             </>
           )}
           {attempted && error && (

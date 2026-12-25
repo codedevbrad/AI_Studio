@@ -51,7 +51,7 @@ To staff an older game, open **Team → Departments → Fill missing departments
 
 Open **Team** from a selected game's sidebar. Project team shows the current roster. Employee directory lists active employees across the studio. Archived holds inactive profiles. Search by name, role or specialisation and use filters to narrow the results. Capacity filters use the selected game's planned allocation.
 
-Create a profile with a name, default role, optional background, portrait colour and duties. Review whether the employee will join this game immediately. Portrait colours are available now. Animated character customisation comes in 05.4. Editing a shared profile changes it everywhere. A membership keeps its assigned role when the shared default changes.
+Create a profile with a name, default role, optional background, portrait colour and duties. Review whether the employee will join this game immediately. Use **Appearance** to change skin tone, hair style and colour, clothing, clothing colour, headwear, glasses and headphones. Compare the portrait with the seated character, switch between idle, work and rest, turn the character, zoom or pause. Reduced motion gives a still preview. Cancel to discard draft changes. Editing a shared profile changes it everywhere. A membership keeps its assigned role when the shared default changes.
 
 Recruit adds an existing person to this game. Remove ends only this membership. Archive releases all memberships, leadership, reporting links and seats across games while keeping the historical records. Restore returns the person to the directory. Recruit them again to bring them back to a team.
 

@@ -1,3 +1,4 @@
+import type { Appearance } from '../../../../../shared/appearance'
 import { brush, type Context } from './pixels'
 import { pose, type Activity } from './motion'
 
@@ -115,11 +116,150 @@ function head(c: Context, seat: number) {
   }
 }
 
-export function worker(c: Context, id: number, time: number, state: Activity) {
+type Look = Appearance & { colour: string }
+
+// Mix the employee's chosen base colours with the same warm rim light and
+// plum shadows as the room. No canvas filters, gradients or fractional edges.
+function shade(base: string, amount: number, light = ink) {
+  const rgb = parseInt(base.slice(1),16)
+  const target = parseInt(light.slice(1),16)
+  let mixed = 0
+  for (const shift of [16,8,0]) {
+    const from = (rgb >> shift) & 255
+    const to = (target >> shift) & 255
+    mixed |= Math.round(from + (to-from)*amount) << shift
+  }
+  return '#' + mixed.toString(16).padStart(6,'0')
+}
+
+function fabric(base: string) {
+  return [shade(base,.62),shade(base,.31),base,shade(base,.36,'#ffddad'),shade(base,.72,'#ffda90')] as const
+}
+
+function characterHead(c: Context, look: Look, t: number) {
+  const { box, tile, stroke } = brush(c)
+  const { hair, hairColour, skin, headwear, glasses, headphones } = look
+  const [deep,shadow,base,lit,edge] = fabric(hairColour)
+  const [skinDark,skinShadow,,skinLight] = fabric(skin)
+  // The visible cheek, neck and nose face the right edge before the seat flip.
+  tile(ink,-14,-19,40,40,6)
+  tile(skinShadow,-9,1,23,24,4)
+  tile(skin,7,-11,17,30,4)
+  box(skinLight,22,-7,2,20)
+  box(ink,24,4,4,6)
+  box(skinLight,24,4,3,5)
+  box(skinShadow,20,10,4,2)
+  box(skinDark,21,14,3,1)
+  box(ink,20,-4,4,2)
+  const blink = t % 4.7 < .13
+  box(ink,21,blink ? 4 : 1,2,blink ? 1 : 4)
+
+  // Independent silhouettes keep each cut readable at room scale.
+  if (hair === 'long') {
+    tile(ink,-22,-6,37,45,5)
+    tile(shadow,-20,-4,33,40,5)
+    for (let x=-18; x<12; x+=7) {
+      const end = 30 + (x+18)%6
+      stroke(deep,x,-3,x-3,end,5)
+      stroke(base,x+2,1,x,end-4,3)
+    }
+    stroke(lit,-18,3,-20,28,2)
+  } else if (hair === 'bun') {
+    tile(ink,-28,-34,25,22,5)
+    tile(shadow,-26,-32,21,18,5)
+    tile(base,-24,-32,16,11,4)
+    box(lit,-22,-32,12,2)
+    stroke(edge,-23,-27,-17,-30,2)
+    stroke(look.colour,-18,-16,-8,-22,4)
+  }
+
+  const bottom = hair === 'crop' ? 12 : 18
+  tile(ink,-21,-22,39,22+bottom,6)
+  tile(shadow,-19,-20,35,18+bottom,5)
+  tile(base,-17,-20,35,23,5)
+  box(lit,-11,-20,20,2)
+  for (let i=0; i<7; i++) {
+    const x = -18+i*5
+    const y = -16+((i*3)%5)
+    if (hair === 'waves') {
+      tile(ink,x-3,bottom-9+i%3,10,11,3)
+      tile(shadow,x-2,y+4,10,26+i%4,3)
+      tile(base,x-2,y,11,12,3)
+      box(lit,x,y+1,5,3)
+      box(deep,x+1,bottom-9,4,5)
+    } else {
+      stroke(shadow,x,y,x+3,y+9,3)
+      box(lit,x,y,4,2)
+      box(deep,x-1,bottom-6,3,4)
+    }
+  }
+  tile(ink,11,-16,11,13,3)
+  tile(base,10,-16,10,11,3)
+  if (hair === 'bun') stroke(base,-12,2,-17,20,4)
+  tile(skin,10,2,8,11,3)
+  box(skinShadow,13,5,3,5)
+  box(skinLight,12,3,4,2)
+  if (glasses) {
+    box(ink,13,-2,14,2)
+    box(ink,25,0,2,8)
+    box(ink,19,0,1,7)
+    box(ink,20,7,6,1)
+    box('#ffe599',24,0,1,4)
+  }
+
+  const [,dark,cloth,light,trim] = fabric(look.colour)
+  if (headwear !== 'none') {
+    tile(ink,-22,-26,46,21,6)
+    tile(cloth,-20,-24,42,18,5)
+    tile(dark,-20,-20,21,14,4)
+    box(light,-13,-24,26,3)
+    box(trim,17,-21,3,12)
+    if (headwear === 'beanie') {
+      tile(ink,-24,-11,49,12)
+      tile(cloth,-22,-9,45,8)
+      for (let x=-19; x<21; x+=5) {
+        box(dark,x,-9,2,8)
+        box(light,x+2,-9,2,7)
+      }
+      box(trim,14,-9,7,6)
+      box(dark,16,-7,3,2)
+    } else {
+      tile(ink,6,-11,30,7)
+      box(cloth,7,-10,27,4)
+      box(trim,15,-10,18,2)
+      box(dark,0,-23,2,12)
+      tile(trim,11,-19,7,6)
+    }
+  }
+  // Ear cups sit outside a hat. Their trim repeats the jacket or jumper.
+  if (headphones) {
+    tile(ink,-24,-6,10,20)
+    const top = headwear === 'none' ? -24 : -28
+    stroke(ink,-20,-4,-11,top,5)
+    stroke(ink,-11,top,4,top,5)
+    stroke(ink,4,top,14,-4,5)
+    stroke('#9c827a',-11,top-1,4,top-1,2)
+    stroke('#6c6075',5,top,15,-6,2)
+    tile(ink,5,-5,14,22,4)
+    tile('#54526a',7,-3,10,18,3)
+    tile('#262638',9,-1,7,14)
+    box(look.colour,16,-1,2,12)
+    box(trim,11,4,3,3)
+  }
+}
+
+export function emptyChair(c: Context, id: number) {
+  c.save()
+  if (id % 3 === 2) c.scale(-1,1)
+  chair(c)
+  c.restore()
+}
+
+export function worker(c: Context, id: number, time: number, state: Activity, look?: Look) {
   const seat = [0,1,2,1,2,0,2,0,1,1,0,2][id % 12]!
   const { box, tile, stroke } = brush(c)
   const { lean, rise, wrist, reach, activity } = pose(id,time,state)
-  const [shadow, dark, cloth, light, edge] = palettes[(id*5 + Math.floor(id/3)*2 + Math.floor(id/9)) % palettes.length]!
+  const [shadow, dark, cloth, light, edge] = look ? fabric(look.colour) : palettes[(id*5 + Math.floor(id/3)*2 + Math.floor(id/9)) % palettes.length]!
   c.save()
   if (id % 3 === 2) c.scale(-1,1)
   // Bent legs and sneakers behind the seat.
@@ -142,7 +282,14 @@ export function worker(c: Context, id: number, time: number, state: Activity) {
   box(shadow,-15+lean,shoulder+6,20,26)
   tile(ink,-17+lean,shoulder-14,36,14,3)
   tile(light,-15+lean,shoulder-12,32,11,3)
-  if (seat !== 0) {
+  if (look?.clothing === 'jacket') {
+    tile(ink,-19+lean,shoulder-11,38,13,3)
+    tile(cloth,-17+lean,shoulder-10,34,10,3)
+    box(light,-14+lean,shoulder-8,28,2)
+    stroke(shadow,-20+lean,shoulder+2,16+lean,shoulder+2,3)
+    stroke(light,-7+lean,shoulder+5,-7+lean,shoulder+18,2)
+    box(edge,7+lean,shoulder+6,7,3)
+  } else if (look ? look.clothing === 'hoodie' : seat !== 0) {
     tile(shadow,-24+lean,shoulder-10,43,19,5)
     tile(cloth,-22+lean,shoulder-9,40,15,5)
     stroke(light,-20+lean,shoulder-7,-5+lean,shoulder+2,3)
@@ -160,9 +307,9 @@ export function worker(c: Context, id: number, time: number, state: Activity) {
   const elbow = 31 + lean + Math.round(reach/3)
   if (activity === 'mouse') tile(ink,hand-3,y,12,6)
   tile(ink,hand-5,y-4,14,10)
-  tile('#df7950',hand-4,y-3,12,8)
-  box(rim,hand-3,y-3,9,4)
-  box('#ffd096',hand+6,y,3,3)
+  tile(look ? shade(look.skin,.25) : '#df7950',hand-4,y-3,12,8)
+  box(look?.skin ?? rim,hand-3,y-3,9,4)
+  box(look ? shade(look.skin,.4,rim) : '#ffd096',hand+6,y,3,3)
   for (const [color,size] of [[ink,16],[dark,12],[cloth,9]] as const) {
     stroke(color,19+lean,shoulder,elbow,265,size)
     stroke(color,elbow,265,hand-6,y+3,size-2)
@@ -174,7 +321,8 @@ export function worker(c: Context, id: number, time: number, state: Activity) {
   stroke(light,hand-10,y,hand-5,y+5,2)
   c.save()
   c.translate(lean+2,208+rise)
-  head(c,seat)
+  if (look) characterHead(c,look,time+id*.73+1)
+  else head(c,seat)
   c.restore()
   chair(c)
   c.restore()

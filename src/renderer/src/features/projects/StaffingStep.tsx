@@ -17,7 +17,7 @@ interface StaffingProps {
 function Person({ employee }: { employee: Employee }) {
   return (
     <span className="staff-person">
-      <Portrait name={employee.name} colour={employee.colour} />
+      <Portrait id={employee.id} appearance={employee.appearance} name={employee.name} colour={employee.colour} />
       <span>
         <strong title={employee.name}>{employee.name}</strong>
         <small title={employee.role}>{employee.role}</small>

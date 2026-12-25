@@ -1,5 +1,10 @@
 # Change history
 
+## 5.4 · Pixel-art appearance editor
+
+- Added shared employee looks for the directory, staffing preview and departments. Compare a live seated preview with the portrait and save one appearance across games.
+- Added database upgrade and recovery tests. Preview controls never change staffing or invoke an agent.
+
 ## Phase 5 · Automatic project staffing
 
 - All new games start with twelve staffed departments. Review the roster in step three, resize teams or promote a different lead. Existing projects can fill missing departments on request.
