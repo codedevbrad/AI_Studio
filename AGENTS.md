@@ -32,4 +32,4 @@ Update the relevant acceptance checks and [change log](CHANGELOG.md) for shipped
 
 ## Game workspaces
 
-Use the active game's own roadmap, repository and instructions. Keep application development in docs/roadmap. Confirm repository owner, visibility and publication scope before creating a real remote or pushing game files. Exercise GitHub operations with simulated responses and use disposable local fixtures for tests. Never overwrite external edits, discard a game history or treat a published branch as phase approval.
+Use the active game's own context, repository and instructions. Keep application development in docs/roadmap. Confirm repository owner, visibility and publication scope before creating a real remote or pushing game files. Exercise GitHub operations with simulated responses and use disposable local fixtures for tests. Never overwrite external edits, discard a game history or treat a published branch as approval of game work.

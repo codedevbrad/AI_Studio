@@ -264,7 +264,10 @@ export class ProjectService {
       id: randomUUID(),
       ...(action.overview ? { overview: action.overview } : {}),
       ...(action.setup
-        ? { setup: action.setup, setupStep: kind === 'import' ? 'roadmap' : 'done' }
+        ? {
+            setup: action.setup,
+            setupStep: kind === 'import' && action.setup.remote !== 'later' ? 'remote' : 'done',
+          }
         : {}),
       kind,
       name,
@@ -373,7 +376,8 @@ export class ProjectService {
         if (!file) return true
         next = await withDescriptor(p, file)
         if (next.kind === 'import') next.gitIssue = null
-        if (p.kind === 'plan' && next.setup) next.setupStep = 'roadmap'
+        if (p.kind === 'plan' && next.setup)
+          next.setupStep = next.setup.remote === 'later' ? 'done' : 'remote'
         break
       }
       case 'map': {

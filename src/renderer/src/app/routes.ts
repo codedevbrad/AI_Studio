@@ -10,7 +10,6 @@ export const routes = {
   inspiration: '/projects/:projectId/inspiration',
   projectSettings: '/projects/:projectId/settings',
   sourceControl: '/projects/:projectId/source-control',
-  projectRoadmap: '/projects/:projectId/roadmap',
   assets: '/projects/:projectId/assets',
   reviews: '/projects/:projectId/reviews',
   builds: '/projects/:projectId/builds',

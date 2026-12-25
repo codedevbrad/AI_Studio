@@ -41,10 +41,9 @@ function staffingPlan(input: unknown): StaffingPlan {
 
 function options(value: unknown): SetupOptions {
   if (!value || typeof value !== 'object' || Array.isArray(value)) invalid()
-  const { mode, remote, owner, repo, url, visibility, push, branch } = value as SetupOptions
+  const { remote, owner, repo, url, visibility, push, branch } = value as SetupOptions
   if (
-    Object.keys(value).length !== 8 ||
-    !['empty', 'unreal', 'codex'].includes(mode) ||
+    Object.keys(value).length !== 7 ||
     !['later', 'create', 'connect'].includes(remote) ||
     !['private', 'public'].includes(visibility) ||
     !validBranch(branch) ||
@@ -59,7 +58,6 @@ function options(value: unknown): SetupOptions {
   if (remote === 'connect' && !parseRepo(url))
     throw new Error('Enter a GitHub repository URL without credentials or query parameters.')
   return {
-    mode,
     remote,
     owner: remote === 'create' ? owner : '',
     repo: remote === 'create' ? repo : '',
@@ -77,7 +75,7 @@ export function isPreference(value: unknown): value is WorkspacePreferences {
     Object.keys(value).length === 2 &&
     typeof collapsed === 'boolean' &&
     typeof page === 'string' &&
-    /^(studio|team|source-control|settings|inspiration|roadmap(?:\/[a-zA-Z0-9_-]{1,120})?)$/.test(page)
+    /^(studio|team|source-control|settings|inspiration)$/.test(page)
   )
 }
 
@@ -134,7 +132,7 @@ export function parseAction(value: unknown): ProjectAction {
   if (type === 'setupStep') {
     exact('id', 'step')
     const step = fields.step
-    if (step !== 'roadmap' && step !== 'remote' && step !== 'push' && step !== 'done') invalid()
+    if (step !== 'remote' && step !== 'push' && step !== 'done') invalid()
     return { type, id, step }
   }
   if (type === 'edit') {

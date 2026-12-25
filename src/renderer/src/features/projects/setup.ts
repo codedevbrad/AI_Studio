@@ -4,23 +4,15 @@ import type {
   RepositoryInfo,
   RepositoryReply,
 } from '../../../../shared/repositories'
-import type { GameRoadmapAction, GameRoadmapReply } from '../../../../shared/game-roadmap'
 
 export const initialSetup: SetupOptions = {
-  mode: 'empty',
   remote: 'later',
   owner: '',
   repo: '',
   url: '',
   visibility: 'private',
   push: false,
-  branch: 'phase-one',
-}
-
-export const roadmapLabels = {
-  empty: 'Empty roadmap',
-  unreal: 'Unreal Engine template',
-  codex: 'Design with Codex',
+  branch: 'develop',
 }
 
 export function suggestedRepo(name: string) {
@@ -67,7 +59,7 @@ export function sourceError(options: SetupOptions): string | null {
     branch.includes('..') ||
     /\.$|\.lock$|^HEAD$/i.test(branch)
   ) {
-    return 'Choose a valid initial Git branch, such as phase-one.'
+    return 'Choose a valid initial Git branch, such as develop.'
   }
   if (remote === 'later') return null
   const path = destination(options)
@@ -81,7 +73,6 @@ export function sourceError(options: SetupOptions): string | null {
 }
 
 type SetupBridge = {
-  gameRoadmap: (id: string, action: GameRoadmapAction) => Promise<GameRoadmapReply>
   repository: (id: string, action: RepositoryAction) => Promise<RepositoryReply>
 }
 
@@ -97,16 +88,6 @@ export async function continueSetup(
 ): Promise<SetupStep | null> {
   const { setup, id, setupStep, root } = project
   if (!root || !setupStep || setupStep === 'done') return null
-  if (setupStep === 'roadmap') {
-    const current = await bridge.gameRoadmap(id, { type: 'read' })
-    if (!current.ok) throw new Error(current.error)
-    if (!current.initialized) {
-      const result = await bridge.gameRoadmap(id, { type: 'init', mode: setup.mode })
-      if (!result.ok) throw new Error(result.error)
-      if (!result.initialized) throw new Error('Roadmap creation is still pending.')
-    }
-    return setup.remote === 'later' ? 'done' : 'remote'
-  }
   if (setup.remote === 'later') return 'done'
   const repo = destination(setup)
   const current = await bridge.repository(id, { type: 'status' })

@@ -1,6 +1,6 @@
 # Reset Studio test data
 
-Use PowerShell in the AI Studio repository. Close the desktop app before applying a change. Commands target the current Windows user's **AI Studio** library at `%APPDATA%\AI Studio\studio.sqlite`. They never remove game folders, Git repositories, Unreal files, exported agents, backups or external game roadmaps.
+Use PowerShell in the AI Studio repository. Close the desktop app before applying a change. Commands target the current Windows user's **AI Studio** library at `%APPDATA%\AI Studio\studio.sqlite`. They never remove game folders, Git repositories, Unreal files, exported agents, backups or game documentation.
 
 ## Preview first
 

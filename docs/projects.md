@@ -4,7 +4,7 @@
 
 ## Start a project
 
-Open **Projects** and choose **New project** or a starting point. The five steps are Details (including Unreal), Game overview, Your studio, Repository (including the roadmap) and Review. Check the proposed local folder, initial branch and GitHub destination before saving. A new workspace proposes a private repository. Choose **Set up later** for an entirely local project. A plan or import starts with GitHub deferred.
+Open **Projects** and choose **New project** or a starting point. The five steps are Details (including Unreal), Game overview, Your studio, Repository and Review. New repositories start on `develop` unless you choose another branch. Check the proposed local folder, initial branch and GitHub destination before saving. A new workspace proposes a private repository. Choose **Set up later** for an entirely local project. A plan or import starts with GitHub deferred.
 
 | Choice | What happens |
 | --- | --- |
@@ -35,7 +35,7 @@ Open **Team → Recruit employee** to pick from the directory. Two starter profi
 
 ### Game overview
 
-Step two offers six editable suggestions and a description. Leave undecided fields blank. Project Settings lets you edit the overview and **Copy Codex context**. Design with Codex includes those details in the planning prompt. New workspaces include an initial `.ai-studio/local/GAME.md` for Codex. It stays outside the initial Git commit. Changes remain in SQLite so that edits never overwrite your files. For plans, imports and the latest wording, copy the current brief from Studio.
+Step two offers six editable suggestions and a description. Leave undecided fields blank. Project Settings lets you edit the overview and **Copy Codex context**. New workspaces include an initial `.ai-studio/local/GAME.md` for Codex. It stays outside the initial Git commit. Changes remain in SQLite so that edits never overwrite your files. For plans, imports and the latest wording, copy the current brief from Studio.
 
 ### Assemble the team
 
@@ -45,7 +45,7 @@ To staff an older game, open **Team → Departments → Fill missing departments
 
 ## Game workspace
 
-**Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Team, Inspiration & Thoughts, Game Roadmap, Source Control and Project Settings. Inspiration & Thoughts is intentionally blank. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.
+**Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Team, Inspiration & Thoughts, Source Control and Project Settings. Inspiration & Thoughts is intentionally blank. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.
 
 ### Studio seating
 
@@ -83,19 +83,9 @@ Open **Departments** to choose a project lead, customise a preset or add a depar
 
 The directory holds up to 500 profiles including archived employees. Each game can have up to 100 departments.
 
-### Game roadmap
-
-Choose **Empty roadmap**, **Unreal Engine template** (12 editable phases) or **Design with Codex** (a planning brief in `Planning.md` to discuss in chat). This option never starts an agent. Existing games can initialize a roadmap explicitly. A planning record needs a game folder first.
-
-- Use the chevron to collapse or expand a phase with children. Select the parent title to review its own work. **New subphase** suggests the first free slot from .1 through .9. You can also enter a number such as 04.5 in the editor. On compact screens the phase picker groups these options. Each entry counts independently. Renumbering or deleting a parent leaves unmatched children visible at the top level.
-- Use **New phase** or **Edit phase** for the number, title, goal, description, dependencies, Git branch, deliverables, exit checks and verification. Leave a subphase’s Git branch blank to follow its parent. An explicit name overrides inheritance. Clear it to resume following the parent. An unlinked or missing parent leaves a blank subphase unassigned. A branch association records intent. It does not create or switch branches.
-- Set Planned, In progress, Blocked, Review, Complete or Archived. Checking the last box never completes a phase automatically. Review evidence and use **Mark complete** explicitly. **Reopen** resumes work. Reordering preserves file identity. Archive removes a phase from totals and keeps its notes. Confirmed deletion removes its Markdown file. Remove dependent links first.
-- Files live under `Documentation/Roadmap/` at the game root even if another documentation folder is mapped. Commit changes in the game repository. AI Studio reads disk edits every five seconds while visible, on focus and on refresh. When a conflict appears, compare the changed fields before continuing with the draft or discarding it. Drafts survive navigation within the session. Save before closing the app.
-- For external edits, keep the YAML `id` equal to the lowercase filename stem, such as `phase-01` in `phase-01.md`. Keep numbers unique and reference IDs under `depends_on`. Use the existing Goal, Deliverables, Exit checks and Verification headings. Put other notes under separate second-level headings. The optional `<!-- studio-order: phase-01 phase-02 -->` line in `README.md` controls ordering. Keep within 100 phases, 64 KiB per document and 2 MiB total.
-
 ### Git and GitHub
 
-1. Open Source Control for local changes, branch comparisons, recent commits and Git LFS readiness. These checks work offline. Use Git to fetch changes, then **Refresh** for updated comparisons and phase links. Review binary storage before adding Unreal assets. The generated attributes mark Unreal packages as binary without enabling LFS.
+1. Open Source Control for local changes, branch comparisons, recent commits and Git LFS readiness. These checks work offline. Use Git to fetch changes, then **Refresh** for updated comparisons. Review binary storage before adding Unreal assets. The generated attributes mark Unreal packages as binary without enabling LFS.
 2. For GitHub, install GitHub CLI and use `gh auth login` outside Studio. **Check account** verifies the current user. Never paste credentials into a project field. Use **Create on GitHub** for a new empty repository, or **Connect existing** with `owner/name` or a GitHub URL. Review owner, name and visibility. Public visibility must be chosen explicitly.
 3. After saving, continue in the project details panel. Confirm creation or connection. Replacing an origin preserves it under a separate remote name. If a remote was created but linking failed, retry with **Connect if already created**. Check out or reconcile existing histories in Git when Studio cannot verify a shared history.
 4. If requested, approve the first publication separately. Only the unmodified generated initial commit in a clean managed workspace can be sent to an empty destination. Review the commit, branch and author details. Imported games, modified histories and later pushes require Git. Studio never force pushes. To defer a step, reopen Project Settings later. Skipping setup leaves Source Control available.
@@ -132,10 +122,10 @@ Use a temporary directory for experiments. Never exercise removal or relinking o
 | --- | --- |
 | `npm run test:team` | Staffing persistence, employee lifecycle, rosters, department transfers and reporting rules |
 | `npm run test:projects` | SQLite migration, recovery, persistence, Git isolation, author retry, descriptors, mapping, project lifecycle and watchers |
-| `npm run test:workspaces` | Library, workspace, setup, roadmap, local Git and simulated GitHub scenarios |
+| `npm run test:workspaces` | Library, workspace, setup, local Git and simulated GitHub scenarios |
 | `npm run test:project-setup` | Wizard validation, cancellation and recovery |
 | `npm run test:repositories` | Git history and branch states, connection checks and simulated publication |
-| `npm run test:roadmap` | AI Studio and editable game roadmap formats, progress and file safety |
+| `npm run test:roadmap` | AI Studio development plans, progress and branch detection |
 | `npm run smoke` | Build and drive the desktop interface with an isolated profile. Use a disposable repository and simulated picker selections for the file and backup steps. |
 | `npm run verify` | Strict TypeScript, lint, all unit and integration tests, build and production desktop checks |
 | `npm run smoke -- -- --snapshot` | Also capture local previews in `out/` for visual review |

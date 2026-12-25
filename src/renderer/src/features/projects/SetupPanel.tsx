@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { type ProjectView, type SetupStep, useLibrary } from './store'
-import { continueSetup, destination, roadmapLabels } from './setup'
-import { CodexBrief } from './CodexBrief'
+import { continueSetup, destination } from './setup'
 
 export function SetupPanel({ project }: { project: ProjectView }) {
   const { busy, activeId, run } = useLibrary()
@@ -10,19 +9,17 @@ export function SetupPanel({ project }: { project: ProjectView }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   if (!setup || !step) return null
-  const { mode, remote, branch, visibility } = setup
+  const { remote, branch, visibility } = setup
   const target = destination(setup)
   const needsAction = step !== 'done' && !!project.root
-  const requiresGit = step !== 'roadmap' && (!project.git || !!project.gitIssue)
+  const requiresGit = !project.git || !!project.gitIssue
   const inactive = activeId !== id
   const label =
-    step === 'roadmap'
-      ? 'Initialize roadmap'
-      : step === 'push'
-        ? 'Review publication'
-        : remote === 'create'
-          ? 'Create ' + visibility + ' repository'
-          : 'Connect existing repository'
+    step === 'push'
+      ? 'Review publication'
+      : remote === 'create'
+        ? 'Create ' + visibility + ' repository'
+        : 'Connect existing repository'
 
   async function act(choice: 'resume' | 'connect' | 'skip') {
     if (!setup || pending || busy || inactive) return
@@ -31,9 +28,7 @@ export function SetupPanel({ project }: { project: ProjectView }) {
     try {
       const next: SetupStep | null =
         choice === 'skip'
-          ? step === 'roadmap' && remote !== 'later'
-            ? 'remote'
-            : 'done'
+          ? 'done'
           : await continueSetup({ ...project, setup }, window.studio, choice === 'connect')
       if (!next) {
         setError('Setup paused. You can continue later.')
@@ -50,25 +45,16 @@ export function SetupPanel({ project }: { project: ProjectView }) {
     }
   }
 
-  if (!needsAction && mode !== 'codex' && project.kind !== 'plan') return null
+  if (!needsAction && project.kind !== 'plan') return null
   return (
     <section className="panel grid gap-3 p-5" data-setup-stage={step}>
       {needsAction && (
         <>
           <h2 className="font-semibold">
-            {step === 'roadmap'
-              ? 'Game roadmap'
-              : step === 'push'
-                ? 'Initial publication'
-                : 'GitHub setup'}
+            {step === 'push' ? 'Initial publication' : 'GitHub setup'}
           </h2>
           <p className="setup-note">
-            {step === 'roadmap' ? (
-              <>
-                Initialize <strong>{roadmapLabels[mode]}</strong> under{' '}
-                <code>{project.root}\Documentation\Roadmap</code>. Existing plans will be preserved.
-              </>
-            ) : step === 'push' ? (
+            {step === 'push' ? (
               <>
                 Review the initial scaffold on <code>{branch}</code> before publishing it to{' '}
                 <strong>{target}</strong>.
@@ -112,11 +98,7 @@ export function SetupPanel({ project }: { project: ProjectView }) {
                   data-skip-setup
                   onClick={() => void act('skip')}
                 >
-                  {step === 'roadmap'
-                    ? 'Skip roadmap'
-                    : step === 'push'
-                      ? 'Skip publication'
-                      : 'Skip GitHub'}
+                  {step === 'push' ? 'Skip publication' : 'Skip GitHub'}
                 </Button>
               </div>
               {error && (
@@ -130,11 +112,10 @@ export function SetupPanel({ project }: { project: ProjectView }) {
       )}
       {project.kind === 'plan' && (
         <p className="setup-note">
-          {roadmapLabels[mode]} · Workspace branch <code>{branch}</code>
+          Workspace branch <code>{branch}</code>
           {target && ' · GitHub ' + target}. Create a workspace or link your game to continue.
         </p>
       )}
-      {mode === 'codex' && <CodexBrief project={project} />}
     </section>
   )
 }

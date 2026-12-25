@@ -47,7 +47,6 @@ app.once('browser-window-created', (_event, window) => {
         'loft',
         'workspace',
         'repository',
-        'gameRoadmap',
         'getRoadmap',
         'openRoadmapLink',
         'getRuntime',

@@ -86,6 +86,13 @@ const migrations = [
   skillSchema,
   `INSERT OR REPLACE INTO settings(key,value) VALUES ('team:upgrade-core','1')`,
   upgradeSkillLayers,
+  // Retire project planning preferences without touching any files in the game.
+  `UPDATE project_preferences SET page='studio' WHERE page='roadmap' OR page LIKE 'roadmap/%';
+  UPDATE project_setup_operations SET
+    options=json_remove(options, '$.mode'),
+    step=CASE WHEN step<>'roadmap' THEN step
+              WHEN json_extract(options, '$.remote') IN ('connect','create') THEN 'remote'
+              ELSE 'done' END;`,
 ]
 
 export const libraryVersion = migrations.length

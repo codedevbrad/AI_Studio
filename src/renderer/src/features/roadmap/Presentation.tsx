@@ -2,13 +2,11 @@ import { phaseGroups } from '../../../../shared/phase-groups'
 import { useState } from 'react'
 import { Check, ChevronDown, Circle, CircleCheck, CircleDashed, ListChecks } from 'lucide-react'
 import type { PhasePlan } from '../../../../shared/roadmap'
-import type { PhaseState } from '../../../../shared/game-roadmap'
 import { Summit } from './Summit'
 import './roadmap.css'
 
-export type VisualPlan = Omit<PhasePlan, 'status'> & { status: PhaseState | 'Current'; id?: string }
 type Filter = 'All' | 'To do' | 'Done'
-export function doneCount(plan: VisualPlan) {
+export function doneCount(plan: PhasePlan) {
   return plan.checks.filter((item) => item.done).length
 }
 
@@ -19,7 +17,7 @@ export function InlineText({ text }: { text: string }) {
     .map((part, i) => (i % 2 ? <code key={i}>{part.slice(1, -1)}</code> : part))
 }
 
-export function Progress({ plans }: { plans: VisualPlan[] }) {
+export function Progress({ plans }: { plans: PhasePlan[] }) {
   const finished = plans.filter((phase) => phase.status === 'Complete').length
   const checks = plans.flatMap((phase) => phase.checks)
   const done = checks.filter((item) => item.done).length
@@ -53,36 +51,31 @@ export function PhaseList({
   selected,
   select,
 }: {
-  plans: VisualPlan[]
+  plans: PhasePlan[]
   selected: string
   select: (id: string) => void
 }) {
   const groups = phaseGroups(plans)
   const [collapsed, setCollapsed] = useState<string[]>([])
-  const activeGroup = groups.find((g) => g.children.some((p) => (p.id ?? p.number) === selected))
-    ?.parent.number
+  const activeGroup = groups.find((g) => g.children.some((p) => p.number === selected))?.parent
+    .number
   const [previous, setPrevious] = useState(selected)
   if (previous !== selected) {
     setPrevious(selected)
     if (activeGroup) setCollapsed(collapsed.filter((key) => key !== activeGroup))
   }
 
-  function row(plan: VisualPlan) {
+  function row(plan: PhasePlan) {
     const Icon =
-      plan.status === 'Complete'
-        ? Check
-        : plan.status === 'Current' || plan.status === 'In progress'
-          ? CircleDashed
-          : Circle
+      plan.status === 'Complete' ? Check : plan.status === 'Current' ? CircleDashed : Circle
     return (
       <button
         type="button"
         data-phase={plan.number}
-        data-phase-id={plan.id}
         data-state={plan.status}
-        aria-pressed={selected === (plan.id ?? plan.number)}
-        onClick={() => select(plan.id ?? plan.number)}
-        title={plan.id ? plan.status + ' · ' + plan.title : plan.outcome}
+        aria-pressed={selected === plan.number}
+        onClick={() => select(plan.number)}
+        title={plan.outcome}
       >
         <span className="road-node">
           <Icon aria-hidden="true" />
@@ -97,9 +90,9 @@ export function PhaseList({
     )
   }
 
-  function option(p: VisualPlan) {
+  function option(p: PhasePlan) {
     return (
-      <option key={p.number} value={p.id ?? p.number}>
+      <option key={p.number} value={p.number}>
         {p.number} · {p.title} — {p.status} ({doneCount(p)}/{p.checks.length})
       </option>
     )
@@ -169,15 +162,7 @@ export function PhaseList({
   )
 }
 
-export function Checklist({
-  plan,
-  toggle,
-  disabled,
-}: {
-  plan: VisualPlan
-  toggle?: (index: number) => void
-  disabled?: boolean
-}) {
+export function Checklist({ plan }: { plan: PhasePlan }) {
   const [filter, setFilter] = useState<Filter>('All')
   const done = doneCount(plan)
   const counts = { All: plan.checks.length, 'To do': plan.checks.length - done, Done: done }
@@ -208,21 +193,7 @@ export function Checklist({
       <ul aria-live="polite">
         {items.map(({ text, done, index }) => (
           <li key={index} data-done={done}>
-            {toggle ? (
-              <input
-                type="checkbox"
-                className="mt-1 size-4 shrink-0"
-                data-game-check
-                disabled={disabled}
-                aria-label={text}
-                checked={done}
-                onChange={() => toggle(index)}
-              />
-            ) : done ? (
-              <CircleCheck aria-hidden="true" />
-            ) : (
-              <Circle aria-hidden="true" />
-            )}
+            {done ? <CircleCheck aria-hidden="true" /> : <Circle aria-hidden="true" />}
             <span>
               <span className="sr-only">{done ? 'Done. ' : 'To do. '}</span>
               <InlineText text={text} />
@@ -261,7 +232,7 @@ export function Checklist({
   )
 }
 
-export function Banner({ plan }: { plan: VisualPlan }) {
+export function Banner({ plan }: { plan: PhasePlan }) {
   return (
     <div className="road-banner">
       <Summit />

@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { SetupOptions, SetupStep } from '../src/shared/projects'
-import type { GameRoadmapReply, GameRoadmapAction } from '../src/shared/game-roadmap'
 import type { RepositoryReply, RepositoryInfo, RepositoryAction } from '../src/shared/repositories'
 import {
   continueSetup,
@@ -32,7 +31,7 @@ function result(extra: Partial<RepositoryInfo> = {}, cancelled = false): Reposit
     message: '',
     info: {
       git: true,
-      branch: 'phase-one',
+      branch: 'develop',
       head: 'abcdef123',
       origin: null,
       hasOrigin: false,
@@ -54,14 +53,13 @@ function result(extra: Partial<RepositoryInfo> = {}, cancelled = false): Reposit
 const connected = { origin: 'octo/Summit', hasOrigin: true }
 function bridge() {
   return {
-    gameRoadmap: vi.fn<(id: string, action: GameRoadmapAction) => Promise<GameRoadmapReply>>(),
     repository: vi.fn<(id: string, action: RepositoryAction) => Promise<RepositoryReply>>(),
   }
 }
 describe('project wizard draft', () => {
-  it('starts local and private on a feature branch', () => {
+  it('starts local and private on develop', () => {
     expect(initialSetup).toMatchObject({
-      branch: 'phase-one',
+      branch: 'develop',
       remote: 'later',
       visibility: 'private',
       push: false,
@@ -110,45 +108,10 @@ describe('setup recovery with simulated desktop responses', () => {
     expect(await continueSetup({ ...game(), kind: 'plan', root: null }, api)).toBeNull()
     expect(await continueSetup(game('done'), api)).toBeNull()
     expect(api.repository).not.toHaveBeenCalled()
-    expect(api.gameRoadmap).not.toHaveBeenCalled()
   })
-  it.each(['empty', 'unreal', 'codex'] as const)(
-    'initializes the approved %s roadmap before any repository action',
-    async (mode) => {
-      const api = bridge()
-      const base = { ok: true as const, revision: '', phases: [] }
-      api.gameRoadmap
-        .mockResolvedValueOnce({ ...base, initialized: false })
-        .mockResolvedValueOnce({ ...base, initialized: true })
-      expect(
-        await continueSetup(
-          { ...game('roadmap'), kind: 'import', setup: { ...create, mode } },
-          api,
-        ),
-      ).toBe('remote')
-      expect(api.gameRoadmap.mock.calls).toEqual([
-        ['game-id', { type: 'read' }],
-        ['game-id', { type: 'init', mode }],
-      ])
-      expect(api.repository).not.toHaveBeenCalled()
-    },
-  )
-  it('preserves an existing roadmap on retry', async () => {
+  it('finishes local setup without requesting a repository action', async () => {
     const api = bridge()
-    api.gameRoadmap.mockResolvedValueOnce({
-      ok: true,
-      initialized: true,
-      revision: 'r',
-      phases: [],
-    })
-    expect(await continueSetup({ ...game('roadmap'), setup: initialSetup }, api)).toBe('done')
-    expect(api.gameRoadmap).toHaveBeenCalledTimes(1)
-  })
-  it('stops before any writes on unreadable Markdown', async () => {
-    const api = bridge()
-    api.gameRoadmap.mockResolvedValueOnce({ ok: false, error: 'Bad plan' })
-    await expect(continueSetup(game('roadmap'), api)).rejects.toThrow('Bad plan')
-    expect(api.gameRoadmap).toHaveBeenCalledTimes(1)
+    expect(await continueSetup({ ...game(), setup: initialSetup }, api)).toBe('done')
     expect(api.repository).not.toHaveBeenCalled()
   })
   it('refuses to create a remote before Git setup', async () => {
@@ -208,7 +171,7 @@ describe('setup recovery with simulated desktop responses', () => {
     expect(api.repository).toHaveBeenLastCalledWith('game-id', {
       type: 'push',
       repo: 'octo/Summit',
-      branch: 'phase-one',
+      branch: 'develop',
       hash: 'abcdef123',
     })
   })
@@ -217,7 +180,7 @@ describe('setup recovery with simulated desktop responses', () => {
     api.repository.mockResolvedValueOnce(
       result({
         ...connected,
-        branches: [{ name: 'phase-one', state: 'published', ahead: 0, behind: 0 }],
+        branches: [{ name: 'develop', state: 'published', ahead: 0, behind: 0 }],
       }),
     )
     expect(await continueSetup(game('push'), api)).toBe('done')

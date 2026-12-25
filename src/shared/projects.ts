@@ -11,7 +11,6 @@ export const pathKeys = [
 export type PathKey = (typeof pathKeys)[number]
 
 export interface SetupOptions {
-  mode: 'empty' | 'unreal' | 'codex'
   remote: 'later' | 'create' | 'connect'
   owner: string
   repo: string
@@ -21,7 +20,7 @@ export interface SetupOptions {
   branch: string
 }
 
-export type SetupStep = 'roadmap' | 'remote' | 'push' | 'done'
+export type SetupStep = 'remote' | 'push' | 'done'
 export type GameOverview = Record<
   'genre' | 'perspective' | 'artStyle' | 'worldType' | 'multiplayer' | 'platform',
   string
@@ -102,5 +101,4 @@ export interface WorkspacePreferences {
   page: string
 }
 export const workspaceChannel = 'studio:workspace-preferences'
-export const gameChannel = 'studio:game-roadmap'
 export const repositoryChannel = 'studio:repository'

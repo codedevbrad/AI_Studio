@@ -1,7 +1,6 @@
 import { skillsChannel } from '../../shared/skills'
 import { repository } from '../repositories/service'
-import { gameRoadmap } from '../game-roadmap/service'
-import { workspaceChannel, repositoryChannel, gameChannel } from '../../shared/projects'
+import { workspaceChannel, repositoryChannel } from '../../shared/projects'
 import { teamChannel, workforceChannel } from '../../shared/team'
 import { loftChannel } from '../../shared/loft'
 import { join } from 'node:path'
@@ -113,32 +112,27 @@ export function registerProjects(window: BrowserWindow, page: string) {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
     return service?.preferences(args[0], args[1]) ?? null
   })
-  for (const channel of [repositoryChannel, gameChannel]) {
-    contents.ipc.handle(channel, async (event, ...args: unknown[]) => {
-      checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
-      const [id, action] = args
-      try {
-        if (
-          channel === repositoryChannel &&
-          id === '' &&
-          action &&
-          typeof action === 'object' &&
-          'type' in action &&
-          (action.type === 'account' || action.type === 'check')
-        )
-          return await repository(null, action)
-        if (!service) throw new Error('Library unavailable')
-        if (channel === repositoryChannel)
-          return await service.withActive(id, (p) => repository(p, action))
-        return await service.withActive(id, (p) => gameRoadmap(p, action))
-      } catch {
-        return {
-          ok: false,
-          error: 'Open the selected game and verify its folder connection before retrying.',
-        }
+  contents.ipc.handle(repositoryChannel, async (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    const [id, action] = args
+    try {
+      if (
+        id === '' &&
+        action &&
+        typeof action === 'object' &&
+        'type' in action &&
+        (action.type === 'account' || action.type === 'check')
+      )
+        return await repository(null, action)
+      if (!service) throw new Error('Library unavailable')
+      return await service.withActive(id, (p) => repository(p, action))
+    } catch {
+      return {
+        ok: false,
+        error: 'Open the selected game and verify its folder connection before retrying.',
       }
-    })
-  }
+    }
+  })
   // Finish any in-flight scaffold before Windows tears down the last window.
   window.once('close', (event) => {
     if (!service) return

@@ -24,7 +24,7 @@ Use npm from the repository root to update a dependency. Review the manifest, lo
 
 In [the phase index](roadmap/README.md), keep the columns `Phase | Outcome | Depends on | Status | Branch` in order. Link each row to its matching zero-padded brief, including intermediate milestones such as `04.5-workspaces.md`. Use Planned, Current or Complete and give each whole phase a unique inline-code branch name such as `phase-one`. For a subphase, use Inherit or an empty Branch cell to follow the parent, repeat its branch name, or assign a unique branch for independent work. In each brief, keep a single `**Goal** — …` line, a numbered list starting at 1 under `## Deliverables`, and one `- [ ]` or `- [x]` item per line under `## Exit checks`.
 
-Intermediate numbers .1 through .9 appear under the matching whole phase on both roadmaps. A parent and each child retain separate checks, statuses and branch links. For small feature work without a roadmap entry, use a descriptive branch such as `feature/roadmap-subphases` and record the change in the change log.
+Intermediate numbers .1 through .9 appear under the matching whole phase on the Dev Roadmap. A parent and each child retain separate checks, statuses and branch links. For small feature work without a roadmap entry, use a descriptive branch such as `feature/roadmap-subphases` and record the change in the change log.
 
 Run `npm run test:roadmap` after editing these files. **Refresh** rereads local files and Git references without fetching. A phase link to GitHub requires a matching `refs/remotes/origin` entry from the last sync and an `origin` pointing to `codedevbrad/AI_Studio`. If a published branch is missing, sync the studio checkout and refresh.
 
