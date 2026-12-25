@@ -106,6 +106,18 @@ export class ProjectService {
     return task
   }
 
+  // New project setup needs the shared directory even when no game is selected.
+  workforce() {
+    return this.pending.then(() => {
+      if (this.closed) return null
+      try {
+        return this.db.workforce()
+      } catch {
+        return null
+      }
+    })
+  }
+
   // Staffing lives entirely in SQLite. A disconnected game drive must not prevent planning.
   team(id: unknown, action: unknown): Promise<TeamReply> {
     const task = this.pending.then((): TeamReply => {
@@ -226,6 +238,8 @@ export class ProjectService {
   private async create(action: Extract<ProjectAction, { type: 'create' }>): Promise<boolean> {
     const now = new Date().toISOString()
     const { name, description, kind } = action
+    // Reject a stale or malformed plan before creating any files or opening a picker.
+    const staffing = this.db.previewStaffing(action.staffing)
     let p: Project = {
       id: randomUUID(),
       ...(action.overview ? { overview: action.overview } : {}),
@@ -254,7 +268,7 @@ export class ProjectService {
     if (kind === 'workspace') p = await this.provision(p)
     if (kind === 'import' && p.root) this.checkRoot(p.root, p.id)
     try {
-      this.db.insert(p)
+      this.db.insert(p, staffing)
     } catch (error) {
       if (kind === 'workspace')
         throw new Error(

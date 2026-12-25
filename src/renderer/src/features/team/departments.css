@@ -141,6 +141,21 @@
 .dept-person + .dept-person {
   border-top: 1px solid var(--border);
 }
+.dept-actions {
+  display: flex;
+  gap: 6px;
+}
+.dept-actions [data-dept-release] {
+  padding: 0 7px;
+}
+.dept-recruit {
+  border-block: 1px solid var(--border);
+  padding-block: 12px;
+}
+.dept-fill-list {
+  display: grid;
+  gap: 6px;
+}
 .dept-avatar,
 .dept-avatar .emp-portrait {
   width: 40px;
@@ -235,14 +250,14 @@
     flex: 1 1 135px;
   }
 }
-@container (width < 360px) {
+@container (width < 400px) {
   .dept-person {
     grid-template-columns: 40px minmax(0, 1fr) auto;
   }
   .dept-manager {
     grid-area: 2/2/3/3;
   }
-  .dept-person button {
+  .dept-actions {
     grid-area: 2/3/3/4;
   }
   .dept-summary progress {

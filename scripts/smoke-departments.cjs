@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 module.exports = async ({
   view,
+  evaluate,
   team,
   select,
   maya,
@@ -70,6 +71,29 @@ module.exports = async ({
   assert.deepEqual(saved.members, after.members)
   assert.equal(saved.leadId, ben)
   assert.deepEqual(saved.history, after.history)
+  await click('[data-fill-departments]')
+  await rendered('[data-confirm-fill]')
+  await click('[data-confirm-fill]')
+  await until('document.querySelectorAll("[data-department]").length === 12')
+  const filled = await fresh()
+  assert.equal(filled.leadId, ben)
+  assert.equal(filled.departments.find((d) => d.id === engineering).leadId, maya)
+  assert.ok(filled.departments.every((d) => d.leadId))
+  assert.deepEqual(filled.members.slice(0, 8), saved.members)
+  await click('[data-department="' + engineering + '"]')
+  await rendered('[data-dept-recruit]')
+  const candidate = await evaluate('document.querySelector("[data-dept-recruit]").options[1]?.value')
+  assert.ok(candidate)
+  await select('[data-dept-recruit]', candidate)
+  await click('[data-dept-add]')
+  await rendered('[data-dept-release="' + candidate + '"]')
+  await fits('Department recruitment')
+  await snapshot('staffed-departments')
+  await click('[data-dept-release="' + candidate + '"]')
+  await rendered('[data-confirm-release]')
+  await click('[data-confirm-release]')
+  await until('!document.querySelector("[data-confirm-release]")')
+  assert.equal((await fresh()).members.find((m) => m.employeeId === candidate).departmentId, null)
   console.log(
     'Departments smoke passed including lead eligibility, reporting, transfers and history',
   )

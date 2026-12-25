@@ -1,37 +1,23 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Profile, TeamSnapshot } from '../../shared/team'
-import { workforce } from '../../shared/workforce.ts'
+import { presets, workforce } from '../../shared/workforce.ts'
+import type { StaffingPlan, WorkforceSnapshot } from '../../shared/staffing'
+import {
+  TeamError,
+  ensure,
+  record,
+  exact,
+  id,
+  checkedPlan,
+  missingPlan,
+  namedDepartment,
+  departmentKey,
+  departmentLimit,
+  type Row,
+} from './staffing.ts'
 
-export class TeamError extends Error {}
-
-function ensure(value: unknown, message: string): asserts value {
-  if (!value) throw new TeamError(message)
-}
-
-type Row = Record<string, unknown>
-
-function record(value: unknown): asserts value is Row {
-  ensure(
-    value !== null && typeof value === 'object' && !Array.isArray(value),
-    'Expected team details.',
-  )
-}
-
-function exact(value: Row, ...keys: string[]) {
-  ensure(
-    Object.keys(value).length === keys.length && keys.every((k) => Object.hasOwn(value, k)),
-    'Unexpected team fields.',
-  )
-}
-
-function id(value: unknown): string {
-  ensure(
-    typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value),
-    'Invalid team ID.',
-  )
-  return value
-}
+export { TeamError }
 
 function text(value: unknown, label: string, max: number, required = false, multiline = false) {
   ensure(
@@ -132,14 +118,26 @@ export function bumpTeamRevision(db: DatabaseSync) {
   db.exec('UPDATE team_state SET revision=revision+1 WHERE singleton=1')
 }
 
+function directory(db: DatabaseSync) {
+  return db
+    .prepare(employees)
+    .all()
+    .map((row) => ({ ...row, archived: row.archived === 1 })) as TeamSnapshot['employees']
+}
+
+export function readWorkforce(db: DatabaseSync): WorkforceSnapshot {
+  return { revision: revision(db), employees: directory(db).filter((e) => !e.archived) }
+}
+
+export function validateStaffing(db: DatabaseSync, staffing?: unknown): StaffingPlan {
+  return checkedPlan(readWorkforce(db), staffing)
+}
+
 function snapshot(db: DatabaseSync, projectId: string): TeamSnapshot {
   const leadId = db.prepare(lead).get(projectId)?.employee_id
   return {
     revision: revision(db),
-    employees: db
-      .prepare(employees)
-      .all()
-      .map((row) => ({ ...row, archived: row.archived === 1 })) as TeamSnapshot['employees'],
+    employees: directory(db),
     members: roster(db, projectId),
     departments: groups(db, projectId),
     leadId: typeof leadId === 'string' ? leadId : null,
@@ -153,13 +151,16 @@ function log(db: DatabaseSync, projectId: string, employeeId: string | null, mes
   ).run(randomUUID(), projectId, employeeId, new Date().toISOString(), message)
 }
 
-function recruit(db: DatabaseSync, projectId: string, employeeId: string, role: string) {
-  db.prepare('INSERT INTO memberships(id,project_id,employee_id,role) VALUES(?,?,?,?)').run(
-    randomUUID(),
-    projectId,
-    employeeId,
-    role,
-  )
+function recruit(
+  db: DatabaseSync,
+  projectId: string,
+  employeeId: string,
+  role: string,
+  departmentId: string | null = null,
+) {
+  db.prepare(
+    'INSERT INTO memberships(id,project_id,employee_id,role,department_id) VALUES(?,?,?,?,?)',
+  ).run(randomUUID(), projectId, employeeId, role, departmentId)
 }
 
 function employee(db: DatabaseSync, employeeId: string) {
@@ -203,7 +204,17 @@ function release(
 }
 
 function changeEmployee(db: DatabaseSync, projectId: string, action: Row) {
-  exact(action, 'type', 'revision', 'employeeId', ...(action.type === 'edit' ? ['profile'] : []))
+  exact(
+    action,
+    'type',
+    'revision',
+    'employeeId',
+    ...(action.type === 'edit'
+      ? ['profile']
+      : action.type === 'recruitToDepartment'
+        ? ['departmentId']
+        : []),
+  )
   const employeeId = id(action.employeeId)
   const current = employee(db, employeeId)
   ensure(
@@ -220,15 +231,25 @@ function changeEmployee(db: DatabaseSync, projectId: string, action: Row) {
       log(db, projectId, employeeId, 'Updated the shared profile for ' + p.name + '.')
       return
     }
-    case 'recruit': {
+    case 'recruit':
+    case 'recruitToDepartment': {
       ensure(
         !db
           .prepare('SELECT 1 FROM memberships WHERE project_id=? AND employee_id=?')
           .get(projectId, employeeId),
         'This employee is already on this team.',
       )
-      recruit(db, projectId, employeeId, current.role)
-      log(db, projectId, employeeId, current.name + ' joined as ' + current.role + '.')
+      const group =
+        action.type === 'recruitToDepartment'
+          ? department(groups(db, projectId), action.departmentId)
+          : null
+      recruit(db, projectId, employeeId, current.role, group?.id)
+      log(
+        db,
+        projectId,
+        employeeId,
+        current.name + ' joined ' + (group ? group.name + ' ' : '') + 'as ' + current.role + '.',
+      )
       return
     }
     case 'remove':
@@ -273,11 +294,25 @@ function departmentFields(value: unknown) {
   const name = text(value.name, 'department name', 80, true)
   return {
     name,
-    nameKey: name.normalize('NFC').toLowerCase(),
+    nameKey: departmentKey(name),
     icon: text(value.icon, 'icon', 40, true),
     colour: colour(value.colour),
     description: text(value.description, 'description', 1000, false, true),
   }
+}
+
+function addDepartment(
+  db: DatabaseSync,
+  projectId: string,
+  fields: ReturnType<typeof departmentFields>,
+) {
+  const departmentId = randomUUID()
+  db.prepare(
+    `INSERT INTO departments(id,project_id,name,name_key,icon,colour,description,position)
+      VALUES(:id,:projectId,:name,:nameKey,:icon,:colour,:description,
+        (SELECT COALESCE(MAX(position),-1)+1 FROM departments WHERE project_id=:projectId))`,
+  ).run({ id: departmentId, projectId, ...fields })
+  return departmentId
 }
 
 function changeDepartment(db: DatabaseSync, projectId: string, action: Row) {
@@ -329,14 +364,84 @@ function changeDepartment(db: DatabaseSync, projectId: string, action: Row) {
         : 'Renamed ' + current.name + ' to ' + fields.name + '.',
     )
   } else {
-    ensure(list.length < 100, 'A game can have up to 100 departments.')
-    db.prepare(
-      `INSERT INTO departments(id,project_id,name,name_key,icon,colour,description,position)
-      VALUES(:id,:projectId,:name,:nameKey,:icon,:colour,:description,
-        (SELECT COALESCE(MAX(position),-1)+1 FROM departments WHERE project_id=:projectId))`,
-    ).run({ id: randomUUID(), projectId, ...fields })
+    ensure(
+      list.length < departmentLimit,
+      'A game can have up to ' + departmentLimit + ' departments.',
+    )
+    addDepartment(db, projectId, fields)
     log(db, projectId, null, 'Added ' + fields.name + '.')
   }
+}
+
+function appoint(
+  db: DatabaseSync,
+  projectId: string,
+  departmentId: string | null,
+  employeeId: string,
+) {
+  if (departmentId) {
+    db.prepare(
+      'INSERT INTO department_leads(project_id,department_id,employee_id) VALUES(?,?,?)',
+    ).run(projectId, departmentId, employeeId)
+  } else {
+    db.prepare('INSERT INTO project_leads(project_id,employee_id) VALUES(?,?)').run(
+      projectId,
+      employeeId,
+    )
+  }
+}
+
+function applyStaffing(
+  db: DatabaseSync,
+  projectId: string,
+  current: TeamSnapshot,
+  plan: StaffingPlan,
+) {
+  const profiles = new Map(current.employees.filter((e) => !e.archived).map((e) => [e.id, e]))
+  const existing = new Set(current.members.map((m) => m.employeeId))
+  let changed = false
+  for (const [index, group] of plan.groups.entries()) {
+    const prior = namedDepartment(current.departments, group.department)
+    const departmentId = prior?.id ?? addDepartment(db, projectId, departmentFields(presets[index]))
+    for (const employeeId of group.employeeIds) {
+      if (existing.has(employeeId)) continue
+      const person = profiles.get(employeeId)
+      ensure(person, 'Choose an active employee.')
+      recruit(db, projectId, employeeId, person.role, departmentId)
+      log(
+        db,
+        projectId,
+        employeeId,
+        person.name + ' joined ' + group.department + ' as ' + person.role + '.',
+      )
+      changed = true
+    }
+    const leadId = group.employeeIds[0]
+    const leader = leadId && profiles.get(leadId)
+    ensure(leader, 'Choose an active lead for each department.')
+    if (!prior?.leadId) {
+      appoint(db, projectId, departmentId, leader.id)
+      log(db, projectId, leader.id, leader.name + ' now leads ' + group.department + '.')
+      changed = true
+    }
+    if (group.department === 'Production' && !current.leadId) {
+      appoint(db, projectId, null, leader.id)
+      log(db, projectId, leader.id, leader.name + ' now leads the project.')
+      changed = true
+    }
+  }
+  return changed
+}
+
+// Called only while inserting the project, before selection changes. Checking
+// the revision again here closes the gap after the workspace preflight.
+export function staffGame(db: DatabaseSync, projectId: string, staffing?: StaffingPlan) {
+  ensure(db.isTransaction, 'Create the game and its team together.')
+  const current = snapshot(db, projectId)
+  ensure(!current.members.length && !current.departments.length, 'This game already has a team.')
+  const plan = checkedPlan(current, staffing)
+  applyStaffing(db, projectId, current, plan)
+  bumpTeamRevision(db)
 }
 
 function changeLead(db: DatabaseSync, projectId: string, action: Row) {
@@ -362,18 +467,10 @@ function changeLead(db: DatabaseSync, projectId: string, action: Row) {
       projectId,
       group.id,
     )
-    if (employeeId)
-      db.prepare(
-        'INSERT INTO department_leads(project_id,department_id,employee_id) VALUES(?,?,?)',
-      ).run(projectId, group.id, employeeId)
   } else {
     db.prepare('DELETE FROM project_leads WHERE project_id=?').run(projectId)
-    if (employeeId)
-      db.prepare('INSERT INTO project_leads(project_id,employee_id) VALUES(?,?)').run(
-        projectId,
-        employeeId,
-      )
   }
+  if (employeeId) appoint(db, projectId, group?.id ?? null, employeeId)
   const scope = group?.name ?? 'the project'
   const message = employeeId
     ? name +
@@ -483,6 +580,7 @@ function mutate(db: DatabaseSync, projectId: string, action: Row) {
     }
     case 'edit':
     case 'recruit':
+    case 'recruitToDepartment':
     case 'remove':
     case 'archive':
     case 'restore':
@@ -522,7 +620,11 @@ export function applyTeamAction(
   if (action.type === 'read') exact(action, 'type')
   else {
     ensure(action.revision === revision(db), 'This team changed. Refresh the roster before saving.')
-    mutate(db, projectId, action)
+    if (action.type === 'fillDepartments') {
+      exact(action, 'type', 'revision')
+      const current = snapshot(db, projectId)
+      if (!applyStaffing(db, projectId, current, missingPlan(current))) return current
+    } else mutate(db, projectId, action)
     bumpTeamRevision(db)
   }
   return snapshot(db, projectId)

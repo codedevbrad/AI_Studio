@@ -1,3 +1,4 @@
+import type { WorkforceSnapshot } from './staffing'
 import type { TeamAction, TeamReply } from './team'
 import type { RepositoryAction, RepositoryReply } from './repositories'
 import type { GameRoadmapAction, GameRoadmapReply } from './game-roadmap'
@@ -16,6 +17,7 @@ export interface RuntimeInfo {
 }
 
 export interface StudioBridge {
+  workforce(): Promise<WorkforceSnapshot | null>
   projects(action: ProjectAction): Promise<ProjectReply>
   onProjectsChanged(listener: () => void): () => void
   team(id: string, action: TeamAction): Promise<TeamReply>

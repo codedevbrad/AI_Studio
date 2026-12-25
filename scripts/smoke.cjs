@@ -41,6 +41,7 @@ app.once('browser-window-created', (_event, window) => {
       assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
         'projects',
         'onProjectsChanged',
+        'workforce',
         'team',
         'loft',
         'workspace',
@@ -105,6 +106,7 @@ app.once('browser-window-created', (_event, window) => {
         return reply.library
       }
       assert.equal((await action('refresh')).projects.length, 0)
+      assert.equal(await evaluate('(async()=> (await window.studio.workforce()).employees.length)()'), 24)
       await click('a[href="/projects/new"]')
       await until('!!document.querySelector("#project-name")')
       await snapshot('new-project')
@@ -117,14 +119,21 @@ app.once('browser-window-created', (_event, window) => {
       await click('[data-previous-step]')
       await click('[data-next-step]')
       assert.equal(await evaluate('document.querySelector("#overview-genre").value'), 'Snowboarding RPG')
-      for (let i = 0; i < 3; i++) await click('[data-next-step]')
+      await click('[data-next-step]')
+      await until('document.querySelector("[data-staff-count]")?.textContent==="12"')
+      await click('[data-next-step]')
+      await click('[data-next-step]')
       await click('[data-create-project]')
       await until('!!document.querySelector("[data-project-details]")')
       const id = (await action('refresh')).activeId
       assert.ok(id)
       const teamRequest = (game) => evaluate('window.studio.team(' + JSON.stringify(game) + ',{type:"read"})')
       assert.equal((await teamRequest('wrong-game')).ok, false)
-      assert.equal((await teamRequest(id)).team.employees.length, 24)
+      const firstRoster = (await teamRequest(id)).team
+      assert.equal(firstRoster.employees.length, 24)
+      assert.equal(firstRoster.members.length, 12)
+      assert.ok(firstRoster.leadId)
+      assert.equal(firstRoster.departments.filter((d) => d.leadId).length, 12)
       await click('[data-edit-project]')
       await fill('project-name', 'Summit')
       await fill('overview-platform', 'Steam Deck')
@@ -184,6 +193,7 @@ app.once('browser-window-created', (_event, window) => {
       await click('[data-confirm-action]')
       await until('!!document.querySelector("[data-projects]")')
       assert.equal((await action('refresh')).projects.length, 0)
+      assert.equal(await evaluate('(async()=> (await window.studio.workforce()).employees.length)()'), 24)
       await require('./smoke-projects.cjs')(profile, action)
       await require('./smoke-workspaces.cjs')({
         profile,

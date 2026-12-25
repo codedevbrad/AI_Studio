@@ -1,3 +1,4 @@
+export const workforceChannel = 'studio:workforce'
 export const teamChannel = 'studio:team'
 
 export interface Profile {
@@ -48,6 +49,8 @@ export interface TeamSnapshot {
 }
 
 export type TeamMutation =
+  | { type: 'fillDepartments' }
+  | { type: 'recruitToDepartment'; departmentId: string; employeeId: string }
   | { type: 'create'; profile: Profile; join: boolean }
   | { type: 'edit'; employeeId: string; profile: Profile }
   | { type: 'recruit' | 'remove' | 'archive' | 'restore'; employeeId: string }

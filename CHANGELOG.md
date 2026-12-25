@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 5 · Automatic project staffing
+
+- All new games start with twelve staffed departments. Review the roster in step three, resize teams or promote a different lead. Existing projects can fill missing departments on request.
+
 ## Phase 5 · Game overview
 
 - Combined Unreal selection with project details. Step two captures the creative brief. Settings supports edits and copying the latest Codex context.

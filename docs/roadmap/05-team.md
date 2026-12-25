@@ -44,7 +44,7 @@ The technical director reviews changes. Codex can assist with planning and hando
 
 ## Batch 1 handoff
 
-05.1–05.3 are complete on `phase-five`. The team tests cover persistence, desk uniqueness, history and assignment rules. The Electron walkthrough checks an eight-person roster and department transfers. Complete the three onboarding enhancements below before 05.4. The animated office still uses its existing preview roster until 05.5.
+05.1–05.3 are complete on `phase-five`. The team tests cover persistence, desk uniqueness, history and assignment rules. The Electron walkthrough checks an eight-person roster and department transfers. All three onboarding enhancements are complete. Next is [05.4 · Pixel-art appearance editor](05.4-appearance.md). The animated office still uses its existing preview roster until 05.5.
 
 ## Project onboarding
 
@@ -54,11 +54,15 @@ Keep these enhancements on `phase-five` with a separate tested commit per enhanc
 2. **Game overview.** Combine project details with Unreal selection. Collect genre, perspective, art style, world type, multiplayer, target platform and a description in step two. Support custom values, review and later edits. Give Codex readable project context without overwriting game files. Preserve source control and roadmap setup.
 3. **Automatic staffing.** Preview all departments and their leads before saving. Staff every new game, including plans and imports, with a minimum of one employee per default department at creation. Allow changes to department size. Give existing projects an explicit option to fill gaps without replacing assignments. Omit studio size and scoring. Creating records never runs a model.
 
+### Verification
+
+Run `npm run test:team` for shared identities, assignments, alternate leads, upgrades, imports and rollback. `npm test -- tests/project-overview.test.ts tests/workspace.test.ts` checks custom values, editing, migration from version 4 and the local Codex snapshot. `npm run verify` builds and drives the production wizard, including a 12-person plan, a 13-person workspace, manual recruitment and gap filling.
+
 ## Exit checks
 
 - [x] Verify the reusable workforce covers the 12 presets and respects existing employees, edits and archives.
 - [x] Save and reopen a custom game overview, edit it in Project Settings and verify the Codex handoff.
-- [ ] Review and customise the team, create a fully staffed game and fill gaps in an existing project without duplicating staff or replacing leads.
+- [x] Review and customise the team, create a fully staffed game and fill gaps in an existing project without duplicating staff or replacing leads.
 
 - [x] Create eight distinct profiles, assign a lead, move one employee to another department and confirm persistence after restart.
 - [x] Prevent duplicate desk assignments and invalid lead relationships. Keep historical references intact when archiving a profile.

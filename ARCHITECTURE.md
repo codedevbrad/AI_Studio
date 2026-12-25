@@ -12,6 +12,8 @@ The planned 05.9 skill identifier is a studio UUID independent of name and versi
 
 [Overview validation](src/shared/overview.ts) bounds all six fields before any picker or file operation. Migration 5 adds a project-owned overview table to the version 4 staffing schema. Copies of a library from earlier versions can be restored and upgraded. New workspace creation writes a local brief once, separately from the exact Git scaffold.
 
+The read-only `workforce()` bridge returns active profiles and a revision for the creation wizard. [Staffing rules](src/shared/staffing.ts) reserve specialists before filling gaps. [Main process checks](src/main/team/staffing.ts) require one ordered group per preset, unique active employees and a matching revision. The service checks before filesystem work and again within the project insert transaction. Staffing and project records roll back together. Previously created folders remain recoverable if registration fails.
+
 ## Phase 2 workspace
 
 [Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.

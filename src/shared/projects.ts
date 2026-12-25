@@ -1,3 +1,5 @@
+import type { StaffingPlan } from './staffing'
+
 export const pathKeys = [
   'unreal',
   'assets',
@@ -58,6 +60,7 @@ export type ProjectAction =
       kind: Project['kind']
       name: string
       description: string
+      staffing?: StaffingPlan
       overview?: GameOverview
       setup?: SetupOptions
     }

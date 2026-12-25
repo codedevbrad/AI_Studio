@@ -30,6 +30,23 @@ module.exports = async ({
   })()`)
 
   await page('team')
+  await count(13)
+  await fits('Staffed project')
+  await snapshot('default-roster')
+  let seeded = await team({ type: 'read' })
+  const engineering = seeded.departments.find((dept) => dept.name === 'Engineering')
+  assert.equal(seeded.members.filter((m) => m.departmentId === engineering.id).length, 2)
+  assert.equal(seeded.leadId, seeded.departments[0].leadId)
+  assert.equal(seeded.employees.find((e) => e.id === engineering.leadId).name, 'Ethan Brooks')
+  assert.equal(seeded.departments.filter((d) => !!d.leadId).length, 12)
+  // Recreate a pre-staffing project in this isolated smoke library for the manual workflow.
+  for (const m of seeded.members) {
+    seeded = await team({ type: 'remove', employeeId: m.employeeId, revision: seeded.revision })
+  }
+  for (const d of seeded.departments) {
+    seeded = await team({ type: 'retireDepartment', departmentId: d.id, revision: seeded.revision })
+  }
+  await reload()
   await rendered('[data-new-employee]')
   await fits('Empty team')
   await click('[data-open-recruitment]')
@@ -116,17 +133,18 @@ module.exports = async ({
   await switchGame('Moon')
   await page('team')
   await rendered('[data-new-employee]')
-  await count(0)
+  await count(12)
   await view('directory')
   await count(32)
   await click(card + '[data-recruit-employee]')
   await view('team')
-  await count(1)
+  await count(13)
   await page('inspiration')
   await switchGame('Hollow Keep')
   await count(8)
   await require('./smoke-departments.cjs')({
     view,
+    evaluate,
     team,
     select,
     maya,

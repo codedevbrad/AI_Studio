@@ -54,7 +54,22 @@ export function DepartmentIcon({ dept }: { dept: DepartmentFields }) {
   )
 }
 
+export function missingPresets(team: TeamSnapshot) {
+  return presets.flatMap((preset) => {
+    const current = team.departments.find(
+      (d) => d.name.trim().normalize('NFC').toLowerCase() === preset.name.toLowerCase(),
+    )
+    if (!current) return [{ dept: preset, action: 'Create and staff' }]
+    if (!team.members.some((member) => member.departmentId === current.id)) {
+      return [{ dept: current, action: 'Recruit member' }]
+    }
+    return current.leadId ? [] : [{ dept: current, action: 'Appoint lead' }]
+  })
+}
+
 export type Editor =
+  | { kind: 'fill'; missing: ReturnType<typeof missingPresets> }
+  | { kind: 'release'; department: Department; member: Membership }
   | { kind: 'department'; department: Department | null }
   | { kind: 'retire'; department: Department }
   | { kind: 'assignment'; member: Membership; target: string | null }
@@ -292,6 +307,81 @@ export function DepartmentDialog({
         />
       )
       break
+    case 'fill':
+      heading = 'Fill missing departments?'
+      body = (
+        <div className="grid gap-4">
+          {editor.missing.length > 0 && (
+            <>
+              <p>
+                Each new or empty preset gets one recruit. Departments without a lead will promote
+                one of their members.
+              </p>
+              <ul className="dept-fill-list">
+                {editor.missing.map(({ dept, action }) => (
+                  <li className="dept-line" key={dept.name}>
+                    <DepartmentIcon dept={dept} />
+                    <span className="mr-auto font-semibold">{dept.name}</span>
+                    <span className="text-xs text-muted-foreground">{action}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {!team.leadId && <p>Production will provide the project lead.</p>}
+          <p className="text-muted-foreground">
+            Current members keep their assignments. Existing leads and custom departments stay
+            unchanged.
+          </p>
+          <div className="dept-line justify-end">
+            <Button variant="outline" onClick={dismiss}>
+              Cancel
+            </Button>
+            <Button data-confirm-fill onClick={() => void save({ type: 'fillDepartments' })}>
+              Fill missing departments
+            </Button>
+          </div>
+        </div>
+      )
+      break
+    case 'release': {
+      const { employeeId, role, managerId, allocation } = editor.member
+      const name = employees.get(employeeId)?.name
+      heading = 'Unassign ' + name + ' from ' + editor.department.name + '?'
+      body = (
+        <div className="grid gap-4">
+          <p>
+            {name} stays on the project with the same role, manager and {allocation}% allocation.
+          </p>
+          {editor.department.leadId === employeeId && (
+            <p className="text-amber-200">
+              {editor.department.name} will be left without a department lead.
+            </p>
+          )}
+          <div className="dept-line justify-end">
+            <Button variant="outline" onClick={dismiss}>
+              Cancel
+            </Button>
+            <Button
+              data-confirm-release
+              onClick={() =>
+                void save({
+                  type: 'assign',
+                  employeeId,
+                  departmentId: null,
+                  role,
+                  managerId,
+                  allocation,
+                })
+              }
+            >
+              Unassign
+            </Button>
+          </div>
+        </div>
+      )
+      break
+    }
     case 'retire':
       heading = 'Retire ' + editor.department.name + '?'
       body = (

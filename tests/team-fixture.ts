@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { Profile, TeamMutation, TeamReply } from '../src/shared/team'
 import { ProjectDatabase } from '../src/main/projects/database'
 import { ProjectService } from '../src/main/projects/service'
@@ -30,10 +31,18 @@ export function fixture(path = ':memory:') {
     },
     () => {},
   )
+  // Empty pre-staffing games exercise manual recruitment and backwards compatibility.
+  // New-project tests use service.request to exercise real automatic staffing.
   async function createGame(name: string) {
-    const reply = await service.request({ type: 'create', kind: 'plan', name, description: '' })
-    if (!reply.ok || !reply.library.activeId) throw new Error('No game')
-    return reply.library.activeId
+    const id = randomUUID()
+    const now = new Date().toISOString()
+    db.insert({
+      id, name, description: '', kind: 'plan', root: null, artwork: null,
+      descriptor: null, engine: null, paths: {}, archived: false, gitIssue: null,
+      createdAt: now, updatedAt: now, lastOpenedAt: null,
+    })
+    db.select(id)
+    return id
   }
   function read() {
     return result(db.team(db.active()!, { type: 'read' }))

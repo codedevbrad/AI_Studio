@@ -1,3 +1,5 @@
+import { StaffingStep } from './StaffingStep'
+import { defaultStaffing, type StaffingPlan, type WorkforceSnapshot } from '../../../../shared/staffing'
 import { emptyOverview } from '../../../../shared/overview'
 import { OverviewFields, OverviewSummary } from './Overview'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
@@ -28,7 +30,7 @@ import { SourceStep } from './SourceStep'
 import { CodexBrief } from './CodexBrief'
 import './setup.css'
 
-const steps = ['Details', 'Game overview', 'Source control', 'Roadmap', 'Review'] as const
+const steps = ['Details', 'Game overview', 'Your studio', 'Repository', 'Review'] as const
 
 function Progress({ step }: { step: number }) {
   return (
@@ -57,6 +59,11 @@ export function NewProject() {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [overview, setOverview] = useState<GameOverview>(emptyOverview)
+  const [directory, setDirectory] = useState<WorkforceSnapshot>()
+  const [plan, setPlan] = useState<StaffingPlan>()
+  const [assembling, setAssembling] = useState(false)
+  const teamSize = plan?.groups.reduce((sum, group) => sum + group.employeeIds.length, 0)
+  const lead = directory?.employees.find((e) => e.id === plan?.groups[0]?.employeeIds[0])
   const [cover, setCover] = useState(false)
   const [draft, setDraft] = useState<SetupOptions>(() => ({
     ...initialSetup,
@@ -85,9 +92,26 @@ export function NewProject() {
     setProblem('')
     setStep(next)
   }
+  async function assemble() {
+    if (assembling) return
+    clearError()
+    setAssembling(true)
+    try {
+      const current = await window.studio.workforce()
+      if (!current) throw new Error()
+      setDirectory(current)
+      setPlan(defaultStaffing(current.employees, current.revision))
+      changeStep(2)
+    } catch {
+      setProblem('Unable to load the employee directory. Please try assembling the team again.')
+    } finally {
+      setAssembling(false)
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy || !loaded || creating.current) return
+    if (busy || assembling || !loaded || creating.current) return
     if (step === 0) {
       if (kind !== 'import' && !name.trim()) {
         setProblem('Enter a project name or choose an existing Unreal game.')
@@ -95,7 +119,15 @@ export function NewProject() {
       }
       if (!draft.repo) update({ repo: suggestedRepo(name) })
     }
-    if (step === 2) {
+    if (step === 1 && !plan) {
+      await assemble()
+      return
+    }
+    if (step >= 2 && (!plan || plan.groups.some((g) => !g.employeeIds.length))) {
+      setProblem('Each department needs a lead. Create or restore enough employees in Team, then refresh this preview.')
+      return
+    }
+    if (step === 3) {
       const error = sourceError(options)
       if (error) {
         setProblem(error)
@@ -114,6 +146,7 @@ export function NewProject() {
         name: name.trim(),
         description: description.trim(),
         overview,
+        ...(plan ? { staffing: plan } : {}),
         setup: options,
       })
       if (!saved) return
@@ -137,7 +170,7 @@ export function NewProject() {
       </h1>
       <Progress step={step} />
       <form className="grid gap-4" onSubmit={submit}>
-        <fieldset className="panel grid gap-5 p-5" disabled={!loaded || busy}>
+        <fieldset className="panel grid gap-5 p-5" disabled={!loaded || busy || assembling}>
           <legend className="sr-only">{steps[step]}</legend>
           {step === 0 && (
             <>
@@ -220,15 +253,20 @@ export function NewProject() {
               onDescription={setDescription}
             />
           )}
-          {step === 2 && (
+          {step === 2 && plan && directory && (
             <>
-              <h2>Source control</h2>
-              <SourceStep options={draft} update={update} imported={kind === 'import'} />
+              <StaffingStep plan={plan} employees={directory.employees} onChange={setPlan} />
+              <Button type="button" size="sm" variant="outline" className="justify-self-start"
+                onClick={() => void assemble()} disabled={assembling}>
+                Refresh and reset team
+              </Button>
             </>
           )}
           {step === 3 && (
             <>
-              <h2>Start the game roadmap</h2>
+              <h2>Source control</h2>
+              <SourceStep options={draft} update={update} imported={kind === 'import'} />
+              <h2 className="border-t pt-5">Start the game roadmap</h2>
               <div className="project-modes">
                 {(
                   [
@@ -272,6 +310,11 @@ export function NewProject() {
               <dl className="setup-summary">
                 <dt>Name</dt>
                 <dd>{name.trim() || 'Use the Unreal file name'}</dd>
+                <dt>Studio</dt>
+                <dd data-review-staffing>
+                  {teamSize} employees · {plan?.groups.length} departments · Led by {lead?.name}
+                  <button type="button" className="ml-3 text-primary underline" onClick={() => changeStep(2)}>Review team</button>
+                </dd>
                 <dt>Cover</dt>
                 <dd>{cover ? 'Choose after saving' : 'Default skyline'}</dd>
                 <dt>Unreal</dt>
@@ -301,7 +344,7 @@ export function NewProject() {
                 {kind === 'import'
                   ? 'Choose the .uproject next. Existing game files stay intact.'
                   : kind === 'plan'
-                    ? 'Only a planning record will be saved.'
+                    ? 'The plan and team will be saved locally.'
                     : 'Studio will create folders, instructions, a roadmap and a local Git repository.'}{' '}
                 No files will be published in this step.
               </p>
@@ -319,7 +362,7 @@ export function NewProject() {
             <Button
               type="button"
               variant="outline"
-              disabled={busy}
+              disabled={busy || assembling}
               data-previous-step
               onClick={() => changeStep(step - 1)}
             >
@@ -339,8 +382,8 @@ export function NewProject() {
                   : 'Choose .uproject'}
             </Button>
           ) : (
-            <Button key="continue" type="submit" data-next-step disabled={busy || !loaded}>
-              Continue
+            <Button key="continue" type="submit" data-next-step disabled={busy || assembling || !loaded}>
+              {assembling ? 'Loading workforce…' : step === 1 ? 'Assemble team' : 'Continue'}
               <ArrowRight />
             </Button>
           )}

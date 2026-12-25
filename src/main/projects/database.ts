@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync } from 'node:fs'
 import { dirname, win32 } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import type { StaffingPlan } from '../../shared/staffing'
 import type { TeamReply } from '../../shared/team'
 import { teamSchema } from '../team/schema.ts'
 import {
@@ -11,6 +12,9 @@ import {
   TeamError,
   checkTeamSchema,
   seedWorkforce,
+  readWorkforce,
+  validateStaffing,
+  staffGame,
 } from '../team/store.ts'
 import type { Project, WorkspacePreferences } from '../../shared/projects'
 
@@ -202,15 +206,23 @@ export class ProjectDatabase {
     return decode(row)
   }
 
-  insert(project: Project) {
-    this.write(project, 'insert')
+  workforce() {
+    return readWorkforce(this.db)
+  }
+
+  previewStaffing(plan?: StaffingPlan) {
+    return validateStaffing(this.db, plan)
+  }
+
+  insert(project: Project, staffing?: StaffingPlan) {
+    this.write(project, 'insert', staffing)
   }
 
   update(project: Project) {
     this.write(project, 'update')
   }
 
-  private write(project: Project, mode: 'insert' | 'update') {
+  private write(project: Project, mode: 'insert' | 'update', staffing?: StaffingPlan) {
     transaction(this.db, () => {
       const sql =
         mode === 'insert'
@@ -250,6 +262,7 @@ export class ProjectDatabase {
         'INSERT INTO project_paths (project_id, role, location) VALUES (?, ?, ?)',
       )
       for (const [key, path] of Object.entries(paths)) add.run(project.id, key, path)
+      if (staffing) staffGame(this.db, project.id, staffing)
       if (overview) {
         this.db.prepare(
           `INSERT INTO game_overviews(project_id,details) VALUES(?,?)

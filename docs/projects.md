@@ -4,7 +4,7 @@
 
 ## Start a project
 
-Open **Projects** and choose **New project** or a starting point. Work through Details and Unreal, Game overview, Source control, Roadmap and Review. Check the proposed local folder, initial branch and GitHub destination before saving. A new workspace proposes a private repository. Choose **Set up later** for an entirely local project. A plan or import starts with GitHub deferred.
+Open **Projects** and choose **New project** or a starting point. The five steps are Details (including Unreal), Game overview, Your studio, Repository (including the roadmap) and Review. Check the proposed local folder, initial branch and GitHub destination before saving. A new workspace proposes a private repository. Choose **Set up later** for an entirely local project. A plan or import starts with GitHub deferred.
 
 | Choice | What happens |
 | --- | --- |
@@ -36,6 +36,12 @@ Open **Team → Recruit employee** to pick from the directory. Two starter profi
 ### Game overview
 
 Step two offers six editable suggestions and a description. Leave undecided fields blank. Project Settings lets you edit the overview and **Copy Codex context**. Design with Codex includes those details in the planning prompt. New workspaces include an initial `.ai-studio/local/GAME.md` for Codex. It stays outside the initial Git commit. Changes remain in SQLite so that edits never overwrite your files. For plans, imports and the latest wording, copy the current brief from Studio.
+
+### Assemble the team
+
+**Assemble team** opens step three. The initial twelve leads cover all departments. Production also leads the project. Use **+** and **−** to adjust headcount and **Manage** to choose someone specific. Promote a member to keep the previous lead, or select a directory replacement to release the previous lead. A person can work on several games and belong to one department in each. An archived starter is skipped. Review substitutions if both specialists are unavailable. New projects require at least twelve active profiles. If the directory changes before saving, return to step three and use **Refresh and reset team** to rebuild the preview.
+
+To staff an older game, open **Team → Departments → Fill missing departments**. Review before confirming. This adds missing presets, recruits for empty ones and fills vacant leads. Custom departments and existing assignments stay in place. Names identify presets, so renaming one may cause its original name to be offered again. Use **Recruit from directory** to add a member to the selected department or **Unassign** to keep someone on the project without a department. New members start with zero planned allocation and no desk. No AI session starts.
 
 ## Game workspace
 

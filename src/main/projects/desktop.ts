@@ -1,7 +1,7 @@
 import { repository } from '../repositories/service'
 import { gameRoadmap } from '../game-roadmap/service'
 import { workspaceChannel, repositoryChannel, gameChannel } from '../../shared/projects'
-import { teamChannel } from '../../shared/team'
+import { teamChannel, workforceChannel } from '../../shared/team'
 import { loftChannel } from '../../shared/loft'
 import { join } from 'node:path'
 import { app, dialog, nativeImage, type BrowserWindow } from 'electron'
@@ -74,6 +74,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
       return service.request(args[0])
     },
   )
+  contents.ipc.handle(workforceChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 0)
+    return service?.workforce() ?? null
+  })
   contents.ipc.handle(teamChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
     return service?.team(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }

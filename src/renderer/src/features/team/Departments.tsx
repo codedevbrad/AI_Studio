@@ -8,11 +8,15 @@ import {
   Pencil,
   Plus,
   UserRound,
+  UserRoundMinus,
+  UserRoundPlus,
+  UsersRound,
   Users,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { Department, Membership, TeamMutation, TeamSnapshot } from '../../../../shared/team'
-import { DepartmentDialog, DepartmentIcon, type Editor } from './DepartmentDialog'
+import { availableFor } from '../../../../shared/staffing'
+import { DepartmentDialog, DepartmentIcon, type Editor, missingPresets } from './DepartmentDialog'
 import { Portrait } from './Portrait'
 import './departments.css'
 
@@ -22,6 +26,56 @@ interface DepartmentsProps {
   busy: boolean
   run: (action: TeamMutation) => Promise<boolean>
   error: string | null
+}
+
+function RecruitMember({
+  team,
+  department,
+  busy,
+  run,
+}: Pick<DepartmentsProps, 'team' | 'busy' | 'run'> & { department: Department }) {
+  const [candidate, setCandidate] = useState('')
+  const taken = new Set(team.members.map((m) => m.employeeId))
+  const candidates = availableFor(department.name, team.employees, taken)
+  const employeeId = candidates.some((person) => person.id === candidate) ? candidate : ''
+  return (
+    <div className="dept-line dept-recruit">
+      <label className="dept-lead">
+        <span className="dept-line">
+          <UserRoundPlus className="text-primary" />
+          Recruit from directory
+        </span>
+        <select
+          data-dept-recruit
+          value={employeeId}
+          disabled={busy || !candidates.length}
+          onChange={(e) => setCandidate(e.target.value)}
+        >
+          <option value="">
+            {candidates.length ? 'Select employee…' : 'No available employees'}
+          </option>
+          {candidates.map((person) => (
+            <option key={person.id} value={person.id}>
+              {person.name} · {person.role}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Button
+        data-dept-add
+        size="sm"
+        disabled={!employeeId || busy}
+        onClick={async () => {
+          if (await run({ type: 'recruitToDepartment', departmentId: department.id, employeeId })) {
+            setCandidate('')
+          }
+        }}
+      >
+        <Plus />
+        Recruit
+      </Button>
+    </div>
+  )
 }
 
 export function Departments({ team, projectName, busy, run, error }: DepartmentsProps) {
@@ -34,12 +88,14 @@ export function Departments({ team, projectName, busy, run, error }: Departments
   const visible =
     active === 'all' ? members : members.filter((m) => m.departmentId === (department?.id ?? null))
   const total = visible.reduce((sum, m) => sum + m.allocation, 0)
+  const missing = missingPresets(team)
   const index = department ? departments.indexOf(department) : -1
 
   async function save(action: TeamMutation) {
     if (await run(action)) {
       if (action.type === 'retireDepartment') setSelected('all')
-      if (action.type === 'assign' && active !== 'all') setSelected(action.departmentId ?? 'free')
+      if (action.type === 'assign' && active !== 'all' && editor?.kind !== 'release')
+        setSelected(action.departmentId ?? 'free')
       setEditor(null)
     }
   }
@@ -103,16 +159,31 @@ export function Departments({ team, projectName, busy, run, error }: Departments
         <span className="text-xs font-mono" title="Allocation to this game">
           {m.allocation}%
         </span>
-        <Button
-          data-assign-member={person.id}
-          size="sm"
-          variant="outline"
-          disabled={busy}
-          aria-label={'Edit assignment for ' + person.name}
-          onClick={() => setEditor({ kind: 'assignment', member: m, target: m.departmentId })}
-        >
-          Assign
-        </Button>
+        <div className="dept-actions">
+          <Button
+            data-assign-member={person.id}
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            aria-label={'Edit assignment for ' + person.name}
+            onClick={() => setEditor({ kind: 'assignment', member: m, target: m.departmentId })}
+          >
+            Assign
+          </Button>
+          {department && (
+            <Button
+              data-dept-release={person.id}
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              aria-label={'Unassign ' + person.name + ' from ' + department.name}
+              title="Unassign from department"
+              onClick={() => setEditor({ kind: 'release', department, member: m })}
+            >
+              <UserRoundMinus />
+            </Button>
+          )}
+        </div>
       </li>
     )
   }
@@ -129,6 +200,16 @@ export function Departments({ team, projectName, busy, run, error }: Departments
         >
           <History />
           History
+        </Button>
+        <Button
+          data-fill-departments
+          disabled={busy || (!missing.length && !!team.leadId)}
+          size="sm"
+          variant="outline"
+          onClick={() => setEditor({ kind: 'fill', missing })}
+        >
+          <UsersRound />
+          Fill missing departments
         </Button>
         <Button
           data-new-department
@@ -181,7 +262,7 @@ export function Departments({ team, projectName, busy, run, error }: Departments
           </div>
           {!departments.length && (
             <p className="px-4 pb-4 text-xs text-muted-foreground">
-              Choose New department to start from a preset or create your own.
+              Fill missing departments to set up the presets or create a department of your own.
             </p>
           )}
         </div>
@@ -274,7 +355,7 @@ export function Departments({ team, projectName, busy, run, error }: Departments
                   }}
                 >
                   <option value="" disabled>
-                    Add or transfer member…
+                    Transfer from project…
                   </option>
                   {members
                     .filter((m) => m.departmentId !== department.id)
@@ -286,6 +367,15 @@ export function Departments({ team, projectName, busy, run, error }: Departments
                     ))}
                 </select>
               </div>
+            )}
+            {department && (
+              <RecruitMember
+                key={department.id}
+                department={department}
+                team={team}
+                busy={busy}
+                run={run}
+              />
             )}
             <div className="dept-line dept-metric">
               <span>
@@ -307,10 +397,10 @@ export function Departments({ team, projectName, busy, run, error }: Departments
             <ul>{visible.map(memberRow)}</ul>
           ) : (
             <p className="p-5 text-sm text-muted-foreground">
-              {!members.length
-                ? 'Recruit employees from the directory to start staffing this game.'
-                : department
-                  ? 'Add a team member using the transfer menu above.'
+              {department
+                ? 'Recruit from the directory or transfer a project member to this department.'
+                : !members.length
+                  ? 'Recruit employees from the directory or fill the preset departments.'
                   : 'Every member has a department.'}
             </p>
           )}

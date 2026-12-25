@@ -47,6 +47,17 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
         dims.every(([, client, scroll]) => scroll <= client + 1),
         label + ' at ' + width + ' ' + JSON.stringify(dims),
       )
+      if (label.startsWith('Staffing')) {
+        const fitsButtons = await evaluate(`(() => {
+          const buttons = Array.from(document.querySelectorAll('[data-staff-manage]'))
+          return buttons.length === 12 && buttons.every((button) => {
+            const text = document.createRange()
+            text.selectNodeContents(button.firstChild)
+            return text.getClientRects().length === 1 && button.scrollWidth <= button.clientWidth
+          })
+        })()`)
+        assert.ok(fitsButtons, 'Manage button wraps or clips at width ' + width)
+      }
     }
   }
   await reload()
@@ -71,15 +82,36 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await snapshot('game-overview')
   await click('[data-next-step]')
   await rendered('[data-wizard-step="3"]')
+  await until('document.querySelector("[data-staff-count]")?.textContent==="12"')
+  await fits('Staffing')
+  await snapshot('staffing')
+  await click('[data-staff-add="Engineering"]')
+  await click('[data-staff-remove="Engineering"]')
+  assert.equal(await evaluate('document.querySelector("[data-staff-count]").textContent'), '12')
+  await click('[data-staff-add="Engineering"]')
+  await click('[data-staff-manage="Engineering"]')
+  await rendered('[data-staff-lead="Engineering"]')
+  await evaluate(`(() => {
+    const select = document.querySelector('[data-staff-lead="Engineering"]')
+    select.selectedIndex = 1
+    select.dispatchEvent(new Event('change',{ bubbles:true }))
+  })()`)
+  await fits('Staffing editor')
+  await snapshot('staffing-editor')
+  await click('[data-next-step]')
+  await rendered('[data-wizard-step="4"]')
+  await click('[data-previous-step]')
+  await until('document.querySelector("[data-staff-count]")?.textContent==="13"')
+  await click('[data-next-step]')
   await rendered('input[value=create]:checked')
   await rendered('input[value=private]:checked')
   await fill('setup-owner', 'example')
   await snapshot('workspace-setup')
-  await click('[data-next-step]')
   await click('input[name="roadmap"][value="codex"]')
   await until('document.querySelector("[data-codex-prompt]")?.value.includes("Action RPG")')
   await click('input[name="roadmap"][value="unreal"]')
   await click('[data-next-step]')
+  await until('document.querySelector("[data-review-staffing]")?.innerText.includes("13 employees")')
   await snapshot('workspace-review')
   await click('[data-create-project]')
   await rendered('[data-select-project]')
