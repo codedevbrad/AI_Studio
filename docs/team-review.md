@@ -5,6 +5,7 @@ Run from the AI Studio repository with dependencies installed. Leave the regular
 | Command | Coverage |
 | --- | --- |
 | `npm run test:team` | SQLite, validation, migration, hierarchy, capacity, appearance, desk placement and camera logic |
+| `npm run test:skills` | Assignments, private overrides, version recovery, validation, imports and export approval |
 | `npm run smoke:dev` | Full desktop walkthrough using the development server |
 | `npm run verify` | Types, lint, all tests, production build and desktop walkthrough |
 | `npm run smoke -- --snapshot` | Optional screenshots from the desktop walkthrough in ignored `out/` |
@@ -19,6 +20,8 @@ The desktop script creates a temporary profile and game folders and uses simulat
 4. Move a person to desk 48 and locate them from the directory. Unseat them and try again. Verify that the picker targets only that person. Pause motion, resize to a narrow window and navigate with the keyboard.
 5. Archive a test employee, restore and recruit them. Close and reopen the app. Check that saved appearances, assignments and game-specific settings survived.
 6. Use the automated full-floor fixture for 49 people. Expect four rows of twelve, one unseated member and a single canvas after every game switch. The same suite tries a stale save and leaves a draft while switching games.
+7. Assign environment art to two employees. Revise the skill, check both names in the impact review and restore v1. Check the two assignments after reopening. Remove one and give the other a private game override. Confirm the instructions change when switching games.
+8. In a disposable linked game, preview an export, cancel and check that no files appeared. Repeat with approval. Edit an exported file outside Studio and verify that Studio blocks a second write. The automated walkthrough uses a simulated native approval for this temporary game.
 
 ## Limits
 

@@ -6,8 +6,6 @@ The [team contract](src/shared/team.ts) connects React to a window-scoped preloa
 
 [Schema version 4](src/main/team/schema.ts) uses UUIDs for employees, memberships, departments, reporting lines, desk assignments and history events. Each employee has one shared identity. Project membership owns the local role, department and allocation. Composite foreign keys keep managers, leads and occupied desks in the same game. Lead references use the employee ID within a project or department. History retains the employee ID and a timestamped description. The renderer receives the directory, active game's roster and its latest 100 events. Project removal cascades staffing records while preserving the shared directory. The team store checks reporting cycles and lead eligibility within each game. Transfers clear the previous department lead if the member held that position.
 
-The planned 05.9 skill identifier is a studio UUID independent of name and version. Assignments will reference that ID and an employee ID, with an additional project ID for local overrides. No skill definitions, agent sessions or credentials are provisioned here.
-
 [Workforce defaults](src/shared/workforce.ts) associate a stable employee ID with a department preset. The database inserts missing profiles without resetting edits, replacing archived employees or assigning them to existing games.
 
 [Overview validation](src/shared/overview.ts) bounds all six fields before any picker or file operation. Migration 5 adds a project-owned overview table to the version 4 staffing schema. Copies of a library from earlier versions can be restored and upgraded. New workspace creation writes a local brief once, separately from the exact Git scaffold.
@@ -20,9 +18,11 @@ The read-only `workforce()` bridge returns active profiles and a revision for th
 
 The Team directory and Loft share a profile drawer keyed by employee ID. Route state carries a one-time locate request, resolved against the current game. The history query returns stable IDs, including for renamed employees.
 
-Memberships store a nullable manual status. Capacity is calculated from current memberships, excluding archived projects. Only the aggregate for other games crosses the desktop bridge. The office derives a pose from the declaration or an explicit simulation. Neither writes activity or usage.
+Migration 7 stores a nullable manual status on each membership. Capacity is calculated from current memberships, excluding archived projects. Only the aggregate for other games crosses the desktop bridge. The office derives a pose from the declaration or an explicit simulation. Neither writes activity or usage.
 
 The desktop walkthrough uses an isolated Electron profile, an independent SQLite database and temporary game repositories. The integration fixture checks stale form submissions, route disposal, all four rows and Pixi resource teardown.
+
+Migration 8 adds stable employee agent IDs, immutable skill revisions, studio and employee assignments, membership-scoped overrides and per-game file hashes. A separate skills revision incorporates changes to the team. The selected-game queue serialises picker, review and approval requests. Only the main process derives output paths, recomputes a preview and records successful writes. See [storage](src/main/team/skills.ts), [skill resolution](src/shared/skills.ts) and [package handling](src/main/team/skill-files.ts).
 
 ## Phase 2 workspace
 

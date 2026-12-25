@@ -42,9 +42,9 @@ The studio owns employee profiles and shared skills. Each game owns its team mem
 
 The technical director reviews changes. Codex can assist with planning and handoff. Task ownership arrives in [Phase 6](06-tasks.md), recorded activity in [Phase 7](07-codex-activity.md), authorised execution in [Phase 8](08-agent-orchestration.md) and measured usage in [Phase 9](09-usage.md). An employee or skill record never starts an agent.
 
-## Batch 1 handoff
+## Phase 5 handoff
 
-05.1–05.3 are complete on `phase-five`. The team tests cover persistence, desk uniqueness, history and assignment rules. The Electron walkthrough checks an eight-person roster and department transfers. All three onboarding enhancements are complete. 05.4 and 05.5 now share employee appearances across portraits, previews and the active game's assigned desks. Next is [05.9 · Skills Library and agent identities](05.9-skills.md).
+All nine subphases are complete on `phase-five`. The team tests cover persistence, desk uniqueness, history and assignment rules. The Electron walkthrough checks an eight-person roster and department transfers. All three onboarding enhancements are complete. 05.4 and 05.5 now share employee appearances across portraits, previews and the active game's assigned desks. The shared profiles, camera, capacity and status views are complete. The [Skills Library](../skills-library.md) supports manual and reviewed file handoff. See the [acceptance walkthrough](../team-review.md).
 
 ## Project onboarding
 
@@ -68,5 +68,5 @@ Run `npm run test:team` for shared identities, assignments, alternate leads, upg
 - [x] Prevent duplicate desk assignments and invalid lead relationships. Keep historical references intact when archiving a profile.
 - [x] Show cross-project commitments without exposing unrelated task details. Creating a virtual employee never starts a model session.
 - [x] Select the same employee from Team and the animated office. Verify appearance, location, status, accessibility and game isolation.
-- [ ] Assign shared and project-specific skills, switch games and verify that only the correct instructions appear. Review the proposed handoff without executing it.
-- [ ] Record evidence for 05.1 through 05.9, including the final integrated regression run.
+- [x] Assign shared and project-specific skills, switch games and verify that only the correct instructions appear. Review the proposed handoff without executing it.
+- [x] Record evidence for 05.1 through 05.9, including the final integrated regression run.

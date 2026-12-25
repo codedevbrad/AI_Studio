@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { useParams } from 'react-router'
 import { createPortal } from 'react-dom'
 import {
   Armchair,
@@ -20,6 +21,7 @@ import {
   type TeamSnapshot,
 } from '../../../../shared/team'
 import { CapacitySummary, StatusBadge, statusName } from './StatusBadge'
+import { ProfileSkills } from './ProfileSkills'
 import { Portrait } from './Portrait'
 import './profile.css'
 
@@ -213,7 +215,7 @@ function ProfileDetails({
       <section>
         <h4>
           <BriefcaseBusiness />
-          Duties and skills
+          Duties
         </h4>
         {employee.specialisation && (
           <strong className="profile-specialty">{employee.specialisation}</strong>
@@ -228,8 +230,6 @@ function ProfileDetails({
           </details>
         )}
         <dl>
-          <dt>Skills</dt>
-          <dd className="profile-note">No skills assigned</dd>
           <dt>Assignments</dt>
           <dd className="profile-note">No tasks assigned</dd>
         </dl>
@@ -259,6 +259,8 @@ function ProfileDetails({
 
 export function ProfileDrawer({ close, ...props }: DrawerProps) {
   const { employeeId, busy } = props
+  const { projectId } = useParams()
+  const [skills, setSkills] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const el = dialog.current!
@@ -296,14 +298,40 @@ export function ProfileDrawer({ close, ...props }: DrawerProps) {
           <X />
         </Button>
       </div>
+      <div className="profile-tabs" role="group" aria-label="Employee profile views">
+        <button
+          type="button"
+          aria-pressed={!skills}
+          data-profile-overview
+          onClick={() => setSkills(false)}
+        >
+          Overview
+        </button>
+        <button
+          type="button"
+          aria-pressed={skills}
+          data-profile-skills
+          onClick={() => setSkills(true)}
+        >
+          Skills &amp; agent
+        </button>
+      </div>
       <div
         className="profile-scroll"
-        key={employeeId}
+        key={employeeId + String(skills)}
         tabIndex={0}
         role="region"
         aria-label="Profile details"
       >
-        <ProfileDetails {...props} />
+        {skills ? (
+          projectId ? (
+            <ProfileSkills projectId={projectId} team={props.team} employeeId={employeeId} />
+          ) : (
+            <p role="alert">Open a game to review skills.</p>
+          )
+        ) : (
+          <ProfileDetails {...props} />
+        )}
       </div>
     </dialog>,
     document.body,

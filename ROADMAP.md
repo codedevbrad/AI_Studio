@@ -12,7 +12,7 @@
 
 **Phase 4.5 complete** — [Project workspaces](docs/roadmap/04.5-workspaces.md) include individual game roadmaps, setup recovery and source control.
 
-**Phase 5 in progress** — 5.1–5.8 are complete. The [workforce library, game overview and automatic staffing](docs/roadmap/05-team.md#project-onboarding) are complete. The [appearance editor](docs/roadmap/05.4-appearance.md) and [animated project seating](docs/roadmap/05.5-seating.md) are ready. Next is [05.9 · Skills Library and agent identities](docs/roadmap/05.9-skills.md). [Team management](docs/roadmap/05-team.md) spans nine subphases, from [employee data and architecture](docs/roadmap/05.1-foundation.md) through the [Skills Library and employee skill assignments](docs/roadmap/05.9-skills.md). Shared skills follow employees across games. Project instructions stay with the selected game. Agent execution remains in Phase 8.
+**Phase 5 complete** — All nine [team management subphases](docs/roadmap/05-team.md) are complete. Locate employees in the office, manage allocations and manual statuses, assign [shared skills](docs/skills-library.md) and review game-specific handoffs. See [how to test the workflow](docs/team-review.md). Next planned work is [Phase 6 · Tasks and assignments](docs/roadmap/06-tasks.md). Agent execution remains in Phase 8.
 
 | Sequence | Product outcome |
 | --- | --- |

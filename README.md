@@ -6,7 +6,7 @@ A local Windows companion for Unreal Engine. Plan and review work here, then ope
 
 **Phase 4.5 adds [game workspaces](docs/projects.md#game-workspace).** Select a game and open Studio. Switch games from the collapsible sidebar, edit the game's Markdown roadmap and inspect its Git history. Set up GitHub only when ready to confirm the account, destination and visibility.
 
-Open **Team** in a game's sidebar to manage its roster. The [employee directory](docs/projects.md#employees) is shared across games. Employee records never start an AI session.
+Open **Team** in a game's sidebar to manage its roster. The [employee directory](docs/projects.md#employees) is shared across games. Use [Skills Library](docs/skills-library.md) to assign reusable expertise, edit game instructions and review files before export. Employee records never start an AI session. See the [team acceptance walkthrough](docs/team-review.md).
 
 Open **Dev Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
 

@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { projectURL } from '@/features/projects/common'
 import { ProfileDrawer } from './ProfileDrawer'
-import { Archive, Network, BookUser, RefreshCw, Users } from 'lucide-react'
+import { Archive, Network, BookUser, Library, RefreshCw, Users } from 'lucide-react'
 import { useTeam } from './useTeam'
 import type { ProjectView } from '../../../../shared/projects'
 import { Button } from '@/components/ui/button'
+import { SkillsLibrary } from './SkillsLibrary'
 import { Directory } from './Directory'
 import './team.css'
 
@@ -14,6 +15,7 @@ const tabs = [
   ['team', 'Project team', Users],
   ['departments', 'Departments', Network],
   ['directory', 'Employee directory', BookUser],
+  ['skills', 'Skills Library', Library],
   ['archived', 'Archived', Archive],
 ] as const
 
@@ -22,6 +24,7 @@ type View = (typeof tabs)[number][0]
 export function Team({ project }: { project: ProjectView }) {
   const navigate = useNavigate()
   const [employeeId, setEmployeeId] = useState<string>()
+  const [libraryKey, setLibraryKey] = useState(0)
   const [tab, setTab] = useState<View | 'recruit'>('team')
   const view = tab === 'recruit' ? 'directory' : tab
   const { team, busy, error, run, refresh, clearError } = useTeam(project.id)
@@ -50,7 +53,10 @@ export function Team({ project }: { project: ProjectView }) {
           disabled={busy}
           aria-label="Refresh team"
           title="Refresh team"
-          onClick={refresh}
+          onClick={() => {
+            if (view === 'skills') setLibraryKey((key) => key + 1)
+            refresh()
+          }}
         >
           <RefreshCw />
         </Button>
@@ -66,7 +72,7 @@ export function Team({ project }: { project: ProjectView }) {
           >
             <Icon />
             {label}
-            <span>{counts[key] ?? '–'}</span>
+            {key !== 'skills' && <span>{counts[key] ?? '–'}</span>}
           </button>
         ))}
       </div>
@@ -83,7 +89,10 @@ export function Team({ project }: { project: ProjectView }) {
       {team && view === 'departments' && (
         <Departments team={team} projectName={project.name} busy={busy} error={error} run={run} />
       )}
-      {team && view !== 'departments' && (
+      {team && view === 'skills' && (
+        <SkillsLibrary key={libraryKey} projectId={project.id} team={team} />
+      )}
+      {team && view !== 'departments' && view !== 'skills' && (
         <Directory
           key={tab}
           recruiting={tab === 'recruit'}

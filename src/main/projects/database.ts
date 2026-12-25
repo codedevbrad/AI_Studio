@@ -5,6 +5,17 @@ import { dirname, win32 } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import type { StaffingPlan } from '../../shared/staffing'
 import type { TeamReply } from '../../shared/team'
+import type { SkillSnapshot } from '../../shared/skills'
+import { SkillError } from '../../shared/skill-validation.ts'
+import {
+  applySkillAction,
+  checkSkillSchema,
+  readReceipts,
+  saveReceipts,
+  seedAgents,
+  seedSkills,
+  skillSchema,
+} from '../team/skills.ts'
 import { teamSchema } from '../team/schema.ts'
 import {
   applyTeamAction,
@@ -70,6 +81,7 @@ const migrations = [
       AND json_type(appearance) = 'object'))`,
   `ALTER TABLE memberships ADD COLUMN manual_status TEXT
     CHECK (manual_status IN ('available','planning','working','waiting','reviewing','blocked','error','offline'))`,
+  skillSchema,
 ]
 
 const projectColumns = `id, name, description, artwork, kind, root, descriptor, engine, archived,
@@ -161,6 +173,7 @@ export class ProjectDatabase {
       migrate(this.db, file)
       transaction(this.db, () => {
         seedWorkforce(this.db)
+        seedSkills(this.db)
         backfillSeating(this.db)
       })
     } catch (error) {
@@ -201,6 +214,7 @@ export class ProjectDatabase {
         db.prepare('SELECT key, value FROM settings LIMIT 0').all()
       }
       if (version >= 4) checkTeamSchema(db, version)
+      if (version >= 8) checkSkillSchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -240,7 +254,7 @@ export class ProjectDatabase {
     transaction(this.db, () => {
       // Archiving or restoring a game changes the capacity seen by its other teams.
       const prior = mode === 'update'
-        ? this.db.prepare('SELECT archived FROM projects WHERE id=?').get(project.id)
+        ? this.db.prepare('SELECT archived,root_key FROM projects WHERE id=?').get(project.id)
         : undefined
       const sql =
         mode === 'insert'
@@ -297,6 +311,9 @@ export class ProjectDatabase {
           )
           .run(project.id, JSON.stringify(setup), setupStep)
       }
+      if (prior && prior.root_key !== pathKey(project.root)) {
+        this.db.prepare('DELETE FROM skill_receipts WHERE project_id=?').run(project.id)
+      }
       if (prior && prior.archived !== Number(project.archived)) bumpTeamRevision(this.db)
       if (project.archived) {
         this.db
@@ -334,7 +351,12 @@ export class ProjectDatabase {
 
   team(projectId: string, action: unknown): TeamReply {
     try {
-      const team = transaction(this.db, () => applyTeamAction(this.db, projectId, action))
+      const team = transaction(this.db, () => {
+        const result = applyTeamAction(this.db, projectId, action)
+        if (action && typeof action === 'object' && 'type' in action && action.type === 'create')
+          seedAgents(this.db)
+        return result
+      })
       return { ok: true, team }
     } catch (error) {
       return {
@@ -345,6 +367,23 @@ export class ProjectDatabase {
             : 'Unable to access the team. Refresh and try again.',
       }
     }
+  }
+
+  skills(projectId: string, action: unknown): SkillSnapshot {
+    try {
+      return transaction(this.db, () => applySkillAction(this.db, projectId, action))
+    } catch (error) {
+      if (error instanceof SkillError) throw error
+      throw new SkillError('Unable to access the Skills Library. Refresh and try again.')
+    }
+  }
+
+  skillReceipts(projectId: string): Record<string, string> {
+    return readReceipts(this.db, projectId)
+  }
+
+  recordSkillFiles(projectId: string, hashes: Record<string, string>): void {
+    transaction(this.db, () => saveReceipts(this.db, projectId, hashes))
   }
 
   preferences(id: string, next: WorkspacePreferences | null): WorkspacePreferences {

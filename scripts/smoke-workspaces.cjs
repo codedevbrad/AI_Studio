@@ -141,6 +141,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await fits('Source control')
   await snapshot('source-control')
   for (const [method, type] of [
+    ['skills', 'read'],
     ['repository', 'status'],
     ['gameRoadmap', 'read'],
   ]) {
@@ -266,6 +267,9 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await rendered('[data-phase-id="phase-02"][aria-pressed=true]')
   await reload()
   await rendered('[data-collapsed=true] [data-phase-id="phase-02"][aria-pressed=true]')
+  await require('./smoke-skills.cjs').review({
+    game, evaluate, page, click, rendered, until, snapshot, reload, fill, window,
+  })
   await click('.project-switcher button')
   await until('document.querySelector(".project-switcher a").textContent==="No project open"')
   await action('remove', { id: game.id })

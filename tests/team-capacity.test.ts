@@ -2,6 +2,7 @@ import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { dropSkillSchema } from './skill-schema-fixture'
 import { expect, it, onTestFinished } from 'vitest'
 import { ProjectDatabase } from '../src/main/projects/database'
 import { manualStatuses } from '../src/shared/team'
@@ -138,7 +139,8 @@ it('preserves a v6 roster and backup, rolls back a failed log and restores saved
   const employeeId = first.write({ type: 'create', profile, join: true }).members[0]!.employeeId
   const original = first.write(allocate(employeeId, 45))
   await first.service.close()
-  exec('ALTER TABLE memberships DROP COLUMN manual_status; PRAGMA user_version=6')
+  exec(`${dropSkillSchema}
+    ALTER TABLE memberships DROP COLUMN manual_status; PRAGMA user_version=6`)
   const upgraded = open()
   expect(upgraded.read()).toEqual(original)
   const backup = readdirSync(folder).find((name) => name.startsWith('library.sqlite.before-v7-'))!

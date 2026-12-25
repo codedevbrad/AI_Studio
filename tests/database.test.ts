@@ -3,11 +3,13 @@ import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { dropSkillSchema } from './skill-schema-fixture'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ProjectDatabase } from '../src/main/projects/database'
 import type { Project } from '../src/shared/projects'
 
-const removeTeamSchema = `DROP TABLE game_overviews;
+const removeTeamSchema = `${dropSkillSchema}
+  DROP TABLE game_overviews;
   DROP TABLE team_history;
   DROP TABLE desk_assignments;
   DROP TABLE department_leads;

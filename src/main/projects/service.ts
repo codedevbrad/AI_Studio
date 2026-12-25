@@ -1,3 +1,5 @@
+import { needsWorkspace, skillFailure, skillRequest, type SkillDialogs } from '../team/skill-actions'
+import type { SkillReply } from '../../shared/skills'
 import type { TeamReply } from '../../shared/team'
 import { roundDesks } from '../../shared/seating'
 import { validView, defaultView } from '../../shared/loft'
@@ -19,7 +21,7 @@ import {
 import { isPreference, parseAction } from './validation'
 import { ProjectMonitor } from './monitor'
 
-export interface ProjectDialogs {
+export interface ProjectDialogs extends SkillDialogs {
   folder(title: string): Promise<string | null>
   descriptor(): Promise<string | null>
   artwork(): Promise<string | null>
@@ -82,13 +84,27 @@ export class ProjectService {
   }
 
   // Run in the same queue as selection and relinking, with identity checked at execution.
-  async withActive<T>(id: unknown, run: (project: Project) => Promise<T>): Promise<T> {
+  withActive<T>(id: unknown, run: (project: Project) => Promise<T>): Promise<T> {
+    return this.selected(id, true, run)
+  }
+
+  skills(id: unknown, action: unknown): Promise<SkillReply> {
+    return this.selected(id, needsWorkspace(action), (project) =>
+      skillRequest(this.db, project, action, this.dialogs),
+    ).catch(skillFailure)
+  }
+
+  private async selected<T>(
+    id: unknown,
+    verifyFolder: boolean,
+    run: (project: Project) => Promise<T>,
+  ): Promise<T> {
     const task = this.pending.then(async () => {
       if (this.closed || typeof id !== 'string' || id !== this.db.active())
         throw new Error('Select this game in Studio first.')
       const project = this.db.get(id)
       if (project.archived) throw new Error('Archived game.')
-      if (project.root) {
+      if (verifyFolder && project.root) {
         if ((await realpath(project.root)) !== project.root) throw new Error('Relink game folder.')
         if (project.kind === 'workspace') await checkManifest(project.root, id)
         if (project.kind === 'import') {

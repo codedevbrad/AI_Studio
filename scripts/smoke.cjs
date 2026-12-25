@@ -42,6 +42,7 @@ app.once('browser-window-created', (_event, window) => {
         'projects',
         'onProjectsChanged',
         'workforce',
+        'skills',
         'team',
         'loft',
         'workspace',

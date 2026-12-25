@@ -41,7 +41,7 @@ dialog.profile-drawer {
 }
 .profile-drawer[open] {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
 }
 .profile-drawer::backdrop {
@@ -239,4 +239,23 @@ dialog.profile-drawer {
     padding-top: 12px;
     margin-top: 12px;
   }
+}
+
+.profile-tabs {
+  display: flex;
+  gap: 16px;
+  padding-inline: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.profile-tabs button {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  color: var(--muted-foreground);
+}
+.profile-tabs button[aria-pressed='true'] {
+  color: var(--primary);
+  border-color: currentColor;
 }

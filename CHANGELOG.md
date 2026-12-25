@@ -1,5 +1,9 @@
 # Change history
 
+## 5.9 · Skills Library and agent identities
+
+- Added a versioned Skills Library, employee definitions and game-specific guidance. Preview and approve selected handoffs locally or copy a manual brief.
+
 ## 5.8 · Integration and verification
 
 - Added an integrated team walkthrough for stale edits, project changes, all 48 desks, overflow and resource cleanup.

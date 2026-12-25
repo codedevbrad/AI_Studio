@@ -67,6 +67,10 @@ Set each member's allocation under Departments. The profile shows this game's sh
 
 Use the [team review guide](team-review.md) for repeatable test commands, manual steps, test data boundaries and limitations.
 
+### Skills Library and agent identities
+
+Open **Team → Skills Library** to create, version and assign skills. Open **Skills & agent** in a profile to edit the identity, add game instructions or review an export. See [the Skills Library guide](skills-library.md) for supported packages and conflict handling.
+
 ### Employees
 
 Open **Team** from a selected game's sidebar. Project team shows the current roster. Employee directory lists active employees across the studio. Archived holds inactive profiles. Search by name, role or specialisation and use filters to narrow the results. Capacity filters use the selected game's planned allocation.

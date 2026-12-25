@@ -108,6 +108,7 @@ module.exports = async ({
   }
   await reload()
   await count(8)
+  await require('./smoke-skills.cjs').seed(game,evaluate,maya)
   const saved = await team({ type: 'read' })
   const look = saved.employees.find((e) => e.id === maya).appearance
   assert.equal(look.clothing, 'jacket')

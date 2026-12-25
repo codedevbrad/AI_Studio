@@ -2,6 +2,7 @@ import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { dropSkillSchema } from './skill-schema-fixture'
 import { expect, it, onTestFinished } from 'vitest'
 import { ProjectDatabase } from '../src/main/projects/database'
 import { defaultAppearance, type Appearance } from '../src/shared/appearance'
@@ -49,7 +50,8 @@ it('upgrades v5 without materialising the default appearance and restores its or
   const employeeId = before.members[0]!.employeeId
   const look = defaultAppearance(employeeId)
   await first.service.close()
-  exec(`ALTER TABLE memberships DROP COLUMN manual_status;
+  exec(`${dropSkillSchema}
+    ALTER TABLE memberships DROP COLUMN manual_status;
     ALTER TABLE employees DROP COLUMN appearance; PRAGMA user_version=5`)
   const upgraded = open()
   expect(upgraded.read()).toEqual(before)

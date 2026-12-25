@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { dropSkillSchema } from './skill-schema-fixture'
 import { expect, it, onTestFinished } from 'vitest'
 import { ProjectDatabase } from '../src/main/projects/database'
 import type { Project } from '../src/shared/projects'
@@ -76,7 +77,8 @@ function legacy() {
   const saved = db.get(id)
   db.close()
   inspect(file, (sql) =>
-    sql.exec(`DROP TABLE game_overviews;
+    sql.exec(`${dropSkillSchema}
+  DROP TABLE game_overviews;
   DROP TABLE team_history;
   DROP TABLE desk_assignments;
   DROP TABLE department_leads;
@@ -129,7 +131,7 @@ it('upgrades the 4.5 library without losing camera, workspace, paths, selection 
   expect(state.revision).toBe(2)
   db.close()
   inspect(file, (sql) => {
-    expect(sql.prepare('PRAGMA user_version').get()?.user_version).toBe(7)
+    expect(sql.prepare('PRAGMA user_version').get()?.user_version).toBe(8)
     expect(sql.prepare('PRAGMA foreign_key_check').all()).toEqual([])
   })
   inspect(backup(), (sql) => expect(sql.prepare('PRAGMA user_version').get()?.user_version).toBe(3))

@@ -2,6 +2,7 @@ import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { dropSkillSchema } from './skill-schema-fixture'
 import { expect, it, onTestFinished } from 'vitest'
 import { gameBrief, emptyOverview } from '../src/shared/overview'
 import { parseAction } from '../src/main/projects/validation'
@@ -74,7 +75,8 @@ it('upgrades a v4 studio with its existing game, profile edits and memberships i
   const project = original.db.get(id)
   await original.service.close()
   const old = new DatabaseSync(file)
-  old.exec(`ALTER TABLE memberships DROP COLUMN manual_status;
+  old.exec(`${dropSkillSchema}
+    ALTER TABLE memberships DROP COLUMN manual_status;
     ALTER TABLE employees DROP COLUMN appearance; DROP TABLE game_overviews; PRAGMA user_version=4`)
   old.close()
   const upgraded = open()
