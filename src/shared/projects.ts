@@ -20,7 +20,13 @@ export interface SetupOptions {
 }
 
 export type SetupStep = 'roadmap' | 'remote' | 'push' | 'done'
+export type GameOverview = Record<
+  'genre' | 'perspective' | 'artStyle' | 'worldType' | 'multiplayer' | 'platform',
+  string
+>
+
 export interface Project {
+  overview?: GameOverview
   setup?: SetupOptions
   setupStep?: SetupStep
   id: string
@@ -52,10 +58,11 @@ export type ProjectAction =
       kind: Project['kind']
       name: string
       description: string
+      overview?: GameOverview
       setup?: SetupOptions
     }
   | { type: 'setupStep'; id: string; step: SetupStep }
-  | { type: 'edit'; id: string; name: string; description: string }
+  | { type: 'edit'; id: string; name: string; description: string; overview?: GameOverview }
   | { type: 'map'; id: string; key: PathKey }
   | {
       type:

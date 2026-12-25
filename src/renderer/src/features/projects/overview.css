@@ -1,0 +1,46 @@
+.overview-inputs,
+.overview-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 14px 20px;
+}
+.overview-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.overview-label svg {
+  width: 16px;
+  height: 16px;
+  color: var(--primary);
+  flex: none;
+}
+.overview-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 8px;
+}
+.overview-facts > div {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.overview-facts dt {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.overview-facts dd {
+  font-size: 14px;
+  font-weight: 600;
+  padding-left: 23px;
+}
+.overview-review {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}

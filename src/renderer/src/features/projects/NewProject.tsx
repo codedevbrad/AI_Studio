@@ -1,3 +1,5 @@
+import { emptyOverview } from '../../../../shared/overview'
+import { OverviewFields, OverviewSummary } from './Overview'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowLeft,
@@ -12,8 +14,8 @@ import {
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { routes } from '@/app/routes'
 import { Button } from '@/components/ui/button'
-import { Feedback, LibraryLink, ProjectFields, modes, projectURL } from './common'
-import { useLibrary, type Project, type SetupOptions } from './store'
+import { Feedback, LibraryLink, ProjectName, modes, projectURL } from './common'
+import { useLibrary, type GameOverview, type Project, type SetupOptions } from './store'
 import {
   destination,
   initialSetup,
@@ -26,7 +28,7 @@ import { SourceStep } from './SourceStep'
 import { CodexBrief } from './CodexBrief'
 import './setup.css'
 
-const steps = ['Details', 'Unreal', 'Source control', 'Roadmap', 'Review'] as const
+const steps = ['Details', 'Game overview', 'Source control', 'Roadmap', 'Review'] as const
 
 function Progress({ step }: { step: number }) {
   return (
@@ -54,6 +56,7 @@ export function NewProject() {
   )
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [overview, setOverview] = useState<GameOverview>(emptyOverview)
   const [cover, setCover] = useState(false)
   const [draft, setDraft] = useState<SetupOptions>(() => ({
     ...initialSetup,
@@ -85,11 +88,9 @@ export function NewProject() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy || !loaded || creating.current) return
-    if (step === 1) {
+    if (step === 0) {
       if (kind !== 'import' && !name.trim()) {
-        setProblem(
-          'Go back to Details and enter a project name, or select an existing Unreal game.',
-        )
+        setProblem('Enter a project name or choose an existing Unreal game.')
         return
       }
       if (!draft.repo) update({ repo: suggestedRepo(name) })
@@ -112,6 +113,7 @@ export function NewProject() {
         kind,
         name: name.trim(),
         description: description.trim(),
+        overview,
         setup: options,
       })
       if (!saved) return
@@ -139,46 +141,7 @@ export function NewProject() {
           <legend className="sr-only">{steps[step]}</legend>
           {step === 0 && (
             <>
-              <ProjectFields
-                name={name}
-                description={description}
-                onName={setName}
-                onDescription={setDescription}
-                optional={kind === 'import'}
-              />
-              <div className="setup-location">
-                <Folder className="size-4 text-primary" />
-                <div className="grid gap-1">
-                  <span className="text-sm font-semibold">New workspace location</span>
-                  <output htmlFor="project-name" className="text-sm font-mono">
-                    {preview}
-                  </output>
-                  <p className="setup-note">
-                    Only used if you choose a new workspace. Changing the default also applies to
-                    future games.
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void run({ type: 'pickRoot' })}
-                >
-                  Change default
-                </Button>
-              </div>
-              <label className="setup-check">
-                <input
-                  type="checkbox"
-                  checked={cover}
-                  onChange={(e) => setCover(e.target.checked)}
-                />
-                Choose a project cover after saving
-              </label>
-            </>
-          )}
-          {step === 1 && (
-            <>
+              <ProjectName name={name} onName={setName} optional={kind === 'import'} />
               <h2>How will you work with Unreal?</h2>
               <div className="project-modes">
                 {(
@@ -219,7 +182,43 @@ export function NewProject() {
                     ? 'After review, choose the .uproject in the native picker. Existing files and history stay in place.'
                     : 'Save your choices now. Create a workspace later from Project Settings.'}
               </p>
+              {kind === 'workspace' && (
+                <div className="setup-location">
+                  <Folder className="size-4 text-primary" />
+                  <div className="grid gap-1">
+                    <span className="text-sm font-semibold">New workspace location</span>
+                    <output htmlFor="project-name" className="text-sm font-mono">
+                      {preview}
+                    </output>
+                    <p className="setup-note">Changing the default also applies to future games.</p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void run({ type: 'pickRoot' })}
+                  >
+                    Change default
+                  </Button>
+                </div>
+              )}
+              <label className="setup-check">
+                <input
+                  type="checkbox"
+                  checked={cover}
+                  onChange={(e) => setCover(e.target.checked)}
+                />
+                Choose a project cover after saving
+              </label>
             </>
+          )}
+          {step === 1 && (
+            <OverviewFields
+              overview={overview}
+              onOverview={setOverview}
+              description={description}
+              onDescription={setDescription}
+            />
           )}
           {step === 2 && (
             <>
@@ -255,7 +254,9 @@ export function NewProject() {
                   </label>
                 ))}
               </div>
-              {draft.mode === 'codex' && <CodexBrief name={name} />}
+              {draft.mode === 'codex' && (
+                <CodexBrief project={{ name: name.trim() || 'This game', overview, description }} />
+              )}
               <p className="setup-note">
                 {kind === 'workspace'
                   ? 'Saved under Documentation/Roadmap in your game repository.'
@@ -271,12 +272,6 @@ export function NewProject() {
               <dl className="setup-summary">
                 <dt>Name</dt>
                 <dd>{name.trim() || 'Use the Unreal file name'}</dd>
-                {description.trim() && (
-                  <>
-                    <dt>Description</dt>
-                    <dd className="whitespace-pre-wrap">{description.trim()}</dd>
-                  </>
-                )}
                 <dt>Cover</dt>
                 <dd>{cover ? 'Choose after saving' : 'Default skyline'}</dd>
                 <dt>Unreal</dt>
@@ -301,6 +296,7 @@ export function NewProject() {
                 <dt>Roadmap</dt>
                 <dd>{roadmapLabels[options.mode]}</dd>
               </dl>
+              <OverviewSummary project={{ name, description, overview }} review />
               <p className="setup-note">
                 {kind === 'import'
                   ? 'Choose the .uproject next. Existing game files stay intact.'

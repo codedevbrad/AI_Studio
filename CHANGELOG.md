@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 5 · Game overview
+
+- Combined Unreal selection with project details. Step two captures the creative brief. Settings supports edits and copying the latest Codex context.
+
 ## Phase 5 · Shared workforce
 
 - Added two editable employees for each of the 12 department presets. Recruit staff from the project team or create a custom employee.

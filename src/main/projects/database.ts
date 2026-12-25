@@ -1,3 +1,4 @@
+import { parseOverview } from '../../shared/overview.ts'
 import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync } from 'node:fs'
 import { dirname, win32 } from 'node:path'
@@ -55,21 +56,29 @@ const migrations = [
     page TEXT NOT NULL
   ) STRICT;`,
   teamSchema,
+  `CREATE TABLE game_overviews (
+    project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+    details TEXT NOT NULL CHECK(json_valid(details))
+  ) STRICT;`,
 ]
 
 const projectColumns = `id, name, description, artwork, kind, root, descriptor, engine, archived,
   createdAt, updatedAt, lastOpenedAt, gitIssue,
   (SELECT json_group_object(role, location) FROM project_paths WHERE project_id = projects.id) AS paths`
 const priorQuery = `SELECT ${projectColumns} FROM projects`
-const query = `SELECT ${projectColumns},
+const setupQuery = `SELECT ${projectColumns},
   (SELECT options FROM project_setup_operations WHERE project_id=projects.id) AS options,
   (SELECT step FROM project_setup_operations WHERE project_id=projects.id) AS step
   FROM projects`
 
+const query = `SELECT p.*, g.details AS overview FROM (${setupQuery}) p
+  LEFT JOIN game_overviews g ON g.project_id=p.id`
+
 type StoredRow = Omit<Project, 'archived' | 'paths'> & { archived: number; paths: string }
 
 function decode(row: Record<string, unknown>): Project {
-  const { archived, paths, options, step, ...fields } = row as StoredRow & {
+  const { archived, paths, options, step, overview, ...fields } = row as Omit<StoredRow, 'overview'> & {
+    overview: string | null
     options: string | null
     step: NonNullable<Project['setupStep']>
   }
@@ -77,6 +86,7 @@ function decode(row: Record<string, unknown>): Project {
     ...fields,
     archived: archived === 1,
     paths: JSON.parse(paths),
+    ...(overview ? { overview: parseOverview(JSON.parse(overview)) } : {}),
     ...(options ? { setup: JSON.parse(options), setupStep: step } : {}),
   }
 }
@@ -166,7 +176,7 @@ export class ProjectDatabase {
       }
       db.prepare('SELECT id, root_key, descriptor_key FROM projects LIMIT 0').all()
       if (version >= 2) {
-        db.prepare((version >= 3 ? query : priorQuery) + ' LIMIT 0').all()
+        db.prepare((version >= 5 ? query : version >= 3 ? setupQuery : priorQuery) + ' LIMIT 0').all()
         if (version >= 3)
           db.prepare('SELECT project_id,collapsed,page FROM project_preferences LIMIT 0').all()
         db.prepare('SELECT project_id FROM selection WHERE singleton = 1').get()
@@ -214,7 +224,7 @@ export class ProjectDatabase {
             root=:root, root_key=:rootKey, descriptor=:descriptor, descriptor_key=:descriptorKey,
             engine=:engine, archived=:archived, createdAt=:createdAt, updatedAt=:updatedAt,
             lastOpenedAt=:lastOpenedAt, gitIssue=:gitIssue WHERE id=:id`
-      const { paths, setup, setupStep, ...fields } = project
+      const { paths, setup, setupStep, overview, ...fields } = project
       try {
         const result = this.db.prepare(sql).run({
           ...fields,
@@ -240,6 +250,12 @@ export class ProjectDatabase {
         'INSERT INTO project_paths (project_id, role, location) VALUES (?, ?, ?)',
       )
       for (const [key, path] of Object.entries(paths)) add.run(project.id, key, path)
+      if (overview) {
+        this.db.prepare(
+          `INSERT INTO game_overviews(project_id,details) VALUES(?,?)
+           ON CONFLICT(project_id) DO UPDATE SET details=excluded.details`,
+        ).run(project.id, JSON.stringify(parseOverview(overview)))
+      }
       if (setup && setupStep) {
         this.db
           .prepare(

@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ProjectDatabase } from '../src/main/projects/database'
 import type { Project } from '../src/shared/projects'
 
-const removeTeamSchema = `DROP TABLE team_history;
+const removeTeamSchema = `DROP TABLE game_overviews;
+  DROP TABLE team_history;
   DROP TABLE desk_assignments;
   DROP TABLE department_leads;
   DROP TABLE project_leads;

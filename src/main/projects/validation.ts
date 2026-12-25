@@ -1,3 +1,4 @@
+import { parseOverview } from '../../shared/overview'
 import { parseRepo } from '../repositories/policy'
 import {
   pathKeys,
@@ -98,13 +99,14 @@ export function parseAction(value: unknown): ProjectAction {
     if (!name.trim() && !(type === 'create' && kind === 'import'))
       throw new Error('Enter a project name.')
     if (type === 'create') {
-      exact('kind', 'name', 'description', 'setup')
+      exact('kind', 'name', 'description', 'setup', 'overview')
       if (kind !== 'plan' && kind !== 'workspace' && kind !== 'import') invalid()
       return {
         type,
         kind,
         name: name.trim(),
         description: description.trim(),
+        ...(fields.overview === undefined ? {} : { overview: parseOverview(fields.overview) }),
         ...(fields.setup === undefined ? {} : { setup: options(fields.setup) }),
       }
     }
@@ -117,8 +119,9 @@ export function parseAction(value: unknown): ProjectAction {
     return { type, id, step }
   }
   if (type === 'edit') {
-    exact('id', 'name', 'description')
-    return { type, id, name: (name as string).trim(), description: (description as string).trim() }
+    exact('id', 'name', 'description', 'overview')
+    return { type, id, name: (name as string).trim(), description: (description as string).trim(),
+      ...(fields.overview === undefined ? {} : { overview: parseOverview(fields.overview) }) }
   }
   if (type === 'map') {
     exact('id', 'key')

@@ -36,6 +36,21 @@ afterEach(async () => {
   }
 })
 
+it('keeps the initial creative brief readable locally and outside the scaffold commit', async () => {
+  const { root, gitIssue } = await createWorkspace(games, 'Tides', 'id', undefined, {
+    description: 'Explore the reefs.',
+    overview: { genre: 'Diving', perspective: '', multiplayer: '', artStyle: '', platform: 'PC', worldType: '' },
+  })
+  expect(gitIssue).toBeNull()
+  const path = '.ai-studio/local/GAME.md'
+  const brief = await readFile(join(root, path), 'utf8')
+  expect(brief).toContain('Game genre — Diving')
+  expect(brief).toContain('Explore the reefs.')
+  expect(git(root, 'check-ignore', path)).toBe(path)
+  expect(git(root, 'ls-files', '--', path)).toBe('')
+  expect(git(root, 'status', '--porcelain')).toBe('')
+})
+
 describe('safe game locations', () => {
   it('rejects unsafe, ambiguous and Windows-reserved names', () => {
     for (const name of [

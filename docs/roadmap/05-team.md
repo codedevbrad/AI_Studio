@@ -57,7 +57,7 @@ Keep these enhancements on `phase-five` with a separate tested commit per enhanc
 ## Exit checks
 
 - [x] Verify the reusable workforce covers the 12 presets and respects existing employees, edits and archives.
-- [ ] Save and reopen a custom game overview, edit it in Project Settings and verify the Codex handoff.
+- [x] Save and reopen a custom game overview, edit it in Project Settings and verify the Codex handoff.
 - [ ] Review and customise the team, create a fully staffed game and fill gaps in an existing project without duplicating staff or replacing leads.
 
 - [x] Create eight distinct profiles, assign a lead, move one employee to another department and confirm persistence after restart.

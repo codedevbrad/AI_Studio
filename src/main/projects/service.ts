@@ -212,7 +212,7 @@ export class ProjectService {
   private async provision(p: Project): Promise<Project> {
     const parent = await directory(this.gamesRoot())
     this.checkRoot(workspaceDestination(parent, p.name), p.id)
-    const workspace = await createWorkspace(parent, p.name, p.id, p.setup)
+    const workspace = await createWorkspace(parent, p.name, p.id, p.setup, p)
     const paths = { ...workspace.paths, ...p.paths, unreal: workspace.paths.unreal! }
     return {
       ...p,
@@ -228,6 +228,7 @@ export class ProjectService {
     const { name, description, kind } = action
     let p: Project = {
       id: randomUUID(),
+      ...(action.overview ? { overview: action.overview } : {}),
       ...(action.setup
         ? { setup: action.setup, setupStep: kind === 'import' ? 'roadmap' : 'done' }
         : {}),
@@ -316,6 +317,7 @@ export class ProjectService {
       case 'edit':
         next.name = action.name
         next.description = action.description
+        if (action.overview) next.overview = action.overview
         break
       case 'archive':
         next.archived = true

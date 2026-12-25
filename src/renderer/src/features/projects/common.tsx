@@ -80,50 +80,30 @@ export function Health({ status }: Pick<ProjectView, 'status'>) {
   )
 }
 
-export function ProjectFields({
+export function ProjectName({
   name,
-  description,
   onName,
-  onDescription,
   optional = false,
 }: {
   name: string
-  description: string
   onName: (value: string) => void
-  onDescription: (value: string) => void
   optional?: boolean
 }) {
   return (
-    <>
-      <label className="project-field">
-        <span>Project name{optional && ' (optional)'}</span>
-        <input
-          type="text"
-          autoComplete="off"
-          id="project-name"
-          name="name"
-          value={name}
-          maxLength={80}
-          required={!optional}
-          pattern={optional ? undefined : '.*\\S.*'}
-          onChange={(event) => onName(event.target.value)}
-          placeholder={optional ? 'Use the Unreal file name' : 'Name your game'}
-        />
-      </label>
-      <label className="project-field">
-        <span>
-          Description <span className="font-normal text-muted-foreground">(optional)</span>
-        </span>
-        <textarea
-          id="project-description"
-          rows={3}
-          name="description"
-          value={description}
-          maxLength={2000}
-          onChange={(event) => onDescription(event.target.value)}
-          placeholder="What are you making?"
-        />
-      </label>
-    </>
+    <label className="project-field">
+      <span>Project name{optional && ' (optional)'}</span>
+      <input
+        type="text"
+        autoComplete="off"
+        id="project-name"
+        name="name"
+        value={name}
+        maxLength={80}
+        required={!optional}
+        pattern={optional ? undefined : '.*\\S.*'}
+        onChange={(event) => onName(event.target.value)}
+        placeholder={optional ? 'Use the Unreal file name' : 'Name your game'}
+      />
+    </label>
   )
 }

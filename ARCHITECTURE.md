@@ -10,6 +10,8 @@ The planned 05.9 skill identifier is a studio UUID independent of name and versi
 
 [Workforce defaults](src/shared/workforce.ts) associate a stable employee ID with a department preset. The database inserts missing profiles without resetting edits, replacing archived employees or assigning them to existing games.
 
+[Overview validation](src/shared/overview.ts) bounds all six fields before any picker or file operation. Migration 5 adds a project-owned overview table to the version 4 staffing schema. Copies of a library from earlier versions can be restored and upgraded. New workspace creation writes a local brief once, separately from the exact Git scaffold.
+
 ## Phase 2 workspace
 
 [Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.

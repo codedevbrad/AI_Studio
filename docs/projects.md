@@ -4,7 +4,7 @@
 
 ## Start a project
 
-Open **Projects** and choose **New project** or a starting point. Work through Details, Unreal, Source control, Roadmap and Review. Check the proposed local folder, initial branch and GitHub destination before saving. A new workspace proposes a private repository. Choose **Set up later** for an entirely local project. A plan or import starts with GitHub deferred.
+Open **Projects** and choose **New project** or a starting point. Work through Details and Unreal, Game overview, Source control, Roadmap and Review. Check the proposed local folder, initial branch and GitHub destination before saving. A new workspace proposes a private repository. Choose **Set up later** for an entirely local project. A plan or import starts with GitHub deferred.
 
 | Choice | What happens |
 | --- | --- |
@@ -33,9 +33,13 @@ The initial scaffold commit needs Git on PATH and a configured author identity. 
 
 Open **Team → Recruit employee** to pick from the directory. Two starter profiles cover each department. Select the directory tab to see everyone, including current team members. Use the creation button for a custom employee. Edits to a shared profile apply across games.
 
+### Game overview
+
+Step two offers six editable suggestions and a description. Leave undecided fields blank. Project Settings lets you edit the overview and **Copy Codex context**. Design with Codex includes those details in the planning prompt. New workspaces include an initial `.ai-studio/local/GAME.md` for Codex. It stays outside the initial Git commit. Changes remain in SQLite so that edits never overwrite your files. For plans, imports and the latest wording, copy the current brief from Studio.
+
 ## Game workspace
 
-**Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Inspiration & Thoughts, Game Roadmap, Source Control and Project Settings. Inspiration & Thoughts is intentionally blank. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.
+**Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Team, Inspiration & Thoughts, Game Roadmap, Source Control and Project Settings. Inspiration & Thoughts is intentionally blank. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.
 
 ### Employees
 
