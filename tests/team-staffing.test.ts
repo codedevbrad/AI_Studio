@@ -34,26 +34,24 @@ it('staffs each new game from the active directory and preserves the chosen lead
   const first = read()
   const primaries = workforce.slice(0, presets.length).map((e) => e.id)
   expect(first.revision).toBe(directory!.revision + 1)
-  expect(first.members.map((m) => m.employeeId)).toEqual(primaries)
+  expect(first.members.map((m) => m.employeeId).sort()).toEqual(workforce.map(e=>e.id).sort())
   expect(first.departments.map((d) => d.name)).toEqual(presets.map((p) => p.name))
   expect(first.departments.map((d) => d.leadId)).toEqual(primaries)
   expect(first.leadId).toBe(primaries[0])
   expect(first.history.length).toBeGreaterThan(0)
-  expect(new Set(first.members.map((m) => m.desk)).size).toBe(presets.length)
+  expect(new Set(first.members.map((m) => m.desk)).size).toBe(workforce.length)
   for (const member of first.members) {
     expect(member).toMatchObject({ managerId: null, allocation: 0, desk: expect.any(Number) })
-    expect(first.departments.find((d) => d.id === member.departmentId)?.leadId).toBe(
-      member.employeeId,
-    )
+    expect(first.departments.find(d=>d.id===member.departmentId)?.name).toBe(workforce.find(e=>e.id===member.employeeId)?.department)
   }
 
   const plan = defaultStaffing(first.employees, first.revision)
   const alternate = workforce[presets.length]!
-  plan.groups[0]!.employeeIds.unshift(alternate.id)
+  plan.groups[0]!.employeeIds.reverse()
   expect((await service.request({ ...create, name: 'Night', staffing: plan })).ok).toBe(true)
   const secondId = db.active()!
   const second = read()
-  expect(second.members).toHaveLength(presets.length + 1)
+  expect(second.members).toHaveLength(workforce.length)
   expect(second.leadId).toBe(alternate.id)
   expect(second.departments[0]?.leadId).toBe(alternate.id)
   expect(second.members.find((m) => m.employeeId === alternate.id)).toMatchObject({
@@ -156,7 +154,7 @@ it('fills gaps once, retaining custom groups, members, leadership, allocations a
   )
   expect(after.departments.every((d) => d.leadId)).toBe(true)
   expect(after.members).toEqual(expect.arrayContaining(before.members))
-  expect(after.members).toHaveLength(presets.length + 2)
+  expect(after.members).toHaveLength(workforce.length)
   expect(after.departments.find((d) => d.name === 'Game Design')?.leadId).toBe(
     workforce[presets.length + 1]!.id,
   )
@@ -244,7 +242,7 @@ it('staffs an import without modifying the Unreal folder and rejects stale plans
   expect(picks).toBe(1)
   const team = result(db.team(db.active()!, { type: 'read' }))
   expect(team.departments).toHaveLength(presets.length)
-  expect(team.members).toHaveLength(presets.length)
+  expect(team.members).toHaveLength(workforce.length)
   expect(team.departments.every((d) => d.leadId)).toBe(true)
   expect(readdirSync(folder)).toEqual(['Island.uproject'])
   expect(readFileSync(descriptor, 'utf8')).toEqual(content)

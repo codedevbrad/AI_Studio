@@ -96,6 +96,12 @@ export function SkillEditor({
       }}
     >
       <h3>{heading}</h3>
+      {!editing && (
+        <p className="skill-muted">
+          New skills enter the Shared category. Assign them to employees or enable them as a studio
+          default after saving.
+        </p>
+      )}
       <label>
         Skill name
         <input

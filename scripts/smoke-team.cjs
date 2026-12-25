@@ -32,7 +32,7 @@ module.exports = async ({
   })()`)
 
   await page('team')
-  await count(13)
+  await count(16)
   await fits('Staffed project')
   await snapshot('default-roster')
   let seeded = await team({ type: 'read' })
@@ -40,7 +40,23 @@ module.exports = async ({
   assert.equal(seeded.members.filter((m) => m.departmentId === engineering.id).length, 2)
   assert.equal(seeded.leadId, seeded.departments[0].leadId)
   assert.equal(seeded.employees.find((e) => e.id === engineering.leadId).name, 'Ethan Brooks')
-  assert.equal(seeded.departments.filter((d) => !!d.leadId).length, 12)
+  assert.equal(seeded.departments.filter((d) => !!d.leadId).length, 8)
+  const vfx = seeded.employees.find(e=>e.name==='Felix Park')
+  const fx = seeded.members.find(m=>m.employeeId===vfx.id)
+  assert.equal(seeded.departments.find(d=>d.id===fx.departmentId).name,'Technical Art & VFX')
+  assert.notEqual(fx.desk,null)
+  await require('./smoke-skills.cjs').profession({
+    game,
+    employeeId: seeded.employees.find((person) => person.name === 'Theo Kim').id,
+    evaluate,
+    click,
+    rendered,
+    until,
+    fill,
+    select,
+    snapshot,
+    fits,
+  })
   await require('./smoke-seating.cjs')({ team, click, select, until, snapshot, evaluate, page, rendered, fits, reload, switchGame, window })
   seeded = await team({ type: 'read' })
   // Recreate a pre-staffing project in this isolated smoke library for the manual workflow.
@@ -59,7 +75,7 @@ module.exports = async ({
   await rendered('[data-new-employee]')
   await fits('Empty team')
   await click('[data-open-recruitment]')
-  await count(24)
+  await count(16)
   await fits('Starter workforce')
   await snapshot('workforce')
   await view('team')
@@ -185,12 +201,12 @@ module.exports = async ({
   await switchGame('Moon')
   await page('team')
   await rendered('[data-new-employee]')
-  await count(12)
+  await count(16)
   await view('directory')
-  await count(32)
+  await count(24)
   await click(card + '[data-recruit-employee]')
   await view('team')
-  await count(13)
+  await count(17)
   await page('inspiration')
   await switchGame('Hollow Keep')
   await count(8)

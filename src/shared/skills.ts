@@ -22,6 +22,8 @@ export interface Skill {
   versions: SkillVersion[] // newest first
   studio: boolean
   employees: string[] // explicit assignments across the studio
+  specialist?: boolean // v1 matches the bundled specialist package
+  coreEmployees?: string[] // derived from factory identity and profession
 }
 export interface AgentIdentity {
   employeeId: string
@@ -79,8 +81,9 @@ export function effectiveSkills(snapshot: SkillSnapshot, employeeId: string) {
       (o) => o.employeeId === employeeId && o.skillId === skill.id,
     )
     const direct = skill.employees.includes(employeeId)
-    if (skill.archived || !(override || direct || skill.studio)) return []
-    const source = override ? 'Project' : direct ? 'Employee' : 'Studio'
+    const core = skill.coreEmployees?.includes(employeeId)
+    if (skill.archived || !(override || core || direct || skill.studio)) return []
+    const source = override ? 'Project' : core ? 'Core' : direct ? 'Employee' : 'Studio'
     return [{ skill, version: skill.versions[0]!, source, override: override?.instructions ?? '' }]
   })
 }

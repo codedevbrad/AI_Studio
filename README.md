@@ -12,6 +12,8 @@ Open **Dev Roadmap** (`/roadmap`) to track AI Studio development, with or withou
 
 Open the [animated studio](docs/roadmap/04-animated-studio.md) to explore four teams of three. Choose a desk or team, cycle with Left and Right, and use Home to reset. Workers are simulated. A selected project starts in Idle and remembers its desk layout and camera.
 
+See [Studio data cleanup](docs/data-cleanup.md) to preview and reset local test records with backups.
+
 ## Start on Windows
 
 Install Node.js 24.11+ within the 24.x line or Node 26.x, with npm 11+ and Git on PATH. Use PowerShell in the folder containing `package.json`. For a fresh checkout run

@@ -90,7 +90,8 @@ exports.review = async ({
   await rendered(assigned(maya) + ':checked')
   await click(assigned(luca))
   await rendered(assigned(luca) + ':not(:checked):enabled')
-  assert.deepEqual((await art()).employees, [maya])
+  assert.ok((await art()).employees.includes(maya))
+  assert.ok(!(await art()).employees.includes(luca))
 
   const { mkdirSync } = require('node:fs')
   const folder = join(game.root, 'TestSkill')
@@ -181,4 +182,91 @@ exports.review = async ({
   console.log(
     'Skills smoke passed for assigned profiles, shared library, private instructions, export and conflicts',
   )
+}
+
+// Exercise role requirements before the fixture is converted to a manually staffed game.
+exports.profession = async ({
+  game, employeeId, evaluate, click, rendered, until, fill, select, snapshot, fits,
+}) => {
+  const read = async () => (await library(game, evaluate)()).snapshot
+  const coreName = 'asset-validation'
+  const extraName = 'blender-tree-modelling'
+  const core = (state) => state.skills.find((skill) => skill.versions[0].name === coreName)
+  const extra = (state) => state.skills.find((skill) => skill.versions[0].name === extraName)
+  const before = await read()
+  assert.equal(before.skills.filter((s) => s.coreEmployees?.includes(employeeId)).length, 10)
+  assert.ok(core(before).coreEmployees.includes(employeeId))
+  assert.ok(!extra(before).employees.includes(employeeId))
+
+  await click('[data-team-view="skills"]')
+  const filters = [
+    ['core', coreName],
+    ['specialist', extraName],
+    ['shared', 'environment-art'],
+  ]
+  for (const [category, name] of filters) {
+    const button = '[data-skill-category="' + category + '"]'
+    const card = '[data-skill-card="' + name + '"]'
+    await rendered(button + ':enabled')
+    await click(button)
+    await rendered(card)
+    const kinds = await evaluate(
+      'Array.from(document.querySelectorAll("[data-skill-card] [data-kind]"), el => el.dataset.kind)',
+    )
+    assert.ok(kinds.length && kinds.every((kind) => kind === category))
+    await fill('skill-search', name.replaceAll('-', ' '))
+    await rendered(card)
+    await click(card)
+    const person = '[data-skill-person="' + employeeId + '"]'
+    await rendered(person + (category === 'core' ? ':checked:disabled' : ':enabled'))
+    assert.equal(await evaluate('!!document.querySelector("[data-skill-global]")'), category === 'shared')
+    assert.equal(await evaluate('!!document.querySelector("[data-skill-archive]")'), category !== 'core')
+    await fill('skill-search', '')
+  }
+  await click('[data-team-view="team"]')
+  const opener = '[data-open-profile="' + employeeId + '"]'
+  await rendered(opener)
+  await click(opener)
+  await click('[data-profile-skills]')
+  const required = '[data-skill-core="' + coreName + '"]'
+  await rendered(required)
+  await until('document.querySelectorAll("[data-skill-core]").length===10')
+  assert.equal(await evaluate('!!document.querySelector("[data-profile-core] input")'), false)
+  await fits('Profession skills')
+  await snapshot('profession-skills')
+
+  await click('[data-specialist-catalog] > summary')
+  await select('[data-optional-category]', 'specialist')
+  const toggle = '[data-catalog-assign="' + extraName + '"]'
+  await rendered(toggle + ':not(:checked):enabled')
+  await click(toggle)
+  await rendered(toggle + ':checked:enabled')
+  assert.ok(extra(await read()).employees.includes(employeeId))
+  await click('[data-specialist-catalog] > summary')
+
+  const instruction = 'Check tree mesh scale against the Hollow Keep lantern.'
+  const override = '[data-skill-override="' + coreName + '"]'
+  await click(override)
+  await rendered('#skill-override')
+  await fill('skill-override', instruction)
+  await click('[data-save-override]')
+  await until('document.querySelector("[data-skill-brief]").value.includes(' + JSON.stringify(instruction) + ')')
+  const edited = await read()
+  assert.deepEqual(core(edited), core(before))
+  assert.ok(edited.overrides.some((item) => item.employeeId === employeeId &&
+    item.skillId === core(before).id && item.instructions === instruction))
+  await click(override)
+  await rendered('[data-remove-override]:enabled')
+  await click('[data-remove-override]')
+  await until('!document.querySelector("[data-skill-brief]").value.includes(' + JSON.stringify(instruction) + ')')
+  await click('[data-specialist-catalog] > summary')
+  await click(toggle)
+  await rendered(toggle + ':not(:checked):enabled')
+  const after = await read()
+  assert.deepEqual(after.overrides, before.overrides)
+  assert.deepEqual(extra(after), extra(before))
+  assert.deepEqual(core(after), core(before))
+  await rendered(required)
+  await click('[data-close-profile]')
+  console.log('Core skills, category filters, optional skills and project instruction isolation passed')
 }

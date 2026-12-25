@@ -67,6 +67,7 @@ it('migrates a v7 team once, restores its original backup and keeps two employee
   expect(upgraded.read()).toEqual(roster)
   const { skills, identities } = upgraded.snapshot()
   expect(skills.map((s) => s.versions[0]!.name)).toEqual(skillTemplates.map((s) => s.name))
+  expect(skills.every((s) => s.employees.length === 0)).toBe(true)
   expect(identities).toHaveLength(roster.employees.length)
   expect(new Set(identities.map((i) => i.agentId)).size).toBe(identities.length)
   const backup = readdirSync(folder).find((f) => f.startsWith('library.sqlite.before-v8-'))!
@@ -261,7 +262,7 @@ it('uses only the selected game’s export receipts, records changes atomically 
   expect(again.db.skillReceipts(game)).toEqual({})
 })
 
-it('rejects an oversized revision without losing existing versions or consuming the revision', async () => {
+it('upgrades a near-full v9 library and rejects an oversized revision without losing history', async () => {
   const { open, file } = sessions()
   const f = open()
   const game = await f.createGame('Rain')
@@ -269,14 +270,18 @@ it('rejects an oversized revision without losing existing versions or consuming 
     ...draft,
     files: Array.from({ length: 3 }, (_, index) => ({
       path: 'references/guide-' + index + '.md',
-      content: 'a'.repeat(61667),
+      content: 'a'.repeat(62000),
     })),
   }
   const state = f.save({ type: 'save', skillId: null, draft: large })
   const skillId = state.skills.at(-1)!.id
-  // Fill the disposable fixture directly to avoid repeatedly loading every version.
+  await f.service.close()
+  // Reconstruct a v9 catalogue without the fixed profession packages. Fill it
+  // directly to avoid repeatedly loading every version through the renderer.
   const sql = new DatabaseSync(file)
   try {
+    sql.exec(`DELETE FROM skill_versions WHERE skill_id GLOB 'core-*';
+      DELETE FROM skills WHERE id GLOB 'core-*'; PRAGMA user_version=9`)
     sql
       .prepare(
         `WITH RECURSIVE copies(i) AS (
@@ -289,9 +294,12 @@ it('rejects an oversized revision without losing existing versions or consuming 
   } finally {
     sql.close()
   }
-  const action = { type: 'save', skillId, revision: state.revision, draft: large }
-  expect(() => f.db.skills(game, action)).toThrow(/8 MB/)
-  const after = f.snapshot()
-  expect(after.revision).toEqual(state.revision)
-  expect(after.skills.at(-1)!.versions).toHaveLength(44)
+  const upgraded = open()
+  const before = upgraded.snapshot()
+  expect(before.skills.some((s) => s.id.startsWith('core-'))).toBe(true)
+  const action = { type: 'save', skillId, revision: before.revision, draft: large }
+  expect(() => upgraded.db.skills(game, action)).toThrow(/8 MB/)
+  const after = upgraded.snapshot()
+  expect(after.revision).toEqual(before.revision)
+  expect(after.skills.find((s) => s.id === skillId)!.versions).toHaveLength(44)
 })

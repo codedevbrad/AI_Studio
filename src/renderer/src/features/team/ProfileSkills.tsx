@@ -1,17 +1,19 @@
-import { useState } from 'react'
-import { Copy, FileCode2, Fingerprint, Library } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import { Copy, FileCode2, Fingerprint, Gamepad2, Library, LockKeyhole } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   effectiveSkills,
   skillBrief,
   type AgentIdentity,
   type SkillSnapshot,
+  type Skill,
 } from '../../../../shared/skills'
 import { validateIdentity } from '../../../../shared/skill-validation'
 import type { TeamSnapshot } from '../../../../shared/team'
 import { useSkills, type SkillsState } from './useSkills'
 import { SkillNotice } from './SkillNotice'
 import { PackageFiles } from './SkillEditor'
+import { categories, categoryOf, skillMatches, skillLabel, type Category } from './SkillCatalog'
 import { Portrait } from './Portrait'
 
 function Identity({ value, state }: { value: AgentIdentity; state: SkillsState }) {
@@ -85,6 +87,23 @@ function Identity({ value, state }: { value: AgentIdentity; state: SkillsState }
   )
 }
 
+function ReviewSkill({ skill }: { skill: Skill }) {
+  const version = skill.versions[0]!
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <details onToggle={(event) => setExpanded(event.currentTarget.open)}>
+      <summary>{version.name}</summary>
+      {expanded && (
+        <>
+          <p>{version.description}</p>
+          <pre>{version.instructions}</pre>
+          <PackageFiles draft={version} />
+        </>
+      )}
+    </details>
+  )
+}
+
 function Assignments({
   snapshot,
   employeeId,
@@ -96,145 +115,262 @@ function Assignments({
   member: boolean
   state: SkillsState
 }) {
-  const [active, setActive] = useState('')
-  const [text, setText] = useState('')
   const [query, setQuery] = useState('')
+  const [kind, setKind] = useState<Category>('all')
+  const [active, setActive] = useState('')
+  const editor = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (active) editor.current?.focus()
+  }, [active])
+  const [text, setText] = useState('')
   const effective = effectiveSkills(snapshot, employeeId)
-  const skills = snapshot.skills.filter(
-    (skill) =>
-      !skill.archived &&
-      [skill.versions[0]!.name, skill.versions[0]!.discipline].some((s) =>
-        s.toLowerCase().includes(query.trim().toLowerCase()),
-      ),
+  const selected = new Map(effective.map((item) => [item.skill.id, item]))
+  const core = effective.filter((item) => item.skill.coreEmployees?.includes(employeeId))
+  const available = snapshot.skills.filter((skill) => !skill.archived)
+  const optional = available.filter((skill) => !skill.coreEmployees?.includes(employeeId))
+  const assigned = optional.filter((skill) => skill.employees.includes(employeeId) || skill.studio)
+  const catalog = optional.filter(
+    (skill) => (kind === 'all' || categoryOf(skill) === kind) && skillMatches(skill, query),
   )
-  async function save(skillId: string, instructions: string) {
+  const instructions = effective.filter((item) => item.override)
+  const current = available.find((skill) => skill.id === active)
+  const applied = selected.get(active)
+  function edit(skillId: string) {
+    setActive(skillId)
+    setText(selected.get(skillId)?.override ?? '')
+  }
+  async function save(value: string) {
+    if (!current) return
     if (
       await state.change(
-        { type: 'override', employeeId, skillId, instructions },
-        instructions.trim() ? 'Project override saved.' : 'Project override removed.',
+        { type: 'override', employeeId, skillId: current.id, instructions: value },
+        value.trim() ? 'Project instructions saved.' : 'Project instructions removed.',
       )
     )
-      setActive('')
+      edit('')
+  }
+  function toggle(skill: Skill, checked: boolean) {
+    void state.change(
+      { type: 'assign', employeeId, skillId: skill.id, assigned: checked },
+      checked ? 'Skill assigned across games.' : 'Direct assignment removed.',
+    )
   }
   return (
-    <section className="skill-stack">
-      <h4>
-        <Library />
-        Skills · {effective.length} effective
-      </h4>
-      <p className="skill-muted">
-        Direct assignments follow this employee across games. Edit studio defaults in the Skills
-        Library. Project instructions take priority here.
-      </p>
-      <input
-        type="search"
-        aria-label="Search skills"
-        placeholder="Name or discipline"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
-      {!skills.length && <p>No matching skills.</p>}
-      {skills.map((skill) => {
-        const version = skill.versions[0]!
-        const applied = effective.find((item) => item.skill.id === skill.id)
-        const direct = skill.employees.includes(employeeId)
-        const open = active === skill.id
-        return (
-          <div className="skill-callout" key={skill.id}>
-            <div className="skill-summary">
-              <strong>{version.name}</strong>
-              <span className={applied ? 'text-primary text-xs' : 'skill-muted'}>
-                {applied?.source ?? 'Unassigned'} · v{version.version}
-              </span>
-            </div>
-            <details className="skill-attachment">
-              <summary>Review instructions</summary>
-              <p>{version.description}</p>
-              <pre>{version.instructions}</pre>
-              {applied?.override && (
-                <>
-                  <strong>This project</strong>
-                  <pre>{applied.override}</pre>
-                </>
-              )}
-              <PackageFiles draft={version} />
-            </details>
-            {skill.studio && <span className="skill-muted">Inherited from the studio</span>}
-            <div className="skill-summary">
-              <label className="skill-line cursor-pointer">
-                <input
-                  type="checkbox"
-                  data-skill-assign={version.name}
-                  checked={direct}
-                  disabled={state.busy}
-                  onChange={(event) =>
-                    void state.change(
-                      {
-                        type: 'assign',
-                        skillId: skill.id,
-                        employeeId,
-                        assigned: event.currentTarget.checked,
-                      },
-                      'Direct assignment updated.',
-                    )
-                  }
-                />
-                Assign directly
-              </label>
-              {member && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  data-skill-override={version.name}
-                  disabled={state.busy}
-                  onClick={() => {
-                    setText(applied?.override ?? '')
-                    setActive(open ? '' : skill.id)
-                  }}
-                >
-                  {open ? 'Cancel' : applied?.override ? 'Edit override' : 'Project override'}
-                </Button>
-              )}
-            </div>
-            {open && (
-              <div className="skill-stack">
-                <label>
-                  Instructions for this game
-                  <textarea
-                    id="skill-override"
-                    rows={4}
-                    maxLength={4000}
-                    value={text}
-                    onChange={(event) => setText(event.target.value)}
-                  />
-                </label>
-                <div className="skill-actions">
-                  {applied?.override && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      data-remove-override
-                      disabled={state.busy}
-                      onClick={() => void save(skill.id, '')}
-                    >
-                      Remove override
-                    </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    data-save-override
-                    disabled={state.busy || !text.trim()}
-                    onClick={() => void save(skill.id, text)}
-                  >
-                    Save override
-                  </Button>
-                </div>
+    <>
+      <section className="skill-stack" data-profile-core>
+        <h4>
+          <LockKeyhole />
+          Core skills · {core.length}
+        </h4>
+        <p className="skill-muted">
+          {core.length
+            ? 'Inherited from this profession in every game. These skills stay assigned.'
+            : 'No profession skills are required for this profile.'}
+        </p>
+        {core.length > 0 && (
+          <div className="skill-profile-list">
+            {core.map(({ skill, version }) => (
+              <div key={skill.id} data-skill-core={version.name}>
+                <ReviewSkill skill={skill} />
+                <small>
+                  <span className="skill-requirement">Required</span> · {version.discipline} · v
+                  {version.version}
+                </small>
               </div>
-            )}
+            ))}
           </div>
-        )
-      })}
-    </section>
+        )}
+      </section>
+      <section className="skill-stack" data-profile-specialist>
+        <h4>
+          <Library />
+          Specialist &amp; shared skills · {assigned.length}
+        </h4>
+        <p className="skill-muted">
+          Direct assignments follow this employee across games. Manage studio defaults in the Skills
+          Library.
+        </p>
+        {!!assigned.length && (
+          <div className="skill-profile-list">
+            {assigned.map((skill) => {
+              const version = skill.versions[0]!
+              const direct = skill.employees.includes(employeeId)
+              return (
+                <div key={skill.id}>
+                  <div className="skill-summary">
+                    <ReviewSkill skill={skill} />
+                    <input
+                      type="checkbox"
+                      aria-label={'Assign ' + version.name + ' directly'}
+                      data-skill-assign={version.name}
+                      checked={direct}
+                      disabled={state.busy}
+                      onChange={(event) => toggle(skill, event.currentTarget.checked)}
+                    />
+                  </div>
+                  <small>
+                    {[
+                      skillLabel(skill),
+                      direct && 'Employee',
+                      skill.studio && 'Studio default',
+                      selected.get(skill.id)?.override && 'Project',
+                      'v' + version.version,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                </div>
+              )
+            })}
+          </div>
+        )}
+        <details className="skill-catalog" data-specialist-catalog>
+          <summary>Browse optional skills · {optional.length}</summary>
+          <div className="skill-stack">
+            <select
+              aria-label="Optional skill category"
+              value={kind}
+              data-optional-category
+              onChange={(event) =>
+                setKind(categories.find((category) => category === event.target.value) ?? 'all')
+              }
+            >
+              <option value="all">All optional skills</option>
+              <option value="specialist">Specialist</option>
+              <option value="shared">Shared</option>
+              <option value="core">Core skills from other professions</option>
+            </select>
+            <input
+              type="search"
+              aria-label="Search optional skills"
+              placeholder="Skill, category or discipline"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            {!catalog.length && <p className="skill-muted">No matching optional skills.</p>}
+            <div className="skill-profile-list">
+              {catalog.map((skill) => {
+                const version = skill.versions[0]!
+                return (
+                  <div key={skill.id}>
+                    <div className="skill-summary">
+                      <ReviewSkill skill={skill} />
+                      <input
+                        type="checkbox"
+                        aria-label={'Assign ' + version.name + ' directly'}
+                        data-skill-assign={
+                          !skill.studio && !skill.employees.includes(employeeId)
+                            ? version.name
+                            : undefined
+                        }
+                        data-catalog-assign={version.name}
+                        checked={skill.employees.includes(employeeId)}
+                        disabled={state.busy}
+                        onChange={(event) => toggle(skill, event.currentTarget.checked)}
+                      />
+                    </div>
+                    <small>
+                      {skillLabel(skill)} · {version.discipline} · v{version.version}
+                    </small>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </details>
+      </section>
+      {member && (
+        <section className="skill-stack" data-project-instructions>
+          <h4>
+            <Gamepad2 />
+            Project instructions · {instructions.length}
+          </h4>
+          <p className="skill-muted">
+            Choose any skill to use it in this game only. Your instructions take priority over
+            shared guidance. Removing them restores the employee’s usual skills.
+          </p>
+          {effective.length > 0 && (
+            <div className="skill-profile-list">
+              {effective.map(({ skill, version, override }) => (
+                <div key={skill.id} className="skill-game">
+                  <div className="skill-summary">
+                    <strong>{version.name}</strong>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label={
+                        (override ? 'Edit' : 'Add') + ' project instructions for ' + version.name
+                      }
+                      data-skill-override={version.name}
+                      disabled={state.busy}
+                      onClick={() => edit(skill.id)}
+                    >
+                      {override ? 'Edit' : 'Add'}
+                    </Button>
+                  </div>
+                  {override && <p>{override}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+          <label>
+            Choose a skill
+            <select
+              data-override-target
+              disabled={state.busy}
+              value={active}
+              onChange={(event) => edit(event.target.value)}
+            >
+              <option value="">Select for this game…</option>
+              {available.map((skill) => (
+                <option key={skill.id} value={skill.id}>
+                  {skill.versions[0]!.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {current && (
+            <div className="skill-stack">
+              <label>
+                Instructions for this game
+                <textarea
+                  id="skill-override"
+                  ref={editor}
+                  rows={4}
+                  maxLength={4000}
+                  value={text}
+                  onChange={(event) => setText(event.target.value)}
+                />
+              </label>
+              <div className="skill-actions">
+                <Button size="sm" variant="outline" disabled={state.busy} onClick={() => edit('')}>
+                  Cancel
+                </Button>
+                {applied?.override && (
+                  <Button
+                    data-remove-override
+                    size="sm"
+                    variant="outline"
+                    disabled={state.busy}
+                    onClick={() => void save('')}
+                  >
+                    Remove override
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  data-save-override
+                  disabled={state.busy || !text.trim()}
+                  onClick={() => void save(text)}
+                >
+                  Save instructions
+                </Button>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+    </>
   )
 }
 
@@ -304,12 +440,12 @@ export function ProfileSkills({
       <SkillNotice state={state} />
       {snapshot && (
         <>
+          <Assignments snapshot={snapshot} member={member} state={state} employeeId={employeeId} />
           {identity ? (
             <Identity value={identity} state={state} />
           ) : (
             <p role="alert">No agent identity available.</p>
           )}
-          <Assignments snapshot={snapshot} member={member} state={state} employeeId={employeeId} />
           {brief ? (
             <Handoff
               key={snapshot.revision}

@@ -39,9 +39,9 @@ Step two offers six editable suggestions and a description. Leave undecided fiel
 
 ### Assemble the team
 
-**Assemble team** opens step three. The initial twelve leads cover all departments. Production also leads the project. Use **+** and **−** to adjust headcount and **Manage** to choose someone specific. Promote a member to keep the previous lead, or select a directory replacement to release the previous lead. A person can work on several games and belong to one department in each. An archived starter is skipped. Review substitutions if both specialists are unavailable. New projects require at least twelve active profiles. If the directory changes before saving, return to step three and use **Refresh and reset team** to rebuild the preview.
+**Assemble team** opens step three. The [16-person core](core-team.md) covers eight departments, including Technical Art & VFX. Production also leads the project. Everyone inherits their profession skills. Add any game-specific specialism or brief through [Skills & agent](skills-library.md). Use **+** and **−** to adjust headcount and **Manage** to choose someone specific. Promote a member to keep the previous lead, or select a directory replacement to release the previous lead. A person can work on several games and belong to one department in each. An archived starter is skipped. Review substitutions if both specialists are unavailable. New projects require at least eight active profiles. If the directory changes before saving, return to step three and use **Refresh and reset team** to rebuild the preview.
 
-To staff an older game, open **Team → Departments → Fill missing departments**. Review before confirming. This adds missing presets, recruits for empty ones and fills vacant leads. Custom departments and existing assignments stay in place. Names identify presets, so renaming one may cause its original name to be offered again. Use **Recruit from directory** to add a member to the selected department or **Unassign** to keep someone on the project without a department. New members start with zero planned allocation and receive a desk when one is available. No AI session starts.
+To staff an older game, open **Team → Departments → Fill missing departments**. Review before confirming. This adds missing presets, recruits available core specialists and fills vacant leads. Custom departments and existing assignments stay in place. Names identify presets, so renaming one may cause its original name to be offered again. Use **Recruit from directory** to add a member to the selected department or **Unassign** to keep someone on the project without a department. New members start with zero planned allocation and receive a desk when one is available. No AI session starts.
 
 ## Game workspace
 
@@ -51,7 +51,7 @@ To staff an older game, open **Team → Departments → Fill missing departments
 
 Open a game and select **Studio → Seating**. The roster lists employees and their saved desks. Choose a vacant desk or **Unseated**, then **Save**. **Find** focuses the camera on the employee. **Auto-arrange** previews department groups before replacing manual placements. Transfers keep the current desk until you move the employee or approve a new arrangement. Removing a membership or archiving a profile frees its seat.
 
-The office has four groups of three desks per row and two rows per floor, with up to 48 desks. By default the twelve departments occupy three rows. Use the arrows or the floor and row selector to visit other departments. Spare chairs may be shared once every group is in use. Additional employees remain in **Unseated only**. Occupied desks prevent shrinking the office below the required row count.
+The office has four groups of three desks per row and two rows per floor, with up to 48 desks. By default the eight departments occupy two rows. Use the arrows or the floor and row selector to visit other departments. Spare chairs may be shared once every group is in use. Additional employees remain in **Unseated only**. Occupied desks prevent shrinking the office below the required row count.
 
 On first launch after upgrading, existing members receive available seats without displacing anyone. Future manual choices persist separately per game. Only the project-free demo uses sample workers. A project's **Idle** control toggles simulated motion. It never starts an agent or records progress.
 
@@ -107,6 +107,10 @@ Studio checks the selected project's registered locations and descriptor, includ
 - **Planning** means no descriptor is linked yet. **Connected** means the selected descriptor can be read. It says nothing about an installed engine or a successful build.
 - **Attention** flags missing mapped directories or Git setup issues. **Disconnected** means a project root, workspace manifest or descriptor needs attention.
 - For a moved managed game use **Relink folder** and choose the game root with its matching manifest. For an import, select **Relink .uproject**. Relative child paths move with the registered root. Separately mapped external folders stay in place.
+
+## Test data
+
+Use the [cleanup commands](data-cleanup.md) to preview changes, clear a project roster or reset the SQLite library. Close Studio before applying changes.
 
 ## Backup and recovery
 

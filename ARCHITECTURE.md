@@ -1,5 +1,13 @@
 # AI Studio architecture
 
+## Local maintenance
+
+The [data command](scripts/data.mjs) opens the existing Windows profile library independently of Electron. [Cleanup](src/main/projects/cleanup.ts) validates scopes, previews on a temporary copy and backs up under a writer lock before applying changes atomically. Seed suppression keys in SQLite preserve intentional employee and template deletions. No maintenance operations cross the renderer bridge.
+
+## Core staffing
+
+Migration 9 backs up older libraries, then schedules a one-time conversion of complete legacy teams in the startup transaction. Stable IDs connect [core instructions and specialist workflows](src/shared/core-skills.ts) to profiles. Blank agent fields are initialised once. Later edits and assignment removals survive restarts. Migration 10 replaces automatic assignment rows with profession links derived from stable employee IDs and factory skill IDs. Only matching version-one specialist definitions receive specialist restrictions. Game overrides stay in the selected membership and never modify reusable skill files. The [core team guide](docs/core-team.md) covers upgrade scope and verification.
+
 ## Phase 5 staffing
 
 The [team contract](src/shared/team.ts) connects React to a window-scoped preload method. Electron validates the sender, argument count and selected game inside the project queue. Staffing stays available to plans and disconnected games because no game files are accessed. The [team store](src/main/team/store.ts) validates the payload and checks the active game again inside the SQLite transaction. A successful mutation returns a new snapshot. Any staffing write invalidates older forms across the studio because a shared profile may affect several games.

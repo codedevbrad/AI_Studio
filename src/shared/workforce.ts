@@ -5,78 +5,54 @@ export const presets: DepartmentFields[] = [
     name: 'Production',
     icon: 'ClipboardList',
     colour: '#f7cc68',
-    description: 'Coordinate delivery, schedules and milestones.',
+    description: 'Coordinate production, release planning, narrative and continuity.',
   },
   {
     name: 'Game Design',
     icon: 'DraftingCompass',
     colour: '#bafa34',
-    description: 'Plan mechanics, systems and levels.',
+    description: 'Design progression, encounters, navigation and NPC behaviour.',
   },
   {
     name: 'Engineering',
     icon: 'CodeXml',
     colour: '#7ec5ff',
-    description: 'Develop gameplay, engine integrations and tools.',
-  },
-  {
-    name: 'AI',
-    icon: 'BrainCircuit',
-    colour: '#c0a2fc',
-    description: 'Design and implement character behaviour and decision making.',
+    description: 'Build Unreal systems, gameplay, replication and tools.',
   },
   {
     name: 'World Art',
     icon: 'Mountain',
     colour: '#82e4ba',
-    description: 'Build environments, lighting and scenery.',
+    description: 'Create environments, modular props and reusable vegetation.',
   },
   {
-    name: 'Character Art',
+    name: 'Characters & Animation',
     icon: 'PersonStanding',
     colour: '#f6a0ca',
-    description: 'Design and model characters, clothing and accessories.',
+    description: 'Model characters, rig skeletons and author animation.',
   },
   {
-    name: 'Animation',
-    icon: 'Clapperboard',
-    colour: '#fda66a',
-    description: 'Create character motion, rigs and cinematic sequences.',
-  },
-  {
-    name: 'Audio',
+    name: 'Audio & UI/UX',
     icon: 'AudioLines',
     colour: '#74d7e1',
-    description: 'Design sound effects and implement game audio.',
-  },
-  {
-    name: 'UI/UX',
-    icon: 'Monitor',
-    colour: '#f2b2f1',
-    description: 'Design accessible menus, HUDs and player interactions.',
+    description: 'Design spatial audio, accessible interfaces and player feedback.',
   },
   {
     name: 'QA',
     icon: 'ShieldCheck',
     colour: '#ff8874',
-    description: 'Test game builds and track regressions.',
+    description: 'Validate builds, regressions, performance and usability.',
   },
   {
-    name: 'Technical Art',
+    name: 'Technical Art & VFX',
     icon: 'Box',
     colour: '#a3baff',
-    description: 'Optimise the art pipeline, materials and shaders.',
-  },
-  {
-    name: 'Narrative',
-    icon: 'NotebookPen',
-    colour: '#e7b594',
-    description: 'Develop the story, quests and dialogue.',
+    description: 'Build materials, shaders, foliage motion and Niagara effects.',
   },
 ]
 
-// Immutable IDs identify starter profiles even after the user changes a name or role.
-// Within a discipline the first entry is the default, followed by alternatives.
+// Each department has one lead in the first group and one specialist in the second.
+// The IDs, not display names, bind saved employees to their core roles.
 export const workforce: { id: string; department: string; profile: Profile }[] = [
   {
     id: '86986a51-ea95-44c2-a5fb-ab3422b857bd',
@@ -118,19 +94,6 @@ export const workforce: { id: string; department: string; profile: Profile }[] =
     },
   },
   {
-    id: '95b3e549-146e-4c7d-ac26-0ab39212ea44',
-    department: 'AI',
-    profile: {
-      name: 'Lucas Reed',
-      role: 'AI Engineer',
-      specialisation: 'Behaviour trees',
-      seniority: 'Senior',
-      responsibilities: 'Build navigation and responsive NPC behaviour.',
-      personality: 'Analytical and patient',
-      colour: '#c0a2fc',
-    },
-  },
-  {
     id: '1c2a19fe-add4-443a-a229-2b8fa5d7b487',
     department: 'World Art',
     profile: {
@@ -145,7 +108,7 @@ export const workforce: { id: string; department: string; profile: Profile }[] =
   },
   {
     id: 'bac4bb7b-9f45-46b4-86c2-02497a992363',
-    department: 'Character Art',
+    department: 'Characters & Animation',
     profile: {
       name: 'Sofia Reyes',
       role: 'Character Artist',
@@ -157,21 +120,8 @@ export const workforce: { id: string; department: string; profile: Profile }[] =
     },
   },
   {
-    id: 'd8b8bf58-769f-4161-b8da-f3eca5340f3b',
-    department: 'Animation',
-    profile: {
-      name: 'Kai Nakamura',
-      role: 'Animator',
-      specialisation: 'Locomotion',
-      seniority: 'Senior',
-      responsibilities: 'Create movement sets and tune transitions.',
-      personality: 'Energetic and attentive',
-      colour: '#fda66a',
-    },
-  },
-  {
     id: 'aee124bd-ba10-42c0-877d-f9772605a6d5',
-    department: 'Audio',
+    department: 'Audio & UI/UX',
     profile: {
       name: 'James Ellis',
       role: 'Sound Designer',
@@ -180,19 +130,6 @@ export const workforce: { id: string; department: string; profile: Profile }[] =
       responsibilities: 'Design ambience and implement audio cues.',
       personality: 'Reflective and inventive',
       colour: '#74d7e1',
-    },
-  },
-  {
-    id: 'ae0a0aa7-f4bd-443c-a519-d259c5b7fa39',
-    department: 'UI/UX',
-    profile: {
-      name: 'Yuki Tanaka',
-      role: 'UI Designer',
-      specialisation: 'Accessible interfaces',
-      seniority: 'Senior',
-      responsibilities: 'Design accessible menus and HUD interactions.',
-      personality: 'Empathetic and direct',
-      colour: '#f2b2f1',
     },
   },
   {
@@ -210,7 +147,7 @@ export const workforce: { id: string; department: string; profile: Profile }[] =
   },
   {
     id: 'b3a60aa4-e9d5-45ab-802a-3678de015124',
-    department: 'Technical Art',
+    department: 'Technical Art & VFX',
     profile: {
       name: 'Alex Morgan',
       role: 'Technical Artist',
@@ -223,7 +160,7 @@ export const workforce: { id: string; department: string; profile: Profile }[] =
   },
   {
     id: 'eeeebfe6-773d-4ff4-91f3-f23d896c677e',
-    department: 'Narrative',
+    department: 'Production',
     profile: {
       name: 'Elena Rossi',
       role: 'Narrative Designer',
@@ -235,29 +172,16 @@ export const workforce: { id: string; department: string; profile: Profile }[] =
     },
   },
   {
-    id: '9f88d3e0-6673-491f-856a-a66b320589f0',
-    department: 'Production',
-    profile: {
-      name: 'Priya Shah',
-      role: 'Production Coordinator',
-      specialisation: 'Scheduling',
-      seniority: 'Mid',
-      responsibilities: 'Track dependencies and prepare milestone reviews.',
-      personality: 'Organised and encouraging',
-      colour: '#94dba4',
-    },
-  },
-  {
-    id: '4ff35e24-3d2f-4da0-887b-818bc454b66d',
+    id: '95b3e549-146e-4c7d-ac26-0ab39212ea44',
     department: 'Game Design',
     profile: {
-      name: 'Lena Wagner',
-      role: 'Level Designer',
-      specialisation: 'Encounter design',
-      seniority: 'Mid',
-      responsibilities: 'Block out encounters and refine pacing.',
-      personality: 'Experimental and focused',
-      colour: '#eda487',
+      name: 'Lucas Reed',
+      role: 'AI Engineer',
+      specialisation: 'Behaviour trees',
+      seniority: 'Senior',
+      responsibilities: 'Build navigation and responsive NPC behaviour.',
+      personality: 'Analytical and patient',
+      colour: '#c0a2fc',
     },
   },
   {
@@ -274,19 +198,6 @@ export const workforce: { id: string; department: string; profile: Profile }[] =
     },
   },
   {
-    id: '2a65f650-e43e-493d-8f92-afd2bc19208b',
-    department: 'AI',
-    profile: {
-      name: 'Iris Cole',
-      role: 'AI Programmer',
-      specialisation: 'Perception',
-      seniority: 'Mid',
-      responsibilities: 'Test sensing, awareness and crowd behaviour.',
-      personality: 'Patient and rigorous',
-      colour: '#98b8fb',
-    },
-  },
-  {
     id: '8773c590-2706-4b96-b577-74b5cb10058d',
     department: 'World Art',
     profile: {
@@ -300,55 +211,29 @@ export const workforce: { id: string; department: string; profile: Profile }[] =
     },
   },
   {
-    id: '7b8a6d60-d6bf-4bd5-bcbd-f27d2fa41489',
-    department: 'Character Art',
+    id: 'd8b8bf58-769f-4161-b8da-f3eca5340f3b',
+    department: 'Characters & Animation',
     profile: {
-      name: 'Asha Patel',
-      role: 'Character Modeller',
-      specialisation: 'Facial topology',
-      seniority: 'Mid',
-      responsibilities: 'Build facial meshes and deformation tests.',
-      personality: 'Diligent and curious',
-      colour: '#77d5be',
+      name: 'Kai Nakamura',
+      role: 'Animator',
+      specialisation: 'Locomotion',
+      seniority: 'Senior',
+      responsibilities: 'Create movement sets and tune transitions.',
+      personality: 'Energetic and attentive',
+      colour: '#fda66a',
     },
   },
   {
-    id: 'af9850ab-e608-480f-a1bf-6b9f7fd261ef',
-    department: 'Animation',
+    id: 'ae0a0aa7-f4bd-443c-a519-d259c5b7fa39',
+    department: 'Audio & UI/UX',
     profile: {
-      name: 'Jules Martin',
-      role: 'Technical Animator',
-      specialisation: 'Rigging',
-      seniority: 'Mid',
-      responsibilities: 'Create rigs and validate retargeting.',
-      personality: 'Practical and supportive',
-      colour: '#ef8799',
-    },
-  },
-  {
-    id: 'f529de35-1bd2-4a44-9d47-7e24ec209c51',
-    department: 'Audio',
-    profile: {
-      name: 'Ada Green',
-      role: 'Audio Implementer',
-      specialisation: 'Interactive mixing',
-      seniority: 'Mid',
-      responsibilities: 'Tune mix priorities and gameplay feedback.',
-      personality: 'Attentive and experimental',
-      colour: '#a8d583',
-    },
-  },
-  {
-    id: 'ec3fdecd-9414-4726-bed3-6ded975796bc',
-    department: 'UI/UX',
-    profile: {
-      name: 'Mei Lin',
-      role: 'UX Researcher',
-      specialisation: 'Input navigation',
-      seniority: 'Mid',
-      responsibilities: 'Evaluate player flows and controller navigation.',
-      personality: 'Inquisitive and empathetic',
-      colour: '#f6ba7b',
+      name: 'Yuki Tanaka',
+      role: 'UI Designer',
+      specialisation: 'Accessible interfaces',
+      seniority: 'Senior',
+      responsibilities: 'Design accessible menus and HUD interactions.',
+      personality: 'Empathetic and direct',
+      colour: '#f2b2f1',
     },
   },
   {
@@ -366,7 +251,7 @@ export const workforce: { id: string; department: string; profile: Profile }[] =
   },
   {
     id: '3d33977d-c515-4c6a-96cb-d7ebefef6afd',
-    department: 'Technical Art',
+    department: 'Technical Art & VFX',
     profile: {
       name: 'Felix Park',
       role: 'VFX Artist',
@@ -375,19 +260,6 @@ export const workforce: { id: string; department: string; profile: Profile }[] =
       responsibilities: 'Create effects and profile particle performance.',
       personality: 'Visual and inventive',
       colour: '#deff83',
-    },
-  },
-  {
-    id: 'ba337197-fbc9-4f76-afbb-d10022757a35',
-    department: 'Narrative',
-    profile: {
-      name: 'Leah Brown',
-      role: 'Writer',
-      specialisation: 'Dialogue',
-      seniority: 'Mid',
-      responsibilities: 'Draft conversations and track branching choices.',
-      personality: 'Warm and concise',
-      colour: '#afa7ed',
     },
   },
 ]

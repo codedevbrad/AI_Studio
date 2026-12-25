@@ -50,7 +50,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
       if (label.startsWith('Staffing')) {
         const fitsButtons = await evaluate(`(() => {
           const buttons = Array.from(document.querySelectorAll('[data-staff-manage]'))
-          return buttons.length === 12 && buttons.every((button) => {
+          return buttons.length === 8 && buttons.every((button) => {
             const text = document.createRange()
             text.selectNodeContents(button.firstChild)
             return text.getClientRects().length === 1 && button.scrollWidth <= button.clientWidth
@@ -82,12 +82,11 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await snapshot('game-overview')
   await click('[data-next-step]')
   await rendered('[data-wizard-step="3"]')
-  await until('document.querySelector("[data-staff-count]")?.textContent==="12"')
+  await until('document.querySelector("[data-staff-count]")?.textContent==="16"')
   await fits('Staffing')
   await snapshot('staffing')
-  await click('[data-staff-add="Engineering"]')
   await click('[data-staff-remove="Engineering"]')
-  assert.equal(await evaluate('document.querySelector("[data-staff-count]").textContent'), '12')
+  assert.equal(await evaluate('document.querySelector("[data-staff-count]").textContent'), '15')
   await click('[data-staff-add="Engineering"]')
   await click('[data-staff-manage="Engineering"]')
   await rendered('[data-staff-lead="Engineering"]')
@@ -101,7 +100,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await click('[data-next-step]')
   await rendered('[data-wizard-step="4"]')
   await click('[data-previous-step]')
-  await until('document.querySelector("[data-staff-count]")?.textContent==="13"')
+  await until('document.querySelector("[data-staff-count]")?.textContent==="16"')
   await click('[data-next-step]')
   await rendered('input[value=create]:checked')
   await rendered('input[value=private]:checked')
@@ -111,7 +110,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await until('document.querySelector("[data-codex-prompt]")?.value.includes("Action RPG")')
   await click('input[name="roadmap"][value="unreal"]')
   await click('[data-next-step]')
-  await until('document.querySelector("[data-review-staffing]")?.innerText.includes("13 employees")')
+  await until('document.querySelector("[data-review-staffing]")?.innerText.includes("16 employees")')
   await snapshot('workspace-review')
   await click('[data-create-project]')
   await rendered('[data-select-project]')

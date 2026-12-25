@@ -3,6 +3,7 @@ import { Archive, ArchiveRestore, FileInput, Files, Pencil, Plus, RotateCcw } fr
 import { Button } from '@/components/ui/button'
 import type { TeamSnapshot } from '../../../../shared/team'
 import type { Skill, SkillDraft, SkillVersion, SkillSnapshot } from '../../../../shared/skills'
+import { categories, categoryOf, skillMatches, SkillKind, type Category } from './SkillCatalog'
 import { Portrait } from './Portrait'
 import { SkillEditor, PackageFiles, blankSkill } from './SkillEditor'
 import { SkillNotice } from './SkillNotice'
@@ -10,7 +11,7 @@ import { useSkills, type SkillsState } from './useSkills'
 
 type Editor = { skill: Skill | null; draft: SkillDraft; restore: number | null }
 function affected(skill: Skill, team: TeamSnapshot, snapshot: SkillSnapshot | undefined) {
-  const assigned = new Set(skill.employees)
+  const assigned = new Set([...skill.employees, ...(skill.coreEmployees ?? [])])
   for (const override of snapshot?.overrides ?? []) {
     if (override.skillId === skill.id) assigned.add(override.employeeId)
   }
@@ -36,6 +37,8 @@ function SkillDetail({
   const version = skill.versions[0]!
   const { id: skillId, archived, studio } = skill
   const assigned = affected(skill, team, state.snapshot)
+  const category = categoryOf(skill)
+  const core = category === 'core'
   const matching = team.employees.filter(
     (e) =>
       !e.archived &&
@@ -55,7 +58,8 @@ function SkillDetail({
     <div className="skill-stack">
       <div className="skill-summary">
         <div>
-          <p className="skill-muted">
+          <p className="skill-line skill-muted">
+            <SkillKind skill={skill} />
             {version.discipline} · v{version.version}
             {archived ? ' · Archived' : ''}
           </p>
@@ -73,23 +77,25 @@ function SkillDetail({
               <Pencil /> Edit
             </Button>
           )}
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            data-skill-archive
-            onClick={() => setConfirm(!confirm)}
-          >
-            {archived ? (
-              <>
-                <ArchiveRestore /> Unarchive
-              </>
-            ) : (
-              <>
-                <Archive /> Archive
-              </>
-            )}
-          </Button>
+          {!core && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              data-skill-archive
+              onClick={() => setConfirm(!confirm)}
+            >
+              {archived ? (
+                <>
+                  <ArchiveRestore /> Unarchive
+                </>
+              ) : (
+                <>
+                  <Archive /> Archive
+                </>
+              )}
+            </Button>
+          )}
         </div>
       </div>
       {confirm && (
@@ -162,20 +168,25 @@ function SkillDetail({
         <h4>
           {archived ? 'Retained assignments' : 'Assigned employees'} · {assigned.length}
         </h4>
-        <label className="skill-line cursor-pointer">
-          <input
-            type="checkbox"
-            data-skill-global
-            checked={studio}
-            disabled={busy || archived}
-            onChange={(event) => assign(null, event.target.checked)}
-          />
-          Studio default
-        </label>
+        {category === 'shared' && (
+          <label className="skill-line cursor-pointer">
+            <input
+              type="checkbox"
+              data-skill-global
+              checked={studio}
+              disabled={busy || archived}
+              onChange={(event) => assign(null, event.target.checked)}
+            />
+            Studio default
+          </label>
+        )}
       </div>
       <p className="skill-muted">
-        A studio default applies to all active employees. Individual selections follow employees
-        across games and remain when the default is removed.
+        {core
+          ? 'Required by the employees marked below. You can also assign this skill to other employees across games.'
+          : category === 'specialist'
+            ? 'Assign this optional skill to individual employees. It follows them across games.'
+            : 'Studio defaults apply to all active employees. Direct assignments remain when the default is removed.'}
       </p>
       {assigned.length > 0 && <p data-skill-assigned>{assigned.map((e) => e.name).join(', ')}</p>}
       <input
@@ -187,30 +198,37 @@ function SkillDetail({
       />
       {!matching.length && <p className="skill-muted">No matching active employees.</p>}
       <div className="skill-people">
-        {matching.map((person) => (
-          <label key={person.id} className="skill-person">
-            <Portrait
-              name={person.name}
-              id={person.id}
-              colour={person.colour}
-              appearance={person.appearance}
-            />
-            <div className="min-w-0">
-              <span title={person.name}>{person.name}</span>
-              <span className="skill-muted" title={person.role}>
-                {person.role}
-              </span>
-            </div>
-            <input
-              aria-label={'Assign directly to ' + person.name}
-              type="checkbox"
-              data-skill-person={person.id}
-              checked={skill.employees.includes(person.id)}
-              disabled={busy || archived}
-              onChange={(event) => assign(person.id, event.target.checked)}
-            />
-          </label>
-        ))}
+        {matching.map((person) => {
+          const required = !!skill.coreEmployees?.includes(person.id)
+          return (
+            <label key={person.id} className="skill-person">
+              <Portrait
+                name={person.name}
+                id={person.id}
+                colour={person.colour}
+                appearance={person.appearance}
+              />
+              <div className="min-w-0">
+                <span title={person.name}>{person.name}</span>
+                <span
+                  className={required ? 'skill-requirement' : 'skill-muted'}
+                  title={person.role}
+                >
+                  {required ? 'Required · ' : ''}
+                  {person.role}
+                </span>
+              </div>
+              <input
+                aria-label={(required ? 'Required for ' : 'Assign directly to ') + person.name}
+                type="checkbox"
+                data-skill-person={person.id}
+                checked={required || skill.employees.includes(person.id)}
+                disabled={required || busy || archived}
+                onChange={(event) => assign(person.id, event.target.checked)}
+              />
+            </label>
+          )
+        })}
       </div>
     </div>
   )
@@ -220,6 +238,8 @@ export function SkillsLibrary({ team, projectId }: { team: TeamSnapshot; project
   const state = useSkills(projectId)
   const { snapshot, busy, request, change, reset } = state
   const [search, setSearch] = useState('')
+  const [category, setCategory] = useState<Category>('all')
+  const [discipline, setDiscipline] = useState('')
   const [archived, setArchived] = useState(false)
   const [selected, setSelected] = useState('')
   const [editor, setEditor] = useState<Editor & { revision: number }>()
@@ -228,15 +248,16 @@ export function SkillsLibrary({ team, projectId }: { team: TeamSnapshot; project
     (person) => !person.archived && team.members.some((m) => m.employeeId === person.id),
   )
   const employeeId = members.find((e) => e.id === target)?.id ?? members[0]?.id
-  const criteria = search.trim().toLowerCase()
-  const filtered =
-    snapshot?.skills.filter(
-      (skill) =>
-        skill.archived === archived &&
-        [skill.versions[0]!.name, skill.versions[0]!.discipline].some((value) =>
-          value.toLowerCase().includes(criteria),
-        ),
-    ) ?? []
+  const options = snapshot?.skills.filter((item) => item.archived === archived) ?? []
+  const disciplines = Array.from(
+    new Set(options.map((item) => item.versions[0]!.discipline)),
+  ).sort()
+  const filtered = options.filter(
+    (item) =>
+      (category === 'all' || categoryOf(item) === category) &&
+      (!discipline || item.versions[0]!.discipline === discipline) &&
+      skillMatches(item, search),
+  )
   const skill = filtered.find((s) => s.versions[0]!.name === selected) ?? filtered[0]
   const disabled = busy || !!editor
 
@@ -256,6 +277,8 @@ export function SkillsLibrary({ team, projectId }: { team: TeamSnapshot; project
     setSelected(draft.name)
     setEditor(undefined)
     setSearch('')
+    setCategory('all')
+    setDiscipline('')
     setArchived(false)
   }
   async function importDraft() {
@@ -268,7 +291,9 @@ export function SkillsLibrary({ team, projectId }: { team: TeamSnapshot; project
       <div className="skill-heading">
         <div>
           <h2>Skills Library</h2>
-          <p className="skill-muted">Shared templates and instructions for every game.</p>
+          <p className="skill-muted">
+            Core skills follow a profession. Add specialist skills to individual employees.
+          </p>
         </div>
         <div className="skill-actions">
           <Button
@@ -294,26 +319,68 @@ export function SkillsLibrary({ team, projectId }: { team: TeamSnapshot; project
       {snapshot && (
         <div className="skill-layout">
           <div className="skill-index panel">
+            <div role="group" className="skill-categories" aria-label="Skill category">
+              {categories.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={category === value}
+                  disabled={disabled}
+                  data-skill-category={value}
+                  onClick={() => setCategory(value)}
+                >
+                  {value === 'all'
+                    ? 'All'
+                    : value === 'core'
+                      ? 'Core'
+                      : value === 'specialist'
+                        ? 'Specialist'
+                        : 'Shared'}
+                </button>
+              ))}
+            </div>
             <input
               type="search"
               value={search}
               id="skill-search"
-              aria-label="Search by name or discipline"
+              aria-label="Search skills by name, category or discipline"
               disabled={disabled}
-              placeholder="Name or discipline"
+              placeholder="Search skills"
               onChange={(event) => setSearch(event.currentTarget.value)}
             />
-            <label className="skill-line cursor-pointer">
-              <input
-                type="checkbox"
-                data-skill-archived
-                disabled={disabled}
-                checked={archived}
-                onChange={(event) => setArchived(event.target.checked)}
-              />
-              Archived only
-            </label>
-            <div className="skill-nav">
+            <select
+              value={discipline}
+              data-skill-discipline
+              disabled={disabled}
+              aria-label="Filter by discipline"
+              onChange={(event) => setDiscipline(event.currentTarget.value)}
+            >
+              <option value="">All disciplines</option>
+              {disciplines.map((value) => (
+                <option value={value} key={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+            <div className="skill-summary">
+              <label className="skill-line cursor-pointer">
+                <input
+                  type="checkbox"
+                  data-skill-archived
+                  disabled={disabled}
+                  checked={archived}
+                  onChange={(event) => {
+                    setDiscipline('')
+                    setArchived(event.target.checked)
+                  }}
+                />
+                Archived only
+              </label>
+              <span role="status">
+                {filtered.length} of {options.length} skills
+              </span>
+            </div>
+            <div className="skill-nav" key={[search, category, discipline, archived].join('|')}>
               {filtered.map((item) => {
                 const v = item.versions[0]!
                 return (
@@ -329,9 +396,12 @@ export function SkillsLibrary({ team, projectId }: { team: TeamSnapshot; project
                     }}
                   >
                     <strong>{v.name}</strong>
-                    <small>
-                      {v.discipline} · v{v.version}
-                    </small>
+                    <div className="skill-summary">
+                      <span>
+                        {v.discipline} · v{v.version}
+                      </span>
+                      <SkillKind skill={item} />
+                    </div>
                   </button>
                 )
               })}

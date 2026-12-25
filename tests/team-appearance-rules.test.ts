@@ -8,7 +8,7 @@ it('assigns repeatable, varied looks to employees without saved customisation', 
     expect(parseAppearance(first)).toEqual(defaultAppearance(id))
     return JSON.stringify(first)
   })
-  expect(new Set(looks).size).toBe(24)
+  expect(new Set(looks).size).toBe(16)
 })
 
 it('requires a complete appearance with bounded choices and six-digit colours', () => {

@@ -127,5 +127,11 @@ export function missingPlan(team: TeamSnapshot): StaffingPlan {
     groups.every((g) => g.employeeIds.length),
     'Create or restore more employees to fill the missing departments without moving anyone.',
   )
+  for (const person of workforce) {
+    if (taken.has(person.id) || !active.some((e) => e.id === person.id)) continue
+    const group = groups.find((g) => g.department === person.department)!
+    group.employeeIds.push(person.id)
+    taken.add(person.id)
+  }
   return { revision: team.revision, groups }
 }
