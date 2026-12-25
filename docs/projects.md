@@ -59,6 +59,10 @@ On first launch after upgrading, existing members receive available seats withou
 
 Select a name in Team or an occupied desk in Studio. Use **Locate in Studio** to focus the desk, or **Assign desk** to seat an unseated member. Escape closes the profile. History covers matching entries in the latest 100 game events.
 
+### Capacity and status
+
+Set each member's allocation under Departments. The profile shows this game's share, the combined percentage from other active games and any excess above 100%. Set a manual status in the profile, or clear it for idle. Simulation previews poses without updating status or creating a session.
+
 ### Employees
 
 Open **Team** from a selected game's sidebar. Project team shows the current roster. Employee directory lists active employees across the studio. Archived holds inactive profiles. Search by name, role or specialisation and use filters to narrow the results. Capacity filters use the selected game's planned allocation.

@@ -126,7 +126,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   assert.equal((await action('refresh')).projects.find((p) => p.id === game.id).setupStep, 'done')
   await click('[data-select-project]')
   await rendered('.game-content .office canvas')
-  await require('./smoke-team.cjs')({window, action, click, until, snapshot, evaluate, fill, page, rendered, fits, switchGame, reload, game})
+  await require('./smoke-team.cjs')({window, action, click, until, snapshot, evaluate, fill, page, rendered, fits, switchGame, reload, game, other})
   await page('studio')
   await rendered('.game-content .office canvas')
   await fits('Studio')

@@ -17,6 +17,7 @@ import {
 import type { Employee, TeamMutation, TeamSnapshot } from '../../../../shared/team'
 import { Button } from '@/components/ui/button'
 import { EmployeeDialog, EmployeeEditor } from './EmployeeEditor'
+import { CapacitySummary, StatusBadge } from './StatusBadge'
 import { Portrait } from './Portrait'
 import { filtered, initialFilters, roster, type DirectoryView } from './people'
 import './directory.css'
@@ -228,7 +229,7 @@ export function Directory({
               'none',
               ...team.departments.map((d) => d.id),
             ])}
-            {filter('availability', 'Availability', [
+            {filter('availability', 'Project allocation', [
               'Unallocated',
               'Partly allocated',
               'Fully allocated',
@@ -237,7 +238,7 @@ export function Directory({
             {filter('leadership', 'Leadership', ['Project lead', 'Department lead', 'Non-lead'])}
             {filter('seating', 'Seating', ['Seated', 'Unseated'])}
             <p className="col-span-full text-xs text-muted-foreground">
-              Availability reflects allocation in {projectName} only.
+              Allocation filters apply to {projectName}. Free capacity includes all active games.
             </p>
           </>
         )}
@@ -352,6 +353,13 @@ export function Directory({
                     <span className="emp-tag">Not on team</span>
                   ))}
                 {archived && <span className="emp-tag">Archived</span>}
+                {member && (
+                  <CapacitySummary
+                    allocation={member.allocation}
+                    otherAllocation={member.otherAllocation}
+                  />
+                )}
+                {member?.status && <StatusBadge status={member.status} />}
                 {projectLead && (
                   <span className="emp-tag text-primary">
                     <Crown size={12} /> Project lead

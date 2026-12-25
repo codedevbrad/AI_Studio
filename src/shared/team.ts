@@ -19,6 +19,19 @@ export interface Employee extends Profile {
   archived: boolean
 }
 
+// These labels describe manual plans. Null means no status has been declared.
+export const manualStatuses = [
+  'available',
+  'planning',
+  'working',
+  'waiting',
+  'reviewing',
+  'blocked',
+  'error',
+  'offline',
+] as const
+export type ManualStatus = (typeof manualStatuses)[number]
+
 // Reporting and lead references always use employee IDs within this game.
 export interface Membership {
   id: string
@@ -27,6 +40,8 @@ export interface Membership {
   departmentId: string | null
   managerId: string | null
   allocation: number
+  otherAllocation: number
+  status: ManualStatus | null
   desk: number | null
 }
 
@@ -52,6 +67,7 @@ export interface TeamSnapshot {
 }
 
 export type TeamMutation =
+  | { type: 'status'; employeeId: string; status: ManualStatus | null }
   | { type: 'seat'; employeeId: string; desk: number | null }
   | { type: 'autoSeat' }
   | { type: 'fillDepartments' }

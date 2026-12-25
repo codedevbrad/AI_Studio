@@ -1,5 +1,9 @@
 # Change history
 
+## 5.7 · Capacity and status
+
+- See free capacity and overloads across games. Manual status labels and poses stay separate from simulated work and runtime activity.
+
 ## 5.6 · Profiles and camera navigation
 
 - Open the same employee profile from Team or Studio. Locate a seated colleague or choose a desk for an unseated member.

@@ -68,6 +68,8 @@ const migrations = [
   `ALTER TABLE employees ADD COLUMN appearance TEXT
     CHECK (appearance IS NULL OR (length(appearance) <= 2048 AND json_valid(appearance)
       AND json_type(appearance) = 'object'))`,
+  `ALTER TABLE memberships ADD COLUMN manual_status TEXT
+    CHECK (manual_status IN ('available','planning','working','waiting','reviewing','blocked','error','offline'))`,
 ]
 
 const projectColumns = `id, name, description, artwork, kind, root, descriptor, engine, archived,
@@ -236,6 +238,10 @@ export class ProjectDatabase {
 
   private write(project: Project, mode: 'insert' | 'update', staffing?: StaffingPlan) {
     transaction(this.db, () => {
+      // Archiving or restoring a game changes the capacity seen by its other teams.
+      const prior = mode === 'update'
+        ? this.db.prepare('SELECT archived FROM projects WHERE id=?').get(project.id)
+        : undefined
       const sql =
         mode === 'insert'
           ? `INSERT INTO projects
@@ -291,6 +297,7 @@ export class ProjectDatabase {
           )
           .run(project.id, JSON.stringify(setup), setupStep)
       }
+      if (prior && prior.archived !== Number(project.archived)) bumpTeamRevision(this.db)
       if (project.archived) {
         this.db
           .prepare('UPDATE selection SET project_id = NULL WHERE project_id = ?')

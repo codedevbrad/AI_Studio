@@ -67,6 +67,7 @@
 .loft-actions, .loft-options { display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
 .loft-options [data-open-seating] { color:var(--primary); }
 .loft-status { max-width:calc(100% - 135px); display:block; }
+.loft-activity { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:2px; color:var(--muted-foreground); }
 .loft-teams { max-width:calc(100% - 16px); }
 .loft-teams button { min-width:0; }
 .loft-teams svg { flex:none; }

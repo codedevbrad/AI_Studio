@@ -54,7 +54,10 @@ dialog.profile-drawer {
 .profile-location,
 .profile-location > div,
 .profile-drawer h4,
-.profile-allocation {
+.profile-capacity,
+.profile-key,
+.profile-activity,
+.profile-status {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -149,18 +152,61 @@ dialog.profile-drawer {
   gap: 7px 12px;
   font-size: 13px;
 }
-.profile-allocation meter {
-  background: none;
-  border: 0;
-  width: min(150px, 70%);
-  height: 12px;
+.profile-capacity,
+.profile-activity {
+  justify-content: space-between;
+  flex-wrap: wrap;
 }
-.profile-allocation meter::-webkit-meter-bar {
-  background: var(--muted);
-  border: none;
+.profile-load {
+  height: 7px;
+  border-radius: 3px;
+  display: flex;
+  overflow: hidden;
+  background: var(--border);
 }
-.profile-allocation meter::-webkit-meter-optimum-value {
+.profile-load span:first-child,
+.profile-key span:first-child::before {
   background: var(--primary);
+}
+.profile-load span:last-child,
+.profile-key span:last-child::before {
+  background: #93baff;
+}
+.profile-key,
+.profile-activity span {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.profile-key {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.profile-key span::before {
+  content: '';
+  display: inline-block;
+  height: 8px;
+  width: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+.profile-key strong {
+  color: var(--foreground);
+}
+.profile-status {
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.profile-status select {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  cursor: pointer;
+  padding: 6px 9px;
+}
+.profile-status select:focus-visible {
+  outline: 2px solid var(--primary);
 }
 .profile-specialty {
   display: block;

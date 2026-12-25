@@ -101,6 +101,9 @@ export function Team({ project }: { project: ProjectView }) {
         <ProfileDrawer
           team={team}
           employeeId={employeeId}
+          run={run}
+          busy={busy}
+          error={error}
           close={() => setEmployeeId(undefined)}
           locate={() =>
             navigate(projectURL(project.id) + '/studio', { state: { locate: employeeId } })

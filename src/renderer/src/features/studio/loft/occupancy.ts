@@ -1,7 +1,7 @@
-import type { Employee, TeamSnapshot } from '../../../../../shared/team'
+import type { Employee, ManualStatus, TeamSnapshot } from '../../../../../shared/team'
 import { groupSize, rowSize } from '../../../../../shared/seating'
 
-export type Occupants = Map<number, {employee: Employee; department: string}>
+export type Occupants = Map<number, {employee: Employee; department: string; status: ManualStatus | null}>
 
 export function occupiedDesks(team?: TeamSnapshot): Occupants {
   const desks: Occupants = new Map()
@@ -12,7 +12,7 @@ export function occupiedDesks(team?: TeamSnapshot): Occupants {
     const employee = profiles.get(member.employeeId)
     if (!employee || member.desk === null) continue
     const department = departments.get(member.departmentId ?? '') ?? 'Unassigned'
-    desks.set(member.desk, { employee, department })
+    desks.set(member.desk, { employee, department, status: member.status })
   }
   return desks
 }

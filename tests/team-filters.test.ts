@@ -19,6 +19,8 @@ const team: TeamSnapshot = {
     id: 'm' + i,
     employeeId: String(i),
     role: i === 1 ? 'World artist' : 'Designer',
+    otherAllocation: 0,
+    status: null,
     allocation: i === 1 ? 50 : i === 2 ? 100 : 0,
     departmentId: i === 1 ? 'art' : null,
     managerId: null,

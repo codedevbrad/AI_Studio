@@ -20,7 +20,7 @@ app.commandLine.appendSwitch('studio-smoke')
 setTimeout(() => {
   console.error('Desktop smoke test timed out')
   app.exit(1)
-}, 130000)
+}, 240000)
 
 app.once('browser-window-created', (_event, window) => {
   const contents = window.webContents

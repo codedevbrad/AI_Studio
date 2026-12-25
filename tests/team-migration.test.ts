@@ -129,7 +129,7 @@ it('upgrades the 4.5 library without losing camera, workspace, paths, selection 
   expect(state.revision).toBe(2)
   db.close()
   inspect(file, (sql) => {
-    expect(sql.prepare('PRAGMA user_version').get()?.user_version).toBe(6)
+    expect(sql.prepare('PRAGMA user_version').get()?.user_version).toBe(7)
     expect(sql.prepare('PRAGMA foreign_key_check').all()).toEqual([])
   })
   inspect(backup(), (sql) => expect(sql.prepare('PRAGMA user_version').get()?.user_version).toBe(3))

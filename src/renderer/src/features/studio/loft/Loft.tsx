@@ -1,4 +1,6 @@
 import { useLocation, useNavigate, useParams } from 'react-router'
+import { StatusBadge, statusName } from '../../team/StatusBadge'
+import { manualPose } from './motion'
 import { ProfileDrawer } from '../../team/ProfileDrawer'
 import { useTeam } from '../../team/useTeam'
 import { SeatingDialog } from './SeatingDialog'
@@ -70,7 +72,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
   const seats = desks(v.count,v.row)
   const available = occupants ? groupLabels(occupants,v.row) : teams.slice(0,Math.ceil(seats.length/3))
   const selectedId = v.row * rowSize + v.desk
-  const selected = occupants?.get(selectedId)
+  const selected = v.desk < 0 ? undefined : occupants?.get(selectedId)
   const detail = v.desk < 0 ? '' : ' · Desk ' + (selectedId+1) +
     (occupants ? ' · ' + (selected?.employee.name ?? 'Vacant') : '')
   const waiting = (team?.members.length ?? 0) - (occupants?.size ?? 0)
@@ -181,6 +183,9 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
         <ProfileDrawer
           team={team}
           employeeId={profile}
+          busy={busy}
+          error={rosterError}
+          run={run}
           close={() => {
             pendingFocus.current = selectedId
             setProfile(undefined)
@@ -222,9 +227,14 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
             const cy = .5+(.636-v.y)*v.zoom
             if (cx<0 || cx>1 || cy<0 || cy>1) return null
             const occupant = occupants?.get(id)
+            const activity = !occupant ? '' : demo ? 'Simulated preview' :
+              occupant.status ? 'Manual · ' + statusName(occupant.status) : 'Unknown · Idle pose'
             const name = (occupant?.department ?? available[team]) + ' · Desk ' + (id+1) +
-              (occupants ? ' · ' + (occupant?.employee.name ?? 'Vacant') : '')
+              (occupants ? ' · ' + (occupant?.employee.name ?? 'Vacant') : '') +
+              (activity ? ' · ' + activity : '')
             return <button key={id} className="loft-seat" data-seat={id} data-occupant={occupant?.employee.id} title={name}
+              data-worker-status={occupant ? occupant.status ?? 'unknown' : undefined}
+              data-worker-pose={occupant ? demo ? 'preview' : manualPose(occupant.status) : undefined}
               aria-label={name} aria-pressed={v.desk === index}
               style={{left:cx*100+'%', top:cy*100+'%', width:5.9*v.zoom+'%',height:18*v.zoom+'%'}}
               aria-haspopup={occupant ? 'dialog' : undefined}
@@ -237,7 +247,18 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
           })}
         </div>
         <div className="loft-status" aria-live="polite">
-          {failed ? 'Animation unavailable' : error ? 'Layout unavailable' : rosterError ? 'Team unavailable' : !stage || (project && !team) ? 'Loading…' : title}
+          {failed ? 'Animation unavailable' : error ? 'Layout unavailable' : rosterError ? 'Team unavailable' :
+            !stage || (project && !team) ? 'Loading…' : (
+              <>
+                <span className="block truncate">{title}</span>
+                {selected && (
+                  <div className="loft-activity">
+                    {demo ? 'Simulated preview' : <StatusBadge status={selected.status}/>}
+                    {!demo && !selected.status && <span>Idle pose</span>}
+                  </div>
+                )}
+              </>
+            )}
         </div>
         <div className="loft-tools">
           <button title="Zoom out (−)" aria-label="Zoom out" disabled={v.zoom<=1} onClick={() => zoom(.8)}><Minus/></button>
@@ -261,8 +282,8 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
             aria-label={team ? 'Manage seating' : 'Retry team'} onClick={() => team ? setSeating({}) : refresh()}>
             <Users/>{team ? 'Seating' : rosterError ? 'Retry' : 'Loading'}
           </button>}
-          <button aria-label="Simulate worker activity" title="Toggle simulated work" aria-pressed={demo} onClick={() => setDemo(!demo)}>
-            {!project ? 'Demo · ' : ''}{demo ? 'Simulated' : 'Idle'}
+          <button aria-label="Simulate worker activity" title={demo ? 'End the pose preview' : 'Preview gestures without changing employee status'} aria-pressed={demo} onClick={() => setDemo(!demo)}>
+            {project ? (demo ? 'Simulated preview' : 'Manual poses') : (demo ? 'Demo · Preview' : 'Demo · Idle')}
           </button>
           <select aria-label={project ? 'Office capacity' : 'Preview seats'} value={v.count}
             onChange={e => update({...defaultView,count:Number(e.target.value)})}>

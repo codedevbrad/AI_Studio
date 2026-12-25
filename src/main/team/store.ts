@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
-import type { Profile, TeamSnapshot } from '../../shared/team'
+import { manualStatuses, type ManualStatus, type Profile, type TeamSnapshot } from '../../shared/team.ts'
 import { arrangeDesks, seatEmployee } from './seating.ts'
 import { parseAppearance } from '../../shared/appearance.ts'
 import { presets, workforce } from '../../shared/workforce.ts'
@@ -105,8 +105,13 @@ export function seedWorkforce(db: DatabaseSync) {
 const employeeColumns =
   'id,name,role,specialisation,seniority,responsibilities,personality,colour,archived'
 const employees = `SELECT ${employeeColumns},appearance FROM employees ORDER BY rowid`
-const members = `SELECT m.id,m.employee_id AS employeeId,m.role,m.department_id AS departmentId,
-    r.manager_id AS managerId,m.allocation,d.desk
+// Expose only a percentage from the employee's other active games.
+const membershipQuery = (withStatus: boolean) => `SELECT m.id,m.employee_id AS employeeId,m.role,m.department_id AS departmentId,
+    r.manager_id AS managerId,m.allocation,d.desk,${withStatus ? 'm.manual_status' : 'NULL'} AS status,
+    coalesce((SELECT sum(other.allocation) FROM memberships other
+      JOIN projects p ON p.id=other.project_id
+      WHERE other.employee_id=m.employee_id AND other.project_id<>m.project_id AND p.archived=0),0)
+      AS otherAllocation
   FROM memberships m
   LEFT JOIN reporting_lines r USING(project_id,employee_id)
   LEFT JOIN desk_assignments d USING(project_id,employee_id)
@@ -128,10 +133,19 @@ function revision(db: DatabaseSync) {
   return value
 }
 
+function checkStatus(value: unknown): asserts value is ManualStatus | null {
+  ensure(value === null || manualStatuses.some((status) => status === value), 'Choose a valid manual status.')
+}
+
 export function checkTeamSchema(db: DatabaseSync, version: number) {
   revision(db)
   const people = version >= 6 ? employees : `SELECT ${employeeColumns} FROM employees`
-  for (const query of [people, members, departments, lead, history]) db.prepare(query)
+  for (const query of [people, membershipQuery(version >= 7), departments, lead, history])
+    db.prepare(query)
+  if (version >= 7) {
+    const statuses = db.prepare('SELECT DISTINCT manual_status FROM memberships')
+    for (const row of statuses.iterate()) checkStatus(row.manual_status)
+  }
   if (version >= 6) {
     const appearances = db.prepare('SELECT appearance FROM employees WHERE appearance IS NOT NULL')
     for (const row of appearances.iterate()) savedAppearance(row.appearance)
@@ -333,7 +347,9 @@ function changeEmployee(db: DatabaseSync, projectId: string, action: Row) {
 }
 
 function roster(db: DatabaseSync, projectId: string) {
-  return db.prepare(members).all(projectId) as unknown as TeamSnapshot['members']
+  const rows = db.prepare(membershipQuery(true)).all(projectId)
+  for (const row of rows) checkStatus(row.status)
+  return rows as unknown as TeamSnapshot['members']
 }
 
 function groups(db: DatabaseSync, projectId: string) {
@@ -546,6 +562,31 @@ function changeLead(db: DatabaseSync, projectId: string, action: Row) {
   log(db, projectId, employeeId ?? priorId, message)
 }
 
+function changeStatus(db: DatabaseSync, projectId: string, action: Row) {
+  exact(action, 'type', 'revision', 'employeeId', 'status')
+  const employeeId = id(action.employeeId)
+  const { status } = action
+  checkStatus(status)
+  const member = db
+    .prepare(
+      `SELECT m.manual_status,e.name FROM memberships m JOIN employees e ON e.id=m.employee_id
+       WHERE m.project_id=? AND m.employee_id=?`,
+    )
+    .get(projectId, employeeId)
+  ensure(member, 'Choose a member of this game.')
+  if (member.manual_status === status) return false
+  db.prepare('UPDATE memberships SET manual_status=? WHERE project_id=? AND employee_id=?').run(
+    status,
+    projectId,
+    employeeId,
+  )
+  const message = status
+    ? 'Set manual status for ' + member.name + ' to ' + status + '.'
+    : 'Cleared manual status for ' + member.name + '.'
+  log(db, projectId, employeeId, message)
+  return true
+}
+
 function assign(db: DatabaseSync, projectId: string, action: Row) {
   exact(action, 'type', 'revision', 'departmentId', 'employeeId', 'managerId', 'role', 'allocation')
   const employeeId = id(action.employeeId)
@@ -685,7 +726,9 @@ export function applyTeamAction(
   if (action.type === 'read') exact(action, 'type')
   else {
     ensure(action.revision === revision(db), 'This team changed. Refresh the roster before saving.')
-    if (action.type === 'seat') {
+    if (action.type === 'status') {
+      if (!changeStatus(db, projectId, action)) return snapshot(db, projectId)
+    } else if (action.type === 'seat') {
       const team = snapshot(db, projectId)
       const move = seatEmployee(db, projectId, team, action)
       if (!move) return team

@@ -20,6 +20,8 @@ The read-only `workforce()` bridge returns active profiles and a revision for th
 
 The Team directory and Loft share a profile drawer keyed by employee ID. Route state carries a one-time locate request, resolved against the current game. The history query returns stable IDs, including for renamed employees.
 
+Memberships store a nullable manual status. Capacity is calculated from current memberships, excluding archived projects. Only the aggregate for other games crosses the desktop bridge. The office derives a pose from the declaration or an explicit simulation. Neither writes activity or usage.
+
 ## Phase 2 workspace
 
 [Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.

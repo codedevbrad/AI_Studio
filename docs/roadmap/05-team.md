@@ -44,7 +44,7 @@ The technical director reviews changes. Codex can assist with planning and hando
 
 ## Batch 1 handoff
 
-05.1–05.3 are complete on `phase-five`. The team tests cover persistence, desk uniqueness, history and assignment rules. The Electron walkthrough checks an eight-person roster and department transfers. All three onboarding enhancements are complete. 05.4 and 05.5 now share employee appearances across portraits, previews and the active game's assigned desks. Next is [05.7 · Capacity and status](05.7-capacity.md).
+05.1–05.3 are complete on `phase-five`. The team tests cover persistence, desk uniqueness, history and assignment rules. The Electron walkthrough checks an eight-person roster and department transfers. All three onboarding enhancements are complete. 05.4 and 05.5 now share employee appearances across portraits, previews and the active game's assigned desks. Next is [05.8 · Integration and verification](05.8-verification.md).
 
 ## Project onboarding
 
@@ -66,7 +66,7 @@ Run `npm run test:team` for shared identities, assignments, alternate leads, upg
 
 - [x] Create eight distinct profiles, assign a lead, move one employee to another department and confirm persistence after restart.
 - [x] Prevent duplicate desk assignments and invalid lead relationships. Keep historical references intact when archiving a profile.
-- [ ] Show cross-project commitments without exposing unrelated task details. Creating a virtual employee never starts a model session.
-- [ ] Select the same employee from Team and the animated office. Verify appearance, location, status, accessibility and game isolation.
+- [x] Show cross-project commitments without exposing unrelated task details. Creating a virtual employee never starts a model session.
+- [x] Select the same employee from Team and the animated office. Verify appearance, location, status, accessibility and game isolation.
 - [ ] Assign shared and project-specific skills, switch games and verify that only the correct instructions appear. Review the proposed handoff without executing it.
 - [ ] Record evidence for 05.1 through 05.9, including the final integrated regression run.

@@ -4,6 +4,7 @@ import {
   Armchair,
   BriefcaseBusiness,
   Crown,
+  Gauge,
   History,
   LocateFixed,
   Network,
@@ -12,18 +13,63 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { deskLabel } from '../../../../shared/seating'
-import type { TeamSnapshot } from '../../../../shared/team'
+import {
+  manualStatuses,
+  type Membership,
+  type TeamMutation,
+  type TeamSnapshot,
+} from '../../../../shared/team'
+import { CapacitySummary, StatusBadge, statusName } from './StatusBadge'
 import { Portrait } from './Portrait'
 import './profile.css'
 
 interface DrawerProps {
   team: TeamSnapshot
   employeeId: string
+  run: (mutation: TeamMutation) => Promise<boolean>
+  busy: boolean
+  error: string | null
   close: () => void
   locate: () => void
 }
 
-function ProfileDetails({ team, employeeId, locate }: Omit<DrawerProps, 'close'>) {
+function Capacity({ member }: { member: Membership }) {
+  const { allocation, otherAllocation } = member
+  return (
+    <section>
+      <div className="profile-capacity">
+        <h4>
+          <Gauge />
+          Planned workload
+        </h4>
+        <strong data-capacity>
+          <CapacitySummary allocation={allocation} otherAllocation={otherAllocation} />
+        </strong>
+      </div>
+      <div className="profile-load" aria-hidden="true">
+        <span style={{ width: allocation + '%' }} />
+        <span style={{ width: Math.min(otherAllocation, 100 - allocation) + '%' }} />
+      </div>
+      <div className="profile-key">
+        <span>
+          This game <strong>{allocation}%</strong>
+        </span>
+        <span>
+          Other games <strong>{otherAllocation}%</strong>
+        </span>
+      </div>
+    </section>
+  )
+}
+
+function ProfileDetails({
+  team,
+  employeeId,
+  locate,
+  run,
+  busy,
+  error,
+}: Omit<DrawerProps, 'close'>) {
   const employee = team.employees.find((person) => person.id === employeeId)
   if (!employee)
     return (
@@ -78,12 +124,62 @@ function ProfileDetails({ team, employeeId, locate }: Omit<DrawerProps, 'close'>
             <Armchair aria-hidden="true" size={17} />
             {member.desk === null ? 'Unseated' : deskLabel(member.desk)}
           </div>
-          <Button size="sm" data-locate-profile onClick={locate}>
+          <Button size="sm" disabled={busy} data-locate-profile onClick={locate}>
             <LocateFixed />
             {member.desk === null ? 'Assign a desk' : 'Locate in Studio'}
           </Button>
         </div>
       )}
+      {member && <Capacity member={member} />}
+      <section>
+        <div className="profile-activity">
+          <h4>
+            <Unplug />
+            Activity
+          </h4>
+          <span className="profile-note">Runtime · Not connected</span>
+        </div>
+        {member ? (
+          <>
+            <div className="profile-status">
+              <label htmlFor="profile-status">Manual status</label>
+              <select
+                id="profile-status"
+                data-manual-status
+                value={member.status ?? ''}
+                aria-disabled={busy}
+                aria-describedby="profile-status-note"
+                onChange={(event) => {
+                  if (busy) return
+                  const status =
+                    manualStatuses.find((value) => value === event.currentTarget.value) ?? null
+                  if (status !== member.status) void run({ type: 'status', employeeId, status })
+                }}
+              >
+                <option value="">Unset</option>
+                {manualStatuses.map((status) => (
+                  <option key={status} value={status}>
+                    {statusName(status)}
+                  </option>
+                ))}
+              </select>
+              <span role="status">
+                <StatusBadge compact status={member.status} />
+              </span>
+            </div>
+            <p className="profile-note text-xs" id="profile-status-note">
+              Changes save immediately and update the studio pose. No agent session starts.
+            </p>
+            {error && (
+              <p className="text-destructive" role="alert">
+                {error}
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="profile-note">No project status.</p>
+        )}
+      </section>
       <section>
         <h4>
           <Network />
@@ -105,11 +201,6 @@ function ProfileDetails({ team, employeeId, locate }: Omit<DrawerProps, 'close'>
             <dd>{person(team.leadId)}</dd>
             <dt>Reports to</dt>
             <dd>{person(member.managerId)}</dd>
-            <dt>Allocation</dt>
-            <dd className="profile-allocation">
-              <meter min={0} max={100} value={member.allocation} aria-label="Project allocation" />
-              {member.allocation}%
-            </dd>
           </dl>
         ) : (
           <p className="profile-note">
@@ -143,18 +234,7 @@ function ProfileDetails({ team, employeeId, locate }: Omit<DrawerProps, 'close'>
           <dd className="profile-note">No tasks assigned</dd>
         </dl>
       </section>
-      <section>
-        <h4>
-          <Unplug />
-          Activity
-        </h4>
-        <dl>
-          <dt>Status</dt>
-          <dd>Unknown</dd>
-          <dt>Runtime</dt>
-          <dd className="profile-note">Not connected</dd>
-        </dl>
-      </section>
+
       <section>
         <h4>
           <History />
@@ -177,7 +257,8 @@ function ProfileDetails({ team, employeeId, locate }: Omit<DrawerProps, 'close'>
   )
 }
 
-export function ProfileDrawer({ team, employeeId, close, locate }: DrawerProps) {
+export function ProfileDrawer({ close, ...props }: DrawerProps) {
+  const { employeeId, busy } = props
   const dialog = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const el = dialog.current!
@@ -199,7 +280,7 @@ export function ProfileDrawer({ team, employeeId, close, locate }: DrawerProps) 
       onCancel={(event) => {
         event.preventDefault()
         event.stopPropagation()
-        close()
+        if (!busy) close()
       }}
     >
       <div className="profile-heading">
@@ -208,6 +289,7 @@ export function ProfileDrawer({ team, employeeId, close, locate }: DrawerProps) 
           variant="outline"
           size="sm"
           aria-label="Close profile"
+          disabled={busy}
           data-close-profile
           onClick={close}
         >
@@ -221,7 +303,7 @@ export function ProfileDrawer({ team, employeeId, close, locate }: DrawerProps) 
         role="region"
         aria-label="Profile details"
       >
-        <ProfileDetails team={team} employeeId={employeeId} locate={locate} />
+        <ProfileDetails {...props} />
       </div>
     </dialog>,
     document.body,

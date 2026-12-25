@@ -49,7 +49,8 @@ it('upgrades v5 without materialising the default appearance and restores its or
   const employeeId = before.members[0]!.employeeId
   const look = defaultAppearance(employeeId)
   await first.service.close()
-  exec('ALTER TABLE employees DROP COLUMN appearance; PRAGMA user_version=5')
+  exec(`ALTER TABLE memberships DROP COLUMN manual_status;
+    ALTER TABLE employees DROP COLUMN appearance; PRAGMA user_version=5`)
   const upgraded = open()
   expect(upgraded.read()).toEqual(before)
   expect(upgraded.read().employees.every((e) => !Object.hasOwn(e, 'appearance'))).toBe(true)
@@ -108,7 +109,7 @@ it('shares one edited appearance across games, restart, archive and recovery wit
   expect(second.read()).toEqual(legacyEdit)
   second.db.select(game)
   const team = second.read()
-  expect(team.members).toEqual([member])
+  expect(team.members).toEqual([{ ...member, otherAllocation: 70 }])
   expect(team.history).toEqual(created.history)
   expect(team.employees).toEqual(legacyEdit.employees)
   expect(second.db.workforce().employees.find((e) => e.id === employeeId)?.appearance).toEqual(

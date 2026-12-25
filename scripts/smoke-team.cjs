@@ -12,6 +12,7 @@ module.exports = async ({
   switchGame,
   reload,
   game,
+  other,
 }) => {
   const view = (name) => click('[data-team-view="' + name + '"]')
   const count = (n) => until('document.querySelectorAll("[data-employee-id]").length === ' + n)
@@ -205,6 +206,9 @@ module.exports = async ({
     snapshot,
     fits,
     reload,
+  })
+  await require('./smoke-capacity.cjs')({
+    team, other, evaluate, maya, click, select, page, until, rendered, reload, switchGame, snapshot,
   })
   console.log(
     'Team smoke passed including creation, filtering, archive, recruitment and project isolation',

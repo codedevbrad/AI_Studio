@@ -4,13 +4,11 @@ import { Application, Sprite, Texture } from 'pixi.js'
 import { rain, coffee } from './weather'
 import { emptyChair, worker } from './worker'
 import { cat, furniture, lamps } from './furniture'
-import { sampleState } from './motion'
+import { deskActivity } from './motion'
 import { desks, width, height } from './layout'
 import type { Context } from './pixels'
 import { defaultAppearance } from '../../../../../shared/appearance'
-import type { Employee } from '../../../../../shared/team'
-
-type Occupants = ReadonlyMap<number, { employee: Employee; department: string }>
+import type { Occupants } from './occupancy'
 
 // Resolve only the visible row, once per arrangement. Undefined means demo
 // art. A null occupant is an actual desk with no employee assigned to it.
@@ -18,12 +16,12 @@ function arrangeDesks(count: number, row: number, occupants?: Occupants) {
   return desks(count,row).map(desk => {
     const assigned = occupants?.get(desk.id)
     if (!assigned) return { ...desk, occupant: occupants ? null : undefined }
-    const { employee, department } = assigned
+    const { employee, department, status } = assigned
     const look = {
       ...(employee.appearance ?? defaultAppearance(employee.id)),
       colour: employee.colour,
     }
-    return { ...desk, occupant: { department, look } }
+    return { ...desk, occupant: { department, look, status } }
   })
 }
 
@@ -70,7 +68,7 @@ export async function createLoft() {
       c.scale(.88,.88)
       c.translate(0,-249)
       if (occupant === null) emptyChair(c,id)
-      else worker(c,id,time,simulated ? sampleState(id,time) : 'idle',occupant?.look)
+      else worker(c,id,time,deskActivity(id,time,simulated,occupant?.status ?? null),occupant?.look)
       c.restore()
     }
   })

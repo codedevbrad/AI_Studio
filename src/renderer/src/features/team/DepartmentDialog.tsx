@@ -25,6 +25,7 @@ import type {
   TeamSnapshot,
 } from '../../../../shared/team'
 
+import { CapacitySummary } from './StatusBadge'
 import { presets } from '../../../../shared/workforce'
 
 const icons = {
@@ -196,6 +197,7 @@ function AssignmentEditor({
   target: string | null
 }) {
   const [dept, setDept] = useState(target)
+  const [allocation, setAllocation] = useState<number | null>(member.allocation)
   const current = team.departments.find((d) => d.id === member.departmentId)
   const blocked = blockedManagers(team, member.employeeId)
   return (
@@ -264,8 +266,22 @@ function AssignmentEditor({
           step={1}
           required
           defaultValue={member.allocation}
+          aria-describedby="member-capacity"
+          onChange={(event) =>
+            setAllocation(
+              event.currentTarget.validity.valid ? event.currentTarget.valueAsNumber : null,
+            )
+          }
         />
       </label>
+      <p className="text-sm text-muted-foreground" id="member-capacity" role="status">
+        Other games {member.otherAllocation}% ·{' '}
+        {allocation === null ? (
+          'Enter a percentage from 0 to 100'
+        ) : (
+          <CapacitySummary allocation={allocation} otherAllocation={member.otherAllocation} />
+        )}
+      </p>
       <Button type="submit" data-save-assignment>
         Save assignment
       </Button>
