@@ -1,0 +1,72 @@
+.team-page {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 30px clamp(16px, 3.6cqw, 48px) 48px;
+  font-size: 14px;
+}
+.team-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.team-title h1 {
+  font-size: 28px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.team-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 16px 0 22px;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.team-tabs button {
+  display: inline-flex;
+  gap: 8px;
+  padding: 12px 14px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.team-tabs button:hover {
+  color: var(--foreground);
+  background: var(--card);
+}
+.team-tabs button[aria-pressed='true'] {
+  color: var(--primary);
+  border-color: currentColor;
+}
+.team-tabs span {
+  background: #25292e;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font: bold 12px/1.5 monospace;
+}
+.team-tabs svg {
+  width: 16px;
+  height: 16px;
+}
+@container (width < 820px) {
+  .team-tabs button {
+    padding: 10px 7px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .team-page {
+    padding-top: 18px;
+  }
+  .team-tabs svg {
+    display: none;
+  }
+}
+
+@container (width < 680px) {
+  .team-tabs span {
+    display: none;
+  }
+}

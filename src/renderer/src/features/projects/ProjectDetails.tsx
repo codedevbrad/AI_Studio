@@ -1,3 +1,5 @@
+import { emptyOverview } from '../../../../shared/overview'
+import { OverviewFields, OverviewSummary } from './Overview'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   Archive,
@@ -16,7 +18,7 @@ import { routes } from '@/app/routes'
 import { Button } from '@/components/ui/button'
 import { Cover } from './Cover'
 import { SetupPanel } from './SetupPanel'
-import { Feedback, Health, LibraryLink, ProjectFields } from './common'
+import { Feedback, Health, LibraryLink, ProjectName } from './common'
 import { pathKeys, useLibrary, type PathKey, type ProjectView } from './store'
 
 const folders: Record<PathKey, string> = {
@@ -118,6 +120,7 @@ function EditProject({ project, finish }: { project: ProjectView; finish: () => 
   const { busy, run } = useLibrary()
   const [name, setName] = useState(project.name)
   const [description, setDescription] = useState(project.description)
+  const [overview, setOverview] = useState(project.overview ?? emptyOverview)
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (
@@ -126,18 +129,23 @@ function EditProject({ project, finish }: { project: ProjectView; finish: () => 
         id: project.id,
         name: name.trim(),
         description: description.trim(),
+        overview,
       })
     )
       finish()
   }
   return (
     <form onSubmit={save} className="panel grid gap-4 p-5">
-      <ProjectFields
-        name={name}
+      <ProjectName name={name} onName={setName} />
+      <OverviewFields
+        overview={overview}
+        onOverview={setOverview}
         description={description}
-        onName={setName}
         onDescription={setDescription}
       />
+      <p className="setup-note">
+        Changes stay in Studio. Copy the latest context after saving to share it with Codex.
+      </p>
       {project.root && (
         <p className="text-sm text-muted-foreground">
           Changing the display name leaves game files and folders in place.
@@ -258,7 +266,7 @@ export function ProjectDetails() {
         {loaded && <p>Project no longer registered.</p>}
       </div>
     )
-  const { id, name, archived, artwork, description, status, gitIssue } = project
+  const { id, name, archived, artwork, status, gitIssue } = project
   function changeAction(value: Confirmation | null) {
     clearError()
     setAction(value)
@@ -309,9 +317,6 @@ export function ProjectDetails() {
               </span>
             </div>
             <h1>{name}</h1>
-            {description && (
-              <p className="whitespace-pre-wrap text-sm text-muted-foreground">{description}</p>
-            )}
             {!archived && (
               <div className="project-line">
                 <Button
@@ -363,6 +368,7 @@ export function ProjectDetails() {
           </div>
         </section>
       )}
+      {!editing && <OverviewSummary key={id} project={project} />}
       {!archived && !editing && (
         <>
           {issues.length > 0 && (

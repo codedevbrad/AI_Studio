@@ -1,5 +1,58 @@
 # Change history
 
+## 5.9 · Skills Library and agent identities
+
+- Added a versioned Skills Library, employee definitions and game-specific guidance. Preview and approve selected handoffs locally or copy a manual brief.
+
+## 5.8 · Integration and verification
+
+- Added an integrated team walkthrough for stale edits, project changes, all 48 desks, overflow and resource cleanup.
+
+## 5.7 · Capacity and status
+
+- See free capacity and overloads across games. Manual status labels and poses stay separate from simulated work and runtime activity.
+
+## 5.6 · Profiles and camera navigation
+
+- Open the same employee profile from Team or Studio. Locate a seated colleague or choose a desk for an unseated member.
+
+## 5.5 · Project seating
+
+- Connected the animated office to the selected game's employees, appearances and departments. Empty desks have unoccupied chairs and dark screens. Only the project-free demo uses sample workers.
+- Added a keyboard-accessible seating roster, manual moves, automatic arrangement with review, per-game camera safeguards and unseated filtering for teams beyond 48 desks.
+
+## 5.4 · Pixel-art appearance editor
+
+- Added shared employee looks for the directory, staffing preview and departments. Compare a live seated preview with the portrait and save one appearance across games.
+- Added database upgrade and recovery tests. Preview controls never change staffing or invoke an agent.
+
+## Phase 5 · Automatic project staffing
+
+- All new games start with twelve staffed departments. Review the roster in step three, resize teams or promote a different lead. Existing projects can fill missing departments on request.
+
+## Phase 5 · Game overview
+
+- Combined Unreal selection with project details. Step two captures the creative brief. Settings supports edits and copying the latest Codex context.
+
+## Phase 5 · Shared workforce
+
+- Added two editable employees for each of the 12 department presets. Recruit staff from the project team or create a custom employee.
+
+## 5.3 · Departments and leads
+
+- Added editable department presets and custom departments, project and department leads, reporting lines, allocation and assignment history per game.
+- Added tests for transfers, lead eligibility and reporting cycles, plus an eight-person Electron walkthrough.
+
+## 5.2 · Employee directory
+
+- Added a Team workspace with searchable cards and list views, filters, pixel portraits and a five-step creation flow. Employees can be recruited across games, removed from one roster or archived studio-wide.
+- Added an isolated Electron walkthrough covering two project rosters, reload and profile changes.
+
+## 5.1 · Staffing foundation
+
+- Added version 4 of the SQLite library, a pre-upgrade snapshot, team identity and membership records, and transactional project-scoped staffing requests.
+- Added `npm run test:team` for the isolated staffing tests.
+
 ## Roadmap branch inheritance
 
 - Dev Roadmap and Game Roadmap subphases can share a parent branch or use their own. Phase 5.1–5.9 follow `phase-five`. Phase 4.5 retains `phase-four-five`.

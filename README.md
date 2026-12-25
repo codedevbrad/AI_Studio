@@ -6,6 +6,8 @@ A local Windows companion for Unreal Engine. Plan and review work here, then ope
 
 **Phase 4.5 adds [game workspaces](docs/projects.md#game-workspace).** Select a game and open Studio. Switch games from the collapsible sidebar, edit the game's Markdown roadmap and inspect its Git history. Set up GitHub only when ready to confirm the account, destination and visibility.
 
+Open **Team** in a game's sidebar to manage its roster. The [employee directory](docs/projects.md#employees) is shared across games. Use [Skills Library](docs/skills-library.md) to assign reusable expertise, edit game instructions and review files before export. Employee records never start an AI session. See the [team acceptance walkthrough](docs/team-review.md).
+
 Open **Dev Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
 
 Open the [animated studio](docs/roadmap/04-animated-studio.md) to explore four teams of three. Choose a desk or team, cycle with Left and Right, and use Home to reset. Workers are simulated. A selected project starts in Idle and remembers its desk layout and camera.
@@ -31,6 +33,7 @@ Use **Check again** to repeat the query. Close the window to stop development. T
 | `npm run lint` | Enforce import boundaries and catch React hook mistakes |
 | `npm run test:projects` | Exercise the project lifecycle, Git setup and SQLite recovery with disposable fixtures |
 | `npm run test:roadmap` | Check app and game roadmaps, changes on disk and branch detection |
+| `npm run test:team` | Verify staffing transactions, migration, employee records and roster filters |
 | `npm run test:workspaces` | Run the project, setup, game roadmap and Git integration suites without contacting GitHub |
 | `npm test` or `npm run test:watch` | Run Vitest once or watch for changes |
 | `npm run build` | Produce desktop, preload and renderer bundles in `out/` |

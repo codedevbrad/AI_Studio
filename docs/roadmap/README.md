@@ -13,16 +13,16 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [03 · Projects and persistence](03-projects.md) | Local database, independent Unreal projects and the studio roadmap | 01, 02 | Complete | `phase-three` |
 | [04 · Animated studio](04-animated-studio.md) | Expandable pixel-art office with camera controls | 02, 03 | Complete | `phase-four` |
 | [04.5 · Project workspaces](04.5-workspaces.md) | Game roadmaps, project navigation and source control | 01–04 | Complete | `phase-four-five` |
-| [05 · Team management](05-team.md) | Shared employees, animated workstations, Skills Library and skill assignments | 03, 04, 04.5 | Planned | `phase-five` |
-| [05.1 · Data model and architecture](05.1-foundation.md) | Keep shared employee identities separate from each game’s staffing decisions. | 03, 04, 04.5 | Planned | Inherit |
-| [05.2 · Employee directory](05.2-employees.md) | Recruit a shared employee into a game without duplicating their identity. | 05.1 | Planned | Inherit |
-| [05.3 · Departments and leads](05.3-departments.md) | Give each game its own departments, reporting structure and leadership. | 05.2 | Planned | Inherit |
-| [05.4 · Pixel-art appearance editor](05.4-appearance.md) | Make each employee recognisable in the directory and the animated attic. | 05.2 | Planned | Inherit |
-| [05.5 · Seating and studio integration](05.5-seating.md) | Show the selected game’s actual team at their assigned desks in the animated loft. | 05.3, 05.4 | Planned | Inherit |
-| [05.6 · Profiles and camera navigation](05.6-profiles.md) | Reach the same employee profile from the Team screen or an animated desk. | 05.5 | Planned | Inherit |
-| [05.7 · Capacity and status](05.7-capacity.md) | Show planned workload across games and distinguish it from observed agent activity. | 05.3, 05.6 | Planned | Inherit |
-| [05.8 · Integration and verification](05.8-verification.md) | Verify the complete staffing workflow in Electron and document repeatable acceptance checks. | 05.1–05.7 | Planned | Inherit |
-| [05.9 · Skills Library and agent identities](05.9-skills.md) | Give employees reusable expertise across games and apply each game’s instructions only within its own workspace. | 05.1, 05.2, 05.3, 05.6 | Planned | Inherit |
+| [05 · Team management](05-team.md) | Shared workforce, game overview, automatic staffing, animated desks and Skills Library | 03, 04, 04.5 | Complete | `phase-five` |
+| [05.1 · Data model and architecture](05.1-foundation.md) | Keep shared employee identities separate from each game’s staffing decisions. | 03, 04, 04.5 | Complete | Inherit |
+| [05.2 · Employee directory](05.2-employees.md) | Recruit a shared employee into a game without duplicating their identity. | 05.1 | Complete | Inherit |
+| [05.3 · Departments and leads](05.3-departments.md) | Give each game its own departments, reporting structure and leadership. | 05.2 | Complete | Inherit |
+| [05.4 · Pixel-art appearance editor](05.4-appearance.md) | Make each employee recognisable in the directory and the animated attic. | 05.2 | Complete | Inherit |
+| [05.5 · Seating and studio integration](05.5-seating.md) | Show the selected game’s actual team at their assigned desks in the animated loft. | 05.3, 05.4 | Complete | Inherit |
+| [05.6 · Profiles and camera navigation](05.6-profiles.md) | Reach the same employee profile from the Team screen or an animated desk. | 05.5 | Complete | Inherit |
+| [05.7 · Capacity and status](05.7-capacity.md) | Show planned workload across games and distinguish it from observed agent activity. | 05.3, 05.6 | Complete | Inherit |
+| [05.8 · Integration and verification](05.8-verification.md) | Verify the complete staffing workflow in Electron and document repeatable acceptance checks. | 05.1–05.7 | Complete | Inherit |
+| [05.9 · Skills Library and agent identities](05.9-skills.md) | Give employees reusable expertise across games and apply each game’s instructions only within its own workspace. | 05.1, 05.2, 05.3, 05.6 | Complete | Inherit |
 | [06 · Tasks and assignments](06-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05 | Planned | `phase-six` |
 | [07 · Codex activity](07-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 06 | Planned | `phase-seven` |
 | [08 · Agent orchestration](08-agent-orchestration.md) | Controlled execution through supported agent interfaces | 06, 07 | Planned | `phase-eight` |

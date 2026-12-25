@@ -1,3 +1,7 @@
+import { needsWorkspace, skillFailure, skillRequest, type SkillDialogs } from '../team/skill-actions'
+import type { SkillReply } from '../../shared/skills'
+import type { TeamReply } from '../../shared/team'
+import { roundDesks } from '../../shared/seating'
 import { validView, defaultView } from '../../shared/loft'
 import { randomUUID } from 'node:crypto'
 import { realpath } from 'node:fs/promises'
@@ -17,7 +21,7 @@ import {
 import { isPreference, parseAction } from './validation'
 import { ProjectMonitor } from './monitor'
 
-export interface ProjectDialogs {
+export interface ProjectDialogs extends SkillDialogs {
   folder(title: string): Promise<string | null>
   descriptor(): Promise<string | null>
   artwork(): Promise<string | null>
@@ -80,13 +84,27 @@ export class ProjectService {
   }
 
   // Run in the same queue as selection and relinking, with identity checked at execution.
-  async withActive<T>(id: unknown, run: (project: Project) => Promise<T>): Promise<T> {
+  withActive<T>(id: unknown, run: (project: Project) => Promise<T>): Promise<T> {
+    return this.selected(id, true, run)
+  }
+
+  skills(id: unknown, action: unknown): Promise<SkillReply> {
+    return this.selected(id, needsWorkspace(action), (project) =>
+      skillRequest(this.db, project, action, this.dialogs),
+    ).catch(skillFailure)
+  }
+
+  private async selected<T>(
+    id: unknown,
+    verifyFolder: boolean,
+    run: (project: Project) => Promise<T>,
+  ): Promise<T> {
     const task = this.pending.then(async () => {
       if (this.closed || typeof id !== 'string' || id !== this.db.active())
         throw new Error('Select this game in Studio first.')
       const project = this.db.get(id)
       if (project.archived) throw new Error('Archived game.')
-      if (project.root) {
+      if (verifyFolder && project.root) {
         if ((await realpath(project.root)) !== project.root) throw new Error('Relink game folder.')
         if (project.kind === 'workspace') await checkManifest(project.root, id)
         if (project.kind === 'import') {
@@ -102,6 +120,33 @@ export class ProjectService {
       () => {},
       () => {},
     )
+    return task
+  }
+
+  // New project setup needs the shared directory even when no game is selected.
+  workforce() {
+    return this.pending.then(() => {
+      if (this.closed) return null
+      try {
+        return this.db.workforce()
+      } catch {
+        return null
+      }
+    })
+  }
+
+  // Staffing lives entirely in SQLite. A disconnected game drive must not prevent planning.
+  team(id: unknown, action: unknown): Promise<TeamReply> {
+    const task = this.pending.then((): TeamReply => {
+      try {
+        if (this.closed || typeof id !== 'string' || id !== this.db.active())
+          return { ok: false, error: 'Open the selected game before changing its team.' }
+        return this.db.team(id, action)
+      } catch {
+        return { ok: false, error: 'Unable to access the team. Refresh the directory and retry.' }
+      }
+    })
+    this.pending = task.then(() => {})
     return task
   }
 
@@ -126,19 +171,22 @@ export class ProjectService {
   loft(id: unknown, view: unknown) {
     if (this.closed || typeof id !== 'string' || id !== this.db.active()) return null
     const key = 'loft:' + id
+    const minimum = roundDesks(this.db.highestDesk(id) + 1)
     if (view === null) {
       const saved = this.db.getSetting(key)
       if (saved) {
         try {
           const parsed: unknown = JSON.parse(saved)
-          if (validView(parsed)) return parsed
+          if (validView(parsed))
+            return { ...parsed, count: Math.max(minimum, roundDesks(parsed.count)) }
         } catch {
           /* Ignore malformed preferences. */
         }
       }
-      return defaultView
+      return { ...defaultView, count: minimum }
     }
-    if (!validView(view)) return null
+    if (!validView(view) || view.count !== roundDesks(view.count) || view.count < minimum)
+      return null
     this.db.setSetting(key, JSON.stringify(view))
     return view
   }
@@ -196,7 +244,7 @@ export class ProjectService {
   private async provision(p: Project): Promise<Project> {
     const parent = await directory(this.gamesRoot())
     this.checkRoot(workspaceDestination(parent, p.name), p.id)
-    const workspace = await createWorkspace(parent, p.name, p.id, p.setup)
+    const workspace = await createWorkspace(parent, p.name, p.id, p.setup, p)
     const paths = { ...workspace.paths, ...p.paths, unreal: workspace.paths.unreal! }
     return {
       ...p,
@@ -210,8 +258,11 @@ export class ProjectService {
   private async create(action: Extract<ProjectAction, { type: 'create' }>): Promise<boolean> {
     const now = new Date().toISOString()
     const { name, description, kind } = action
+    // Reject a stale or malformed plan before creating any files or opening a picker.
+    const staffing = this.db.previewStaffing(action.staffing)
     let p: Project = {
       id: randomUUID(),
+      ...(action.overview ? { overview: action.overview } : {}),
       ...(action.setup
         ? { setup: action.setup, setupStep: kind === 'import' ? 'roadmap' : 'done' }
         : {}),
@@ -237,7 +288,7 @@ export class ProjectService {
     if (kind === 'workspace') p = await this.provision(p)
     if (kind === 'import' && p.root) this.checkRoot(p.root, p.id)
     try {
-      this.db.insert(p)
+      this.db.insert(p, staffing)
     } catch (error) {
       if (kind === 'workspace')
         throw new Error(
@@ -300,6 +351,7 @@ export class ProjectService {
       case 'edit':
         next.name = action.name
         next.description = action.description
+        if (action.overview) next.overview = action.overview
         break
       case 'archive':
         next.archived = true

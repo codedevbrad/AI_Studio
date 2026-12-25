@@ -14,6 +14,7 @@ export function App() {
           <Route index element={<StudioEntry resume />} />
           <Route path={routes.studio} element={<StudioEntry />} />
           <Route path={routes.projectStudio} element={<ProjectShell page="studio" />} />
+          <Route path={routes.team} element={<ProjectShell page="team" />} />
           <Route path={routes.inspiration} element={<ProjectShell page="inspiration" />} />
           <Route
             path={routes.projectRoadmap + '/:phaseId?'}

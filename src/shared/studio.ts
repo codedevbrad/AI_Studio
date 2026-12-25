@@ -1,3 +1,6 @@
+import type { SkillAction, SkillReply } from './skills'
+import type { WorkforceSnapshot } from './staffing'
+import type { TeamAction, TeamReply } from './team'
 import type { RepositoryAction, RepositoryReply } from './repositories'
 import type { GameRoadmapAction, GameRoadmapReply } from './game-roadmap'
 import type { WorkspacePreferences } from './projects'
@@ -15,8 +18,11 @@ export interface RuntimeInfo {
 }
 
 export interface StudioBridge {
+  workforce(): Promise<WorkforceSnapshot | null>
   projects(action: ProjectAction): Promise<ProjectReply>
   onProjectsChanged(listener: () => void): () => void
+  skills(id: string, action: SkillAction): Promise<SkillReply>
+  team(id: string, action: TeamAction): Promise<TeamReply>
   loft(id: string, view: LoftView | null): Promise<LoftView | null>
   workspace(id: string, value: WorkspacePreferences | null): Promise<WorkspacePreferences | null>
   repository(id: string, action: RepositoryAction): Promise<RepositoryReply>

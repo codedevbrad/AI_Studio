@@ -20,7 +20,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
     const loaded = once(window.webContents, 'did-finish-load')
     window.webContents.reload()
     await loaded
-    await until('document.querySelectorAll(".game-pages a").length === 5')
+    await until('document.querySelectorAll(".game-pages a").length === 6')
   }
   const page = (name) => click('.game-pages a[href$="/' + name + '"]')
   const rendered = (selector) => until('!!document.querySelector(' + JSON.stringify(selector) + ')')
@@ -47,6 +47,17 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
         dims.every(([, client, scroll]) => scroll <= client + 1),
         label + ' at ' + width + ' ' + JSON.stringify(dims),
       )
+      if (label.startsWith('Staffing')) {
+        const fitsButtons = await evaluate(`(() => {
+          const buttons = Array.from(document.querySelectorAll('[data-staff-manage]'))
+          return buttons.length === 12 && buttons.every((button) => {
+            const text = document.createRange()
+            text.selectNodeContents(button.firstChild)
+            return text.getClientRects().length === 1 && button.scrollWidth <= button.clientWidth
+          })
+        })()`)
+        assert.ok(fitsButtons, 'Manage button wraps or clips at width ' + width)
+      }
     }
   }
   await reload()
@@ -60,15 +71,47 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await click('a[href="/projects/new"]')
   await fill('project-name', 'Hollow Keep')
   await click('[data-next-step]')
+  await fill('overview-genre', 'Action RPG')
+  await fill('overview-perspective', 'Third person')
+  await fill('overview-artStyle', 'Stylised')
+  await fill('overview-worldType', 'Open world')
+  await fill('overview-multiplayer', 'Single player')
+  await fill('overview-platform', 'PC')
+  await fill('project-description', 'Reclaim a lost kingdom with the help of a travelling companion.')
+  await fits('Game overview')
+  await snapshot('game-overview')
   await click('[data-next-step]')
   await rendered('[data-wizard-step="3"]')
+  await until('document.querySelector("[data-staff-count]")?.textContent==="12"')
+  await fits('Staffing')
+  await snapshot('staffing')
+  await click('[data-staff-add="Engineering"]')
+  await click('[data-staff-remove="Engineering"]')
+  assert.equal(await evaluate('document.querySelector("[data-staff-count]").textContent'), '12')
+  await click('[data-staff-add="Engineering"]')
+  await click('[data-staff-manage="Engineering"]')
+  await rendered('[data-staff-lead="Engineering"]')
+  await evaluate(`(() => {
+    const select = document.querySelector('[data-staff-lead="Engineering"]')
+    select.selectedIndex = 1
+    select.dispatchEvent(new Event('change',{ bubbles:true }))
+  })()`)
+  await fits('Staffing editor')
+  await snapshot('staffing-editor')
+  await click('[data-next-step]')
+  await rendered('[data-wizard-step="4"]')
+  await click('[data-previous-step]')
+  await until('document.querySelector("[data-staff-count]")?.textContent==="13"')
+  await click('[data-next-step]')
   await rendered('input[value=create]:checked')
   await rendered('input[value=private]:checked')
   await fill('setup-owner', 'example')
   await snapshot('workspace-setup')
-  await click('[data-next-step]')
+  await click('input[name="roadmap"][value="codex"]')
+  await until('document.querySelector("[data-codex-prompt]")?.value.includes("Action RPG")')
   await click('input[name="roadmap"][value="unreal"]')
   await click('[data-next-step]')
+  await until('document.querySelector("[data-review-staffing]")?.innerText.includes("13 employees")')
   await snapshot('workspace-review')
   await click('[data-create-project]')
   await rendered('[data-select-project]')
@@ -83,6 +126,9 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   assert.equal((await action('refresh')).projects.find((p) => p.id === game.id).setupStep, 'done')
   await click('[data-select-project]')
   await rendered('.game-content .office canvas')
+  await require('./smoke-team.cjs')({window, action, click, until, snapshot, evaluate, fill, page, rendered, fits, switchGame, reload, game, other})
+  await page('studio')
+  await rendered('.game-content .office canvas')
   await fits('Studio')
   await snapshot('workspace')
   await page('settings')
@@ -95,6 +141,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await fits('Source control')
   await snapshot('source-control')
   for (const [method, type] of [
+    ['skills', 'read'],
     ['repository', 'status'],
     ['gameRoadmap', 'read'],
   ]) {
@@ -220,6 +267,9 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await rendered('[data-phase-id="phase-02"][aria-pressed=true]')
   await reload()
   await rendered('[data-collapsed=true] [data-phase-id="phase-02"][aria-pressed=true]')
+  await require('./smoke-skills.cjs').review({
+    game, evaluate, page, click, rendered, until, snapshot, reload, fill, window,
+  })
   await click('.project-switcher button')
   await until('document.querySelector(".project-switcher a").textContent==="No project open"')
   await action('remove', { id: game.id })

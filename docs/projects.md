@@ -4,7 +4,7 @@
 
 ## Start a project
 
-Open **Projects** and choose **New project** or a starting point. Work through Details, Unreal, Source control, Roadmap and Review. Check the proposed local folder, initial branch and GitHub destination before saving. A new workspace proposes a private repository. Choose **Set up later** for an entirely local project. A plan or import starts with GitHub deferred.
+Open **Projects** and choose **New project** or a starting point. The five steps are Details (including Unreal), Game overview, Your studio, Repository (including the roadmap) and Review. Check the proposed local folder, initial branch and GitHub destination before saving. A new workspace proposes a private repository. Choose **Set up later** for an entirely local project. A plan or import starts with GitHub deferred.
 
 | Choice | What happens |
 | --- | --- |
@@ -29,9 +29,59 @@ The initial scaffold commit needs Git on PATH and a configured author identity. 
 3. Use **Choose** or **Change** to map local directories. SQLite stores these machine-specific choices. A plan converted to a workspace keeps mapped asset, build and documentation paths. Its Unreal location becomes the new Unreal folder.
 4. **Archive** hides a project from Current and clears its active selection. Open Archived to restore it. **Remove from Studio** deletes the local registration after confirmation. Both preserve the actual game directory and Git history. Back up the library first to keep a recoverable copy of notes and covers.
 
+### Starter employees
+
+Open **Team → Recruit employee** to pick from the directory. Two starter profiles cover each department. Select the directory tab to see everyone, including current team members. Use the creation button for a custom employee. Edits to a shared profile apply across games.
+
+### Game overview
+
+Step two offers six editable suggestions and a description. Leave undecided fields blank. Project Settings lets you edit the overview and **Copy Codex context**. Design with Codex includes those details in the planning prompt. New workspaces include an initial `.ai-studio/local/GAME.md` for Codex. It stays outside the initial Git commit. Changes remain in SQLite so that edits never overwrite your files. For plans, imports and the latest wording, copy the current brief from Studio.
+
+### Assemble the team
+
+**Assemble team** opens step three. The initial twelve leads cover all departments. Production also leads the project. Use **+** and **−** to adjust headcount and **Manage** to choose someone specific. Promote a member to keep the previous lead, or select a directory replacement to release the previous lead. A person can work on several games and belong to one department in each. An archived starter is skipped. Review substitutions if both specialists are unavailable. New projects require at least twelve active profiles. If the directory changes before saving, return to step three and use **Refresh and reset team** to rebuild the preview.
+
+To staff an older game, open **Team → Departments → Fill missing departments**. Review before confirming. This adds missing presets, recruits for empty ones and fills vacant leads. Custom departments and existing assignments stay in place. Names identify presets, so renaming one may cause its original name to be offered again. Use **Recruit from directory** to add a member to the selected department or **Unassign** to keep someone on the project without a department. New members start with zero planned allocation and receive a desk when one is available. No AI session starts.
+
 ## Game workspace
 
-**Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Inspiration & Thoughts, Game Roadmap, Source Control and Project Settings. Inspiration & Thoughts is intentionally blank. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.
+**Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Team, Inspiration & Thoughts, Game Roadmap, Source Control and Project Settings. Inspiration & Thoughts is intentionally blank. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.
+
+### Studio seating
+
+Open a game and select **Studio → Seating**. The roster lists employees and their saved desks. Choose a vacant desk or **Unseated**, then **Save**. **Find** focuses the camera on the employee. **Auto-arrange** previews department groups before replacing manual placements. Transfers keep the current desk until you move the employee or approve a new arrangement. Removing a membership or archiving a profile frees its seat.
+
+The office has four groups of three desks per row and two rows per floor, with up to 48 desks. By default the twelve departments occupy three rows. Use the arrows or the floor and row selector to visit other departments. Spare chairs may be shared once every group is in use. Additional employees remain in **Unseated only**. Occupied desks prevent shrinking the office below the required row count.
+
+On first launch after upgrading, existing members receive available seats without displacing anyone. Future manual choices persist separately per game. Only the project-free demo uses sample workers. A project's **Idle** control toggles simulated motion. It never starts an agent or records progress.
+
+### Profiles and camera navigation
+
+Select a name in Team or an occupied desk in Studio. Use **Locate in Studio** to focus the desk, or **Assign desk** to seat an unseated member. Escape closes the profile. History covers matching entries in the latest 100 game events.
+
+### Capacity and status
+
+Set each member's allocation under Departments. The profile shows this game's share, the combined percentage from other active games and any excess above 100%. Set a manual status in the profile, or clear it for idle. Simulation previews poses without updating status or creating a session.
+
+### Integration and verification
+
+Use the [team review guide](team-review.md) for repeatable test commands, manual steps, test data boundaries and limitations.
+
+### Skills Library and agent identities
+
+Open **Team → Skills Library** to create, version and assign skills. Open **Skills & agent** in a profile to edit the identity, add game instructions or review an export. See [the Skills Library guide](skills-library.md) for supported packages and conflict handling.
+
+### Employees
+
+Open **Team** from a selected game's sidebar. Project team shows the current roster. Employee directory lists active employees across the studio. Archived holds inactive profiles. Search by name, role or specialisation and use filters to narrow the results. Capacity filters use the selected game's planned allocation.
+
+Create a profile with a name, default role, optional background, portrait colour and duties. Review whether the employee will join this game immediately. Use **Appearance** to change skin tone, hair style and colour, clothing, clothing colour, headwear, glasses and headphones. Compare the portrait with the seated character, switch between idle, work and rest, turn the character, zoom or pause. Reduced motion gives a still preview. Cancel to discard draft changes. Editing a shared profile changes it everywhere. A membership keeps its assigned role when the shared default changes.
+
+Recruit adds an existing person to this game. Remove ends only this membership. Archive releases all memberships, leadership, reporting links and seats across games while keeping the historical records. Restore returns the person to the directory. Recruit them again to bring them back to a team.
+
+Open **Departments** to choose a project lead, customise a preset or add a department. Assign a member's local role, department, manager and planned allocation. Choose a department lead from its members. Transferring that lead clears the old position. Move or unassign everyone before retiring a department. History shows the latest 100 events for the selected game.
+
+The directory holds up to 500 profiles including archived employees. Each game can have up to 100 departments.
 
 ### Game roadmap
 
@@ -76,6 +126,7 @@ Use a temporary directory for experiments. Never exercise removal or relinking o
 
 | Command | Coverage |
 | --- | --- |
+| `npm run test:team` | Staffing persistence, employee lifecycle, rosters, department transfers and reporting rules |
 | `npm run test:projects` | SQLite migration, recovery, persistence, Git isolation, author retry, descriptors, mapping, project lifecycle and watchers |
 | `npm run test:workspaces` | Library, workspace, setup, roadmap, local Git and simulated GitHub scenarios |
 | `npm run test:project-setup` | Wizard validation, cancellation and recovery |

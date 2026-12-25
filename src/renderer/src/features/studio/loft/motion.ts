@@ -1,3 +1,5 @@
+import type { ManualStatus } from '../../../../../shared/team'
+
 // Pane edges at y=93 and y=235 on the 1672 × 941 artwork.
 export const panes = [
   [220,247,185,294], [260,343,309,389],
@@ -11,7 +13,38 @@ export function bounds(pane: typeof panes[number], y: number) {
   return [pane[0] + (pane[2] - pane[0]) * t, pane[1] + (pane[3] - pane[1]) * t] as const
 }
 
-export type Activity = 'idle' | 'work' | 'review' | 'blocked' | 'rest'
+// Lean, rise, reach and wrist offset. Each pose must read even on a
+// single paused frame. Only Working and the demo animate the keyboard.
+const postures = {
+  idle:      [-2, 0, -7, 0],
+  available: [ 1,-4,-10, 7],
+  planning:  [ 4, 1,-13,-21],
+  waiting:   [-8, 1, -6, 5],
+  review:    [-6,-5, -5, 0],
+  blocked:   [-4, 4,-17,-26],
+  error:     [ 5, 5,-10,-10],
+  rest:      [-9,-4,-13,10],
+} as const
+export type Activity = keyof typeof postures | 'work'
+
+const manualPoses: Record<ManualStatus, Activity> = {
+  available: 'available',
+  planning: 'planning',
+  working: 'work',
+  waiting: 'waiting',
+  reviewing: 'review',
+  blocked: 'blocked',
+  error: 'error',
+  offline: 'rest',
+}
+
+export function manualPose(status: ManualStatus | null): Activity {
+  return status ? manualPoses[status] : 'idle'
+}
+
+export function deskActivity(id: number, time: number, preview: boolean, status: ManualStatus | null) {
+  return preview ? sampleState(id,time) : manualPose(status)
+}
 
 export function sampleState(id: number, seconds: number): Activity {
   const step = (seconds * (.88 + id % 4 * .09) + id * 4.7) % 32
@@ -27,11 +60,8 @@ export function pose(seat: number, time: number, state: Activity = 'work') {
   const t = tick * speed + seat * 3.7
   const breath = Math.sin(t*2)
   if (state !== 'work') {
-    const [lean, rise, reach] = {
-      review: [-6,-5,-5], idle:[-2,0,-7], blocked:[-4,4,-17], rest:[-9,-4,-13],
-    }[state] as [number,number,number]
-    return {activity:state, lean:lean+Math.round(breath),rise:rise+Math.round(breath),
-      wrist: state === 'blocked' ? -26 : state === 'rest' ? 10 : 0, reach}
+    const [lean, rise, reach, wrist] = postures[state]
+    return {activity:state, lean:lean+Math.round(breath), rise:rise+Math.round(breath), wrist, reach}
   }
   const mouse = t % 6 >= 4.5
   const key = Math.floor(t*8)%4

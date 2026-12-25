@@ -1,5 +1,29 @@
 # AI Studio architecture
 
+## Phase 5 staffing
+
+The [team contract](src/shared/team.ts) connects React to a window-scoped preload method. Electron validates the sender, argument count and selected game inside the project queue. Staffing stays available to plans and disconnected games because no game files are accessed. The [team store](src/main/team/store.ts) validates the payload and checks the active game again inside the SQLite transaction. A successful mutation returns a new snapshot. Any staffing write invalidates older forms across the studio because a shared profile may affect several games.
+
+[Schema version 4](src/main/team/schema.ts) uses UUIDs for employees, memberships, departments, reporting lines, desk assignments and history events. Each employee has one shared identity. Project membership owns the local role, department and allocation. Composite foreign keys keep managers, leads and occupied desks in the same game. Lead references use the employee ID within a project or department. History retains the employee ID and a timestamped description. The renderer receives the directory, active game's roster and its latest 100 events. Project removal cascades staffing records while preserving the shared directory. The team store checks reporting cycles and lead eligibility within each game. Transfers clear the previous department lead if the member held that position.
+
+[Workforce defaults](src/shared/workforce.ts) associate a stable employee ID with a department preset. The database inserts missing profiles without resetting edits, replacing archived employees or assigning them to existing games.
+
+[Overview validation](src/shared/overview.ts) bounds all six fields before any picker or file operation. Migration 5 adds a project-owned overview table to the version 4 staffing schema. Copies of a library from earlier versions can be restored and upgraded. New workspace creation writes a local brief once, separately from the exact Git scaffold.
+
+The read-only `workforce()` bridge returns active profiles and a revision for the creation wizard. [Staffing rules](src/shared/staffing.ts) reserve specialists before filling gaps. [Main process checks](src/main/team/staffing.ts) require one ordered group per preset, unique active employees and a matching revision. The service checks before filesystem work and again within the project insert transaction. Staffing and project records roll back together. Previously created folders remain recoverable if registration fails.
+
+[Appearance](src/shared/appearance.ts) is shared employee data. Migration 6 adds an optional validated JSON value. The existing profile colour supplies garment colour. For profiles without a saved look, the immutable employee ID supplies deterministic defaults. The editor paints the same seated character used by the loft into a local canvas. Pose, facing, zoom and pause are preview state only.
+
+[Seating](src/shared/seating.ts) plans three-desk groups by department and preserves occupied desks during recruitment. The [main process](src/main/team/seating.ts) applies changes in the staffing transaction with revision and uniqueness checks. A one-time library marker records initial placement of existing teams. Camera state is separate and constrained by the highest occupied desk. Team and Loft share a project-keyed loader. The renderer maps only current memberships to saved appearances. An empty map draws vacant desks, while an omitted map activates the project-free demo.
+
+The Team directory and Loft share a profile drawer keyed by employee ID. Route state carries a one-time locate request, resolved against the current game. The history query returns stable IDs, including for renamed employees.
+
+Migration 7 stores a nullable manual status on each membership. Capacity is calculated from current memberships, excluding archived projects. Only the aggregate for other games crosses the desktop bridge. The office derives a pose from the declaration or an explicit simulation. Neither writes activity or usage.
+
+The desktop walkthrough uses an isolated Electron profile, an independent SQLite database and temporary game repositories. The integration fixture checks stale form submissions, route disposal, all four rows and Pixi resource teardown.
+
+Migration 8 adds stable employee agent IDs, immutable skill revisions, studio and employee assignments, membership-scoped overrides and per-game file hashes. A separate skills revision incorporates changes to the team. The selected-game queue serialises picker, review and approval requests. Only the main process derives output paths, recomputes a preview and records successful writes. See [storage](src/main/team/skills.ts), [skill resolution](src/shared/skills.ts) and [package handling](src/main/team/skill-files.ts).
+
 ## Phase 2 workspace
 
 [Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.
@@ -14,7 +38,7 @@ The [layout model](src/renderer/src/features/studio/loft/layout.ts) maps logical
 
 ## Phase 4.5 game workspaces
 
-[ProjectShell](src/renderer/src/app/ProjectShell.tsx) scopes five pages to the active game. Routes live under `/projects/:projectId` with suffixes `studio`, `inspiration`, `roadmap/:phaseId?`, `source-control` and `settings`. The unscoped application roadmap stays at `/roadmap`. The animated office releases its renderer on route changes. Reload and game switching read the destination and sidebar state from SQLite.
+[ProjectShell](src/renderer/src/app/ProjectShell.tsx) scopes six pages to the active game. Routes live under `/projects/:projectId` with suffixes `studio`, `team`, `inspiration`, `roadmap/:phaseId?`, `source-control` and `settings`. The unscoped application roadmap stays at `/roadmap`. The animated office releases its renderer on route changes. Reload and game switching read the destination and sidebar state from SQLite.
 
 The window-scoped [IPC handlers](src/main/projects/desktop.ts) verify the frame and argument count. Main checks the active ID again inside the project queue before roadmap and repository work. Application-level account and access checks accept no game paths. SQLite migration 3 adds per-game preferences and setup checkpoints with cascading removal. Older file-backed databases get a snapshot before migration. Project setup stores user choices and the next step. The Git repository remains authoritative for the actual connection. Recovery rechecks the destination before repeating a step.
 

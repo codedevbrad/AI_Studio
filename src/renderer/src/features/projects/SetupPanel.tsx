@@ -134,7 +134,7 @@ export function SetupPanel({ project }: { project: ProjectView }) {
           {target && ' · GitHub ' + target}. Create a workspace or link your game to continue.
         </p>
       )}
-      {mode === 'codex' && <CodexBrief name={project.name} />}
+      {mode === 'codex' && <CodexBrief project={project} />}
     </section>
   )
 }

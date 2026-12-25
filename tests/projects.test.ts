@@ -1,3 +1,4 @@
+import { roundDesks } from '../src/shared/seating'
 import { execFileSync } from 'node:child_process'
 import { isScaffold } from '../src/main/projects/workspace'
 import { existsSync } from 'node:fs'
@@ -289,13 +290,14 @@ describe('project requests', () => {
 
 it('persists camera settings only for the active project and clears them on removal', async () => {
   const a = (await create('plan', 'A')).activeId!
-  const view = { count: 16, row: 1, team: 1, desk: 3, x: 0.4, y: 0.5, zoom: 3 }
+  const view = { count: 48, row: 1, team: 1, desk: 3, x: 0.4, y: 0.5, zoom: 3 }
   expect(service.loft(a, view)).toEqual(view)
   const b = (await create('plan', 'B')).activeId!
   expect(service.loft(a, null)).toBeNull()
   expect(service.loft(a, view)).toBeNull()
   expect(service.loft(b, { ...view, zoom: 0 })).toBeNull()
-  expect(service.loft(b, null)).toMatchObject({ count: 12, zoom: 1 })
+  expect(service.loft(b, { ...view, count: 16 })).toBeNull()
+  expect(service.loft(b, null)).toMatchObject({ count: roundDesks(db.highestDesk(b) + 1), zoom: 1 })
   await run({ type: 'select', id: a })
   await service.close()
   start()

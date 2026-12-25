@@ -1,0 +1,124 @@
+import { Departments } from './Departments'
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { projectURL } from '@/features/projects/common'
+import { ProfileDrawer } from './ProfileDrawer'
+import { Archive, Network, BookUser, Library, RefreshCw, Users } from 'lucide-react'
+import { useTeam } from './useTeam'
+import type { ProjectView } from '../../../../shared/projects'
+import { Button } from '@/components/ui/button'
+import { SkillsLibrary } from './SkillsLibrary'
+import { Directory } from './Directory'
+import './team.css'
+
+const tabs = [
+  ['team', 'Project team', Users],
+  ['departments', 'Departments', Network],
+  ['directory', 'Employee directory', BookUser],
+  ['skills', 'Skills Library', Library],
+  ['archived', 'Archived', Archive],
+] as const
+
+type View = (typeof tabs)[number][0]
+
+export function Team({ project }: { project: ProjectView }) {
+  const navigate = useNavigate()
+  const [employeeId, setEmployeeId] = useState<string>()
+  const [libraryKey, setLibraryKey] = useState(0)
+  const [tab, setTab] = useState<View | 'recruit'>('team')
+  const view = tab === 'recruit' ? 'directory' : tab
+  const { team, busy, error, run, refresh, clearError } = useTeam(project.id)
+  function openTab(next: View | 'recruit') {
+    clearError()
+    setTab(next)
+  }
+  const counts = {
+    team: team?.members.length,
+    departments: team?.departments.length,
+    directory: team?.employees.filter((e) => !e.archived).length,
+    archived: team?.employees.filter((e) => e.archived).length,
+  }
+  return (
+    <div className="team-page" data-team-page={view} aria-busy={busy}>
+      <div className="team-title">
+        <div className="min-w-0">
+          <span className="block truncate text-xs font-bold uppercase tracking-widest text-primary">
+            {project.name}
+          </span>
+          <h1>Team management</h1>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={busy}
+          aria-label="Refresh team"
+          title="Refresh team"
+          onClick={() => {
+            if (view === 'skills') setLibraryKey((key) => key + 1)
+            refresh()
+          }}
+        >
+          <RefreshCw />
+        </Button>
+      </div>
+      <div className="team-tabs" role="group" aria-label="Team views">
+        {tabs.map(([key, label, Icon]) => (
+          <button
+            key={key}
+            aria-pressed={view === key}
+            data-team-view={key}
+            disabled={busy}
+            onClick={() => openTab(key)}
+          >
+            <Icon />
+            {label}
+            {key !== 'skills' && <span>{counts[key] ?? '–'}</span>}
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p role="alert" className="my-4 text-sm text-amber-200">
+          {error}
+        </p>
+      )}
+      {!team && busy && (
+        <p role="status" className="py-6">
+          Opening directory…
+        </p>
+      )}
+      {team && view === 'departments' && (
+        <Departments team={team} projectName={project.name} busy={busy} error={error} run={run} />
+      )}
+      {team && view === 'skills' && (
+        <SkillsLibrary key={libraryKey} projectId={project.id} team={team} />
+      )}
+      {team && view !== 'departments' && view !== 'skills' && (
+        <Directory
+          key={tab}
+          recruiting={tab === 'recruit'}
+          openRecruitment={() => openTab('recruit')}
+          openProfile={setEmployeeId}
+          team={team}
+          view={view}
+          projectName={project.name}
+          busy={busy}
+          error={error}
+          run={run}
+        />
+      )}
+      {team && employeeId && (
+        <ProfileDrawer
+          team={team}
+          employeeId={employeeId}
+          run={run}
+          busy={busy}
+          error={error}
+          close={() => setEmployeeId(undefined)}
+          locate={() =>
+            navigate(projectURL(project.id) + '/studio', { state: { locate: employeeId } })
+          }
+        />
+      )}
+    </div>
+  )
+}

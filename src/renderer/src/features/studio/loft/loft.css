@@ -64,7 +64,21 @@
   display:flex; align-items:center; justify-content:space-between; gap:4px;
   padding:8px 10px; background:#18171c; border-top:1px solid var(--border);
 }
-.loft-actions, .loft-options { display:flex; align-items:center; gap:5px; }
+.loft-actions, .loft-options { display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
+.loft-options [data-open-seating] { color:var(--primary); }
+.loft-status { max-width:calc(100% - 135px); display:block; }
+.loft-activity { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:2px; color:var(--muted-foreground); }
+.loft-teams { max-width:calc(100% - 16px); }
+.loft-teams button { min-width:0; }
+.loft-teams svg { flex:none; }
+.loft-status, .loft-teams span, .loft-seat span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.loft-seat span { max-width:min(160px, 28cqw); }
+.loft-seat[aria-pressed=true] span { top:auto; bottom:100%; }
+@container (width < 710px) {
+  .loft-teams svg, .caption b {display:none;}
+  .loft-teams button {padding-inline:7px;}
+  .office .caption {flex-wrap:wrap;}
+}
 .caption select,.caption button {
   background:#202126; border:1px solid #ffffff21; padding:0 8px; border-radius:5px;
   font-size:12px; font-weight:550; height:30px;

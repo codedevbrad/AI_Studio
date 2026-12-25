@@ -3,9 +3,22 @@ import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { dropSkillSchema } from './skill-schema-fixture'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ProjectDatabase } from '../src/main/projects/database'
 import type { Project } from '../src/shared/projects'
+
+const removeTeamSchema = `${dropSkillSchema}
+  DROP TABLE game_overviews;
+  DROP TABLE team_history;
+  DROP TABLE desk_assignments;
+  DROP TABLE department_leads;
+  DROP TABLE project_leads;
+  DROP TABLE reporting_lines;
+  DROP TABLE memberships;
+  DROP TABLE departments;
+  DROP TABLE employees;
+  DROP TABLE team_state;`
 
 function project(id: string, fields: Partial<Project> = {}): Project {
   return {
@@ -49,6 +62,7 @@ describe('SQLite project library', () => {
     const saved = db.get('legacy')
     db.close()
     const old = new DatabaseSync(file)
+    old.exec(removeTeamSchema)
     old.exec(
       'DROP TABLE project_preferences; DROP TABLE project_setup_operations; PRAGMA user_version=2',
     )
@@ -171,6 +185,7 @@ describe('SQLite project library', () => {
     db.close()
     // Recreate the first schema with an unexpected table that conflicts midway through v2.
     const fixture = new DatabaseSync(file)
+    fixture.exec(removeTeamSchema)
     fixture.exec(
       'DROP TABLE project_setup_operations; DROP TABLE project_preferences; DROP TABLE project_paths; DROP TABLE selection; PRAGMA user_version = 1',
     )

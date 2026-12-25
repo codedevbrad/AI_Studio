@@ -1,3 +1,5 @@
+import { skillsChannel } from '../shared/skills'
+import { teamChannel, workforceChannel } from '../shared/team'
 import { loftChannel } from '../shared/loft'
 import { roadmapChannel, roadmapLinkChannel } from '../shared/roadmap'
 import {
@@ -19,6 +21,9 @@ const bridge: StudioBridge = {
       ipcRenderer.removeListener(changedChannel, update)
     }
   },
+  workforce: () => ipcRenderer.invoke(workforceChannel),
+  skills: (id, action) => ipcRenderer.invoke(skillsChannel, id, action),
+  team: (id, action) => ipcRenderer.invoke(teamChannel, id, action),
   loft: (id, view) => ipcRenderer.invoke(loftChannel, id, view),
   workspace: (id, value) => ipcRenderer.invoke(workspaceChannel, id, value),
   repository: (id, action) => ipcRenderer.invoke(repositoryChannel, id, action),

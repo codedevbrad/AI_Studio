@@ -1,6 +1,8 @@
+import { skillsChannel } from '../../shared/skills'
 import { repository } from '../repositories/service'
 import { gameRoadmap } from '../game-roadmap/service'
 import { workspaceChannel, repositoryChannel, gameChannel } from '../../shared/projects'
+import { teamChannel, workforceChannel } from '../../shared/team'
 import { loftChannel } from '../../shared/loft'
 import { join } from 'node:path'
 import { app, dialog, nativeImage, type BrowserWindow } from 'electron'
@@ -21,6 +23,24 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
   }
   return {
     folder: (title) => choose(title),
+    packageFile: () => choose('Import SKILL.md', ['md']),
+    async confirmSkillFiles(game, root, files) {
+      const { response } = await dialog.showMessageBox(window, {
+        type: 'warning',
+        buttons: ['Cancel', 'Write reviewed files'],
+        defaultId: 0,
+        cancelId: 0,
+        title: 'Confirm Codex handoff',
+        message: 'Write ' + files.length + ' reviewed files to ' + game + '?',
+        detail: [
+          root,
+          ...files,
+          '',
+          'These instructions can affect future Codex sessions in this game.',
+        ].join('\n'),
+      })
+      return response === 1
+    },
     descriptor: () => choose('Select Unreal project', ['uproject']),
     async artwork() {
       const path = await choose('Select project cover', ['png', 'jpg', 'jpeg'])
@@ -73,6 +93,18 @@ export function registerProjects(window: BrowserWindow, page: string) {
       return service.request(args[0])
     },
   )
+  contents.ipc.handle(workforceChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 0)
+    return service?.workforce() ?? null
+  })
+  contents.ipc.handle(skillsChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.skills(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
+  })
+  contents.ipc.handle(teamChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.team(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
+  })
   contents.ipc.handle(loftChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
     return service?.loft(args[0], args[1]) ?? null

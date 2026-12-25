@@ -1,0 +1,200 @@
+dialog.emp-dialog:has(.look-editor) {
+  width: min(774px, 94vw);
+}
+.look-editor,
+.look-identity,
+.look-options,
+.look-tools,
+.look-controls,
+.look-accessories,
+.look-swatches {
+  display: grid;
+  min-width: 0;
+}
+.look-identity {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.look-editor {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  gap: clamp(14px, 2.4vw, 26px);
+  font-size: 13px;
+}
+.look-preview {
+  align-self: start;
+  overflow: hidden;
+  min-width: 0;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+.look-preview .emp-intro {
+  padding: 11px 14px;
+}
+.look-preview .emp-intro > div {
+  min-width: 0;
+}
+.look-preview .emp-portrait {
+  width: 46px;
+  border-radius: 7px;
+}
+.look-preview :is(h3, p) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.look-preview h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.look-scene {
+  background:
+    radial-gradient(ellipse at 50% 55%, #be715247, #261c38aa),
+    repeating-linear-gradient(90deg, #0002 0 3px, transparent 3px 48px),
+    linear-gradient(#36293e, #684244 72%, #2e2132);
+}
+.look-scene canvas {
+  display: block;
+  image-rendering: pixelated;
+  width: 100%;
+  max-height: 240px;
+}
+.look-tools {
+  padding: 12px;
+  gap: 8px;
+}
+.look-tools p {
+  font-size: 12px;
+  text-align: center;
+  white-space: normal;
+}
+.look-controls {
+  grid-template-columns: 1fr 1fr 36px;
+  gap: 8px;
+}
+.look-strip {
+  display: flex;
+  padding: 2px;
+  gap: 2px;
+}
+.look-strip,
+.look-controls > button,
+.look-accessories label {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.look-strip label,
+.look-strip button {
+  flex: 1;
+  min-width: 0;
+}
+.look-strip span,
+.look-editor button,
+.look-swatches span,
+.look-accessories label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.look-strip span,
+.look-strip button {
+  height: 28px;
+  border-radius: 5px;
+  color: var(--muted-foreground);
+}
+.look-editor button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.look-strip label:hover span,
+.look-editor button:enabled:hover,
+.look-accessories label:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.look-strip input:checked + span,
+.look-editor .look-strip button[aria-pressed='true'],
+.look-accessories label:has(input:checked) {
+  color: var(--primary);
+  background: #29351e;
+}
+.look-editor :is(label, button) svg:not(.emp-portrait) {
+  height: 16px;
+  width: 16px;
+}
+.look-editor label {
+  position: relative;
+}
+.look-editor :is(.look-strip, .look-swatches) input:focus-visible + span {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.look-options {
+  align-content: start;
+  gap: 9px;
+}
+.look-options fieldset {
+  min-width: 0;
+}
+.look-options legend {
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+.look-swatches {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+}
+.look-swatches span {
+  height: 26px;
+  border-radius: 5px;
+  border: 1px solid #ffffff22;
+}
+.look-swatches label:hover span,
+.look-swatches :is(:checked + span, [data-custom='true']) {
+  outline: 1px solid var(--foreground);
+  outline-offset: 2px;
+}
+.look-swatches :is(:checked + span, [data-custom='true']) svg {
+  filter: drop-shadow(0 1px 1px #000);
+}
+.look-swatches input[type='radio']:not(:checked) + span svg {
+  display: none;
+}
+.look-accessories {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.look-accessories label {
+  gap: 7px;
+  height: 34px;
+}
+.look-accessories input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 730px) {
+  .look-editor {
+    grid-template-columns: minmax(232px, 0.9fr) minmax(276px, 1fr);
+    gap: 12px;
+  }
+  .look-swatches {
+    gap: 6px;
+  }
+  .look-accessories label {
+    gap: 4px;
+  }
+}
+@media (max-width: 630px) {
+  .look-editor,
+  .look-identity {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .look-preview {
+    width: min(320px, 100%);
+    justify-self: center;
+  }
+}

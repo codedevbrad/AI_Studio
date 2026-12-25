@@ -1,7 +1,33 @@
+import { parseOverview } from '../../shared/overview.ts'
 import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync } from 'node:fs'
 import { dirname, win32 } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import type { StaffingPlan } from '../../shared/staffing'
+import type { TeamReply } from '../../shared/team'
+import type { SkillSnapshot } from '../../shared/skills'
+import { SkillError } from '../../shared/skill-validation.ts'
+import {
+  applySkillAction,
+  checkSkillSchema,
+  readReceipts,
+  saveReceipts,
+  seedAgents,
+  seedSkills,
+  skillSchema,
+} from '../team/skills.ts'
+import { teamSchema } from '../team/schema.ts'
+import {
+  applyTeamAction,
+  bumpTeamRevision,
+  backfillSeating,
+  TeamError,
+  checkTeamSchema,
+  seedWorkforce,
+  readWorkforce,
+  validateStaffing,
+  staffGame,
+} from '../team/store.ts'
 import type { Project, WorkspacePreferences } from '../../shared/projects'
 
 // Append migrations. PRAGMA user_version is the number applied successfully.
@@ -45,21 +71,39 @@ const migrations = [
     collapsed INTEGER NOT NULL CHECK(collapsed IN (0,1)),
     page TEXT NOT NULL
   ) STRICT;`,
+  teamSchema,
+  `CREATE TABLE game_overviews (
+    project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+    details TEXT NOT NULL CHECK(json_valid(details))
+  ) STRICT;`,
+  `ALTER TABLE employees ADD COLUMN appearance TEXT
+    CHECK (appearance IS NULL OR (length(appearance) <= 2048 AND json_valid(appearance)
+      AND json_type(appearance) = 'object'))`,
+  `ALTER TABLE memberships ADD COLUMN manual_status TEXT
+    CHECK (manual_status IN ('available','planning','working','waiting','reviewing','blocked','error','offline'))`,
+  skillSchema,
 ]
 
 const projectColumns = `id, name, description, artwork, kind, root, descriptor, engine, archived,
   createdAt, updatedAt, lastOpenedAt, gitIssue,
   (SELECT json_group_object(role, location) FROM project_paths WHERE project_id = projects.id) AS paths`
 const priorQuery = `SELECT ${projectColumns} FROM projects`
-const query = `SELECT ${projectColumns},
+const setupQuery = `SELECT ${projectColumns},
   (SELECT options FROM project_setup_operations WHERE project_id=projects.id) AS options,
   (SELECT step FROM project_setup_operations WHERE project_id=projects.id) AS step
   FROM projects`
 
+const query = `SELECT p.*, g.details AS overview FROM (${setupQuery}) p
+  LEFT JOIN game_overviews g ON g.project_id=p.id`
+
 type StoredRow = Omit<Project, 'archived' | 'paths'> & { archived: number; paths: string }
 
 function decode(row: Record<string, unknown>): Project {
-  const { archived, paths, options, step, ...fields } = row as StoredRow & {
+  const { archived, paths, options, step, overview, ...fields } = row as Omit<
+    StoredRow,
+    'overview'
+  > & {
+    overview: string | null
     options: string | null
     step: NonNullable<Project['setupStep']>
   }
@@ -67,6 +111,7 @@ function decode(row: Record<string, unknown>): Project {
     ...fields,
     archived: archived === 1,
     paths: JSON.parse(paths),
+    ...(overview ? { overview: parseOverview(JSON.parse(overview)) } : {}),
     ...(options ? { setup: JSON.parse(options), setupStep: step } : {}),
   }
 }
@@ -80,11 +125,12 @@ function schemaVersion(db: DatabaseSync) {
   return Number(db.prepare('PRAGMA user_version').get()?.user_version)
 }
 
-function transaction(db: DatabaseSync, write: () => void) {
+function transaction<T>(db: DatabaseSync, write: () => T): T {
   db.exec('BEGIN IMMEDIATE')
   try {
-    write()
+    const result = write()
     db.exec('COMMIT')
+    return result
   } catch (error) {
     if (db.isTransaction) db.exec('ROLLBACK')
     throw error
@@ -125,6 +171,11 @@ export class ProjectDatabase {
     this.db = new DatabaseSync(file, { enableForeignKeyConstraints: true, timeout: 3000 })
     try {
       migrate(this.db, file)
+      transaction(this.db, () => {
+        seedWorkforce(this.db)
+        seedSkills(this.db)
+        backfillSeating(this.db)
+      })
     } catch (error) {
       this.db.close()
       throw error
@@ -154,12 +205,16 @@ export class ProjectDatabase {
       }
       db.prepare('SELECT id, root_key, descriptor_key FROM projects LIMIT 0').all()
       if (version >= 2) {
-        db.prepare((version >= 3 ? query : priorQuery) + ' LIMIT 0').all()
+        db.prepare(
+          (version >= 5 ? query : version >= 3 ? setupQuery : priorQuery) + ' LIMIT 0',
+        ).all()
         if (version >= 3)
           db.prepare('SELECT project_id,collapsed,page FROM project_preferences LIMIT 0').all()
         db.prepare('SELECT project_id FROM selection WHERE singleton = 1').get()
         db.prepare('SELECT key, value FROM settings LIMIT 0').all()
       }
+      if (version >= 4) checkTeamSchema(db, version)
+      if (version >= 8) checkSkillSchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -179,16 +234,28 @@ export class ProjectDatabase {
     return decode(row)
   }
 
-  insert(project: Project) {
-    this.write(project, 'insert')
+  workforce() {
+    return readWorkforce(this.db)
+  }
+
+  previewStaffing(plan?: StaffingPlan) {
+    return validateStaffing(this.db, plan)
+  }
+
+  insert(project: Project, staffing?: StaffingPlan) {
+    this.write(project, 'insert', staffing)
   }
 
   update(project: Project) {
     this.write(project, 'update')
   }
 
-  private write(project: Project, mode: 'insert' | 'update') {
+  private write(project: Project, mode: 'insert' | 'update', staffing?: StaffingPlan) {
     transaction(this.db, () => {
+      // Archiving or restoring a game changes the capacity seen by its other teams.
+      const prior = mode === 'update'
+        ? this.db.prepare('SELECT archived,root_key FROM projects WHERE id=?').get(project.id)
+        : undefined
       const sql =
         mode === 'insert'
           ? `INSERT INTO projects
@@ -201,7 +268,7 @@ export class ProjectDatabase {
             root=:root, root_key=:rootKey, descriptor=:descriptor, descriptor_key=:descriptorKey,
             engine=:engine, archived=:archived, createdAt=:createdAt, updatedAt=:updatedAt,
             lastOpenedAt=:lastOpenedAt, gitIssue=:gitIssue WHERE id=:id`
-      const { paths, setup, setupStep, ...fields } = project
+      const { paths, setup, setupStep, overview, ...fields } = project
       try {
         const result = this.db.prepare(sql).run({
           ...fields,
@@ -227,6 +294,15 @@ export class ProjectDatabase {
         'INSERT INTO project_paths (project_id, role, location) VALUES (?, ?, ?)',
       )
       for (const [key, path] of Object.entries(paths)) add.run(project.id, key, path)
+      if (staffing) staffGame(this.db, project.id, staffing)
+      if (overview) {
+        this.db
+          .prepare(
+            `INSERT INTO game_overviews(project_id,details) VALUES(?,?)
+           ON CONFLICT(project_id) DO UPDATE SET details=excluded.details`,
+          )
+          .run(project.id, JSON.stringify(parseOverview(overview)))
+      }
       if (setup && setupStep) {
         this.db
           .prepare(
@@ -235,6 +311,10 @@ export class ProjectDatabase {
           )
           .run(project.id, JSON.stringify(setup), setupStep)
       }
+      if (prior && prior.root_key !== pathKey(project.root)) {
+        this.db.prepare('DELETE FROM skill_receipts WHERE project_id=?').run(project.id)
+      }
+      if (prior && prior.archived !== Number(project.archived)) bumpTeamRevision(this.db)
       if (project.archived) {
         this.db
           .prepare('UPDATE selection SET project_id = NULL WHERE project_id = ?')
@@ -248,6 +328,7 @@ export class ProjectDatabase {
       if (!this.db.prepare('DELETE FROM projects WHERE id = ?').run(id).changes)
         throw new Error('Project not found.')
       this.db.prepare('DELETE FROM settings WHERE key = ?').run('loft:' + id)
+      bumpTeamRevision(this.db)
     })
   }
 
@@ -268,6 +349,43 @@ export class ProjectDatabase {
     return typeof row?.project_id === 'string' ? row.project_id : null
   }
 
+  team(projectId: string, action: unknown): TeamReply {
+    try {
+      const team = transaction(this.db, () => {
+        const result = applyTeamAction(this.db, projectId, action)
+        if (action && typeof action === 'object' && 'type' in action && action.type === 'create')
+          seedAgents(this.db)
+        return result
+      })
+      return { ok: true, team }
+    } catch (error) {
+      return {
+        ok: false,
+        error:
+          error instanceof TeamError
+            ? error.message
+            : 'Unable to access the team. Refresh and try again.',
+      }
+    }
+  }
+
+  skills(projectId: string, action: unknown): SkillSnapshot {
+    try {
+      return transaction(this.db, () => applySkillAction(this.db, projectId, action))
+    } catch (error) {
+      if (error instanceof SkillError) throw error
+      throw new SkillError('Unable to access the Skills Library. Refresh and try again.')
+    }
+  }
+
+  skillReceipts(projectId: string): Record<string, string> {
+    return readReceipts(this.db, projectId)
+  }
+
+  recordSkillFiles(projectId: string, hashes: Record<string, string>): void {
+    transaction(this.db, () => saveReceipts(this.db, projectId, hashes))
+  }
+
   preferences(id: string, next: WorkspacePreferences | null): WorkspacePreferences {
     if (next) {
       this.db
@@ -282,6 +400,14 @@ export class ProjectDatabase {
       .prepare('SELECT collapsed,page FROM project_preferences WHERE project_id=?')
       .get(id)
     return { collapsed: saved?.collapsed === 1, page: String(saved?.page ?? 'studio') }
+  }
+
+  // Camera writes only need the highest occupied slot within this project.
+  highestDesk(projectId: string) {
+    const row = this.db
+      .prepare('SELECT max(desk) AS desk FROM desk_assignments WHERE project_id=?')
+      .get(projectId)
+    return Number(row?.desk ?? -1)
   }
 
   getSetting(key: string): string | null {

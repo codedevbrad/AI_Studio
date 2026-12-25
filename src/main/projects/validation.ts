@@ -1,3 +1,5 @@
+import type { StaffingPlan } from '../../shared/staffing'
+import { parseOverview } from '../../shared/overview'
 import { parseRepo } from '../repositories/policy'
 import {
   pathKeys,
@@ -18,6 +20,23 @@ export function validBranch(value: unknown): value is string {
     !/(?:\.lock|\.)$/i.test(value) &&
     value.toLowerCase() !== 'head'
   )
+}
+
+// Transport checks only. The team store rechecks identities and revision in the transaction.
+function staffingPlan(input: unknown): StaffingPlan {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) invalid()
+  const { revision, groups } = input as StaffingPlan
+  if (Object.keys(input).length !== 2 || !Number.isSafeInteger(revision) ||
+    !Array.isArray(groups) || groups.length > 100) invalid()
+  let count = 0
+  for (const group of groups) {
+    if (!group || typeof group !== 'object' || Array.isArray(group) ||
+      Object.keys(group).length !== 2 || typeof group.department !== 'string' ||
+      group.department.length > 80 || !Array.isArray(group.employeeIds)) invalid()
+    count += group.employeeIds.length
+    if (count > 500 || group.employeeIds.some((id) => typeof id !== 'string' || id.length !== 36)) invalid()
+  }
+  return { revision, groups }
 }
 
 function options(value: unknown): SetupOptions {
@@ -58,7 +77,7 @@ export function isPreference(value: unknown): value is WorkspacePreferences {
     Object.keys(value).length === 2 &&
     typeof collapsed === 'boolean' &&
     typeof page === 'string' &&
-    /^(studio|source-control|settings|inspiration|roadmap(?:\/[a-zA-Z0-9_-]{1,120})?)$/.test(page)
+    /^(studio|team|source-control|settings|inspiration|roadmap(?:\/[a-zA-Z0-9_-]{1,120})?)$/.test(page)
   )
 }
 
@@ -98,13 +117,15 @@ export function parseAction(value: unknown): ProjectAction {
     if (!name.trim() && !(type === 'create' && kind === 'import'))
       throw new Error('Enter a project name.')
     if (type === 'create') {
-      exact('kind', 'name', 'description', 'setup')
+      exact('kind', 'name', 'description', 'setup', 'overview', 'staffing')
       if (kind !== 'plan' && kind !== 'workspace' && kind !== 'import') invalid()
       return {
         type,
         kind,
         name: name.trim(),
         description: description.trim(),
+        ...(fields.overview === undefined ? {} : { overview: parseOverview(fields.overview) }),
+        ...(fields.staffing === undefined ? {} : { staffing: staffingPlan(fields.staffing) }),
         ...(fields.setup === undefined ? {} : { setup: options(fields.setup) }),
       }
     }
@@ -117,8 +138,9 @@ export function parseAction(value: unknown): ProjectAction {
     return { type, id, step }
   }
   if (type === 'edit') {
-    exact('id', 'name', 'description')
-    return { type, id, name: (name as string).trim(), description: (description as string).trim() }
+    exact('id', 'name', 'description', 'overview')
+    return { type, id, name: (name as string).trim(), description: (description as string).trim(),
+      ...(fields.overview === undefined ? {} : { overview: parseOverview(fields.overview) }) }
   }
   if (type === 'map') {
     exact('id', 'key')

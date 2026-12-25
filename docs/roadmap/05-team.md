@@ -20,7 +20,7 @@
 
 ## Plan and review order
 
-Start with the shared identity model. Bring employees into the office, verify the staffing workflow in 05.8, then repeat those checks with the Skills Library in 05.9. All nine subphases are planned. The parent stays open until all nine have evidence.
+Start with the shared identity model. Bring employees into the office, verify the staffing workflow in 05.8, then repeat those checks with the Skills Library in 05.9. Track each subphase in the [roadmap index](README.md). The parent stays open until all nine have evidence.
 
 | Subphase | Prerequisites |
 | --- | --- |
@@ -42,11 +42,31 @@ The studio owns employee profiles and shared skills. Each game owns its team mem
 
 The technical director reviews changes. Codex can assist with planning and handoff. Task ownership arrives in [Phase 6](06-tasks.md), recorded activity in [Phase 7](07-codex-activity.md), authorised execution in [Phase 8](08-agent-orchestration.md) and measured usage in [Phase 9](09-usage.md). An employee or skill record never starts an agent.
 
+## Phase 5 handoff
+
+All nine subphases are complete on `phase-five`. The team tests cover persistence, desk uniqueness, history and assignment rules. The Electron walkthrough checks an eight-person roster and department transfers. All three onboarding enhancements are complete. 05.4 and 05.5 now share employee appearances across portraits, previews and the active game's assigned desks. The shared profiles, camera, capacity and status views are complete. The [Skills Library](../skills-library.md) supports manual and reviewed file handoff. See the [acceptance walkthrough](../team-review.md).
+
+## Project onboarding
+
+Keep these enhancements on `phase-five` with a separate tested commit per enhancement. They extend 05.1–05.3. Leave 05.4 planned.
+
+1. **Workforce library.** Pair each of the 12 department presets with an editable shared employee. Preserve custom profiles, edits and archives. Keep manual creation and recruitment available.
+2. **Game overview.** Combine project details with Unreal selection. Collect genre, perspective, art style, world type, multiplayer, target platform and a description in step two. Support custom values, review and later edits. Give Codex readable project context without overwriting game files. Preserve source control and roadmap setup.
+3. **Automatic staffing.** Preview all departments and their leads before saving. Staff every new game, including plans and imports, with a minimum of one employee per default department at creation. Allow changes to department size. Give existing projects an explicit option to fill gaps without replacing assignments. Omit studio size and scoring. Creating records never runs a model.
+
+### Verification
+
+Run `npm run test:team` for shared identities, assignments, alternate leads, upgrades, imports and rollback. `npm test -- tests/project-overview.test.ts tests/workspace.test.ts` checks custom values, editing, migration from version 4 and the local Codex snapshot. `npm run verify` builds and drives the production wizard, including a 12-person plan, a 13-person workspace, manual recruitment and gap filling.
+
 ## Exit checks
 
-- [ ] Create eight distinct profiles, assign a lead, move one employee to another department and confirm persistence after restart.
-- [ ] Prevent duplicate desk assignments and invalid lead relationships. Keep historical references intact when archiving a profile.
-- [ ] Show cross-project commitments without exposing unrelated task details. Creating a virtual employee never starts a model session.
-- [ ] Select the same employee from Team and the animated office. Verify appearance, location, status, accessibility and game isolation.
-- [ ] Assign shared and project-specific skills, switch games and verify that only the correct instructions appear. Review the proposed handoff without executing it.
-- [ ] Record evidence for 05.1 through 05.9, including the final integrated regression run.
+- [x] Verify the reusable workforce covers the 12 presets and respects existing employees, edits and archives.
+- [x] Save and reopen a custom game overview, edit it in Project Settings and verify the Codex handoff.
+- [x] Review and customise the team, create a fully staffed game and fill gaps in an existing project without duplicating staff or replacing leads.
+
+- [x] Create eight distinct profiles, assign a lead, move one employee to another department and confirm persistence after restart.
+- [x] Prevent duplicate desk assignments and invalid lead relationships. Keep historical references intact when archiving a profile.
+- [x] Show cross-project commitments without exposing unrelated task details. Creating a virtual employee never starts a model session.
+- [x] Select the same employee from Team and the animated office. Verify appearance, location, status, accessibility and game isolation.
+- [x] Assign shared and project-specific skills, switch games and verify that only the correct instructions appear. Review the proposed handoff without executing it.
+- [x] Record evidence for 05.1 through 05.9, including the final integrated regression run.

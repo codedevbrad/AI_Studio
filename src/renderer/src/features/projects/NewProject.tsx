@@ -1,3 +1,7 @@
+import { StaffingStep } from './StaffingStep'
+import { defaultStaffing, type StaffingPlan, type WorkforceSnapshot } from '../../../../shared/staffing'
+import { emptyOverview } from '../../../../shared/overview'
+import { OverviewFields, OverviewSummary } from './Overview'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowLeft,
@@ -12,8 +16,8 @@ import {
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { routes } from '@/app/routes'
 import { Button } from '@/components/ui/button'
-import { Feedback, LibraryLink, ProjectFields, modes, projectURL } from './common'
-import { useLibrary, type Project, type SetupOptions } from './store'
+import { Feedback, LibraryLink, ProjectName, modes, projectURL } from './common'
+import { useLibrary, type GameOverview, type Project, type SetupOptions } from './store'
 import {
   destination,
   initialSetup,
@@ -26,7 +30,7 @@ import { SourceStep } from './SourceStep'
 import { CodexBrief } from './CodexBrief'
 import './setup.css'
 
-const steps = ['Details', 'Unreal', 'Source control', 'Roadmap', 'Review'] as const
+const steps = ['Details', 'Game overview', 'Your studio', 'Repository', 'Review'] as const
 
 function Progress({ step }: { step: number }) {
   return (
@@ -54,6 +58,12 @@ export function NewProject() {
   )
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [overview, setOverview] = useState<GameOverview>(emptyOverview)
+  const [directory, setDirectory] = useState<WorkforceSnapshot>()
+  const [plan, setPlan] = useState<StaffingPlan>()
+  const [assembling, setAssembling] = useState(false)
+  const teamSize = plan?.groups.reduce((sum, group) => sum + group.employeeIds.length, 0)
+  const lead = directory?.employees.find((e) => e.id === plan?.groups[0]?.employeeIds[0])
   const [cover, setCover] = useState(false)
   const [draft, setDraft] = useState<SetupOptions>(() => ({
     ...initialSetup,
@@ -82,19 +92,42 @@ export function NewProject() {
     setProblem('')
     setStep(next)
   }
+  async function assemble() {
+    if (assembling) return
+    clearError()
+    setAssembling(true)
+    try {
+      const current = await window.studio.workforce()
+      if (!current) throw new Error()
+      setDirectory(current)
+      setPlan(defaultStaffing(current.employees, current.revision))
+      changeStep(2)
+    } catch {
+      setProblem('Unable to load the employee directory. Please try assembling the team again.')
+    } finally {
+      setAssembling(false)
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy || !loaded || creating.current) return
-    if (step === 1) {
+    if (busy || assembling || !loaded || creating.current) return
+    if (step === 0) {
       if (kind !== 'import' && !name.trim()) {
-        setProblem(
-          'Go back to Details and enter a project name, or select an existing Unreal game.',
-        )
+        setProblem('Enter a project name or choose an existing Unreal game.')
         return
       }
       if (!draft.repo) update({ repo: suggestedRepo(name) })
     }
-    if (step === 2) {
+    if (step === 1 && !plan) {
+      await assemble()
+      return
+    }
+    if (step >= 2 && (!plan || plan.groups.some((g) => !g.employeeIds.length))) {
+      setProblem('Each department needs a lead. Create or restore enough employees in Team, then refresh this preview.')
+      return
+    }
+    if (step === 3) {
       const error = sourceError(options)
       if (error) {
         setProblem(error)
@@ -112,6 +145,8 @@ export function NewProject() {
         kind,
         name: name.trim(),
         description: description.trim(),
+        overview,
+        ...(plan ? { staffing: plan } : {}),
         setup: options,
       })
       if (!saved) return
@@ -135,50 +170,11 @@ export function NewProject() {
       </h1>
       <Progress step={step} />
       <form className="grid gap-4" onSubmit={submit}>
-        <fieldset className="panel grid gap-5 p-5" disabled={!loaded || busy}>
+        <fieldset className="panel grid gap-5 p-5" disabled={!loaded || busy || assembling}>
           <legend className="sr-only">{steps[step]}</legend>
           {step === 0 && (
             <>
-              <ProjectFields
-                name={name}
-                description={description}
-                onName={setName}
-                onDescription={setDescription}
-                optional={kind === 'import'}
-              />
-              <div className="setup-location">
-                <Folder className="size-4 text-primary" />
-                <div className="grid gap-1">
-                  <span className="text-sm font-semibold">New workspace location</span>
-                  <output htmlFor="project-name" className="text-sm font-mono">
-                    {preview}
-                  </output>
-                  <p className="setup-note">
-                    Only used if you choose a new workspace. Changing the default also applies to
-                    future games.
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void run({ type: 'pickRoot' })}
-                >
-                  Change default
-                </Button>
-              </div>
-              <label className="setup-check">
-                <input
-                  type="checkbox"
-                  checked={cover}
-                  onChange={(e) => setCover(e.target.checked)}
-                />
-                Choose a project cover after saving
-              </label>
-            </>
-          )}
-          {step === 1 && (
-            <>
+              <ProjectName name={name} onName={setName} optional={kind === 'import'} />
               <h2>How will you work with Unreal?</h2>
               <div className="project-modes">
                 {(
@@ -219,17 +215,58 @@ export function NewProject() {
                     ? 'After review, choose the .uproject in the native picker. Existing files and history stay in place.'
                     : 'Save your choices now. Create a workspace later from Project Settings.'}
               </p>
+              {kind === 'workspace' && (
+                <div className="setup-location">
+                  <Folder className="size-4 text-primary" />
+                  <div className="grid gap-1">
+                    <span className="text-sm font-semibold">New workspace location</span>
+                    <output htmlFor="project-name" className="text-sm font-mono">
+                      {preview}
+                    </output>
+                    <p className="setup-note">Changing the default also applies to future games.</p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void run({ type: 'pickRoot' })}
+                  >
+                    Change default
+                  </Button>
+                </div>
+              )}
+              <label className="setup-check">
+                <input
+                  type="checkbox"
+                  checked={cover}
+                  onChange={(e) => setCover(e.target.checked)}
+                />
+                Choose a project cover after saving
+              </label>
             </>
           )}
-          {step === 2 && (
+          {step === 1 && (
+            <OverviewFields
+              overview={overview}
+              onOverview={setOverview}
+              description={description}
+              onDescription={setDescription}
+            />
+          )}
+          {step === 2 && plan && directory && (
             <>
-              <h2>Source control</h2>
-              <SourceStep options={draft} update={update} imported={kind === 'import'} />
+              <StaffingStep plan={plan} employees={directory.employees} onChange={setPlan} />
+              <Button type="button" size="sm" variant="outline" className="justify-self-start"
+                onClick={() => void assemble()} disabled={assembling}>
+                Refresh and reset team
+              </Button>
             </>
           )}
           {step === 3 && (
             <>
-              <h2>Start the game roadmap</h2>
+              <h2>Source control</h2>
+              <SourceStep options={draft} update={update} imported={kind === 'import'} />
+              <h2 className="border-t pt-5">Start the game roadmap</h2>
               <div className="project-modes">
                 {(
                   [
@@ -255,7 +292,9 @@ export function NewProject() {
                   </label>
                 ))}
               </div>
-              {draft.mode === 'codex' && <CodexBrief name={name} />}
+              {draft.mode === 'codex' && (
+                <CodexBrief project={{ name: name.trim() || 'This game', overview, description }} />
+              )}
               <p className="setup-note">
                 {kind === 'workspace'
                   ? 'Saved under Documentation/Roadmap in your game repository.'
@@ -271,12 +310,11 @@ export function NewProject() {
               <dl className="setup-summary">
                 <dt>Name</dt>
                 <dd>{name.trim() || 'Use the Unreal file name'}</dd>
-                {description.trim() && (
-                  <>
-                    <dt>Description</dt>
-                    <dd className="whitespace-pre-wrap">{description.trim()}</dd>
-                  </>
-                )}
+                <dt>Studio</dt>
+                <dd data-review-staffing>
+                  {teamSize} employees · {plan?.groups.length} departments · Led by {lead?.name}
+                  <button type="button" className="ml-3 text-primary underline" onClick={() => changeStep(2)}>Review team</button>
+                </dd>
                 <dt>Cover</dt>
                 <dd>{cover ? 'Choose after saving' : 'Default skyline'}</dd>
                 <dt>Unreal</dt>
@@ -301,11 +339,12 @@ export function NewProject() {
                 <dt>Roadmap</dt>
                 <dd>{roadmapLabels[options.mode]}</dd>
               </dl>
+              <OverviewSummary project={{ name, description, overview }} review />
               <p className="setup-note">
                 {kind === 'import'
                   ? 'Choose the .uproject next. Existing game files stay intact.'
                   : kind === 'plan'
-                    ? 'Only a planning record will be saved.'
+                    ? 'The plan and team will be saved locally.'
                     : 'Studio will create folders, instructions, a roadmap and a local Git repository.'}{' '}
                 No files will be published in this step.
               </p>
@@ -323,7 +362,7 @@ export function NewProject() {
             <Button
               type="button"
               variant="outline"
-              disabled={busy}
+              disabled={busy || assembling}
               data-previous-step
               onClick={() => changeStep(step - 1)}
             >
@@ -343,8 +382,8 @@ export function NewProject() {
                   : 'Choose .uproject'}
             </Button>
           ) : (
-            <Button key="continue" type="submit" data-next-step disabled={busy || !loaded}>
-              Continue
+            <Button key="continue" type="submit" data-next-step disabled={busy || assembling || !loaded}>
+              {assembling ? 'Loading workforce…' : step === 1 ? 'Assemble team' : 'Continue'}
               <ArrowRight />
             </Button>
           )}

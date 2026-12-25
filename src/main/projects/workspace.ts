@@ -3,6 +3,7 @@ import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, parse, relative, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { createHash } from 'node:crypto'
+import { gameBrief } from '../../shared/overview'
 import { seedRoadmap } from '../game-roadmap/templates'
 import { validBranch } from './validation'
 import type { PathKey, Project, SetupOptions } from '../../shared/projects'
@@ -316,6 +317,7 @@ export async function createWorkspace(
   name: string,
   id: string,
   setup?: SetupOptions,
+  context?: Pick<Project, 'description' | 'overview'>,
 ) {
   workspaceDestination(parent, name)
   const base = await realpath(parent)
@@ -344,6 +346,12 @@ export async function createWorkspace(
       paths[key] = path
     }
     await mkdir(join(root, '.ai-studio'))
+    if (context) {
+      const local = join(root, '.ai-studio', 'local')
+      await mkdir(local)
+      const initial = 'Initial snapshot from project setup. Later edits stay in AI Studio.\n\n'
+      await writeFile(join(local, 'GAME.md'), initial + gameBrief({ ...context, name }), { flag: 'wx' })
+    }
     for (const type of assetTypes) await mkdir(join(root, folders.assets, type))
     for (const type of buildTypes) await mkdir(join(root, folders.builds, type))
     for (const dir of ['Roadmap', 'Requirements', 'GameDesign', 'Architecture', 'Inspiration'])
