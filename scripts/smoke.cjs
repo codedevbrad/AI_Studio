@@ -119,7 +119,7 @@ app.once('browser-window-created', (_event, window) => {
       assert.ok(id)
       const teamRequest = (game) => evaluate('window.studio.team(' + JSON.stringify(game) + ',{type:"read"})')
       assert.equal((await teamRequest('wrong-game')).ok, false)
-      assert.deepEqual((await teamRequest(id)).team.employees, [])
+      assert.equal((await teamRequest(id)).team.employees.length, 24)
       await click('[data-edit-project]')
       await fill('project-name', 'Summit')
       await click('[data-save-project]')

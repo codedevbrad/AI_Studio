@@ -7,6 +7,7 @@ import { expect, it, onTestFinished } from 'vitest'
 import { ProjectDatabase } from '../src/main/projects/database'
 import type { Project } from '../src/shared/projects'
 import type { TeamReply } from '../src/shared/team'
+import { workforce } from '../src/shared/workforce'
 
 const art = 'data:image/png;base64,AAAA'
 const camera = JSON.stringify({ count: 24, row: 1, team: 1, desk: 4, x: 0.3, y: 0.5, zoom: 2 })
@@ -20,7 +21,7 @@ const profile = {
   personality: '',
   colour: '#a1e733',
 }
-const create = { type: 'create', revision: 0, profile, join: true }
+const create = { type: 'create', revision: 1, profile, join: true }
 
 function checked(reply: TeamReply) {
   if (!reply.ok) throw new Error(reply.error)
@@ -107,23 +108,24 @@ it('upgrades the 4.5 library without losing camera, workspace, paths, selection 
   const db = open()
   check(db)
   expect(checked(db.team(id, { type: 'read' }))).toEqual({
-    employees: [],
+    employees: workforce.map(({ id, profile }) => ({ id, ...profile, archived: false })),
     members: [],
     departments: [],
     leadId: null,
-    revision: 0,
+    revision: 1,
     history: [],
   })
   const state = checked(db.team(id, create))
-  expect(state.employees[0]).toMatchObject({ ...profile, archived: false })
+  const created = state.employees.find((e) => e.id === state.members[0]?.employeeId)
+  expect(created).toMatchObject({ ...profile, archived: false })
   expect(state.members[0]).toMatchObject({
-    employeeId: state.employees[0]?.id,
+    employeeId: created?.id,
     role: profile.role,
     desk: null,
     allocation: 0,
   })
   expect(state.history).toHaveLength(1)
-  expect(state.revision).toBe(1)
+  expect(state.revision).toBe(2)
   db.close()
   inspect(file, (sql) => {
     expect(sql.prepare('PRAGMA user_version').get()?.user_version).toBe(4)

@@ -29,6 +29,10 @@ The initial scaffold commit needs Git on PATH and a configured author identity. 
 3. Use **Choose** or **Change** to map local directories. SQLite stores these machine-specific choices. A plan converted to a workspace keeps mapped asset, build and documentation paths. Its Unreal location becomes the new Unreal folder.
 4. **Archive** hides a project from Current and clears its active selection. Open Archived to restore it. **Remove from Studio** deletes the local registration after confirmation. Both preserve the actual game directory and Git history. Back up the library first to keep a recoverable copy of notes and covers.
 
+### Starter employees
+
+Open **Team → Recruit employee** to pick from the directory. Two starter profiles cover each department. Select the directory tab to see everyone, including current team members. Use the creation button for a custom employee. Edits to a shared profile apply across games.
+
 ## Game workspace
 
 **Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Inspiration & Thoughts, Game Roadmap, Source Control and Project Settings. Inspiration & Thoughts is intentionally blank. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.

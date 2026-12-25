@@ -20,12 +20,13 @@ function library() {
 it('retains eight distinct identities, edits and per-game roles on restart', async () => {
   const { file, write, createGame, service, read } = library()
   await createGame('Island')
+  const starters = new Set(read().employees.map((e) => e.id))
   for (let n = 0; n < 8; n++)
     write({ type: 'create', join: n < 7, profile: { ...profile, name: 'Artist ' + n } })
   const before = read()
-  expect(new Set(before.employees.map((e) => e.id)).size).toBe(8)
+  expect(new Set(before.employees.filter((e) => !starters.has(e.id)).map((e) => e.id)).size).toBe(8)
   expect(before.members).toHaveLength(7)
-  const employeeId = before.employees[0]!.id
+  const employeeId = before.members[0]!.employeeId
   const updated = write({ type: 'edit', employeeId, profile: { ...profile, role: 'Director' } })
   expect(updated.members.find((m) => m.employeeId === employeeId)?.role).toBe(profile.role)
   expect(updated.employees.find((e) => e.id === employeeId)?.role).toBe('Director')
@@ -41,7 +42,7 @@ it('retains eight distinct identities, edits and per-game roles on restart', asy
 it('keeps other memberships when removing from a game and restores archived profiles unseated', async () => {
   const { file, write, tryWrite, createGame, db, read } = library()
   const first = await createGame('Rain')
-  const employeeId = write({ type: 'create', profile, join: true }).employees[0]!.id
+  const employeeId = write({ type: 'create', profile, join: true }).members[0]!.employeeId
   const second = await createGame('Sun')
   expect(read().members).toHaveLength(0)
   expect(tryWrite({ type: 'remove', employeeId }).ok).toBe(false)
@@ -65,7 +66,7 @@ it('keeps other memberships when removing from a game and restores archived prof
   assignDesk(employeeId)
   const oldEvents = read().history.map((e) => e.id)
   const archived = write({ type: 'archive', employeeId })
-  expect(archived.employees[0]?.archived).toBe(true)
+  expect(archived.employees.find((e) => e.id === employeeId)?.archived).toBe(true)
   expect(archived.members).toHaveLength(0)
   expect(tryWrite({ type: 'recruit', employeeId }).ok).toBe(false)
   const other = write({ type: 'create', profile: { ...profile, name: 'Rae' }, join: true })

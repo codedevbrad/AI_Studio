@@ -344,3 +344,49 @@ dialog.emp-dialog {
   padding-top: 16px;
   margin-top: 4px;
 }
+
+.emp-add-actions,
+.emp-recruit-options,
+.emp-preview,
+.emp-only {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.emp-only {
+  cursor: pointer;
+}
+.emp-add-actions {
+  justify-content: center;
+}
+.emp-empty .emp-add-actions {
+  margin-top: 14px;
+}
+.emp-preview {
+  gap: 0;
+  margin-bottom: 8px;
+  padding-left: 8px;
+}
+.emp-preview .emp-portrait {
+  width: 56px;
+  margin-left: -8px;
+  border: 3px solid var(--card);
+}
+.emp-recruit-options {
+  justify-content: space-between;
+}
+.emp-recruit-options select {
+  padding: 6px 11px;
+}
+@container (max-width:740px) {
+  .emp-controls .emp-add-actions {
+    margin-left: auto;
+  }
+}
+@container (max-width:550px) {
+  .emp-controls .emp-add-actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}

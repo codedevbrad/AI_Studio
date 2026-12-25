@@ -6,12 +6,13 @@ it('serializes competing changes and checks the selected game at execution', asy
   onTestFinished(() => service.close())
   const first = await createGame('Dusk')
   const second = await createGame('Rain')
-  const action = { type: 'create', revision: read().revision, join: true, profile }
+  const before = read()
+  const action = { type: 'create', revision: before.revision, join: true, profile }
   const switching = service.request({ type: 'select', id: first })
   const queued = service.team(second, action)
   expect((await switching).ok).toBe(true)
   expect((await queued).ok).toBe(false)
-  expect(read().employees).toEqual([])
+  expect(read().employees).toEqual(before.employees)
   const a = service.team(first, action)
   const b = service.team(first, action)
   const committed = result(await a)

@@ -34,9 +34,8 @@ async function setup() {
   })
   const game = await f.createGame('Island')
   const hire = (name: string) =>
-    f
-      .write({ type: 'create', join: true, profile: { ...profile, name } })
-      .employees.find((e) => e.name === name)!.id
+    f.write({ type: 'create', join: true, profile: { ...profile, name } }).members.at(-1)!
+      .employeeId
   const maya = hire('Maya'),
     ben = hire('Ben'),
     zoe = hire('Zoe')

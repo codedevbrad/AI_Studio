@@ -8,6 +8,8 @@ The [team contract](src/shared/team.ts) connects React to a window-scoped preloa
 
 The planned 05.9 skill identifier is a studio UUID independent of name and version. Assignments will reference that ID and an employee ID, with an additional project ID for local overrides. No skill definitions, agent sessions or credentials are provisioned here.
 
+[Workforce defaults](src/shared/workforce.ts) associate a stable employee ID with a department preset. The database inserts missing profiles without resetting edits, replacing archived employees or assigning them to existing games.
+
 ## Phase 2 workspace
 
 [Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.

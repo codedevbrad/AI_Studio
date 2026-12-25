@@ -4,7 +4,13 @@ import { dirname, win32 } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import type { TeamReply } from '../../shared/team'
 import { teamSchema } from '../team/schema.ts'
-import { applyTeamAction, bumpTeamRevision, TeamError, checkTeamSchema } from '../team/store.ts'
+import {
+  applyTeamAction,
+  bumpTeamRevision,
+  TeamError,
+  checkTeamSchema,
+  seedWorkforce,
+} from '../team/store.ts'
 import type { Project, WorkspacePreferences } from '../../shared/projects'
 
 // Append migrations. PRAGMA user_version is the number applied successfully.
@@ -130,6 +136,7 @@ export class ProjectDatabase {
     this.db = new DatabaseSync(file, { enableForeignKeyConstraints: true, timeout: 3000 })
     try {
       migrate(this.db, file)
+      transaction(this.db, () => seedWorkforce(this.db))
     } catch (error) {
       this.db.close()
       throw error

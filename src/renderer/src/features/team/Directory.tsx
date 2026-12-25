@@ -29,28 +29,48 @@ type Props = {
   team: TeamSnapshot
   view: DirectoryView
   projectName: string
+  recruiting: boolean
+  openRecruitment: () => void
   busy: boolean
   run: (action: TeamMutation) => Promise<boolean>
   error: string | null
 }
 
-export function Directory(props: Props) {
-  return <Roster key={props.view} {...props} />
-}
-
-function Roster({ team, view, busy, run, error, projectName }: Props) {
+export function Directory({
+  team,
+  view,
+  busy,
+  run,
+  error,
+  projectName,
+  recruiting,
+  openRecruitment,
+}: Props) {
   const [layout, setLayout] = useState<'grid' | 'list'>('grid')
   const [search, setSearch] = useState('')
-  const [filters, setFilters] = useState(initialFilters)
+  const [filters, setFilters] = useState(() =>
+    recruiting ? { ...initialFilters, availability: 'Not on team' } : initialFilters,
+  )
+  const [discipline, setDiscipline] = useState('')
   const [showFilters, setShowFilters] = useState(false)
   const [modal, setModal] = useState<Modal>()
   const [notice, setNotice] = useState('')
   const rows = roster(team, view)
-  const results = filtered(rows, search, filters)
+  const results = filtered(rows, search, filters).filter(
+    (row) => !discipline || row.discipline === discipline,
+  )
+  const specialties = Array.from(
+    new Set(rows.flatMap((row) => (row.discipline ? [row.discipline] : []))),
+  ).sort()
+  const emptyTeam = view === 'team' && !rows.length
+  const candidates = team.employees.filter((e) => !e.archived)
+  const availableOnly = filters.availability === 'Not on team'
+  const allRecruited = availableOnly && rows.every((r) => r.member)
   const active = Object.values(filters).filter(Boolean).length
   const archived = view === 'archived'
   function reset() {
     setFilters(initialFilters)
+    setDiscipline('')
     setSearch('')
   }
   function filter(key: keyof typeof filters, title: string, options: string[]) {
@@ -89,60 +109,110 @@ function Roster({ team, view, busy, run, error, projectName }: Props) {
     if (action.type === 'remove')
       setNotice('Membership ended. The employee remains in the studio directory.')
     if (action.type === 'archive') setNotice('Employee archived across all games.')
-    if (action.type === 'recruit') setNotice('Employee added to this team.')
+    if (action.type === 'recruit') {
+      const name = rows.find((row) => row.employee.id === action.employeeId)?.employee.name
+      setNotice((name ?? 'Employee') + ' joined ' + projectName + '.')
+    }
   }
+  const actions = !archived && (
+    <div className="emp-add-actions">
+      {view === 'team' && (
+        <Button data-open-recruitment disabled={busy} onClick={openRecruitment}>
+          <UserPlus /> Recruit employee
+        </Button>
+      )}
+      <Button
+        variant="outline"
+        disabled={busy}
+        data-new-employee
+        onClick={() => setModal({ type: 'create' })}
+      >
+        <Plus /> Create manually
+      </Button>
+    </div>
+  )
   return (
     <div className="emp-directory">
-      <div className="emp-controls">
-        <label className="emp-search">
-          <Search size={17} />
-          <input
-            id="employee-search"
-            aria-label="Search employees"
-            type="search"
-            value={search}
-            placeholder="Search name, role or specialisation"
-            onChange={(e) => {
-              setSearch(e.target.value)
-              setNotice('')
-            }}
-          />
-        </label>
-        <Button
-          variant="outline"
-          data-toggle-filters
-          aria-controls="employee-filters"
-          aria-expanded={showFilters}
-          onClick={() => setShowFilters(!showFilters)}
-        >
-          <SlidersHorizontal /> Filters {active > 0 && '(' + active + ')'}
-        </Button>
-        <div className="emp-layout" role="group" aria-label="Employee layout">
-          <button
-            data-employee-layout="grid"
-            aria-label="Grid"
-            title="Grid"
-            aria-pressed={layout === 'grid'}
-            onClick={() => setLayout('grid')}
+      {!emptyTeam && (
+        <div className="emp-controls">
+          <label className="emp-search">
+            <Search size={17} />
+            <input
+              id="employee-search"
+              aria-label="Search employees"
+              type="search"
+              value={search}
+              placeholder="Search name, role or specialisation"
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setNotice('')
+              }}
+            />
+          </label>
+          <Button
+            variant="outline"
+            data-toggle-filters
+            aria-controls="employee-filters"
+            aria-expanded={showFilters}
+            onClick={() => setShowFilters(!showFilters)}
           >
-            <LayoutGrid size={16} />
-          </button>
-          <button
-            data-employee-layout="list"
-            aria-label="List"
-            title="List"
-            aria-pressed={layout === 'list'}
-            onClick={() => setLayout('list')}
-          >
-            <List size={17} />
-          </button>
-        </div>
-        {!archived && (
-          <Button disabled={busy} data-new-employee onClick={() => setModal({ type: 'create' })}>
-            <Plus /> Add employee
+            <SlidersHorizontal /> Filters {active > 0 && '(' + active + ')'}
           </Button>
-        )}
-      </div>
+          <div className="emp-layout" role="group" aria-label="Employee layout">
+            <button
+              data-employee-layout="grid"
+              aria-label="Grid"
+              title="Grid"
+              aria-pressed={layout === 'grid'}
+              onClick={() => setLayout('grid')}
+            >
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              data-employee-layout="list"
+              aria-label="List"
+              title="List"
+              aria-pressed={layout === 'list'}
+              onClick={() => setLayout('list')}
+            >
+              <List size={17} />
+            </button>
+          </div>
+          {actions}
+        </div>
+      )}
+      {view === 'directory' && (
+        <div className="emp-recruit-options">
+          <label className="emp-only">
+            <input
+              data-unrecruited
+              type="checkbox"
+              checked={availableOnly}
+              onChange={(e) =>
+                setFilters({ ...filters, availability: e.target.checked ? 'Not on team' : '' })
+              }
+            />
+            Not on this team
+          </label>
+          {specialties.length > 0 && (
+            <label className="emp-field">
+              <select
+                id="employee-discipline"
+                aria-label="Studio discipline"
+                value={discipline}
+                onChange={(e) => setDiscipline(e.target.value)}
+              >
+                <option value="">All disciplines</option>
+                {specialties.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
       <div className="panel emp-filters" id="employee-filters" hidden={!showFilters}>
         {filter(
           'role',
@@ -151,7 +221,10 @@ function Roster({ team, view, busy, run, error, projectName }: Props) {
         )}
         {!archived && (
           <>
-            {filter('department', 'Department', ['none', ...team.departments.map((d) => d.id)])}
+            {filter('department', 'Project department', [
+              'none',
+              ...team.departments.map((d) => d.id),
+            ])}
             {filter('availability', 'Availability', [
               'Unallocated',
               'Partly allocated',
@@ -170,7 +243,7 @@ function Roster({ team, view, busy, run, error, projectName }: Props) {
         <span role="status">
           {results.length} of {rows.length} {rows.length === 1 ? 'employee' : 'employees'}
         </span>
-        {(active > 0 || search) && (
+        {(active > 0 || search || discipline) && (
           <button className="cursor-pointer text-primary" data-reset-filters onClick={reset}>
             Reset filters
           </button>
@@ -183,10 +256,20 @@ function Roster({ team, view, busy, run, error, projectName }: Props) {
       </div>
       {!results.length && (
         <div className="panel emp-empty">
-          <Users size={32} className="text-primary" />
+          {emptyTeam && candidates.length > 0 ? (
+            <div className="emp-preview">
+              {candidates.slice(0, 3).map((e) => (
+                <Portrait key={e.id} name={e.name} colour={e.colour} />
+              ))}
+            </div>
+          ) : (
+            <Users size={32} className="text-primary" />
+          )}
           <h3>
             {rows.length
-              ? 'No matches'
+              ? allRecruited
+                ? 'Everyone is on the team'
+                : 'No matches'
               : archived
                 ? 'No archived employees'
                 : view === 'team'
@@ -195,119 +278,137 @@ function Roster({ team, view, busy, run, error, projectName }: Props) {
           </h3>
           <p>
             {rows.length
-              ? 'Try another search or clear the filters.'
+              ? allRecruited
+                ? 'Clear the filter to see current team members.'
+                : 'Try another search or clear the filters.'
               : archived
                 ? 'Archived profiles will appear here.'
                 : view === 'team'
-                  ? 'Add an employee or recruit an existing profile from the directory.'
+                  ? candidates.length
+                    ? 'Recruit from ' +
+                      candidates.length +
+                      ' existing studio ' +
+                      (candidates.length === 1 ? 'profile' : 'profiles') +
+                      ' or create your own.'
+                    : 'Create an employee or restore a profile from Archived.'
                   : 'Add a shared employee profile to recruit into your games.'}
           </p>
+          {emptyTeam && actions}
         </div>
       )}
       <div className="emp-cards" data-layout={layout}>
-        {results.map(({ employee: e, member, role, department, projectLead, departmentLead }) => (
-          <article
-            key={e.id}
-            className="panel emp-card"
-            data-employee-id={e.id}
-            aria-label={e.name}
-          >
-            <div className="emp-intro">
-              <Portrait name={e.name} colour={e.colour} />
-              <div className="min-w-0">
-                <h3 title={e.name} className="truncate text-base font-semibold">
-                  {e.name}
-                </h3>
-                <div title={role} className="truncate text-sm text-muted-foreground">
-                  {role}
+        {results.map(
+          ({ employee: e, member, role, department, discipline, projectLead, departmentLead }) => (
+            <article
+              key={e.id}
+              className="panel emp-card"
+              data-employee-id={e.id}
+              aria-label={e.name}
+            >
+              <div className="emp-intro">
+                <Portrait name={e.name} colour={e.colour} />
+                <div className="min-w-0">
+                  <h3 title={e.name} className="truncate text-base font-semibold">
+                    {e.name}
+                  </h3>
+                  <div title={role} className="truncate text-sm text-muted-foreground">
+                    {role}
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="emp-meta text-xs">
-              {member && <span className="emp-tag">{department?.name ?? 'No department'}</span>}
-              {view === 'directory' &&
-                (member ? (
-                  <span className="emp-tag text-primary">On team</span>
-                ) : (
-                  <span className="emp-tag">Not on team</span>
-                ))}
-              {archived && <span className="emp-tag">Archived</span>}
-              {projectLead && (
-                <span className="emp-tag text-primary">
-                  <Crown size={12} /> Project lead
-                </span>
-              )}
-              {departmentLead && (
-                <span className="emp-tag text-primary">
-                  <Crown size={12} /> Department lead
-                </span>
-              )}
-              {e.specialisation && (
-                <span title={e.specialisation} className="truncate">
-                  {e.specialisation}
-                </span>
-              )}
-            </div>
-            <div className="emp-actions">
-              {archived ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  data-restore-employee
-                  disabled={busy}
-                  onClick={() => void submit({ type: 'restore', employeeId: e.id })}
-                >
-                  <ArchiveRestore /> Restore
-                </Button>
-              ) : (
-                <>
+              <div className="emp-meta text-xs">
+                {view === 'directory' && discipline && (
+                  <span className="emp-tag" title="Studio discipline">
+                    {discipline}
+                  </span>
+                )}
+                {member && view === 'team' && (
+                  <span className="emp-tag">{department?.name ?? 'No department'}</span>
+                )}
+                {view === 'directory' &&
+                  (member ? (
+                    <span className="emp-tag text-primary">On team</span>
+                  ) : (
+                    <span className="emp-tag">Not on team</span>
+                  ))}
+                {archived && <span className="emp-tag">Archived</span>}
+                {projectLead && (
+                  <span className="emp-tag text-primary">
+                    <Crown size={12} /> Project lead
+                  </span>
+                )}
+                {departmentLead && (
+                  <span className="emp-tag text-primary">
+                    <Crown size={12} /> Department lead
+                  </span>
+                )}
+                {e.specialisation && (
+                  <span title={e.specialisation} className="truncate">
+                    {e.specialisation}
+                  </span>
+                )}
+              </div>
+              <div className="emp-actions">
+                {archived ? (
                   <Button
                     size="sm"
                     variant="outline"
+                    data-restore-employee
                     disabled={busy}
-                    data-edit-employee
-                    onClick={() => setModal({ type: 'edit', employee: e })}
+                    onClick={() => void submit({ type: 'restore', employeeId: e.id })}
                   >
-                    <Pencil /> Edit
+                    <ArchiveRestore /> Restore
                   </Button>
-                  {member ? (
+                ) : (
+                  <>
                     <Button
                       size="sm"
                       variant="outline"
-                      title="Remove from this game"
                       disabled={busy}
-                      data-remove-employee
-                      onClick={() => setModal({ type: 'remove', employee: e })}
+                      data-edit-employee
+                      onClick={() => setModal({ type: 'edit', employee: e })}
                     >
-                      <UserMinus /> Remove
+                      <Pencil /> Edit
                     </Button>
-                  ) : (
+                    {member ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        title="Remove from this game"
+                        disabled={busy}
+                        data-remove-employee
+                        onClick={() => setModal({ type: 'remove', employee: e })}
+                      >
+                        <UserMinus /> Remove
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        disabled={busy}
+                        data-recruit-employee
+                        onClick={() => void submit({ type: 'recruit', employeeId: e.id })}
+                      >
+                        <UserPlus /> Recruit
+                      </Button>
+                    )}
                     <Button
                       size="sm"
+                      variant="outline"
+                      className="ml-auto"
                       disabled={busy}
-                      data-recruit-employee
-                      onClick={() => void submit({ type: 'recruit', employeeId: e.id })}
+                      data-archive-employee
+                      title="Archive across all games"
+                      aria-label={'Archive ' + e.name + ' across all games'}
+                      onClick={() => setModal({ type: 'archive', employee: e })}
                     >
-                      <UserPlus /> Recruit
+                      <Archive />
                     </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="ml-auto"
-                    disabled={busy}
-                    data-archive-employee
-                    title="Archive across all games"
-                    aria-label={'Archive ' + e.name + ' across all games'}
-                    onClick={() => setModal({ type: 'archive', employee: e })}
-                  >
-                    <Archive />
-                  </Button>
-                </>
-              )}
-            </div>
-          </article>
-        ))}
+                  </>
+                )}
+              </div>
+            </article>
+          ),
+        )}
       </div>
       {modal &&
         (modal.type === 'create' || modal.type === 'edit' ? (

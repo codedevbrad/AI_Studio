@@ -1,4 +1,8 @@
 import type { TeamSnapshot } from '../../../../shared/team'
+import { workforce } from '../../../../shared/workforce'
+
+// Studio disciplines describe the presets independently of this game's department assignments.
+const disciplines = new Map<string, string>(workforce.map(({ id, department }) => [id, department]))
 
 export type DirectoryView = 'team' | 'directory' | 'archived'
 
@@ -22,7 +26,16 @@ export function roster(team: TeamSnapshot, view: DirectoryView) {
           : member.allocation < 100
             ? 'Partly allocated'
             : 'Fully allocated'
-      return { employee, member, role, department, projectLead, departmentLead, availability }
+      return {
+        employee,
+        member,
+        role,
+        department,
+        projectLead,
+        departmentLead,
+        availability,
+        discipline: disciplines.get(employee.id),
+      }
     })
     .sort((a, b) => a.employee.name.localeCompare(b.employee.name))
 }
@@ -40,10 +53,19 @@ export const initialFilters = {
 export function filtered(rows: DirectoryRow[], search: string, filters: typeof initialFilters) {
   const query = search.trim().toLowerCase()
   return rows.filter(
-    ({ employee: e, member: m, department: d, availability, role, projectLead, departmentLead }) =>
+    ({
+      employee: e,
+      member: m,
+      department: d,
+      discipline,
+      availability,
+      role,
+      projectLead,
+      departmentLead,
+    }) =>
       (!query ||
-        [e.name, e.role, m?.role, d?.name, e.specialisation, e.seniority].some((value) =>
-          value?.toLowerCase().includes(query),
+        [e.name, e.role, m?.role, d?.name, discipline, e.specialisation, e.seniority].some(
+          (value) => value?.toLowerCase().includes(query),
         )) &&
       (!filters.role || filters.role === role) &&
       (!filters.department || filters.department === (d?.id ?? 'none')) &&

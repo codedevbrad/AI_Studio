@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 5 · Shared workforce
+
+- Added two editable employees for each of the 12 department presets. Recruit staff from the project team or create a custom employee.
+
 ## 5.3 · Departments and leads
 
 - Added editable department presets and custom departments, project and department leads, reporting lines, allocation and assignment history per game.

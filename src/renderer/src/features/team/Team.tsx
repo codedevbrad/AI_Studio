@@ -17,7 +17,8 @@ const tabs = [
 type View = (typeof tabs)[number][0]
 
 export function Team({ project }: { project: ProjectView }) {
-  const [view, setView] = useState<View>('team')
+  const [tab, setTab] = useState<View | 'recruit'>('team')
+  const view = tab === 'recruit' ? 'directory' : tab
   const [team, setTeam] = useState<TeamSnapshot>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -62,6 +63,10 @@ export function Team({ project }: { project: ProjectView }) {
 
   const run = async (action: TeamMutation) =>
     !!team && send(id, { ...action, revision: team.revision })
+  function openTab(next: View | 'recruit') {
+    setError(null)
+    setTab(next)
+  }
   const counts = {
     team: team?.members.length,
     departments: team?.departments.length,
@@ -95,10 +100,7 @@ export function Team({ project }: { project: ProjectView }) {
             aria-pressed={view === key}
             data-team-view={key}
             disabled={busy}
-            onClick={() => {
-              setError(null)
-              setView(key)
-            }}
+            onClick={() => openTab(key)}
           >
             <Icon />
             {label}
@@ -121,7 +123,9 @@ export function Team({ project }: { project: ProjectView }) {
       )}
       {team && view !== 'departments' && (
         <Directory
-          key={view}
+          key={tab}
+          recruiting={tab === 'recruit'}
+          openRecruitment={() => openTab('recruit')}
           team={team}
           view={view}
           projectName={project.name}

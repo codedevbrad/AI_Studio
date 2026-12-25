@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Profile, TeamSnapshot } from '../../shared/team'
+import { workforce } from '../../shared/workforce.ts'
 
 export class TeamError extends Error {}
 
@@ -73,6 +74,28 @@ function profile(value: unknown): Profile {
     personality: text(value.personality, 'personality', 1000, false, true),
     colour: colour(value.colour),
   }
+}
+
+const directoryLimit = 500
+const addEmployee = `INSERT INTO employees(id,name,role,specialisation,seniority,responsibilities,personality,colour)
+  VALUES(:id,:name,:role,:specialisation,:seniority,:responsibilities,:personality,:colour)`
+
+// Run under the startup transaction. Matching IDs include archived and renamed
+// profiles. Only missing identities are added, in preset priority order.
+export function seedWorkforce(db: DatabaseSync) {
+  const existing = new Set(
+    db
+      .prepare('SELECT id FROM employees LIMIT ?')
+      .all(directoryLimit)
+      .map((row) => row.id),
+  )
+  const missing = workforce
+    .filter((entry) => !existing.has(entry.id))
+    .slice(0, directoryLimit - existing.size)
+  if (!missing.length) return
+  const insert = db.prepare(addEmployee)
+  for (const entry of missing) insert.run({ id: id(entry.id), ...profile(entry.profile) })
+  bumpTeamRevision(db)
 }
 
 const employees = `SELECT id,name,role,specialisation,seniority,responsibilities,personality,colour,archived
@@ -442,14 +465,11 @@ function mutate(db: DatabaseSync, projectId: string, action: Row) {
       ensure(typeof action.join === 'boolean', 'Choose whether to join this team.')
       const p = profile(action.profile)
       ensure(
-        Number(db.prepare('SELECT count(*) AS total FROM employees').get()?.total) < 500,
-        'The directory holds up to 500 employees.',
+        Number(db.prepare('SELECT count(*) AS total FROM employees').get()?.total) < directoryLimit,
+        'The directory holds up to ' + directoryLimit + ' employees.',
       )
       const employeeId = randomUUID()
-      db.prepare(
-        `INSERT INTO employees(id,name,role,specialisation,seniority,responsibilities,personality,colour)
-        VALUES(:id,:name,:role,:specialisation,:seniority,:responsibilities,:personality,:colour)`,
-      ).run({ id: employeeId, ...p })
+      db.prepare(addEmployee).run({ id: employeeId, ...p })
       if (action.join) recruit(db, projectId, employeeId, p.role)
       log(
         db,

@@ -32,6 +32,11 @@ module.exports = async ({
   await page('team')
   await rendered('[data-new-employee]')
   await fits('Empty team')
+  await click('[data-open-recruitment]')
+  await count(24)
+  await fits('Starter workforce')
+  await snapshot('workforce')
+  await view('team')
   await click('[data-new-employee]')
   await fill('employee-name', 'Maya')
   await fill('employee-role', 'Environment artist')
@@ -47,11 +52,11 @@ module.exports = async ({
   await click('[data-employee-save]')
   await count(1)
   await click('[data-edit-employee]')
-  await fill('employee-name', 'Maya Chen')
+  await fill('employee-name', 'Maya Ross')
   await click('[data-employee-save]')
-  await until('document.querySelector(".emp-card h3").innerText==="Maya Chen"')
+  await until('document.querySelector(".emp-card h3").innerText==="Maya Ross"')
   let roster = await team({ type: 'read' })
-  const maya = roster.employees[0].id
+  const maya = roster.employees.find((employee) => employee.name === 'Maya Ross').id
   for (const [name, role, colour] of [
     ['Luca', 'Game designer', '#fb995c'],
     ['Ari', 'Engineer', '#d5a6fb'],
@@ -113,7 +118,7 @@ module.exports = async ({
   await rendered('[data-new-employee]')
   await count(0)
   await view('directory')
-  await count(8)
+  await count(32)
   await click(card + '[data-recruit-employee]')
   await view('team')
   await count(1)

@@ -25,6 +25,8 @@ import type {
   TeamSnapshot,
 } from '../../../../shared/team'
 
+import { presets } from '../../../../shared/workforce'
+
 const icons = {
   Layers,
   ClipboardList,
@@ -40,81 +42,6 @@ const icons = {
   Box,
   NotebookPen,
 }
-
-const presets: DepartmentFields[] = [
-  {
-    name: 'Production',
-    icon: 'ClipboardList',
-    colour: '#f7cc68',
-    description: 'Coordinate delivery, schedules and milestones.',
-  },
-  {
-    name: 'Game Design',
-    icon: 'DraftingCompass',
-    colour: '#bafa34',
-    description: 'Plan mechanics, systems and levels.',
-  },
-  {
-    name: 'Engineering',
-    icon: 'CodeXml',
-    colour: '#7ec5ff',
-    description: 'Develop gameplay, engine integrations and tools.',
-  },
-  {
-    name: 'AI',
-    icon: 'BrainCircuit',
-    colour: '#c0a2fc',
-    description: 'Design and implement character behaviour and decision making.',
-  },
-  {
-    name: 'World Art',
-    icon: 'Mountain',
-    colour: '#82e4ba',
-    description: 'Build environments, lighting and scenery.',
-  },
-  {
-    name: 'Character Art',
-    icon: 'PersonStanding',
-    colour: '#f6a0ca',
-    description: 'Design and model characters, clothing and accessories.',
-  },
-  {
-    name: 'Animation',
-    icon: 'Clapperboard',
-    colour: '#fda66a',
-    description: 'Create character motion, rigs and cinematic sequences.',
-  },
-  {
-    name: 'Audio',
-    icon: 'AudioLines',
-    colour: '#74d7e1',
-    description: 'Design sound effects and implement game audio.',
-  },
-  {
-    name: 'UI/UX',
-    icon: 'Monitor',
-    colour: '#f2b2f1',
-    description: 'Design accessible menus, HUDs and player interactions.',
-  },
-  {
-    name: 'QA',
-    icon: 'ShieldCheck',
-    colour: '#ff8874',
-    description: 'Test game builds and track regressions.',
-  },
-  {
-    name: 'Technical Art',
-    icon: 'Box',
-    colour: '#a3baff',
-    description: 'Optimise the art pipeline, materials and shaders.',
-  },
-  {
-    name: 'Narrative',
-    icon: 'NotebookPen',
-    colour: '#e7b594',
-    description: 'Develop the story, quests and dialogue.',
-  },
-]
 
 const blank: DepartmentFields = { name: '', icon: 'Layers', colour: '#bafa34', description: '' }
 
