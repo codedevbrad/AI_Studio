@@ -1,16 +1,17 @@
 # Skills and agent handoff
 
-Open a game and select **Team → Skills Library**. The library is shared across games. New libraries start with environment art, gameplay review, asset review and playtest planning. Select a template to inspect the full text before assigning it. Use search to find a name or discipline.
+Open a game and select **Team → Skills Library**. The library is shared across games. New libraries contain 130 permanent profession workflows, 32 optional specialist workflows and four shared review skills. Browse by category and discipline or see the [employee matrix](core-team.md). Select a template to inspect the full text before assigning it. Use search to find a name or discipline.
 
 ## Share expertise and keep game direction private
 
+- Core assignments follow the starter employee across games and cannot be unchecked or archived. Specialists start unassigned. Add a specialist to one employee across games or add project instructions alone for a single game. Only shared skills can become studio defaults.
 - A studio default applies to all active employees. A direct assignment follows an employee across their games. Both use the latest shared revision.
-- Open a profile from Team or an occupied desk and select **Skills & agent**. Add an instruction for this game to apply or refine a skill here. The project instruction takes priority over the shared guidance. Removing it reveals any direct assignment or studio default. Removing someone from a game also removes that membership's overrides.
+- Open a profile from Team or an occupied desk and select **Skills & agent**. Add an instruction for this game to apply or refine a skill here. The project instruction takes priority over the shared guidance. Removing it reveals any core assignment, direct assignment or studio default. Removing someone from a game also removes that membership's overrides.
 - Edit operating instructions and conventions for the employee across games. Use the game-specific override for private direction. An agent ID stays stable across employee renames. Changing the ID changes the next agent filename.
-- Review who will be affected before editing or restoring a shared revision. Restoring creates a new version. Archiving pauses assignments and keeps versions. Previously exported files stay in place.
+- Review who will be affected before editing or restoring a shared revision. Restoring creates a new version. Archiving an optional skill pauses assignments and keeps versions. Previously exported files stay in place.
 - Copy the saved handoff for a manual Codex conversation, including for an unlinked plan. A valid configuration means Studio can prepare instructions. Connection, permission and activity remain separate.
 
-The library has an 8 MiB budget including all games, archived versions and assignments. Keep large assets in the game workspace. Each reviewed export is limited to 2 MiB.
+The library has an 8 MiB budget across games for saved skills, revisions and assignments. Built-in profession templates have a separate allowance for their original versions. Keep large assets in the game workspace. Each reviewed export is limited to 2 MiB.
 
 ## Import and review
 

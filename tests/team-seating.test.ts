@@ -132,7 +132,7 @@ it('places only new recruits, preserves transfers and rearranges departments on 
   expect(arranged.members.every((m) => m.desk === expected.get(m.employeeId))).toBe(true)
   expect(identities()).toEqual(expect.arrayContaining(originalIds))
   expect(write(arrange)).toEqual(arranged)
-  expect(read().members).toHaveLength(13)
+  expect(read().members).toHaveLength(workforce.length)
 })
 
 it('keeps desks and camera state separate across games and refuses layouts hiding an assigned desk', async () => {

@@ -15,6 +15,7 @@ import {
   seedAgents,
   seedSkills,
   skillSchema,
+  upgradeSkillLayers,
 } from '../team/skills.ts'
 import { teamSchema } from '../team/schema.ts'
 import {
@@ -23,6 +24,7 @@ import {
   backfillSeating,
   TeamError,
   checkTeamSchema,
+  upgradeCoreTeams,
   seedWorkforce,
   readWorkforce,
   validateStaffing,
@@ -82,7 +84,11 @@ const migrations = [
   `ALTER TABLE memberships ADD COLUMN manual_status TEXT
     CHECK (manual_status IN ('available','planning','working','waiting','reviewing','blocked','error','offline'))`,
   skillSchema,
+  `INSERT OR REPLACE INTO settings(key,value) VALUES ('team:upgrade-core','1')`,
+  upgradeSkillLayers,
 ]
+
+export const libraryVersion = migrations.length
 
 const projectColumns = `id, name, description, artwork, kind, root, descriptor, engine, archived,
   createdAt, updatedAt, lastOpenedAt, gitIssue,
@@ -155,7 +161,10 @@ function migrate(db: DatabaseSync, file: string) {
     snapshot(db, file + '.before-v' + (version + 1) + '-' + randomUUID() + '.sqlite')
   }
   transaction(db, () => {
-    for (const sql of migrations.slice(version)) db.exec(sql)
+    for (const step of migrations.slice(version)) {
+      if (typeof step === 'string') db.exec(step)
+      else step(db, version)
+    }
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
 }
@@ -173,7 +182,12 @@ export class ProjectDatabase {
       migrate(this.db, file)
       transaction(this.db, () => {
         seedWorkforce(this.db)
-        seedSkills(this.db)
+        const upgrade = this.getSetting('team:upgrade-core') === '1'
+        seedSkills(this.db, upgrade)
+        if (upgrade) {
+          upgradeCoreTeams(this.db)
+          this.db.exec("DELETE FROM settings WHERE key='team:upgrade-core'")
+        }
         backfillSeating(this.db)
       })
     } catch (error) {

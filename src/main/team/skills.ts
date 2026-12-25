@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
+import { isDeepStrictEqual } from 'node:util'
 import type {
   AgentIdentity,
   Skill,
@@ -7,6 +8,8 @@ import type {
   SkillOverride,
   SkillSnapshot,
 } from '../../shared/skills'
+import { coreProfiles, legacyAssignments, professionTemplates } from '../../shared/core-skills.ts'
+import { isSpecialist } from '../../shared/skill-catalog.ts'
 import { skillTemplates } from '../../shared/skill-templates.ts'
 import {
   SkillError,
@@ -111,12 +114,11 @@ function addVersion(db: DatabaseSync, skillId: string, draft: SkillDraft) {
   ).run(skillId, new Date().toISOString(), JSON.stringify(draft), skillId)
 }
 
-function createSkill(db: DatabaseSync, draft: SkillDraft) {
+function createSkill(db: DatabaseSync, draft: SkillDraft, skillId: string = randomUUID()) {
   requireSkill(
     !db.prepare('SELECT 1 FROM skills WHERE name=?').get(draft.name),
     'This skill name is already in use, possibly by an archived skill.',
   )
-  const skillId = randomUUID()
   db.prepare('INSERT INTO skills(id,name) VALUES(?,?)').run(skillId, draft.name)
   addVersion(db, skillId, draft)
 }
@@ -158,21 +160,93 @@ export function seedAgents(db: DatabaseSync) {
   bump(db)
 }
 
-export function seedSkills(db: DatabaseSync) {
+// Migration 10. Only a completed v9 startup generated these links. Older
+// libraries may have explicit assignments to the same starter profiles.
+// v9 had no provenance for an exact re-add of the original employee/skill pair.
+export function upgradeSkillLayers(db: DatabaseSync, fromVersion: number) {
+  if (fromVersion !== 9 || db.prepare("SELECT 1 FROM settings WHERE key='team:upgrade-core'").get())
+    return
+  // A v9 'skills all' or 'empty' operation suppressed the entire old catalog.
+  // Extend that choice to the new templates until defaults are requested.
+  const removed = db.prepare('SELECT 1 FROM settings WHERE key=?')
+  const previous = new Set([...legacyAssignments.values()].flat())
+  if (previous.size && [...previous].every((name) => removed.get('removed:skill:' + name))) {
+    const suppress = db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES(?,'1')")
+    for (const { name } of professionTemplates) suppress.run('removed:skill:' + name)
+  }
+  const unlink = db.prepare('DELETE FROM employee_skills WHERE skill_id=? AND employee_id=?')
+  const optIn = db.prepare('UPDATE skills SET studio=0 WHERE id=? AND studio=1')
+  const originals = db
+    .prepare(
+      `SELECT s.id,s.name,v.draft FROM skills s
+    JOIN skill_versions v ON v.skill_id=s.id AND v.version=1`,
+    )
+    .all()
+  for (const row of originals) {
+    const name = String(row.name)
+    if (!originalTemplate(name, JSON.parse(String(row.draft)))) continue
+    // Compare v1 only. Later revisions and game-specific instructions stay intact.
+    const skillId = String(row.id)
+    if (isSpecialist(name)) optIn.run(skillId)
+    for (const [employeeId, names] of legacyAssignments)
+      if (names.includes(name)) unlink.run(skillId, employeeId)
+  }
+  bump(db)
+}
+
+const templatesByName = new Map(skillTemplates.map((t) => [t.name, t]))
+function originalTemplate(name: string, original: unknown) {
+  const template = templatesByName.get(name)
+  return !!template && isDeepStrictEqual(original, template)
+}
+
+// Only factory definitions get a stable core ID. Imported namesakes keep their
+// UUIDs and can never be inherited by matching a name or a display label.
+const professionNames = new Set(professionTemplates.map(({ name }) => name))
+function coreOwners(skillId: string, name: string) {
+  if (skillId !== 'core-' + name) return []
+  return [...coreProfiles].flatMap(([id, profile]) => (profile.skills.includes(name) ? [id] : []))
+}
+
+export function seedSkills(db: DatabaseSync, upgrade = false) {
+  const configure = db
+    .prepare(
+      `SELECT e.id FROM employees e LEFT JOIN agent_identities a ON a.employee_id=e.id
+    WHERE a.employee_id IS NULL OR ?=1`,
+    )
+    .all(Number(upgrade))
   seedAgents(db)
   const existing = db.prepare('SELECT 1 FROM skills WHERE name=?')
+  const removed = db.prepare('SELECT 1 FROM settings WHERE key=?')
   for (const draft of skillTemplates) {
     validateDraft(draft)
-    if (existing.get(draft.name)) continue
-    createSkill(db, draft)
+    if (existing.get(draft.name) || removed.get('removed:skill:' + draft.name)) continue
+    createSkill(db, draft, professionNames.has(draft.name) ? 'core-' + draft.name : undefined)
     bump(db)
   }
+  const update = db.prepare(`UPDATE agent_identities SET
+    instructions=CASE WHEN instructions='' THEN ? ELSE instructions END,
+    conventions=CASE WHEN conventions='' THEN ? ELSE conventions END WHERE employee_id=?`)
+  for (const row of configure) {
+    const id = String(row.id)
+    const core = coreProfiles.get(id)
+    if (core) update.run(core.instructions, core.conventions, id)
+  }
+  if (upgrade) bump(db)
 }
+
+// Reserve only the installed core v1 packages, bounded by their shipped size.
+// Their fixed bytes must not invalidate a full v9 library during the upgrade.
+// Later versions and every other kind of package use the regular allowance.
+const coreBudget = professionTemplates.reduce(
+  (bytes, draft) => bytes + Buffer.byteLength(JSON.stringify(draft)) + 160 + 96,
+  0,
+)
 
 // Bound the shared data plus all games' overrides together. Include headroom
 // for metadata and all 500 employee IDs so hiring never locks out the library.
 function checkSize(db: DatabaseSync) {
-  const bytes = db
+  const totals = db
     .prepare(
       `SELECT
     (SELECT count(*)*160 FROM skills) +
@@ -181,23 +255,34 @@ function checkSize(db: DatabaseSync) {
     500*180 +
     (SELECT ifnull(sum(length(CAST(json_quote(instructions) AS BLOB))+
       length(CAST(json_quote(conventions) AS BLOB))),0) FROM agent_identities) +
-    (SELECT ifnull(sum(length(CAST(json_quote(instructions) AS BLOB))+144),0) FROM skill_overrides) AS bytes`,
+    (SELECT ifnull(sum(length(CAST(json_quote(instructions) AS BLOB))+144),0) FROM skill_overrides) AS bytes,
+    (SELECT ifnull(sum(length(CAST(draft AS BLOB))+160+96),0)
+       FROM skill_versions WHERE version=1 AND skill_id GLOB 'core-*') AS core`,
     )
-    .get()?.bytes
+    .get()
   requireSkill(
-    typeof bytes === 'number' && bytes <= 8 * 1024 * 1024,
+    typeof totals?.bytes === 'number' &&
+      typeof totals.core === 'number' &&
+      totals.bytes <= 8 * 1024 * 1024 + Math.min(coreBudget, totals.core),
     'The Skills Library can store up to 8 MB. Reduce the size of this change.',
   )
 }
 
 function library(db: DatabaseSync) {
   const skills = new Map<string, Skill>()
+  const directory = new Set(
+    db
+      .prepare('SELECT id FROM employees')
+      .all()
+      .map((row) => row.id),
+  )
   for (const row of db
     .prepare('SELECT id,name,archived,studio FROM skills ORDER BY rowid')
     .iterate()) {
     const id = String(row.id)
     skillName(row.name)
     skills.set(id, {
+      coreEmployees: coreOwners(id, row.name).filter((employeeId) => directory.has(employeeId)),
       id,
       archived: row.archived === 1,
       studio: row.studio === 1,
@@ -221,6 +306,8 @@ function library(db: DatabaseSync) {
     const draft: unknown = JSON.parse(String(row.draft))
     validateDraft(draft)
     requireSkill(skill && row.name === draft.name, 'A saved version does not match its skill.')
+    if (row.version === 1)
+      skill.specialist = isSpecialist(draft.name) && originalTemplate(draft.name, draft)
     skill.versions.push({ ...draft, version: Number(row.version), at: String(row.at) })
   }
   for (const skill of skills.values()) {
@@ -269,11 +356,18 @@ function snapshot(db: DatabaseSync, projectId: string): SkillSnapshot {
 }
 
 function requiredSkill(db: DatabaseSync, skillId: unknown, allowArchive = false) {
-  safeText(skillId, 64)
-  const found = db.prepare('SELECT name,archived FROM skills WHERE id=?').get(skillId)
+  safeText(skillId, 69)
+  const found = db
+    .prepare(
+      `SELECT s.name,s.archived,v.draft FROM skills s
+    JOIN skill_versions v ON v.skill_id=s.id AND v.version=1 WHERE s.id=?`,
+    )
+    .get(skillId)
   requireSkill(found, 'This skill is missing. Refresh the library.')
   requireSkill(allowArchive || !found.archived, 'Restore this skill first.')
-  return { id: skillId, name: found.name }
+  const name = String(found.name)
+  const specialist = isSpecialist(name) && originalTemplate(name, JSON.parse(String(found.draft)))
+  return { id: skillId, name, core: coreOwners(skillId, name), specialist }
 }
 
 function requiredEmployee(db: DatabaseSync, employeeId: unknown, allowArchive = false) {
@@ -333,6 +427,7 @@ function mutate(db: DatabaseSync, game: string, action: Record<string, unknown>)
       exact(action, 'skillId', 'archived')
       const skill = requiredSkill(db, action.skillId, true)
       requireSkill(typeof action.archived === 'boolean', 'Choose whether to archive this skill.')
+      requireSkill(!action.archived || !skill.core.length, 'Core skills cannot be archived.')
       db.prepare('UPDATE skills SET archived=? WHERE id=?').run(Number(action.archived), skill.id)
       return
     }
@@ -362,9 +457,17 @@ function mutate(db: DatabaseSync, game: string, action: Record<string, unknown>)
       requireSkill(typeof assigned === 'boolean', 'Choose whether to assign this skill.')
       const skill = requiredSkill(db, action.skillId, !assigned)
       if (action.employeeId === null) {
+        requireSkill(
+          !assigned || (!skill.core.length && !skill.specialist),
+          'Assign core and specialist skills to individual employees.',
+        )
         db.prepare('UPDATE skills SET studio=? WHERE id=?').run(Number(assigned), skill.id)
       } else {
         const employeeId = requiredEmployee(db, action.employeeId, !assigned)
+        requireSkill(
+          !skill.core.includes(employeeId),
+          'This core skill is permanent for this employee.',
+        )
         db.prepare(
           assigned
             ? 'INSERT INTO employee_skills(skill_id,employee_id) VALUES(?,?) ON CONFLICT DO NOTHING'

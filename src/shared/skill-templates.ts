@@ -1,3 +1,4 @@
+import { professionTemplates, specialistTemplates } from './core-skills.ts'
 import type { SkillDraft } from './skills'
 
 const templates = [
@@ -27,13 +28,13 @@ const templates = [
   ],
 ] as const
 
-export const skillTemplates: SkillDraft[] = templates.map(
-  ([name, discipline, description, instructions]) => ({
+export const skillTemplates: SkillDraft[] = templates
+  .map<SkillDraft>(([name, discipline, description, instructions]) => ({
     name,
     discipline,
     description,
     instructions,
     tools: [],
     files: [],
-  }),
-)
+  }))
+  .concat(specialistTemplates, professionTemplates)

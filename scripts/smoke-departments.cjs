@@ -71,10 +71,16 @@ module.exports = async ({
   assert.deepEqual(saved.members, after.members)
   assert.equal(saved.leadId, ben)
   assert.deepEqual(saved.history, after.history)
+  await team({type:'create',revision:saved.revision,join:false,profile:{
+    name:'Extra recruit',role:'Engineer',specialisation:'',seniority:'',responsibilities:'',personality:'',colour:'#a6bcff'
+  }})
+  await reload()
+  await view('departments')
+  await rendered('[data-fill-departments]')
   await click('[data-fill-departments]')
   await rendered('[data-confirm-fill]')
   await click('[data-confirm-fill]')
-  await until('document.querySelectorAll("[data-department]").length === 12')
+  await until('document.querySelectorAll("[data-department]").length === 8')
   const filled = await fresh()
   assert.equal(filled.leadId, ben)
   assert.equal(filled.departments.find((d) => d.id === engineering).leadId, maya)

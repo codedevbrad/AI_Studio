@@ -8,10 +8,10 @@ import { cycle, defaultView } from '../src/renderer/src/features/studio/loft/lay
 
 function roster(n: number): TeamSnapshot {
   const employees = Array.from({ length:n }, (_,i) => ({
-    ...workforce[i%24]!.profile, id:String(i), archived:false,
+    ...workforce[i%workforce.length]!.profile, id:String(i), archived:false,
   }))
   const members = employees.map((e,i) => ({
-    id:'member-'+i, employeeId:e.id, departmentId:String(Math.floor(i/4)%12),
+    id:'member-'+i, employeeId:e.id, departmentId:String(Math.floor(i/4)%presets.length),
     role:e.role, managerId:null, allocation:0, otherAllocation:0, status:null, desk:null,
   }))
   const departments = presets.map((d,i) => ({ ...d, id:String(i), leadId:null }))

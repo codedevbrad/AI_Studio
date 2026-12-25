@@ -36,5 +36,13 @@ export function defaultStaffing(employees: Employee[], revision: number): Staffi
       group.employeeIds.push(spare.id)
     }
   }
+  // Fill every lead slot before taking a second seat. An archived or removed
+  // starter never displaces an active specialist from another department.
+  for (const entry of workforce) {
+    if (!active.has(entry.id) || taken.has(entry.id)) continue
+    const group = groups.find((g) => g.department === entry.department)!
+    group.employeeIds.push(entry.id)
+    taken.add(entry.id)
+  }
   return { revision, groups }
 }

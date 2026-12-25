@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
-import { manualStatuses, type ManualStatus, type Profile, type TeamSnapshot } from '../../shared/team.ts'
+import {
+  manualStatuses,
+  type ManualStatus,
+  type Profile,
+  type TeamSnapshot,
+} from '../../shared/team.ts'
 import { arrangeDesks, seatEmployee } from './seating.ts'
 import { parseAppearance } from '../../shared/appearance.ts'
 import { presets, workforce } from '../../shared/workforce.ts'
@@ -93,8 +98,9 @@ export function seedWorkforce(db: DatabaseSync) {
       .all(directoryLimit)
       .map((row) => row.id),
   )
+  const removed = db.prepare('SELECT 1 FROM settings WHERE key=?')
   const missing = workforce
-    .filter((entry) => !existing.has(entry.id))
+    .filter((entry) => !existing.has(entry.id) && !removed.get('removed:employee:' + entry.id))
     .slice(0, directoryLimit - existing.size)
   if (!missing.length) return
   const insert = db.prepare(addEmployee)
@@ -106,7 +112,9 @@ const employeeColumns =
   'id,name,role,specialisation,seniority,responsibilities,personality,colour,archived'
 const employees = `SELECT ${employeeColumns},appearance FROM employees ORDER BY rowid`
 // Expose only a percentage from the employee's other active games.
-const membershipQuery = (withStatus: boolean) => `SELECT m.id,m.employee_id AS employeeId,m.role,m.department_id AS departmentId,
+const membershipQuery = (
+  withStatus: boolean,
+) => `SELECT m.id,m.employee_id AS employeeId,m.role,m.department_id AS departmentId,
     r.manager_id AS managerId,m.allocation,d.desk,${withStatus ? 'm.manual_status' : 'NULL'} AS status,
     coalesce((SELECT sum(other.allocation) FROM memberships other
       JOIN projects p ON p.id=other.project_id
@@ -134,7 +142,10 @@ function revision(db: DatabaseSync) {
 }
 
 function checkStatus(value: unknown): asserts value is ManualStatus | null {
-  ensure(value === null || manualStatuses.some((status) => status === value), 'Choose a valid manual status.')
+  ensure(
+    value === null || manualStatuses.some((status) => status === value),
+    'Choose a valid manual status.',
+  )
 }
 
 export function checkTeamSchema(db: DatabaseSync, version: number) {
@@ -520,6 +531,98 @@ export function staffGame(db: DatabaseSync, projectId: string, staffing?: Staffi
   const plan = checkedPlan(current, staffing)
   applyStaffing(db, projectId, current, plan)
   bumpTeamRevision(db)
+}
+
+// Upgrade only games with a complete legacy layout. Partial and bespoke teams
+// stay under the owner's control. Never match employees by display name.
+const retiredProfiles = new Map([
+  ['9f88d3e0-6673-491f-856a-a66b320589f0', 'Priya Shah'],
+  ['4ff35e24-3d2f-4da0-887b-818bc454b66d', 'Lena Wagner'],
+  ['2a65f650-e43e-493d-8f92-afd2bc19208b', 'Iris Cole'],
+  ['7b8a6d60-d6bf-4bd5-bcbd-f27d2fa41489', 'Asha Patel'],
+  ['af9850ab-e608-480f-a1bf-6b9f7fd261ef', 'Jules Martin'],
+  ['f529de35-1bd2-4a44-9d47-7e24ec209c51', 'Ada Green'],
+  ['ec3fdecd-9414-4726-bed3-6ded975796bc', 'Mei Lin'],
+  ['ba337197-fbc9-4f76-afbb-d10022757a35', 'Leah Brown'],
+])
+
+export function upgradeCoreTeams(db: DatabaseSync) {
+  let changed = false
+  for (const [id, name] of retiredProfiles) {
+    const person = db.prepare('SELECT name,archived,appearance FROM employees WHERE id=?').get(id)
+    if (!person || person.archived || person.appearance || person.name !== name) continue
+    const linked = ['team_history', 'memberships', 'employee_skills'].some((table) =>
+      db.prepare('SELECT 1 FROM ' + table + ' WHERE employee_id=?').get(id),
+    )
+    const custom = db
+      .prepare(
+        "SELECT 1 FROM agent_identities WHERE employee_id=? AND (instructions<>'' OR conventions<>'')",
+      )
+      .get(id)
+    if (linked || custom) continue
+    db.prepare('DELETE FROM employees WHERE id=?').run(id)
+    changed = true
+  }
+
+  const sourceNames: Record<string, string[]> = {
+    Production: ['Production', 'Narrative'],
+    'Game Design': ['Game Design', 'AI'],
+    Engineering: ['Engineering'],
+    'World Art': ['World Art'],
+    'Characters & Animation': ['Character Art', 'Animation'],
+    'Audio & UI/UX': ['Audio', 'UI/UX'],
+    QA: ['QA'],
+    'Technical Art & VFX': ['Technical Art'],
+  }
+  for (const project of db.prepare('SELECT id FROM projects WHERE archived=0').all()) {
+    const game = String(project.id)
+    const groups = snapshot(db, game).departments
+    const byName = new Map(groups.map((group) => [group.name, group]))
+    if (
+      groups.length !== 12 ||
+      !Object.values(sourceNames)
+        .flat()
+        .every((name) => byName.has(name))
+    )
+      continue
+    for (const [position, preset] of presets.entries()) {
+      const [primary, secondary] = sourceNames[preset.name]!
+      const current = byName.get(primary!)!
+      if (secondary) {
+        const former = byName.get(secondary)!
+        db.prepare('DELETE FROM department_leads WHERE department_id=?').run(former.id)
+        db.prepare('UPDATE memberships SET department_id=? WHERE department_id=?').run(
+          current.id,
+          former.id,
+        )
+        db.prepare('DELETE FROM departments WHERE id=?').run(former.id)
+      }
+      db.prepare(
+        'UPDATE departments SET name=?,name_key=?,description=?,position=? WHERE id=?',
+      ).run(preset.name, departmentKey(preset.name), preset.description, position, current.id)
+      for (const person of workforce.filter((p) => p.department === preset.name)) {
+        db.prepare(
+          'UPDATE memberships SET department_id=? WHERE employee_id=? AND project_id=? AND department_id IS NULL',
+        ).run(current.id, person.id, game)
+      }
+    }
+    const team = snapshot(db, game)
+    if (
+      team.employees.filter((e) => !e.archived).length >= presets.length &&
+      team.departments.every((d) => d.leadId || team.members.some((m) => m.departmentId === d.id))
+    ) {
+      applyStaffing(db, game, team, missingPlan(team))
+    }
+    arrangeDesks(db, game, snapshot(db, game), false)
+    log(
+      db,
+      game,
+      null,
+      'Consolidated the original departments and grouped the core team into eight desk banks.',
+    )
+    changed = true
+  }
+  if (changed) bumpTeamRevision(db)
 }
 
 function changeLead(db: DatabaseSync, projectId: string, action: Row) {

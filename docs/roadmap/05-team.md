@@ -38,7 +38,7 @@ All nine subphases inherit `phase-five`. Each keeps its own brief, checklist and
 
 ## Scope
 
-The studio owns employee profiles and shared skills. Each game owns its team membership, department structure, leads, desks, capacity allocations and project instructions. A change to a project assignment must leave other games intact. Employee profiles show actual recorded information and explicit empty states.
+The studio owns employee profiles, permanent [profession skills](../core-team.md), optional specialist workflows and shared reviews. Each game owns its team membership, department structure, leads, desks, capacity allocations and project instructions. A change to a project assignment must leave other games intact. Employee profiles show actual recorded information and explicit empty states.
 
 The technical director reviews changes. Codex can assist with planning and handoff. Task ownership arrives in [Phase 6](06-tasks.md), recorded activity in [Phase 7](07-codex-activity.md), authorised execution in [Phase 8](08-agent-orchestration.md) and measured usage in [Phase 9](09-usage.md). An employee or skill record never starts an agent.
 
@@ -50,17 +50,17 @@ All nine subphases are complete on `phase-five`. The team tests cover persistenc
 
 Keep these enhancements on `phase-five` with a separate tested commit per enhancement. They extend 05.1–05.3. Leave 05.4 planned.
 
-1. **Workforce library.** Pair each of the 12 department presets with an editable shared employee. Preserve custom profiles, edits and archives. Keep manual creation and recruitment available.
+1. **Workforce library.** Staff each of the eight departments with a [core pair](../core-team.md). Preserve custom profiles, edits and archives. Keep manual creation and recruitment available.
 2. **Game overview.** Combine project details with Unreal selection. Collect genre, perspective, art style, world type, multiplayer, target platform and a description in step two. Support custom values, review and later edits. Give Codex readable project context without overwriting game files. Preserve source control and roadmap setup.
 3. **Automatic staffing.** Preview all departments and their leads before saving. Staff every new game, including plans and imports, with a minimum of one employee per default department at creation. Allow changes to department size. Give existing projects an explicit option to fill gaps without replacing assignments. Omit studio size and scoring. Creating records never runs a model.
 
 ### Verification
 
-Run `npm run test:team` for shared identities, assignments, alternate leads, upgrades, imports and rollback. `npm test -- tests/project-overview.test.ts tests/workspace.test.ts` checks custom values, editing, migration from version 4 and the local Codex snapshot. `npm run verify` builds and drives the production wizard, including a 12-person plan, a 13-person workspace, manual recruitment and gap filling.
+Run `npm run test:team` for shared identities, assignments, alternate leads, upgrades, imports and rollback. `npm test -- tests/project-overview.test.ts tests/workspace.test.ts` checks custom values, editing, migration from version 4 and the local Codex snapshot. `npm run verify` builds and drives the production wizard, including a 16-person plan, a 16-person workspace with a promoted lead, manual recruitment and gap filling.
 
 ## Exit checks
 
-- [x] Verify the reusable workforce covers the 12 presets and respects existing employees, edits and archives.
+- [x] Verify the reusable workforce covers the eight presets and respects existing employees, edits and archives.
 - [x] Save and reopen a custom game overview, edit it in Project Settings and verify the Codex handoff.
 - [x] Review and customise the team, create a fully staffed game and fill gaps in an existing project without duplicating staff or replacing leads.
 

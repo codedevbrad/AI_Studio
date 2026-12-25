@@ -31,12 +31,12 @@ function library() {
   return { open, inspect }
 }
 
-it('provides a default and an alternate for every preset without recruiting anyone', async () => {
+it('provides a lead and a specialist for every preset without recruiting anyone', async () => {
   const { open } = library()
   const { createGame, read, write } = open()
   await createGame('Library')
   const team = read()
-  expect(presets).toHaveLength(12)
+  expect(presets).toHaveLength(8)
   expect(workforce).toHaveLength(presets.length * 2)
   expect(new Set(workforce.map((item) => item.id)).size).toBe(workforce.length)
   const names = presets.map((p) => p.name)

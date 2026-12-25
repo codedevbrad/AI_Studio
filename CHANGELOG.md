@@ -1,5 +1,14 @@
 # Change history
 
+## Core team and VFX
+
+- Added 130 permanent profession workflows for 16 employees. Filter the library by category and discipline, assign specialists when needed and keep game direction separate. Version 10 retires the previous automatic links after backup.
+- Consolidated the starter roster into eight pairs. Both members join by default, including Felix in Technical Art & VFX. Added 32 specialist skills, saved role instructions and a Blender mesh preflight. See the [upgrade notes](docs/core-team.md).
+
+## Studio data cleanup
+
+- Added command-line previews, automatic backups and scoped cleanup for test data, with separate empty and factory resets. Intentional starter removals persist until restored.
+
 ## 5.9 · Skills Library and agent identities
 
 - Added a versioned Skills Library, employee definitions and game-specific guidance. Preview and approve selected handoffs locally or copy a manual brief.

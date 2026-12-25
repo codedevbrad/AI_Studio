@@ -26,7 +26,7 @@ import type {
 } from '../../../../shared/team'
 
 import { CapacitySummary } from './StatusBadge'
-import { presets } from '../../../../shared/workforce'
+import { presets, workforce } from '../../../../shared/workforce'
 
 const icons = {
   Layers,
@@ -64,7 +64,12 @@ export function missingPresets(team: TeamSnapshot) {
     if (!team.members.some((member) => member.departmentId === current.id)) {
       return [{ dept: current, action: 'Recruit member' }]
     }
-    return current.leadId ? [] : [{ dept: current, action: 'Appoint lead' }]
+    if (!current.leadId) return [{ dept: current, action: 'Appoint lead' }]
+    const available = workforce.some(person =>
+      person.department === preset.name &&
+      team.employees.some(e => e.id === person.id && !e.archived) &&
+      !team.members.some(m => m.employeeId === person.id))
+    return available ? [{ dept: current, action: 'Recruit core staff' }] : []
   })
 }
 
@@ -330,8 +335,7 @@ export function DepartmentDialog({
           {editor.missing.length > 0 && (
             <>
               <p>
-                Each new or empty preset gets one recruit. Departments without a lead will promote
-                one of their members.
+                Available core specialists join their departments. Vacant lead roles go to current members first.
               </p>
               <ul className="dept-fill-list">
                 {editor.missing.map(({ dept, action }) => (

@@ -183,7 +183,20 @@ async function toolAvailable(tool: string) {
     'Use a command name without a path or arguments.',
   )
   const extensions = process.platform === 'win32' ? ['', '.exe', '.cmd', '.bat', '.com'] : ['']
-  for (const folder of (process.env.PATH ?? '').split(delimiter)) {
+  const folders = (process.env.PATH ?? '').split(delimiter)
+  // Blender's Windows installer can leave the executable off PATH.
+  if (process.platform === 'win32' && tool === 'blender' && process.env.ProgramFiles) {
+    const base = join(process.env.ProgramFiles, 'Blender Foundation')
+    try {
+      for await (const entry of await opendir(base)) {
+        if (entry.isDirectory() && /^Blender \d+\.\d+$/i.test(entry.name))
+          folders.push(join(base, entry.name))
+      }
+    } catch {
+      // No system installation. The regular PATH lookup still applies.
+    }
+  }
+  for (const folder of folders) {
     if (!local(folder)) continue
     for (const extension of extensions) {
       const candidate = join(folder, tool + extension)

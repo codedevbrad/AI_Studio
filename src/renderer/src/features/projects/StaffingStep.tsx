@@ -66,8 +66,8 @@ export function StaffingStep({ plan, employees, onChange }: StaffingProps) {
         </span>
       </div>
       <p className="setup-note">
-        Choose one lead per department. The Production lead also leads the project. Each employee
-        can join one department.
+        Each department starts with a lead and a specialist when available. Production leads the
+        project. Technical Art &amp; VFX includes a dedicated effects artist.
       </p>
       {shortage ? (
         <p className="staff-warning" role="alert">
