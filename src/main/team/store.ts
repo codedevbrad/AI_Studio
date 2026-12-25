@@ -117,7 +117,7 @@ const departments = `SELECT d.id,d.name,d.icon,d.colour,d.description,l.employee
   WHERE d.project_id=? ORDER BY d.position,d.id`
 const lead = 'SELECT employee_id FROM project_leads WHERE project_id=?'
 const history =
-  'SELECT id,at,message FROM team_history WHERE project_id=? ORDER BY rowid DESC LIMIT 100'
+  'SELECT id,employee_id AS employeeId,at,message FROM team_history WHERE project_id=? ORDER BY rowid DESC LIMIT 100'
 
 function revision(db: DatabaseSync) {
   const value = db.prepare('SELECT revision FROM team_state WHERE singleton=1').get()?.revision

@@ -55,6 +55,10 @@ The office has four groups of three desks per row and two rows per floor, with u
 
 On first launch after upgrading, existing members receive available seats without displacing anyone. Future manual choices persist separately per game. Only the project-free demo uses sample workers. A project's **Idle** control toggles simulated motion. It never starts an agent or records progress.
 
+### Profiles and camera navigation
+
+Select a name in Team or an occupied desk in Studio. Use **Locate in Studio** to focus the desk, or **Assign desk** to seat an unseated member. Escape closes the profile. History covers matching entries in the latest 100 game events.
+
 ### Employees
 
 Open **Team** from a selected game's sidebar. Project team shows the current roster. Employee directory lists active employees across the studio. Archived holds inactive profiles. Search by name, role or specialisation and use filters to narrow the results. Capacity filters use the selected game's planned allocation.

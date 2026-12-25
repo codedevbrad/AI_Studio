@@ -18,6 +18,8 @@ The read-only `workforce()` bridge returns active profiles and a revision for th
 
 [Seating](src/shared/seating.ts) plans three-desk groups by department and preserves occupied desks during recruitment. The [main process](src/main/team/seating.ts) applies changes in the staffing transaction with revision and uniqueness checks. A one-time library marker records initial placement of existing teams. Camera state is separate and constrained by the highest occupied desk. Team and Loft share a project-keyed loader. The renderer maps only current memberships to saved appearances. An empty map draws vacant desks, while an omitted map activates the project-free demo.
 
+The Team directory and Loft share a profile drawer keyed by employee ID. Route state carries a one-time locate request, resolved against the current game. The history query returns stable IDs, including for renamed employees.
+
 ## Phase 2 workspace
 
 [Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.

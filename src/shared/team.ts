@@ -48,7 +48,7 @@ export interface TeamSnapshot {
   members: Membership[]
   departments: Department[]
   leadId: string | null
-  history: { id: string; at: string; message: string }[]
+  history: { id: string; employeeId: string | null; at: string; message: string }[]
 }
 
 export type TeamMutation =

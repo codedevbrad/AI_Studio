@@ -1,5 +1,8 @@
 import { Departments } from './Departments'
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { projectURL } from '@/features/projects/common'
+import { ProfileDrawer } from './ProfileDrawer'
 import { Archive, Network, BookUser, RefreshCw, Users } from 'lucide-react'
 import { useTeam } from './useTeam'
 import type { ProjectView } from '../../../../shared/projects'
@@ -17,6 +20,8 @@ const tabs = [
 type View = (typeof tabs)[number][0]
 
 export function Team({ project }: { project: ProjectView }) {
+  const navigate = useNavigate()
+  const [employeeId, setEmployeeId] = useState<string>()
   const [tab, setTab] = useState<View | 'recruit'>('team')
   const view = tab === 'recruit' ? 'directory' : tab
   const { team, busy, error, run, refresh, clearError } = useTeam(project.id)
@@ -83,12 +88,23 @@ export function Team({ project }: { project: ProjectView }) {
           key={tab}
           recruiting={tab === 'recruit'}
           openRecruitment={() => openTab('recruit')}
+          openProfile={setEmployeeId}
           team={team}
           view={view}
           projectName={project.name}
           busy={busy}
           error={error}
           run={run}
+        />
+      )}
+      {team && employeeId && (
+        <ProfileDrawer
+          team={team}
+          employeeId={employeeId}
+          close={() => setEmployeeId(undefined)}
+          locate={() =>
+            navigate(projectURL(project.id) + '/studio', { state: { locate: employeeId } })
+          }
         />
       )}
     </div>

@@ -1,8 +1,10 @@
+import { useLocation, useNavigate, useParams } from 'react-router'
+import { ProfileDrawer } from '../../team/ProfileDrawer'
 import { useTeam } from '../../team/useTeam'
 import { SeatingDialog } from './SeatingDialog'
 import { groupLabels, occupiedDesks } from './occupancy'
 import { requiredDesks, rowSize } from '../../../../../shared/seating'
-import { useMemo, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useMemo, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight, Image, Maximize2, Minimize2, Minus, Pause, Play, Plus, Scan, Users } from 'lucide-react'
 import { usePreferences } from '@/app/preferences'
 import { camera, cycle, defaultView, desks, focus, teams, width, type LoftView } from './layout'
@@ -15,6 +17,7 @@ type Drag = {x:number; y:number; start:LoftView; moved:boolean}
 function useView(id?: string) {
   const [view, set] = useState(defaultView)
   const [error, fail] = useState(false)
+  const [ready, setReady] = useState(!id)
   const dirty = useRef(false)
   useEffect(() => {
     if (!id) return
@@ -24,7 +27,11 @@ function useView(id?: string) {
         if (data) set(data)
         else fail(true)
       }
-    }).catch(() => fail(true))
+    }).catch(() => {
+      if (!disposed) fail(true)
+    }).finally(() => {
+      if (!disposed) setReady(true)
+    })
     return () => { disposed = true }
   }, [id])
   function update(next: LoftView, save = true) {
@@ -34,11 +41,12 @@ function useView(id?: string) {
       void window.studio.loft(id,next).then(data => fail(!data)).catch(() => fail(true))
     }
   }
-  return {view, update, error}
+  return {view, update, error, ready}
 }
 
 export function Loft({ artwork, project }: { artwork: () => void; project: string | undefined }) {
   const host = useRef<HTMLDivElement>(null)
+  const frame = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDialogElement>(null)
   const drag = useRef<Drag | null>(null)
   const reduced = usePreferences(s => s.motion)
@@ -47,9 +55,15 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
   const [stage, setStage] = useState<Stage>()
   const [failed, setFailed] = useState(false)
   const [demo,setDemo] = useState(!project)
-  const {view,update,error} = useView(project)
+  const {view,update,error,ready} = useView(project)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { projectId } = useParams()
+  const [profile, setProfile] = useState<string>()
+  const pendingFocus = useRef<number | null>(null)
+  const seatingButton = useRef<HTMLButtonElement>(null)
   const { team, run, refresh, busy, error: rosterError } = useTeam(project)
-  const [seating, setSeating] = useState(false)
+  const [seating, setSeating] = useState<{ employeeId?: string } | null>(null)
   const occupants = useMemo(() => project ? occupiedDesks(team) : undefined, [team,project])
   const minimum = team ? requiredDesks(team) : rowSize
   const v = project && view.count < minimum ? {...view, count:minimum} : view
@@ -65,8 +79,40 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
   function focusDesk(desk: number) {
     const local = desk % rowSize
     update(focus({...v, row: Math.floor(desk / rowSize)}, Math.floor(local / 3), local))
-    setSeating(false)
+    pendingFocus.current = desk
+    setSeating(null)
+    setProfile(undefined)
   }
+
+  // The route is keyed by game. Read the saved view and this game's roster
+  // before applying a one-time request from the Team page.
+  const locate = useEffectEvent((employeeId: string) => {
+    const member = team?.members.find(m => m.employeeId === employeeId)
+    if (!member || !team?.employees.some(e => e.id === employeeId && !e.archived)) return
+    if (member.desk === null) {
+      seatingButton.current?.focus({ preventScroll: true })
+      setSeating({ employeeId })
+    } else if (occupants?.get(member.desk)?.employee.id === employeeId) {
+      focusDesk(member.desk)
+    }
+  })
+  useEffect(() => {
+    const employeeId = location.state?.locate
+    if (!project || projectId !== project || !ready || !team || typeof employeeId !== 'string') return
+    locate(employeeId)
+    void navigate(location.pathname, { replace: true, state: null })
+  }, [project, projectId, ready, team, location, navigate])
+
+  // A floor change replaces the desk buttons, so focus the new DOM node
+  // after the drawer or seating dialog has closed.
+  useEffect(() => {
+    const id = pendingFocus.current
+    if (id === null || profile || seating || v.desk < 0 || id !== selectedId) return
+    const button = frame.current?.querySelector<HTMLButtonElement>('[data-seat="' + id + '"]')
+    if (!button) return
+    pendingFocus.current = null
+    button.focus({ preventScroll: true })
+  })
   useEffect(() => {
     let disposed = false
     let current: Stage | undefined
@@ -109,7 +155,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
     update(camera(v,v.zoom*factor,v.x,v.y))
   }
   function key(e: KeyboardEvent) {
-    if (seating || e.target instanceof HTMLSelectElement || e.ctrlKey || e.metaKey || e.altKey) return
+    if (seating || profile || e.target instanceof HTMLSelectElement || e.ctrlKey || e.metaKey || e.altKey) return
     const step = .12/v.zoom
     switch (e.key) {
       case 'ArrowLeft': case 'ArrowRight': {
@@ -131,10 +177,21 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
 
   const scene = (
     <>
+      {profile && team && (
+        <ProfileDrawer
+          team={team}
+          employeeId={profile}
+          close={() => {
+            pendingFocus.current = selectedId
+            setProfile(undefined)
+          }}
+          locate={() => focusDesk(selectedId)}
+        />
+      )}
       {seating && team && <SeatingDialog team={team} busy={busy} error={rosterError} run={run}
-        close={() => setSeating(false)} focusDesk={focusDesk} refresh={refresh}/>}
+        employeeId={seating.employeeId} close={() => setSeating(null)} focusDesk={focusDesk} refresh={refresh}/>}
       <div className="loft-scene">
-        <div className="loft-frame" data-motion={!paused} tabIndex={0} role="group"
+        <div ref={frame} className="loft-frame" data-motion={!paused} tabIndex={0} role="group"
           aria-label="Studio camera. Left and right cycle teams. Shift and arrows pan. Plus and minus zoom. Home resets."
           onPointerDown={e => {
             if (e.button !== 0) return
@@ -170,7 +227,11 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
             return <button key={id} className="loft-seat" data-seat={id} data-occupant={occupant?.employee.id} title={name}
               aria-label={name} aria-pressed={v.desk === index}
               style={{left:cx*100+'%', top:cy*100+'%', width:5.9*v.zoom+'%',height:18*v.zoom+'%'}}
-              onClick={() => update(focus(v,team,index))}>
+              aria-haspopup={occupant ? 'dialog' : undefined}
+              onClick={() => {
+                update(focus(v,team,index))
+                if (occupant) setProfile(occupant.employee.id)
+              }}>
               <span>{occupant ? occupant.employee.name : occupants ? 'Vacant · '+(id+1) : v.zoom>2 ? 'Desk '+(id+1) : id+1}</span>
             </button>
           })}
@@ -196,8 +257,8 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
       </div>
       <div className="caption">
         <div className="loft-options">
-          {project && <button data-open-seating disabled={busy || (!team && !rosterError)}
-            aria-label={team ? 'Manage seating' : 'Retry team'} onClick={() => team ? setSeating(true) : refresh()}>
+          {project && <button ref={seatingButton} data-open-seating disabled={busy || (!team && !rosterError)}
+            aria-label={team ? 'Manage seating' : 'Retry team'} onClick={() => team ? setSeating({}) : refresh()}>
             <Users/>{team ? 'Seating' : rosterError ? 'Retry' : 'Loading'}
           </button>}
           <button aria-label="Simulate worker activity" title="Toggle simulated work" aria-pressed={demo} onClick={() => setDemo(!demo)}>
@@ -225,7 +286,9 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
     </>
   )
   return full ? (
-    <dialog ref={panel} className="office" aria-label="Expanded studio" onKeyDown={key} onCancel={() => setFull(false)}>
+    <dialog ref={panel} className="office" aria-label="Expanded studio" onKeyDown={key} onCancel={e => {
+      if (e.target === e.currentTarget) setFull(false)
+    }}>
       {scene}
     </dialog>
   ) : (

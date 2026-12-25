@@ -1,5 +1,9 @@
 # Change history
 
+## 5.6 · Profiles and camera navigation
+
+- Open the same employee profile from Team or Studio. Locate a seated colleague or choose a desk for an unseated member.
+
 ## 5.5 · Project seating
 
 - Connected the animated office to the selected game's employees, appearances and departments. Empty desks have unoccupied chairs and dark screens. Only the project-free demo uses sample workers.

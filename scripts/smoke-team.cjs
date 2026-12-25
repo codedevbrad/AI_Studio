@@ -125,6 +125,8 @@ module.exports = async ({
     const px = c.getImageData(95,505,100,145).data
     return px.some((v,i) => i%4===0 && v===255 && px[i+1]===137 && px[i+2]===171)
   })()`)
+  await rendered('[data-profile="' + maya + '"]')
+  await click('[data-close-profile]')
   await snapshot('saved-appearance')
   await click('[aria-label="Reset view"]')
   await page('team')

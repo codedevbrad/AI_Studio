@@ -56,6 +56,7 @@ module.exports = async ({ team, click, select, until, snapshot, evaluate, page, 
   await rendered(at(0))
   await switchGame('Hollow Keep')
   await rendered(at(47))
+  await require('./smoke-profiles.cjs')({producer,page,click,rendered,until,evaluate,snapshot,window})
   await open()
   await click('[data-seat-auto]')
   await rendered('[data-seat-confirm]:enabled')

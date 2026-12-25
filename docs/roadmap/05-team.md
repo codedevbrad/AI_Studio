@@ -44,7 +44,7 @@ The technical director reviews changes. Codex can assist with planning and hando
 
 ## Batch 1 handoff
 
-05.1–05.3 are complete on `phase-five`. The team tests cover persistence, desk uniqueness, history and assignment rules. The Electron walkthrough checks an eight-person roster and department transfers. All three onboarding enhancements are complete. 05.4 and 05.5 now share employee appearances across portraits, previews and the active game's assigned desks. Next is [05.6 · Profiles and camera navigation](05.6-profiles.md).
+05.1–05.3 are complete on `phase-five`. The team tests cover persistence, desk uniqueness, history and assignment rules. The Electron walkthrough checks an eight-person roster and department transfers. All three onboarding enhancements are complete. 05.4 and 05.5 now share employee appearances across portraits, previews and the active game's assigned desks. Next is [05.7 · Capacity and status](05.7-capacity.md).
 
 ## Project onboarding
 

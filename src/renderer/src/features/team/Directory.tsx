@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   Archive,
   ArchiveRestore,
+  ChevronRight,
   Crown,
   LayoutGrid,
   List,
@@ -31,6 +32,7 @@ type Props = {
   projectName: string
   recruiting: boolean
   openRecruitment: () => void
+  openProfile: (employeeId: string) => void
   busy: boolean
   run: (action: TeamMutation) => Promise<boolean>
   error: string | null
@@ -45,6 +47,7 @@ export function Directory({
   projectName,
   recruiting,
   openRecruitment,
+  openProfile,
 }: Props) {
   const [layout, setLayout] = useState<'grid' | 'list'>('grid')
   const [search, setSearch] = useState('')
@@ -259,7 +262,13 @@ export function Directory({
           {emptyTeam && candidates.length > 0 ? (
             <div className="emp-preview">
               {candidates.slice(0, 3).map((e) => (
-                <Portrait key={e.id} id={e.id} appearance={e.appearance} name={e.name} colour={e.colour} />
+                <Portrait
+                  key={e.id}
+                  id={e.id}
+                  appearance={e.appearance}
+                  name={e.name}
+                  colour={e.colour}
+                />
               ))}
             </div>
           ) : (
@@ -305,7 +314,7 @@ export function Directory({
               data-employee-id={e.id}
               aria-label={e.name}
             >
-              <div className="emp-intro">
+              <div className="emp-intro profile-link">
                 <Portrait id={e.id} appearance={e.appearance} name={e.name} colour={e.colour} />
                 <div className="min-w-0">
                   <h3 title={e.name} className="truncate text-base font-semibold">
@@ -315,6 +324,17 @@ export function Directory({
                     {role}
                   </div>
                 </div>
+                <button
+                  type="button"
+                  data-open-profile={e.id}
+                  aria-label={'View profile for ' + e.name}
+                  aria-haspopup="dialog"
+                  title="View profile"
+                  disabled={busy}
+                  onClick={() => openProfile(e.id)}
+                >
+                  <ChevronRight aria-hidden="true" size={17} />
+                </button>
               </div>
               <div className="emp-meta text-xs">
                 {view === 'directory' && discipline && (

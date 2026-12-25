@@ -9,6 +9,7 @@ import './seating.css'
 
 interface SeatingProps {
   team: TeamSnapshot
+  employeeId?: string | undefined
   busy: boolean
   error: string | null
   run: (mutation: TeamMutation) => Promise<boolean>
@@ -20,9 +21,23 @@ interface SeatingProps {
 const desks = Array.from({ length: deskLimit }, (_, index) => index)
 const seatName = (desk: number | null) => (desk === null ? 'Unseated' : deskLabel(desk))
 
-export function SeatingDialog({ team, busy, error, run, close, focusDesk, refresh }: SeatingProps) {
+export function SeatingDialog({
+  team,
+  employeeId,
+  busy,
+  error,
+  run,
+  close,
+  focusDesk,
+  refresh,
+}: SeatingProps) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [query, setQuery] = useState('')
+  // Opening from a profile should target that exact employee, even if two
+  // people have the same name. Typing in the search box resumes normal search.
+  const [target, setTarget] = useState(employeeId)
+  const [query, setQuery] = useState(
+    () => team.employees.find((employee) => employee.id === employeeId)?.name ?? '',
+  )
   const [unseated, setUnseated] = useState(false)
   const [review, setReview] = useState(false)
   const [draft, setDraft] = useState<{ id: string; desk: number | null; revision: number } | null>(
@@ -46,9 +61,11 @@ export function SeatingDialog({ team, busy, error, run, close, focusDesk, refres
     review
       ? member.desk !== next
       : (!unseated || member.desk === null) &&
-        [employee.name, member.role, department].some((text) =>
-          text.toLowerCase().includes(search),
-        ),
+        (target
+          ? employee.id === target
+          : [employee.name, member.role, department].some((text) =>
+              text.toLowerCase().includes(search),
+            )),
   )
 
   useEffect(() => {
@@ -58,10 +75,9 @@ export function SeatingDialog({ team, busy, error, run, close, focusDesk, refres
   }, [])
 
   useEffect(() => {
-    dialog.current
-      ?.querySelector<HTMLElement>(review ? '[data-seat-back]' : 'input[type=search]')
-      ?.focus()
-  }, [review])
+    const selector = review ? '[data-seat-back]' : target ? '[data-seat-select]' : 'input[type=search]'
+    dialog.current?.querySelector<HTMLElement>(selector)?.focus()
+  }, [review, target])
 
   function toggleReview(value: boolean) {
     setReview(value)
@@ -167,7 +183,10 @@ export function SeatingDialog({ team, busy, error, run, close, focusDesk, refres
               placeholder="Search name, role or department"
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.currentTarget.value)}
+              onChange={(event) => {
+                setTarget(undefined)
+                setQuery(event.currentTarget.value)
+              }}
             />
           </label>
           <label className="seat-filter">
