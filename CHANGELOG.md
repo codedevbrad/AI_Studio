@@ -1,5 +1,10 @@
 # Change history
 
+## Phase 6 · Game Build screen
+
+- Replaced Inspiration & Thoughts with Game Build. Expand the two Concept & Planning cards to review the selected game's art and gameplay details. Existing game folders stay unchanged.
+- Moved Tasks and assignments through Windows release to Phases 7–13.
+
 ## Simpler game workspaces
 
 - Removed game phases and roadmap setup, navigation, editing and generated plans. New game repositories default to `develop`. Existing game files and AI Studio's Dev Roadmap remain available.

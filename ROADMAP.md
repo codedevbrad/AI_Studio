@@ -12,13 +12,15 @@
 
 **Phase 4.5 complete** — [Project workspaces](docs/roadmap/04.5-workspaces.md) include per-game navigation, setup recovery and source control.
 
-**Phase 5 complete** — All nine [team management subphases](docs/roadmap/05-team.md) are complete. Locate employees in the office, manage allocations and manual statuses, assign [shared skills](docs/skills-library.md) and review game-specific handoffs. See [how to test the workflow](docs/team-review.md). Next planned work is [Phase 6 · Tasks and assignments](docs/roadmap/06-tasks.md). Agent execution remains in Phase 8.
+**Phase 5 complete** — All nine [team management subphases](docs/roadmap/05-team.md) are complete. Locate employees in the office, manage allocations and manual statuses, assign [shared skills](docs/skills-library.md) and review game-specific handoffs. See [how to test the workflow](docs/team-review.md).
+
+**Phase 6 current** — [Game Build](docs/roadmap/06-game-build.md) starts with the project sidebar, Concept & Planning and two read-only cards. Saved milestones and editable feature cards follow. [Tasks and assignments](docs/roadmap/07-tasks.md) move to Phase 7 and agent execution to Phase 9.
 
 | Sequence | Product outcome |
 | --- | --- |
 | 01–03 | Desktop foundation, shell and independent project records |
-| 04–06 | Expandable pixel-art office, staffing and assignments |
-| 07–09 | Activity evidence, authorized execution and usage reporting |
-| 10–12 | Revision reviews, Unreal handover and tested Windows distribution |
+| 04–06 | Expandable pixel-art office, staffing and Game Build |
+| 07–10 | Tasks, activity evidence, authorized execution and usage reporting |
+| 11–13 | Revision reviews, Unreal handover and tested Windows distribution |
 
 The **Dev Roadmap** page reads phase status from [the index](docs/roadmap/README.md) and progress from each linked brief’s exit checks. Mark a check done in the brief after verifying it. When all checks pass, record the outcome in [CHANGELOG.md](CHANGELOG.md) and update the index to Complete. See the [development guide](docs/development.md#maintaining-the-roadmap) for the required format.

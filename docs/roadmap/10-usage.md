@@ -1,10 +1,10 @@
-# 09 · Token usage, limits and budgets
+# 10 · Token usage, limits and budgets
 
-[Roadmap](README.md) · [Next phase](10-assets-reviews.md)
+[Roadmap](README.md) · [Next phase](11-assets-reviews.md)
 
 **Goal** — Show what was measured, what was estimated and what remains unknown.
 
-**Depends on** — Phase 07 event identity and Phase 08 run and provider records.
+**Depends on** — Phase 08 event identity and Phase 09 run and provider records.
 
 ## Deliverables
 

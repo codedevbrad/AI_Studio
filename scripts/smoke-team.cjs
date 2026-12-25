@@ -207,7 +207,7 @@ module.exports = async ({
   await click(card + '[data-recruit-employee]')
   await view('team')
   await count(17)
-  await page('inspiration')
+  await page('game-build')
   await switchGame('Hollow Keep')
   await count(8)
   await require('./smoke-departments.cjs')({

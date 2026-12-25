@@ -48,7 +48,7 @@ games/
 3. Create the Unreal directory for a new game. The user creates the actual game in Unreal or links a valid existing descriptor. Until linked, show Planning. Never fabricate a descriptor or launch Unreal automatically. Preserve existing repositories, remotes, instructions and assets during import. Offer Git setup separately for unversioned imports.
 4. Record the first local scaffold commit when Git identity is configured. Report setup failures and support retry without overwriting files. Keep subsequent commits, GitHub creation and pushes explicit. Use Git history for revisions and the game changelog for milestone summaries.
 5. SQLite owns the stable project ID, active selection, local root, directory mappings and connection status. Store the same ID and portable relative paths in the game manifest. Keep current development context in versioned Markdown. Exclude local database files from game repositories.
-6. On open or refresh, reconcile paths and report missing folders or descriptors. Watch registered roots for basic connection changes, release watchers on switch and offer manual relinking. Never mirror, delete or auto-import assets. Detailed event history, asset indexing and build analysis remain in Phases 7, 10 and 11.
+6. On open or refresh, reconcile paths and report missing folders or descriptors. Watch registered roots for basic connection changes, release watchers on switch and offer manual relinking. Never mirror, delete or auto-import assets. Detailed event history, asset indexing and build analysis remain in Phases 8, 11 and 12.
 7. Support removal of a studio registration separately from archive. Preserve the entire game directory and its Git history in both cases.
 
 ## Development roadmap

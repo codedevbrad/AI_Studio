@@ -32,4 +32,4 @@ A skill provides reusable instructions. Invoking one does not itself start an in
 
 Record the requested outcome, files changed, commands run and observed results. Note skipped checks and remaining gaps. Link the phase's next acceptance criterion. Never copy credentials or private conversations into project files.
 
-When event ingestion arrives in [Phase 7](roadmap/07-codex-activity.md), document the validated writer here. Until then, use normal development notes. Never manufacture feed activity or claim billing data from an unavailable source.
+When event ingestion arrives in [Phase 8](roadmap/08-codex-activity.md), document the validated writer here. Until then, use normal development notes. Never manufacture feed activity or claim billing data from an unavailable source.

@@ -23,13 +23,14 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [05.7 · Capacity and status](05.7-capacity.md) | Show planned workload across games and distinguish it from observed agent activity. | 05.3, 05.6 | Complete | Inherit |
 | [05.8 · Integration and verification](05.8-verification.md) | Verify the complete staffing workflow in Electron and document repeatable acceptance checks. | 05.1–05.7 | Complete | Inherit |
 | [05.9 · Skills Library and agent identities](05.9-skills.md) | Give employees reusable expertise across games and apply each game’s instructions only within its own workspace. | 05.1, 05.2, 05.3, 05.6 | Complete | Inherit |
-| [06 · Tasks and assignments](06-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05 | Planned | `phase-six` |
-| [07 · Codex activity](07-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 06 | Planned | `phase-seven` |
-| [08 · Agent orchestration](08-agent-orchestration.md) | Controlled execution through supported agent interfaces | 06, 07 | Planned | `phase-eight` |
-| [09 · Usage](09-usage.md) | Measured usage, labelled estimates and budgets | 07, 08 | Planned | `phase-nine` |
-| [10 · Assets and reviews](10-assets-reviews.md) | Safe previews, version history and review decisions | 03, 06, 07 | Planned | `phase-ten` |
-| [11 · Unreal and playtesting](11-unreal-playtesting.md) | Build evidence, change summaries and manual playtest handover | 03, 06, 07, 10 | Planned | `phase-eleven` |
-| [12 · Windows release](12-windows-release.md) | Tested desktop distribution and recovery instructions | 01–11 | Planned | `phase-twelve` |
+| [06 · Game Build](06-game-build.md) | Project milestones, feature cards and design context | 03, 04.5, 05 | Current | `phase-six` |
+| [07 · Tasks and assignments](07-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05, 06 | Planned | `phase-seven` |
+| [08 · Codex activity](08-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 07 | Planned | `phase-eight` |
+| [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Planned | `phase-nine` |
+| [10 · Usage](10-usage.md) | Measured usage, labelled estimates and budgets | 08, 09 | Planned | `phase-ten` |
+| [11 · Assets and reviews](11-assets-reviews.md) | Safe previews, version history and review decisions | 03, 07, 08 | Planned | `phase-eleven` |
+| [12 · Unreal and playtesting](12-unreal-playtesting.md) | Build evidence, change summaries and manual playtest handover | 03, 07, 08, 11 | Planned | `phase-twelve` |
+| [13 · Windows release](13-windows-release.md) | Tested desktop distribution and recovery instructions | 01–12 | Planned | `phase-thirteen` |
 
 ## How to use these plans
 

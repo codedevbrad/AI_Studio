@@ -154,6 +154,8 @@ export class ProjectService {
     if (this.closed || typeof id !== 'string' || id !== this.db.active()) return null
     if (value !== null && !isPreference(value)) return null
     const saved = this.db.preferences(id, value)
+    // Older libraries can resume on this page without rewriting their other preferences.
+    if (saved.page === 'inspiration') saved.page = 'game-build'
     return isPreference(saved) ? saved : null
   }
 

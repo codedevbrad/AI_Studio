@@ -5,13 +5,14 @@ import {
   ChevronDown,
   FolderOpen,
   GitBranch,
-  Lightbulb,
+  PanelsTopLeft,
+  Blocks,
   PanelLeftClose,
   PanelLeftOpen,
   Settings2,
   Users,
-  PanelsTopLeft,
 } from 'lucide-react'
+import { GameBuild } from '@/features/game-build/GameBuild'
 import { projectURL } from '@/features/projects/common'
 import { ProjectDetails } from '@/features/projects/Projects'
 import { useLibrary, type ProjectView } from '@/features/projects/store'
@@ -24,7 +25,7 @@ import './project-shell.css'
 const pages = [
   ['studio', 'Studio', PanelsTopLeft],
   ['team', 'Team', Users],
-  ['inspiration', 'Inspiration & Thoughts', Lightbulb],
+  ['game-build', 'Game Build', Blocks],
   ['source-control', 'Source Control', GitBranch],
   ['settings', 'Project Settings', Settings2],
 ] as const
@@ -188,11 +189,7 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
         )}
         {page === 'studio' && <Studio />}
         {page === 'team' && <Team key={id} project={project} />}
-        {page === 'inspiration' && (
-          <div className="project-page">
-            <h1>Inspiration &amp; Thoughts</h1>
-          </div>
-        )}
+        {page === 'game-build' && <GameBuild project={project} />}
         {page === 'source-control' && <SourceControl project={project} />}
         {page === 'settings' && <ProjectDetails />}
       </div>

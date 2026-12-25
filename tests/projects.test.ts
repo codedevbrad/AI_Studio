@@ -335,6 +335,18 @@ describe('game workspace boundaries', () => {
       expect(() => parseAction({ ...input, setup: { ...options, ...invalid } })).toThrow()
   })
 
+  it('resumes the former inspiration page on Game Build without losing sidebar state', async () => {
+    const id = (await create('plan', 'Game')).activeId!
+    db.preferences(id, { collapsed: true, page: 'inspiration' })
+    const current = { collapsed: true, page: 'game-build' }
+    expect(service.preferences(id, null)).toEqual(current)
+    expect(service.preferences(id, { ...current, page: 'inspiration' })).toBeNull()
+    expect(service.preferences(id, current)).toEqual(current)
+    await service.close()
+    start()
+    expect(service.preferences(id, null)).toEqual(current)
+  })
+
   it('restores per-game navigation and rejects writes queued behind a switch', async () => {
     const first = (await create('plan', 'One')).activeId!
     const preference = { page: 'source-control', collapsed: true }

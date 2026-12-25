@@ -1,10 +1,10 @@
-# 08 · Agent orchestration
+# 09 · Agent orchestration
 
-[Roadmap](README.md) · [Next phase](09-usage.md)
+[Roadmap](README.md) · [Next phase](10-usage.md)
 
 **Goal** — Connect assignments to authorised agent execution where a supported provider permits it.
 
-**Depends on** — Phase 06 queues and Phase 07 event correlation.
+**Depends on** — Phase 07 queues and Phase 08 event correlation.
 
 ## Deliverables
 
