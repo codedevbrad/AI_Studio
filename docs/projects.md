@@ -41,11 +41,19 @@ Step two offers six editable suggestions and a description. Leave undecided fiel
 
 **Assemble team** opens step three. The initial twelve leads cover all departments. Production also leads the project. Use **+** and **−** to adjust headcount and **Manage** to choose someone specific. Promote a member to keep the previous lead, or select a directory replacement to release the previous lead. A person can work on several games and belong to one department in each. An archived starter is skipped. Review substitutions if both specialists are unavailable. New projects require at least twelve active profiles. If the directory changes before saving, return to step three and use **Refresh and reset team** to rebuild the preview.
 
-To staff an older game, open **Team → Departments → Fill missing departments**. Review before confirming. This adds missing presets, recruits for empty ones and fills vacant leads. Custom departments and existing assignments stay in place. Names identify presets, so renaming one may cause its original name to be offered again. Use **Recruit from directory** to add a member to the selected department or **Unassign** to keep someone on the project without a department. New members start with zero planned allocation and no desk. No AI session starts.
+To staff an older game, open **Team → Departments → Fill missing departments**. Review before confirming. This adds missing presets, recruits for empty ones and fills vacant leads. Custom departments and existing assignments stay in place. Names identify presets, so renaming one may cause its original name to be offered again. Use **Recruit from directory** to add a member to the selected department or **Unassign** to keep someone on the project without a department. New members start with zero planned allocation and receive a desk when one is available. No AI session starts.
 
 ## Game workspace
 
 **Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Team, Inspiration & Thoughts, Game Roadmap, Source Control and Project Settings. Inspiration & Thoughts is intentionally blank. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.
+
+### Studio seating
+
+Open a game and select **Studio → Seating**. The roster lists employees and their saved desks. Choose a vacant desk or **Unseated**, then **Save**. **Find** focuses the camera on the employee. **Auto-arrange** previews department groups before replacing manual placements. Transfers keep the current desk until you move the employee or approve a new arrangement. Removing a membership or archiving a profile frees its seat.
+
+The office has four groups of three desks per row and two rows per floor, with up to 48 desks. By default the twelve departments occupy three rows. Use the arrows or the floor and row selector to visit other departments. Spare chairs may be shared once every group is in use. Additional employees remain in **Unseated only**. Occupied desks prevent shrinking the office below the required row count.
+
+On first launch after upgrading, existing members receive available seats without displacing anyone. Future manual choices persist separately per game. Only the project-free demo uses sample workers. A project's **Idle** control toggles simulated motion. It never starts an agent or records progress.
 
 ### Employees
 

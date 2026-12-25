@@ -9,6 +9,7 @@ import { teamSchema } from '../team/schema.ts'
 import {
   applyTeamAction,
   bumpTeamRevision,
+  backfillSeating,
   TeamError,
   checkTeamSchema,
   seedWorkforce,
@@ -84,7 +85,10 @@ const query = `SELECT p.*, g.details AS overview FROM (${setupQuery}) p
 type StoredRow = Omit<Project, 'archived' | 'paths'> & { archived: number; paths: string }
 
 function decode(row: Record<string, unknown>): Project {
-  const { archived, paths, options, step, overview, ...fields } = row as Omit<StoredRow, 'overview'> & {
+  const { archived, paths, options, step, overview, ...fields } = row as Omit<
+    StoredRow,
+    'overview'
+  > & {
     overview: string | null
     options: string | null
     step: NonNullable<Project['setupStep']>
@@ -153,7 +157,10 @@ export class ProjectDatabase {
     this.db = new DatabaseSync(file, { enableForeignKeyConstraints: true, timeout: 3000 })
     try {
       migrate(this.db, file)
-      transaction(this.db, () => seedWorkforce(this.db))
+      transaction(this.db, () => {
+        seedWorkforce(this.db)
+        backfillSeating(this.db)
+      })
     } catch (error) {
       this.db.close()
       throw error
@@ -183,7 +190,9 @@ export class ProjectDatabase {
       }
       db.prepare('SELECT id, root_key, descriptor_key FROM projects LIMIT 0').all()
       if (version >= 2) {
-        db.prepare((version >= 5 ? query : version >= 3 ? setupQuery : priorQuery) + ' LIMIT 0').all()
+        db.prepare(
+          (version >= 5 ? query : version >= 3 ? setupQuery : priorQuery) + ' LIMIT 0',
+        ).all()
         if (version >= 3)
           db.prepare('SELECT project_id,collapsed,page FROM project_preferences LIMIT 0').all()
         db.prepare('SELECT project_id FROM selection WHERE singleton = 1').get()
@@ -267,10 +276,12 @@ export class ProjectDatabase {
       for (const [key, path] of Object.entries(paths)) add.run(project.id, key, path)
       if (staffing) staffGame(this.db, project.id, staffing)
       if (overview) {
-        this.db.prepare(
-          `INSERT INTO game_overviews(project_id,details) VALUES(?,?)
+        this.db
+          .prepare(
+            `INSERT INTO game_overviews(project_id,details) VALUES(?,?)
            ON CONFLICT(project_id) DO UPDATE SET details=excluded.details`,
-        ).run(project.id, JSON.stringify(parseOverview(overview)))
+          )
+          .run(project.id, JSON.stringify(parseOverview(overview)))
       }
       if (setup && setupStep) {
         this.db
@@ -343,6 +354,14 @@ export class ProjectDatabase {
       .prepare('SELECT collapsed,page FROM project_preferences WHERE project_id=?')
       .get(id)
     return { collapsed: saved?.collapsed === 1, page: String(saved?.page ?? 'studio') }
+  }
+
+  // Camera writes only need the highest occupied slot within this project.
+  highestDesk(projectId: string) {
+    const row = this.db
+      .prepare('SELECT max(desk) AS desk FROM desk_assignments WHERE project_id=?')
+      .get(projectId)
+    return Number(row?.desk ?? -1)
   }
 
   getSetting(key: string): string | null {

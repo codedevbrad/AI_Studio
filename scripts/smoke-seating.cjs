@@ -1,0 +1,71 @@
+const assert = require('node:assert/strict')
+const { setTimeout: wait } = require('node:timers/promises')
+
+module.exports = async ({ team, click, select, until, snapshot, evaluate, page, rendered, fits, reload, switchGame, window }) => {
+  const read = () => team({ type: 'read' })
+  const original = await read()
+  const producer = original.leadId
+  const target = (kind) => '[data-seat-' + kind + '="' + producer + '"]'
+  const at = (desk) => '[data-seat="' + desk + '"][data-occupant="' + producer + '"]'
+  const open = async () => {
+    await rendered('[data-open-seating]:enabled')
+    await click('[data-open-seating]')
+    await rendered(target('select'))
+  }
+  const change = async (value) => {
+    await select(target('select'), value)
+    await click(target('save'))
+    await rendered('[data-saved=true]')
+    assert.equal((await read()).members.find((m) => m.employeeId === producer).desk, value === '' ? null : Number(value))
+  }
+
+  await page('studio')
+  await rendered(at(0))
+  await rendered('[data-seat="1"]:not([data-occupant])')
+  await rendered('.office canvas')
+  assert.equal(await evaluate('document.querySelector("[data-team]").innerText.trim()'), 'Production')
+  await click('[aria-label="Expand studio"]')
+  await fits('Live studio')
+  await snapshot('project-office')
+  await click('[aria-label="Previous team"]')
+  await until('document.querySelector("[aria-label=\'Floor and row\']").value==="2"')
+  await click('[aria-label="Next team"]')
+  await rendered(at(0))
+  await click('[aria-label="Reset view"]')
+  await open()
+  assert.equal(await evaluate('document.querySelector(' + JSON.stringify(target('select') + ' option[value="3"]') + ').disabled'), true)
+  for (const width of [680,1440]) {
+    window.setContentSize(width,width===680 ? 620 : 900)
+    await wait(160)
+    assert.ok(await evaluate('Array.from(document.querySelectorAll(".seat-dialog,.seat-row")).every(el=>el.scrollWidth<=el.clientWidth+1)'))
+  }
+  await snapshot('seating')
+  await change('')
+  await click('[data-seat-unseated]')
+  await until('document.querySelectorAll("[data-seat-employee]").length===1')
+  await click('[data-seat-unseated]')
+  await change('47')
+  await click(target('find'))
+  await rendered(at(47))
+  await rendered('[aria-label="Office capacity"] option[value="36"]:disabled')
+  await click('[aria-label="Restore studio"]')
+  await reload()
+  await rendered(at(47))
+  await switchGame('Moon')
+  await page('studio')
+  await rendered(at(0))
+  await switchGame('Hollow Keep')
+  await rendered(at(47))
+  await open()
+  await click('[data-seat-auto]')
+  await rendered('[data-seat-confirm]:enabled')
+  await snapshot('arrange-desks')
+  await click('[data-seat-confirm]')
+  await rendered('[data-saved=true]')
+  await click(target('find'))
+  await rendered(at(0))
+  await click('[aria-label="Reset view"]')
+  await page('team')
+  await rendered('[data-new-employee]')
+  console.log('Seating smoke passed including vacancies, manual placement, camera, switch and auto-arrange')
+}

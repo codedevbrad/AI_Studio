@@ -141,13 +141,14 @@ it('keeps desk and lead references unique and releases archived managers without
   write(assignment(maya, art, ben))
   write(assignment(ben, art))
   write(lead(ben))
+  write({ type: 'seat', employeeId: maya, desk: null })
+  write({ type: 'seat', employeeId: ben, desk: 5 })
   const before = write(lead(ben, art))
   const sql = new DatabaseSync(file)
   try {
     const seat = sql.prepare(
       'INSERT INTO desk_assignments(id,project_id,employee_id,desk) VALUES(?,?,?,?)',
     )
-    seat.run(randomUUID(), game, ben, 5)
     expect(() => seat.run(randomUUID(), game, maya, 5)).toThrow(/UNIQUE/)
     expect(() => seat.run(randomUUID(), game, ben, 6)).toThrow(/UNIQUE/)
     write({ type: 'archive', employeeId: ben })

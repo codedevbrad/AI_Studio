@@ -1,7 +1,7 @@
 import { Departments } from './Departments'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Archive, Network, BookUser, RefreshCw, Users } from 'lucide-react'
-import type { TeamAction, TeamMutation, TeamSnapshot } from '../../../../shared/team'
+import { useTeam } from './useTeam'
 import type { ProjectView } from '../../../../shared/projects'
 import { Button } from '@/components/ui/button'
 import { Directory } from './Directory'
@@ -19,52 +19,9 @@ type View = (typeof tabs)[number][0]
 export function Team({ project }: { project: ProjectView }) {
   const [tab, setTab] = useState<View | 'recruit'>('team')
   const view = tab === 'recruit' ? 'directory' : tab
-  const [team, setTeam] = useState<TeamSnapshot>()
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const request = useRef(0)
-  const saving = useRef(false)
-  const id = project.id
-
-  async function send(target: string, action: TeamAction) {
-    if (saving.current) return false
-    const current = ++request.current
-    saving.current = action.type !== 'read'
-    setBusy(true)
-    setError(null)
-    try {
-      const reply = await window.studio.team(target, action)
-      if (request.current !== current) return false
-      if (!reply.ok) {
-        setError(reply.error)
-        return false
-      }
-      setTeam(reply.team)
-      return true
-    } catch {
-      if (request.current === current)
-        setError('Cannot reach the employee directory. Refresh to retry.')
-      return false
-    } finally {
-      if (request.current === current) {
-        saving.current = false
-        setBusy(false)
-      }
-    }
-  }
-
-  useEffect(() => {
-    const sequence = request
-    void send(id, { type: 'read' })
-    return () => {
-      sequence.current++
-    }
-  }, [id])
-
-  const run = async (action: TeamMutation) =>
-    !!team && send(id, { ...action, revision: team.revision })
+  const { team, busy, error, run, refresh, clearError } = useTeam(project.id)
   function openTab(next: View | 'recruit') {
-    setError(null)
+    clearError()
     setTab(next)
   }
   const counts = {
@@ -88,7 +45,7 @@ export function Team({ project }: { project: ProjectView }) {
           disabled={busy}
           aria-label="Refresh team"
           title="Refresh team"
-          onClick={() => void send(id, { type: 'read' })}
+          onClick={refresh}
         >
           <RefreshCw />
         </Button>

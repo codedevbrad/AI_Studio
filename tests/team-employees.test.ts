@@ -1,8 +1,6 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
-import { randomUUID } from 'node:crypto'
 import { it, expect, onTestFinished } from 'vitest'
 import { fixture, profile } from './team-fixture'
 
@@ -40,7 +38,7 @@ it('retains eight distinct identities, edits and per-game roles on restart', asy
 })
 
 it('keeps other memberships when removing from a game and restores archived profiles unseated', async () => {
-  const { file, write, tryWrite, createGame, db, read } = library()
+  const { write, tryWrite, createGame, db, read } = library()
   const first = await createGame('Rain')
   const employeeId = write({ type: 'create', profile, join: true }).members[0]!.employeeId
   const second = await createGame('Sun')
@@ -53,17 +51,7 @@ it('keeps other memberships when removing from a game and restores archived prof
   expect(read().members).toHaveLength(1)
   db.select(second)
   write({ type: 'recruit', employeeId })
-  const assignDesk = (id: string) => {
-    const raw = new DatabaseSync(file)
-    try {
-      raw
-        .prepare('INSERT INTO desk_assignments(id,project_id,employee_id,desk) VALUES(?,?,?,0)')
-        .run(randomUUID(), second, id)
-    } finally {
-      raw.close()
-    }
-  }
-  assignDesk(employeeId)
+  write({ type: 'seat', employeeId, desk: 0 })
   const oldEvents = read().history.map((e) => e.id)
   const archived = write({ type: 'archive', employeeId })
   expect(archived.employees.find((e) => e.id === employeeId)?.archived).toBe(true)
@@ -71,13 +59,13 @@ it('keeps other memberships when removing from a game and restores archived prof
   expect(tryWrite({ type: 'recruit', employeeId }).ok).toBe(false)
   const other = write({ type: 'create', profile: { ...profile, name: 'Rae' }, join: true })
     .members[0]!.employeeId
-  assignDesk(other)
+  write({ type: 'seat', employeeId: other, desk: 0 })
   const restored = write({ type: 'restore', employeeId })
   expect(restored.members).toMatchObject([{ employeeId: other, desk: 0 }])
   expect(restored.history.map((e) => e.id)).toEqual(expect.arrayContaining(oldEvents))
-  expect(
-    write({ type: 'recruit', employeeId }).members.find((m) => m.employeeId === employeeId)?.desk,
-  ).toBeNull()
+  const recruited = write({ type: 'recruit', employeeId })
+  expect(recruited.members.find((m) => m.employeeId === other)?.desk).toBe(0)
+  expect(recruited.members.find((m) => m.employeeId === employeeId)?.desk).toBeGreaterThan(0)
   db.select(first)
   expect(read().members).toHaveLength(0)
   expect(read().employees.find((e) => e.id === employeeId)?.archived).toBe(false)

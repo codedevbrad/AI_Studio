@@ -40,6 +40,8 @@ module.exports = async ({
   assert.equal(seeded.leadId, seeded.departments[0].leadId)
   assert.equal(seeded.employees.find((e) => e.id === engineering.leadId).name, 'Ethan Brooks')
   assert.equal(seeded.departments.filter((d) => !!d.leadId).length, 12)
+  await require('./smoke-seating.cjs')({ team, click, select, until, snapshot, evaluate, page, rendered, fits, reload, switchGame, window })
+  seeded = await team({ type: 'read' })
   // Recreate a pre-staffing project in this isolated smoke library for the manual workflow.
   for (const m of seeded.members) {
     seeded = await team({ type: 'remove', employeeId: m.employeeId, revision: seeded.revision })
@@ -48,6 +50,11 @@ module.exports = async ({
     seeded = await team({ type: 'retireDepartment', departmentId: d.id, revision: seeded.revision })
   }
   await reload()
+  await rendered('[data-new-employee]')
+  await page('studio')
+  await until('document.querySelector(".loft-status")?.textContent==="0 seated"')
+  assert.equal(await evaluate('document.querySelectorAll("[data-occupant]").length'), 0)
+  await page('team')
   await rendered('[data-new-employee]')
   await fits('Empty team')
   await click('[data-open-recruitment]')
@@ -106,6 +113,22 @@ module.exports = async ({
   assert.equal(look.hair, 'bun')
   assert.equal(look.headwear, 'cap')
   assert.ok(look.headphones && look.glasses)
+  assert.equal(saved.members.find((m) => m.employeeId === maya).desk, 0)
+  await rendered('[data-employee-id="' + maya + '"] svg [fill="#ff89ab"]')
+  await page('studio')
+  await rendered('[data-seat="0"][data-occupant="' + maya + '"]')
+  await click('[data-seat="0"]')
+  await until('document.querySelector(".loft-status").textContent.includes("Maya Ross")')
+  await until(`(() => {
+    const c = document.querySelector('.office canvas')?.getContext('2d')
+    if (!c) return false
+    const px = c.getImageData(95,505,100,145).data
+    return px.some((v,i) => i%4===0 && v===255 && px[i+1]===137 && px[i+2]===171)
+  })()`)
+  await snapshot('saved-appearance')
+  await click('[aria-label="Reset view"]')
+  await page('team')
+  await count(8)
   const editMaya = '[data-employee-id="' + maya + '"] [data-edit-employee]'
   await click(editMaya)
   await rendered('[data-worker-preview]')

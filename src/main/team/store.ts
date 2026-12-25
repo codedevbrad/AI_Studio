@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Profile, TeamSnapshot } from '../../shared/team'
+import { arrangeDesks, seatEmployee } from './seating.ts'
 import { parseAppearance } from '../../shared/appearance.ts'
 import { presets, workforce } from '../../shared/workforce.ts'
 import type { StaffingPlan, WorkforceSnapshot } from '../../shared/staffing'
@@ -172,6 +173,35 @@ function snapshot(db: DatabaseSync, projectId: string): TeamSnapshot {
   }
 }
 
+// Before manual seating was available, a missing assignment meant a member
+// had never been placed. After this single pass, empty seats are intentional.
+export function backfillSeating(db: DatabaseSync) {
+  const key = 'team:initial-seating'
+  if (db.prepare('SELECT 1 FROM settings WHERE key=?').get(key)) return
+  const candidates = db
+    .prepare(
+      `SELECT DISTINCT m.project_id FROM memberships m
+    LEFT JOIN desk_assignments d USING(project_id,employee_id)
+    WHERE d.id IS NULL`,
+    )
+    .all()
+  let changed = false
+  for (const row of candidates) {
+    const projectId = String(row.project_id)
+    if (arrangeDesks(db, projectId, snapshot(db, projectId), true)) changed = true
+  }
+  if (changed) bumpTeamRevision(db)
+  db.prepare('INSERT INTO settings(key,value) VALUES(?,?)').run(key, '1')
+}
+
+function placeRecruits(db: DatabaseSync, projectId: string, added: Set<string>) {
+  if (!added.size) return
+  const team = snapshot(db, projectId)
+  // Never reclaim a desk for a member who was deliberately unseated.
+  team.members = team.members.filter((m) => m.desk !== null || added.has(m.employeeId))
+  arrangeDesks(db, projectId, team, true)
+}
+
 function log(db: DatabaseSync, projectId: string, employeeId: string | null, message: string) {
   db.prepare(
     'INSERT INTO team_history(id,project_id,employee_id,at,message) VALUES(?,?,?,?,?)',
@@ -272,6 +302,7 @@ function changeEmployee(db: DatabaseSync, projectId: string, action: Row) {
           ? department(groups(db, projectId), action.departmentId)
           : null
       recruit(db, projectId, employeeId, current.role, group?.id)
+      placeRecruits(db, projectId, new Set([employeeId]))
       log(
         db,
         projectId,
@@ -427,6 +458,7 @@ function applyStaffing(
 ) {
   const profiles = new Map(current.employees.filter((e) => !e.archived).map((e) => [e.id, e]))
   const existing = new Set(current.members.map((m) => m.employeeId))
+  const added = new Set<string>()
   let changed = false
   for (const [index, group] of plan.groups.entries()) {
     const prior = namedDepartment(current.departments, group.department)
@@ -436,6 +468,7 @@ function applyStaffing(
       const person = profiles.get(employeeId)
       ensure(person, 'Choose an active employee.')
       recruit(db, projectId, employeeId, person.role, departmentId)
+      added.add(employeeId)
       log(
         db,
         projectId,
@@ -458,6 +491,7 @@ function applyStaffing(
       changed = true
     }
   }
+  placeRecruits(db, projectId, added)
   return changed
 }
 
@@ -595,7 +629,10 @@ function mutate(db: DatabaseSync, projectId: string, action: Row) {
       )
       const employeeId = randomUUID()
       db.prepare(addEmployee).run({ id: employeeId, ...p })
-      if (action.join) recruit(db, projectId, employeeId, p.role)
+      if (action.join) {
+        recruit(db, projectId, employeeId, p.role)
+        placeRecruits(db, projectId, new Set([employeeId]))
+      }
       log(
         db,
         projectId,
@@ -648,7 +685,25 @@ export function applyTeamAction(
   if (action.type === 'read') exact(action, 'type')
   else {
     ensure(action.revision === revision(db), 'This team changed. Refresh the roster before saving.')
-    if (action.type === 'fillDepartments') {
+    if (action.type === 'seat') {
+      const team = snapshot(db, projectId)
+      const move = seatEmployee(db, projectId, team, action)
+      if (!move) return team
+      const name = employee(db, move.employeeId).name
+      log(
+        db,
+        projectId,
+        move.employeeId,
+        move.desk === null
+          ? name + ' left their desk.'
+          : name + ' moved to desk ' + (move.desk + 1) + '.',
+      )
+    } else if (action.type === 'autoSeat') {
+      exact(action, 'type', 'revision')
+      const team = snapshot(db, projectId)
+      if (!arrangeDesks(db, projectId, team, false)) return team
+      log(db, projectId, null, 'Arranged desks by department.')
+    } else if (action.type === 'fillDepartments') {
       exact(action, 'type', 'revision')
       const current = snapshot(db, projectId)
       if (!applyStaffing(db, projectId, current, missingPlan(current))) return current

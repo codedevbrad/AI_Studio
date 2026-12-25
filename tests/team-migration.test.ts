@@ -122,7 +122,7 @@ it('upgrades the 4.5 library without losing camera, workspace, paths, selection 
   expect(state.members[0]).toMatchObject({
     employeeId: created?.id,
     role: profile.role,
-    desk: null,
+    desk: expect.any(Number),
     allocation: 0,
   })
   expect(state.history).toHaveLength(1)

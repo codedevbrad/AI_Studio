@@ -2,11 +2,30 @@
 import 'pixi.js/unsafe-eval'
 import { Application, Sprite, Texture } from 'pixi.js'
 import { rain, coffee } from './weather'
-import { worker } from './worker'
+import { emptyChair, worker } from './worker'
 import { cat, furniture, lamps } from './furniture'
 import { sampleState } from './motion'
 import { desks, width, height } from './layout'
 import type { Context } from './pixels'
+import { defaultAppearance } from '../../../../../shared/appearance'
+import type { Employee } from '../../../../../shared/team'
+
+type Occupants = ReadonlyMap<number, { employee: Employee; department: string }>
+
+// Resolve only the visible row, once per arrangement. Undefined means demo
+// art. A null occupant is an actual desk with no employee assigned to it.
+function arrangeDesks(count: number, row: number, occupants?: Occupants) {
+  return desks(count,row).map(desk => {
+    const assigned = occupants?.get(desk.id)
+    if (!assigned) return { ...desk, occupant: occupants ? null : undefined }
+    const { employee, department } = assigned
+    const look = {
+      ...(employee.appearance ?? defaultAppearance(employee.id)),
+      colour: employee.colour,
+    }
+    return { ...desk, occupant: { department, look } }
+  })
+}
 
 export async function createLoft() {
   const app = new Application()
@@ -16,7 +35,7 @@ export async function createLoft() {
   })
   const canvas = app.canvas as HTMLCanvasElement
   const layers: Texture[] = []
-  let seats = desks(12,0)
+  let seats = arrangeDesks(12,0)
   let cups: number[] = []
   let time = 0
   let frame = -1
@@ -45,12 +64,13 @@ export async function createLoft() {
   const hardware = layer(520,182,c => furniture(c,seats))
   const mugs = layer(540,70,c => coffee(c,time,cups))
   const staff = layer(505,200,c => {
-    for (const {id,x,facing} of seats) {
+    for (const {id,x,facing,occupant} of seats) {
       c.save()
       c.translate(x-facing*20,598)
       c.scale(.88,.88)
       c.translate(0,-249)
-      worker(c,id,time,simulated ? sampleState(id,time) : 'idle')
+      if (occupant === null) emptyChair(c,id)
+      else worker(c,id,time,simulated ? sampleState(id,time) : 'idle',occupant?.look)
       c.restore()
     }
   })
@@ -70,9 +90,9 @@ export async function createLoft() {
   app.ticker.add((ticker) => draw(ticker.deltaMS / 1000))
   return {
     canvas,
-    arrange(count: number, row: number, preview: boolean) {
+    arrange(count: number, row: number, preview: boolean, occupants?: Occupants) {
       simulated = preview
-      seats = desks(count,row)
+      seats = arrangeDesks(count,row,occupants)
       cups = seats.filter(s => s.id%3 === 0).map(s => s.x+48)
       hardware()
       frame = -1

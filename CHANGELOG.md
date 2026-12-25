@@ -1,5 +1,10 @@
 # Change history
 
+## 5.5 · Project seating
+
+- Connected the animated office to the selected game's employees, appearances and departments. Empty desks have unoccupied chairs and dark screens. Only the project-free demo uses sample workers.
+- Added a keyboard-accessible seating roster, manual moves, automatic arrangement with review, per-game camera safeguards and unseated filtering for teams beyond 48 desks.
+
 ## 5.4 · Pixel-art appearance editor
 
 - Added shared employee looks for the directory, staffing preview and departments. Compare a live seated preview with the portrait and save one appearance across games.

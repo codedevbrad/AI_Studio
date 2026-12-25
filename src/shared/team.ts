@@ -52,6 +52,8 @@ export interface TeamSnapshot {
 }
 
 export type TeamMutation =
+  | { type: 'seat'; employeeId: string; desk: number | null }
+  | { type: 'autoSeat' }
   | { type: 'fillDepartments' }
   | { type: 'recruitToDepartment'; departmentId: string; employeeId: string }
   | { type: 'create'; profile: Profile; join: boolean }

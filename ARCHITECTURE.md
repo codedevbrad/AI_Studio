@@ -16,6 +16,8 @@ The read-only `workforce()` bridge returns active profiles and a revision for th
 
 [Appearance](src/shared/appearance.ts) is shared employee data. Migration 6 adds an optional validated JSON value. The existing profile colour supplies garment colour. For profiles without a saved look, the immutable employee ID supplies deterministic defaults. The editor paints the same seated character used by the loft into a local canvas. Pose, facing, zoom and pause are preview state only.
 
+[Seating](src/shared/seating.ts) plans three-desk groups by department and preserves occupied desks during recruitment. The [main process](src/main/team/seating.ts) applies changes in the staffing transaction with revision and uniqueness checks. A one-time library marker records initial placement of existing teams. Camera state is separate and constrained by the highest occupied desk. Team and Loft share a project-keyed loader. The renderer maps only current memberships to saved appearances. An empty map draws vacant desks, while an omitted map activates the project-free demo.
+
 ## Phase 2 workspace
 
 [Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.

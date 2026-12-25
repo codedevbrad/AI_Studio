@@ -1,4 +1,5 @@
 import type { TeamReply } from '../../shared/team'
+import { roundDesks } from '../../shared/seating'
 import { validView, defaultView } from '../../shared/loft'
 import { randomUUID } from 'node:crypto'
 import { realpath } from 'node:fs/promises'
@@ -154,19 +155,22 @@ export class ProjectService {
   loft(id: unknown, view: unknown) {
     if (this.closed || typeof id !== 'string' || id !== this.db.active()) return null
     const key = 'loft:' + id
+    const minimum = roundDesks(this.db.highestDesk(id) + 1)
     if (view === null) {
       const saved = this.db.getSetting(key)
       if (saved) {
         try {
           const parsed: unknown = JSON.parse(saved)
-          if (validView(parsed)) return parsed
+          if (validView(parsed))
+            return { ...parsed, count: Math.max(minimum, roundDesks(parsed.count)) }
         } catch {
           /* Ignore malformed preferences. */
         }
       }
-      return defaultView
+      return { ...defaultView, count: minimum }
     }
-    if (!validView(view)) return null
+    if (!validView(view) || view.count !== roundDesks(view.count) || view.count < minimum)
+      return null
     this.db.setSetting(key, JSON.stringify(view))
     return view
   }

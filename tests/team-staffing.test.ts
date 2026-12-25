@@ -39,8 +39,9 @@ it('staffs each new game from the active directory and preserves the chosen lead
   expect(first.departments.map((d) => d.leadId)).toEqual(primaries)
   expect(first.leadId).toBe(primaries[0])
   expect(first.history.length).toBeGreaterThan(0)
+  expect(new Set(first.members.map((m) => m.desk)).size).toBe(presets.length)
   for (const member of first.members) {
-    expect(member).toMatchObject({ managerId: null, allocation: 0, desk: null })
+    expect(member).toMatchObject({ managerId: null, allocation: 0, desk: expect.any(Number) })
     expect(first.departments.find((d) => d.id === member.departmentId)?.leadId).toBe(
       member.employeeId,
     )
@@ -175,7 +176,9 @@ it('recruits into exactly one selected department and rejects foreign department
   expect(read()).toEqual(before)
   db.select(first)
   const after = write(action)
-  expect(after.members).toMatchObject([{ employeeId, departmentId, desk: null, allocation: 0 }])
+  expect(after.members).toMatchObject([
+    { employeeId, departmentId, desk: expect.any(Number), allocation: 0 },
+  ])
   expect(after.departments[0]?.leadId).toBeNull()
   expect(tryWrite(action).ok).toBe(false)
   expect(read()).toEqual(after)

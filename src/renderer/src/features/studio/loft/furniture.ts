@@ -1,7 +1,19 @@
 import { brush, type Context } from './pixels'
 import { centers, type desks } from './layout'
 
-type Seats = ReturnType<typeof desks>
+type Seats = Array<ReturnType<typeof desks>[number] & {
+  occupant?: { department: string } | null | undefined
+}>
+
+// The demo keeps its four original monitor styles. Real desks follow the
+// assigned department, including when one department spans several groups.
+const demoThemes = ['landscape', 'diagram', 'waveform', 'code'] as const
+function monitorTheme(department: string) {
+  if (/\b(audio|music|sound)\b/i.test(department)) return 'waveform'
+  if (/\b(art|animation|world|lighting|environment)\b/i.test(department)) return 'landscape'
+  if (/\b(engineering|ai|code|programming|gameplay|qa)\b/i.test(department)) return 'code'
+  return 'diagram'
+}
 
 export function furniture(c: Context, seats: Seats) {
   const {box,tile,stroke} = brush(c)
@@ -24,16 +36,22 @@ export function furniture(c: Context, seats: Seats) {
     box('#cf846055',start,687,318,2)
     for(let x=start;x<start+316;x+=8) box('#f6a86288',x,693,3,2)
   }
-  for (const {x,team,id} of seats) {
+  for (const {x,team,id,occupant} of seats) {
     tile('#1c1324',x-46,530,92,55,3)
     box('#56425b',x-43,532,86,2)
-    box('#332641',x-42,535,84,45)
+    box(occupant === null ? '#1c192b' : '#332641',x-42,535,84,45)
     box('#211629',x-5,584,10,9)
     box('#201725',x-22,591,44,3)
     box('#2e2132',x-30,595,60,7)
     for (let k=0;k<14;k++) box('#947382',x-28+k*4,596,3,2)
+    if (occupant === null) {
+      box('#292139',x-40,537,80,2)
+      box('#965754',x+36,581,3,1)
+      continue
+    }
+    const display = occupant ? monitorTheme(occupant.department) : demoThemes[team]
     const colors = ['#fbb07d','#7fc2ca','#cb98f0','#b9dc62']
-    if (team === 0) {
+    if (display === 'landscape') {
       for (let y=0;y<15;y++) {
         box('rgb('+(90+y*9)+',85,'+(157-y*3)+')',x-42,535+y*3,84,3)
       }
@@ -45,7 +63,7 @@ export function furniture(c: Context, seats: Seats) {
       box('#251931',x-18,549,9,26)
       box('#251931',x-10,558,15,14)
       for (const j of [550,557,564]) box('#ffbc7f',x-15,j,2,3)
-    } else if (team === 1) {
+    } else if (display === 'diagram') {
       for (let i=0;i<4;i++) {
         const u = x-38+i*21
         const y = 541+(i+id)%3*11
@@ -53,7 +71,7 @@ export function furniture(c: Context, seats: Seats) {
         box(colors[i]!,u,y,14,10)
         box('#343141',u+2,y+2,10,6)
       }
-    } else if (team === 2) {
+    } else if (display === 'waveform') {
       for (let i=0;i<40;i++) {
         const h = Math.round(1+Math.abs(Math.sin(i+id)*Math.cos(i*.18))*12)
         box('#cea4ea',x-40+i*2,551-h,1,h*2)
