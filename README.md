@@ -4,7 +4,7 @@ A local Windows companion for Unreal Engine. Plan and review work here, then ope
 
 **Phase 3 adds a persistent project library.** Open Projects to create an independent game workspace, link an existing Unreal descriptor, or save a plan. Use Settings to choose the games folder and back up the library. The [project guide](docs/projects.md) covers Git setup, folder monitoring, manual testing and recovery.
 
-**Phase 4.5 adds [game workspaces](docs/projects.md#game-workspace).** Select a game and open Studio. Switch games from the collapsible sidebar, edit the game's Markdown roadmap and inspect its Git history. Set up GitHub only when ready to confirm the account, destination and visibility.
+**Phase 4.5 adds [game workspaces](docs/projects.md#game-workspace).** Select a game and open Studio. Switch games from the collapsible sidebar and inspect its Git history. Set up GitHub only when ready to confirm the account, destination and visibility.
 
 Open **Team** in a game's sidebar to manage its roster. The [employee directory](docs/projects.md#employees) is shared across games. Use [Skills Library](docs/skills-library.md) to assign reusable expertise, edit game instructions and review files before export. Employee records never start an AI session. See the [team acceptance walkthrough](docs/team-review.md).
 
@@ -34,9 +34,9 @@ Use **Check again** to repeat the query. Close the window to stop development. T
 | `npm run typecheck` | Check strict TypeScript for desktop code and renderer separately |
 | `npm run lint` | Enforce import boundaries and catch React hook mistakes |
 | `npm run test:projects` | Exercise the project lifecycle, Git setup and SQLite recovery with disposable fixtures |
-| `npm run test:roadmap` | Check app and game roadmaps, changes on disk and branch detection |
+| `npm run test:roadmap` | Check the AI Studio roadmap, changes on disk and branch detection |
 | `npm run test:team` | Verify staffing transactions, migration, employee records and roster filters |
-| `npm run test:workspaces` | Run the project, setup, game roadmap and Git integration suites without contacting GitHub |
+| `npm run test:workspaces` | Run the project, setup and Git integration suites without contacting GitHub |
 | `npm test` or `npm run test:watch` | Run Vitest once or watch for changes |
 | `npm run build` | Produce desktop, preload and renderer bundles in `out/` |
 | `npm run check` | Run type checks, lint, tests and production build |

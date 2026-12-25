@@ -6,7 +6,6 @@ import {
   FolderOpen,
   GitBranch,
   Lightbulb,
-  Map,
   PanelLeftClose,
   PanelLeftOpen,
   Settings2,
@@ -16,7 +15,6 @@ import {
 import { projectURL } from '@/features/projects/common'
 import { ProjectDetails } from '@/features/projects/Projects'
 import { useLibrary, type ProjectView } from '@/features/projects/store'
-import { GameRoadmap } from '@/features/roadmap/GameRoadmap'
 import { SourceControl } from '@/features/source-control/SourceControl'
 import { Team } from '@/features/team/Team'
 import { Studio } from '@/features/studio/Studio'
@@ -27,7 +25,6 @@ const pages = [
   ['studio', 'Studio', PanelsTopLeft],
   ['team', 'Team', Users],
   ['inspiration', 'Inspiration & Thoughts', Lightbulb],
-  ['roadmap', 'Game Roadmap', Map],
   ['source-control', 'Source Control', GitBranch],
   ['settings', 'Project Settings', Settings2],
 ] as const
@@ -196,7 +193,6 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
             <h1>Inspiration &amp; Thoughts</h1>
           </div>
         )}
-        {page === 'roadmap' && <GameRoadmap project={project} />}
         {page === 'source-control' && <SourceControl project={project} />}
         {page === 'settings' && <ProjectDetails />}
       </div>

@@ -1,5 +1,9 @@
 # Change history
 
+## Simpler game workspaces
+
+- Removed game phases and roadmap setup, navigation, editing and generated plans. New game repositories default to `develop`. Existing game files and AI Studio's Dev Roadmap remain available.
+
 ## Core team and VFX
 
 - Added 130 permanent profession workflows for 16 employees. Filter the library by category and discipline, assign specialists when needed and keep game direction separate. Version 10 retires the previous automatic links after backup.

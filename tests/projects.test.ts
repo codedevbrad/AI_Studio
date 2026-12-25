@@ -1,6 +1,7 @@
 import { roundDesks } from '../src/shared/seating'
 import { execFileSync } from 'node:child_process'
 import { isScaffold } from '../src/main/projects/workspace'
+import { DatabaseSync } from 'node:sqlite'
 import { existsSync } from 'node:fs'
 import {
   mkdir,
@@ -308,7 +309,6 @@ it('persists camera settings only for the active project and clears them on remo
 
 describe('game workspace boundaries', () => {
   const options = {
-    mode: 'empty',
     remote: 'create',
     owner: 'example',
     repo: 'island',
@@ -337,10 +337,13 @@ describe('game workspace boundaries', () => {
 
   it('restores per-game navigation and rejects writes queued behind a switch', async () => {
     const first = (await create('plan', 'One')).activeId!
-    const preference = { page: 'roadmap/phase-01', collapsed: true }
+    const preference = { page: 'source-control', collapsed: true }
     expect(service.preferences(first, preference)).toEqual(preference)
     expect(service.preferences(first, { ...preference, page: '../settings' })).toBeNull()
     expect(service.preferences(first, { ...preference, collapsed: 1 })).toBeNull()
+    for (const page of ['roadmap', 'roadmap/phase-01']) {
+      expect(service.preferences(first, { ...preference, page })).toBeNull()
+    }
     const second = (await create('plan', 'Two')).activeId!
     expect(service.preferences(second, null)).toEqual({ page: 'studio', collapsed: false })
     expect(service.preferences(first, preference)).toBeNull()
@@ -365,43 +368,78 @@ describe('game workspace boundaries', () => {
     expect(callback).not.toHaveBeenCalled()
   })
 
-  it.each(['empty', 'unreal', 'codex'] as const)(
-    'seeds %s and restores the setup step',
-    async (mode) => {
-      selected = join(temp, 'Games')
-      await mkdir(selected)
-      await run({ type: 'pickRoot' })
-      const setup = { ...options, mode }
+  it.each(['plan', 'import'] as const)(
+    'keeps existing documents intact when linking a %s',
+    async (kind) => {
+      selected = await fixture(join(temp, 'Existing'))
+      const dir = join(dirname(selected), 'Documentation', 'Roadmap')
+      await mkdir(dir, { recursive: true })
+      await writeFile(join(dir, 'README.md'), 'Original notes')
       const id = (
-        await run({ type: 'create', kind: 'workspace', name: 'Island', description: '', setup })
+        await run({ type: 'create', kind, name: 'Game', description: '', setup: options })
       ).activeId!
-      const game = db.get(id)
-      expect(game.gitIssue).toBeNull()
-      expect(game.setupStep).toBe('remote')
-      const root = game.root!
-      const plan = join(root, 'Documentation', 'Roadmap')
-      expect(existsSync(join(plan, 'README.md'))).toBe(true)
-      expect(existsSync(join(plan, 'Planning.md'))).toBe(mode === 'codex')
-      expect((await readdir(plan)).filter((x) => x.startsWith('phase-'))).toHaveLength(
-        mode === 'unreal' ? 12 : 0,
-      )
-      expect(await readFile(join(root, '.git', 'HEAD'), 'utf8')).toContain(
-        'refs/heads/first-playable',
-      )
-      expect(await isScaffold(game)).toBe(true)
-      await run({ type: 'setupStep', id, step: 'push' })
-      await service.close()
-      start()
-      expect(db.get(id)).toMatchObject({ setup, setupStep: 'push' })
-      expect(await isScaffold({ ...game, id: 'different' })).toBe(false)
-      const git = (...args: string[]) =>
-        execFileSync('git', ['-C', root, ...args], { windowsHide: true })
-      await writeFile(join(root, 'private.txt'), 'Private game notes')
-      git('add', 'private.txt')
-      git('commit', '-q', '--amend', '--no-edit')
-      expect(await isScaffold(game)).toBe(false)
-      await rename(root, root + '-moved')
-      await expect(service.withActive(id, async () => true)).rejects.toThrow()
+      if (kind === 'plan') await run({ type: 'link', id })
+      expect(db.get(id).setupStep).toBe('remote')
+      expect(await readdir(dir)).toEqual(['README.md'])
+      expect(await readFile(join(dir, 'README.md'), 'utf8')).toBe('Original notes')
     },
   )
+
+  it.each(['create', 'later'] as const)(
+    'retires old setup and navigation for %s',
+    async (remote) => {
+      const id = (await create('plan', 'Upgrade')).activeId!
+      await service.close()
+      const old = new DatabaseSync(join(temp, 'test.sqlite'))
+      try {
+        old
+          .prepare("INSERT INTO project_setup_operations VALUES (?, ?, 'roadmap')")
+          .run(id, JSON.stringify({ ...options, remote, mode: 'unreal' }))
+        old
+          .prepare("INSERT OR REPLACE INTO project_preferences VALUES (?, 1, 'roadmap/phase-02')")
+          .run(id)
+        old.exec('PRAGMA user_version=10')
+      } finally {
+        old.close()
+      }
+      start()
+      expect(db.get(id).setup).toEqual({ ...options, remote })
+      expect(db.get(id).setupStep).toBe(remote === 'later' ? 'done' : 'remote')
+      expect(service.preferences(id, null)).toEqual({ collapsed: true, page: 'studio' })
+    },
+  )
+
+  it('creates only game documents and restores the repository setup step', async () => {
+    selected = join(temp, 'Games')
+    await mkdir(selected)
+    await run({ type: 'pickRoot' })
+    const setup = options
+    const id = (
+      await run({ type: 'create', kind: 'workspace', name: 'Island', description: '', setup })
+    ).activeId!
+    const game = db.get(id)
+    expect(game.gitIssue).toBeNull()
+    expect(game.setupStep).toBe('remote')
+    const root = game.root!
+    expect(existsSync(join(root, 'Documentation', 'Roadmap'))).toBe(false)
+    expect(await readFile(join(root, 'AGENTS.md'), 'utf8')).not.toMatch(/roadmap|phase/i)
+    expect(existsSync(join(root, 'Documentation', 'Build-and-test.md'))).toBe(true)
+    expect(await readFile(join(root, '.git', 'HEAD'), 'utf8')).toContain(
+      'refs/heads/first-playable',
+    )
+    expect(await isScaffold(game)).toBe(true)
+    await run({ type: 'setupStep', id, step: 'push' })
+    await service.close()
+    start()
+    expect(db.get(id)).toMatchObject({ setup, setupStep: 'push' })
+    expect(await isScaffold({ ...game, id: 'different' })).toBe(false)
+    const git = (...args: string[]) =>
+      execFileSync('git', ['-C', root, ...args], { windowsHide: true })
+    await writeFile(join(root, 'private.txt'), 'Private game notes')
+    git('add', 'private.txt')
+    git('commit', '-q', '--amend', '--no-edit')
+    expect(await isScaffold(game)).toBe(false)
+    await rename(root, root + '-moved')
+    await expect(service.withActive(id, async () => true)).rejects.toThrow()
+  })
 })

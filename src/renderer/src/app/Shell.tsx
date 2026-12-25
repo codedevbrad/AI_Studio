@@ -33,13 +33,11 @@ export function Shell() {
             ? 'Settings'
             : section === 'inspiration'
               ? 'Inspiration & Thoughts'
-              : section === 'roadmap'
-                ? 'Game Roadmap'
-                : section === 'source-control'
-                  ? 'Source Control'
-                  : section === 'settings'
-                    ? 'Project Settings'
-                    : 'Projects'
+              : section === 'source-control'
+                ? 'Source Control'
+                : section === 'settings'
+                  ? 'Project Settings'
+                  : 'Projects'
     document.title = (active ? active.name + ' · ' : '') + title + ' · AI Studio'
   }, [pathname, isStudio, active])
   return (

@@ -11,7 +11,6 @@ import {
   GitBranch,
   Link2,
   PenLine,
-  Sparkles,
 } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { routes } from '@/app/routes'
@@ -21,13 +20,11 @@ import { useLibrary, type GameOverview, type Project, type SetupOptions } from '
 import {
   destination,
   initialSetup,
-  roadmapLabels,
   settingsFor,
   sourceError,
   suggestedRepo,
 } from './setup'
 import { SourceStep } from './SourceStep'
-import { CodexBrief } from './CodexBrief'
 import './setup.css'
 
 const steps = ['Details', 'Game overview', 'Your studio', 'Repository', 'Review'] as const
@@ -266,42 +263,6 @@ export function NewProject() {
             <>
               <h2>Source control</h2>
               <SourceStep options={draft} update={update} imported={kind === 'import'} />
-              <h2 className="border-t pt-5">Start the game roadmap</h2>
-              <div className="project-modes">
-                {(
-                  [
-                    ['empty', PenLine, 'Write your own phases and checks.'],
-                    ['unreal', GitBranch, 'Begin with a sequence for Unreal development.'],
-                    ['codex', Sparkles, 'Plan together using a brief in Codex.'],
-                  ] as const
-                ).map(([mode, Icon, hint]) => (
-                  <label key={mode}>
-                    <input
-                      type="radio"
-                      className="sr-only"
-                      name="roadmap"
-                      value={mode}
-                      checked={draft.mode === mode}
-                      onChange={() => update({ mode })}
-                    />
-                    <span>
-                      <Icon />
-                      {roadmapLabels[mode]}
-                    </span>
-                    <small>{hint}</small>
-                  </label>
-                ))}
-              </div>
-              {draft.mode === 'codex' && (
-                <CodexBrief project={{ name: name.trim() || 'This game', overview, description }} />
-              )}
-              <p className="setup-note">
-                {kind === 'workspace'
-                  ? 'Saved under Documentation/Roadmap in your game repository.'
-                  : kind === 'import'
-                    ? 'You can approve roadmap setup separately after choosing the game folder.'
-                    : 'Studio remembers this choice until you create or link the game.'}
-              </p>
             </>
           )}
           {final && (
@@ -336,8 +297,6 @@ export function NewProject() {
                 <dd>
                   {options.push ? 'Ask before publishing the initial scaffold' : 'Keep local'}
                 </dd>
-                <dt>Roadmap</dt>
-                <dd>{roadmapLabels[options.mode]}</dd>
               </dl>
               <OverviewSummary project={{ name, description, overview }} review />
               <p className="setup-note">
@@ -345,7 +304,7 @@ export function NewProject() {
                   ? 'Choose the .uproject next. Existing game files stay intact.'
                   : kind === 'plan'
                     ? 'The plan and team will be saved locally.'
-                    : 'Studio will create folders, instructions, a roadmap and a local Git repository.'}{' '}
+                    : 'Studio will create folders, instructions and a local Git repository.'}{' '}
                 No files will be published in this step.
               </p>
             </>

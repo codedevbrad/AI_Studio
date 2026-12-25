@@ -107,7 +107,7 @@ async function publish(
       branch +
       '\nCommit: ' +
       head +
-      '\n\nPublish the initial instructions, game metadata, roadmap and empty folders. Commit author details will be visible to repository readers.',
+      '\n\nPublish the initial instructions, game metadata and empty folders. Commit author details will be visible to repository readers.',
   )
   if (!accepted) return ok(info, 'Publication cancelled.', true)
   const refreshed = await verifyAccess(host, user, origin)

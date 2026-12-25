@@ -12,7 +12,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [02 · Application shell](02-application-shell.md) | Accessible navigation, studio layout and visual system | 01 | Complete | `phase-two` |
 | [03 · Projects and persistence](03-projects.md) | Local database, independent Unreal projects and the studio roadmap | 01, 02 | Complete | `phase-three` |
 | [04 · Animated studio](04-animated-studio.md) | Expandable pixel-art office with camera controls | 02, 03 | Complete | `phase-four` |
-| [04.5 · Project workspaces](04.5-workspaces.md) | Game roadmaps, project navigation and source control | 01–04 | Complete | `phase-four-five` |
+| [04.5 · Project workspaces](04.5-workspaces.md) | Project navigation, setup recovery and source control | 01–04 | Complete | `phase-four-five` |
 | [05 · Team management](05-team.md) | Shared workforce, game overview, automatic staffing, animated desks and Skills Library | 03, 04, 04.5 | Complete | `phase-five` |
 | [05.1 · Data model and architecture](05.1-foundation.md) | Keep shared employee identities separate from each game’s staffing decisions. | 03, 04, 04.5 | Complete | Inherit |
 | [05.2 · Employee directory](05.2-employees.md) | Recruit a shared employee into a game without duplicating their identity. | 05.1 | Complete | Inherit |
