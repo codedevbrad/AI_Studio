@@ -22,6 +22,8 @@ The Team directory and Loft share a profile drawer keyed by employee ID. Route s
 
 Memberships store a nullable manual status. Capacity is calculated from current memberships, excluding archived projects. Only the aggregate for other games crosses the desktop bridge. The office derives a pose from the declaration or an explicit simulation. Neither writes activity or usage.
 
+The desktop walkthrough uses an isolated Electron profile, an independent SQLite database and temporary game repositories. The integration fixture checks stale form submissions, route disposal, all four rows and Pixi resource teardown.
+
 ## Phase 2 workspace
 
 [Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.

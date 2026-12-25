@@ -63,6 +63,10 @@ Select a name in Team or an occupied desk in Studio. Use **Locate in Studio** to
 
 Set each member's allocation under Departments. The profile shows this game's share, the combined percentage from other active games and any excess above 100%. Set a manual status in the profile, or clear it for idle. Simulation previews poses without updating status or creating a session.
 
+### Integration and verification
+
+Use the [team review guide](team-review.md) for repeatable test commands, manual steps, test data boundaries and limitations.
+
 ### Employees
 
 Open **Team** from a selected game's sidebar. Project team shows the current roster. Employee directory lists active employees across the studio. Archived holds inactive profiles. Search by name, role or specialisation and use filters to narrow the results. Capacity filters use the selected game's planned allocation.

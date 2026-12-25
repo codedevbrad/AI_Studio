@@ -1,5 +1,9 @@
 # Change history
 
+## 5.8 · Integration and verification
+
+- Added an integrated team walkthrough for stale edits, project changes, all 48 desks, overflow and resource cleanup.
+
 ## 5.7 · Capacity and status
 
 - See free capacity and overloads across games. Manual status labels and poses stay separate from simulated work and runtime activity.

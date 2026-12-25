@@ -21,7 +21,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [05.5 · Seating and studio integration](05.5-seating.md) | Show the selected game’s actual team at their assigned desks in the animated loft. | 05.3, 05.4 | Complete | Inherit |
 | [05.6 · Profiles and camera navigation](05.6-profiles.md) | Reach the same employee profile from the Team screen or an animated desk. | 05.5 | Complete | Inherit |
 | [05.7 · Capacity and status](05.7-capacity.md) | Show planned workload across games and distinguish it from observed agent activity. | 05.3, 05.6 | Complete | Inherit |
-| [05.8 · Integration and verification](05.8-verification.md) | Verify the complete staffing workflow in Electron and document repeatable acceptance checks. | 05.1–05.7 | Planned | Inherit |
+| [05.8 · Integration and verification](05.8-verification.md) | Verify the complete staffing workflow in Electron and document repeatable acceptance checks. | 05.1–05.7 | Complete | Inherit |
 | [05.9 · Skills Library and agent identities](05.9-skills.md) | Give employees reusable expertise across games and apply each game’s instructions only within its own workspace. | 05.1, 05.2, 05.3, 05.6 | Planned | Inherit |
 | [06 · Tasks and assignments](06-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05 | Planned | `phase-six` |
 | [07 · Codex activity](07-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 06 | Planned | `phase-seven` |

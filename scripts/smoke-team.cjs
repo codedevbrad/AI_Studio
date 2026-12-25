@@ -210,6 +210,9 @@ module.exports = async ({
   await require('./smoke-capacity.cjs')({
     team, other, evaluate, maya, click, select, page, until, rendered, reload, switchGame, snapshot,
   })
+  await require('./smoke-team-integration.cjs')({
+    team, evaluate, maya, click, select, page, until, rendered, reload, switchGame, snapshot, fill,
+  })
   console.log(
     'Team smoke passed including creation, filtering, archive, recruitment and project isolation',
   )
