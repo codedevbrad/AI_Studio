@@ -6,6 +6,15 @@
 
 A saved file tells us that a path changed. A report says what a cooperating tool claims it did. A staff or task reference identifies context, without proving who performed the work. Only the existing task workflow can move a card or approve delivery. The technical director still runs Unreal and reviews work.
 
+## Employee activity
+
+Open **Team** or an employee’s **Overview**. A manual status takes priority until you set it to **Unset**. The office’s optional simulation is a local preview. Neither a task assignment nor a file save identifies someone working. Reports never change availability, allocation, task history or approval.
+
+- An attributed `work.started` or `work.progress` report can specify `payload.mode`. The default pose is typing. Report a specific mode only when the work supports it.
+- Use a consistent `sessionId` and `runId` across updates. Reports are grouped by game, employee, source and those two IDs. When both are absent, the task identifies the session. Reports without any of those IDs share one session per employee and source.
+- The newest reported timestamp wins within a session. Receipt order breaks ties. Blockers and failures need attention, deliveries wait for review, and `work.completed` or `test.passed` ends that session. Across sessions, attention comes first, then waiting, then the newest active report. A ten-minute job needs fresh progress reports to stay visible.
+- Signals expire five minutes after the reported time. Future-dated reports and older replays stay in history without driving a pose. With no evidence a connected employee is idle. If the game is disconnected, lacks a local folder or cannot be read, activity is unavailable. A manual label remains visible.
+
 ## Studio feed
 
 Select a game and open **Studio → Feed**. The newest 100 events are available beside the office. Cards distinguish tool and Codex reports from local file observations. Open a card to compare its reported and received times, paths, task context and reported skills. Consecutive edits of the same paths with matching attribution within a minute share a card. Step through individual saves in the dialog.
@@ -65,6 +74,7 @@ The writer returns an event ID and UTC timestamp. For an identical retry include
 | `employeeId`, `taskId`, `runId`, `sessionId` | Optional context. Employee and task references must belong to this game. Unconfirmed attribution should be omitted. |
 | `payload.summary` | Required single line up to 500 characters. |
 | `payload.files`, `payload.previews` | Up to 64 game-relative file names and 8 PNG, JPEG, WAV or GLB preview references. Use forward slashes. Required for the corresponding file or preview event. |
+| `payload.mode` | Optional on an employee’s `work.started` or `work.progress`. Use `typing`, `modelling`, `testing`, `waiting` or `attention`. |
 | `payload.progress` | Optional integer from 0 to 100 on `work.progress`. This is a claim about this step. |
 | `payload.skills` | Up to 16 distinct objects with `id` and integer `version` when reporting an employee's actual skill use. The library checks the version exists. |
 

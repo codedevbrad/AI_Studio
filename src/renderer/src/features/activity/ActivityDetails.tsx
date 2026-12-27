@@ -49,6 +49,7 @@ export function ActivityDetails({ record, links }: { record: ActivityRecord; lin
             <dd>{taskTitle}</dd>
           </>
         )}
+        {payload.mode && <><dt>Reported activity</dt><dd>{payload.mode}</dd></>}
         {payload.progress !== undefined && (
           <>
             <dt>Progress</dt>

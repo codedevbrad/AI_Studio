@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync } from 'node:fs'
 import { dirname, win32 } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { readSignals } from '../activity/signals.ts'
 import { attentionSequence, searchActivity } from '../activity/search.ts'
 import type { ActivityPage } from '../../shared/activity'
 import { activitySchema } from '../activity/schema.ts'
@@ -416,6 +417,10 @@ export class ProjectDatabase {
           : 'Unable to access Game Build. Refresh the project and try again.',
       }
     }
+  }
+
+  activitySignals(id: string) {
+    return readSignals(this.db, id)
   }
 
   activitySearch(id:string, query:unknown) {

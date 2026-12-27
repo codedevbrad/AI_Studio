@@ -1,6 +1,6 @@
 import { ActivityAlerts } from '../activity/alerts'
 import { activitySearchChannel } from '../../shared/activity-search'
-import { activityAlertsChannel, activityChannel, activityChangedChannel, activityReadChannel } from '../../shared/activity'
+import { activitySignalsChannel, activityAlertsChannel, activityChannel, activityChangedChannel, activityReadChannel } from '../../shared/activity'
 import { filesChannel } from '../../shared/game-files'
 import { taskChannel } from '../../shared/tasks'
 import { buildChannel } from '../../shared/game-build'
@@ -180,6 +180,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
   contents.ipc.handle(buildChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
     return service?.gameBuild(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
+  })
+  contents.ipc.handle(activitySignalsChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
+    return service?.activitySignals(args[0]) ?? { ok: false, error: 'Open a game first.' }
   })
   contents.ipc.handle(activitySearchChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)

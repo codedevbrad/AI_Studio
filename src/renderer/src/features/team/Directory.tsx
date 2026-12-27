@@ -1,3 +1,5 @@
+import { ActivityIndicator } from '@/features/activity/ActivityIndicator'
+import type { EmployeeState } from '../../../../shared/activity-state'
 import { useState } from 'react'
 import {
   Archive,
@@ -31,6 +33,7 @@ type Modal =
   | { type: 'remove' | 'archive'; employee: Employee }
 
 type Props = {
+  activity: ReadonlyMap<string, EmployeeState>
   team: TeamSnapshot
   view: DirectoryView
   projectName: string
@@ -44,6 +47,7 @@ type Props = {
 }
 
 export function Directory({
+  activity,
   team,
   view,
   busy,
@@ -364,7 +368,7 @@ export function Directory({
                     otherAllocation={member.otherAllocation}
                   />
                 )}
-                {member?.status && <StatusBadge status={member.status} />}
+                {member?.status ? <StatusBadge status={member.status} /> : member && <ActivityIndicator state={activity.get(e.id)} />}
                 {member && queues.board?.byEmployee.has(e.id) && (
                   <button
                     type="button"

@@ -1,6 +1,9 @@
+import type { ReportMode, Signal } from './activity-state'
 import { gamePathComponent } from './game-path.ts'
 import { safeText } from './skill-validation.ts'
 
+export const activitySignalsChannel = 'studio:activity-signals'
+export type SignalsReply = { ok: true; signals: Signal[] } | { ok: false; error: string }
 export const activityReadChannel = 'studio:activity-read'
 export const activityChangedChannel = 'studio:activity-changed'
 export const activityAlertsChannel = 'studio:activity-alerts'
@@ -37,6 +40,7 @@ export interface ActivityEvent {
     previews?: string[]
     skills?: { id: string; version: number }[]
     progress?: number
+    mode?: ReportMode
   }
 }
 
@@ -120,7 +124,7 @@ export function parseActivity(
   check(observed === (source === 'filesystem'))
   fields(
     payload,
-    observed ? ['summary', 'files'] : ['summary', 'files', 'previews', 'progress', 'skills'],
+    observed ? ['summary', 'files'] : ['summary', 'files', 'previews', 'progress', 'skills', 'mode'],
   )
   const { summary, progress, skills } = payload
   safeText(summary, 500)
@@ -150,6 +154,12 @@ export function parseActivity(
   if (observed) check(event.payload.files?.length === 1)
   if (kind === 'files.changed') check(event.payload.files)
   if (kind === 'preview.added') check(event.payload.previews)
+  if ('mode' in payload) {
+    const mode = payload.mode
+    check(event.employeeId && (kind === 'work.started' || kind === 'work.progress'))
+    check(mode === 'typing' || mode === 'modelling' || mode === 'testing' || mode === 'waiting' || mode === 'attention')
+    event.payload.mode = mode
+  }
   if ('progress' in payload) {
     check(
       typeof progress === 'number' &&

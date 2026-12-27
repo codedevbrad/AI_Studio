@@ -14,6 +14,8 @@ The selected-game [search](src/main/activity/search.ts) binds filters to SQLite 
 
 Exact-event lookups resolve current links from the original game, task and feature references. The renderer gets versioned skill names without any employee prompts. [Task submissions](src/main/tasks/records.ts) can retain up to eight unique report IDs in the existing review JSON. The task transaction and backup reader verify their type, project and task against stored events. A referenced game file is opened separately through Game Files on explicit request. Neither its bytes nor its path grant approval. Reassignment never changes earlier submission links.
 
+The [activity signal query](src/main/activity/signals.ts) rechecks selection and reduces the last five minutes to one newest event per employee, source and session in SQLite. It includes terminal events and returns only IDs, timestamps and activity fields. Above 1,024 recent sessions it reports unavailability. [Reconciliation](src/shared/activity-state.ts) applies manual and demo priority, orders concurrent sessions and schedules the next expiry. Each mounted roster shares a single subscription independent of feed pause. These read-only signals never mutate employee or task state.
+
 ## Phase 7 · Tasks and assignments
 
 Migration 14 adds the [task tables](src/main/tasks/schema.ts). Tasks belong to one Game Build feature in one registered project. Ordered checks, pinned skill versions and historical events are separate rows. Removing the registration cascades to its tasks. The backup and restore checks include the task schema.

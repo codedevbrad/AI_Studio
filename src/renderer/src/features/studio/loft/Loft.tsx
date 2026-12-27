@@ -1,4 +1,5 @@
 import { useLocation, useNavigate, useParams } from 'react-router'
+import { useEmployeeActivity } from '../../activity/useEmployeeActivity'
 import { StatusBadge, statusName } from '../../team/StatusBadge'
 import { manualPose } from './motion'
 import { ProfileDrawer } from '../../team/ProfileDrawer'
@@ -69,6 +70,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
   const seatingButton = useRef<HTMLButtonElement>(null)
   const { team, run, refresh, busy, error: rosterError } = useTeam(project)
   const [seating, setSeating] = useState<{ employeeId?: string } | null>(null)
+  const activity = useEmployeeActivity(project, team)
   const occupants = useMemo(() => project ? occupiedDesks(team) : undefined, [team,project])
   const minimum = team ? requiredDesks(team) : rowSize
   const v = project && view.count < minimum ? {...view, count:minimum} : view
@@ -191,6 +193,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
     <>
       {profile && team && (
         <ProfileDrawer
+          activity={activity.get(profile.employeeId)}
           team={team}
           employeeId={profile.employeeId}
           openQueue={profile.queue}

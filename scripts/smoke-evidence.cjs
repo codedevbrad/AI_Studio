@@ -100,6 +100,7 @@ module.exports = async ({ game, window, evaluate, click, until, snapshot, report
   const opener = '[data-open-profile="' + employeeId + '"]'
   await show(opener)
   await click(opener)
+  await show('[data-profile] [data-employee-state="report"][data-mode="waiting"]')
   await click('[data-profile-activity]')
   const linked = '[data-linked-report="' + event + '"]'
   await show(linked)

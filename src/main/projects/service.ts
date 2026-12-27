@@ -2,7 +2,7 @@ import type { ActivitySearchReply } from '../../shared/activity-search'
 import { ActivityAlerts } from '../activity/alerts'
 import { monitorActivity } from '../activity/record'
 import type { ActivityMonitor } from '../activity/monitor'
-import type { ActivityReply } from '../../shared/activity'
+import type { ActivityReply, SignalsReply } from '../../shared/activity'
 import { exportHandoff, verifyCommit } from '../game-build/handoff'
 import { preview } from '../game-build/preview'
 import type { FileReply } from '../../shared/game-files'
@@ -145,6 +145,17 @@ export class ProjectService {
   // Run in the same queue as selection and relinking, with identity checked at execution.
   withActive<T>(id: unknown, run: (project: Project) => Promise<T>): Promise<T> {
     return this.selected(id, true, run)
+  }
+
+  async activitySignals(id: unknown): Promise<SignalsReply> {
+    try {
+      return await this.withActive<SignalsReply>(id, async (game) => {
+        if (!game.root || game.kind === 'plan') throw Error('No local game.')
+        return { ok: true, signals: this.db.activitySignals(game.id) }
+      })
+    } catch {
+      return { ok: false, error: 'Employee activity is unavailable. Check the selected game folder.' }
+    }
   }
 
   async activitySearch(id: unknown, query: unknown): Promise<ActivitySearchReply> {

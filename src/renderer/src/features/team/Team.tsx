@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { projectURL } from '@/features/projects/common'
 import { ProfileDrawer } from './ProfileDrawer'
 import { Archive, Network, BookUser, Library, RefreshCw, Users } from 'lucide-react'
+import { useEmployeeActivity } from '@/features/activity/useEmployeeActivity'
 import { useTeam } from './useTeam'
 import { useEmployeeQueues } from './useEmployeeQueues'
 import type { ProjectView } from '../../../../shared/projects'
@@ -31,6 +32,7 @@ export function Team({ project }: { project: ProjectView }) {
   const [tab, setTab] = useState<View | 'recruit'>('team')
   const view = tab === 'recruit' ? 'directory' : tab
   const { team, busy, error, run, refresh, clearError } = useTeam(project.id)
+  const activity = useEmployeeActivity(project.id, team)
   useEffect(() => {
     const employeeId = location.state?.queueEmployee
     if (!team || typeof employeeId !== 'string') return
@@ -109,6 +111,7 @@ export function Team({ project }: { project: ProjectView }) {
       )}
       {team && view !== 'departments' && view !== 'skills' && (
         <Directory
+          activity={activity}
           key={tab}
           recruiting={tab === 'recruit'}
           openRecruitment={() => openTab('recruit')}
@@ -124,6 +127,7 @@ export function Team({ project }: { project: ProjectView }) {
       )}
       {team && profile && (
         <ProfileDrawer
+          activity={activity.get(profile.employeeId)}
           team={team}
           employeeId={profile.employeeId}
           openQueue={profile.queue}

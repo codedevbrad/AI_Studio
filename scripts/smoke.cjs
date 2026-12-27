@@ -46,6 +46,7 @@ app.once('browser-window-created', (_event, window) => {
         'gameFiles',
         'gameBuild',
         'activity',
+        'activitySignals',
         'activitySearch',
         'activityAlerts',
         'activityRead',
@@ -59,6 +60,7 @@ app.once('browser-window-created', (_event, window) => {
         'openRoadmapLink',
         'getRuntime',
       ])
+      assert.equal(await evaluate('window.studio.activitySignals("no-game").then(r=>r.ok)'),false)
       const info = await evaluate('window.studio.getRuntime()')
       assert.equal(info.app, require('../package.json').version)
       assert.equal(info.electron, process.versions.electron)

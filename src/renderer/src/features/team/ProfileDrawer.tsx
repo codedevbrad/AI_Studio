@@ -1,3 +1,5 @@
+import { ActivityIndicator } from '@/features/activity/ActivityIndicator'
+import type { EmployeeState } from '../../../../shared/activity-state'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
 import { createPortal } from 'react-dom'
@@ -30,6 +32,7 @@ import { Portrait } from './Portrait'
 import './profile.css'
 
 interface DrawerProps {
+  activity?: EmployeeState | undefined
   team: TeamSnapshot
   employeeId: string
   run: (mutation: TeamMutation) => Promise<boolean>
@@ -72,6 +75,7 @@ function Capacity({ member }: { member: Membership }) {
 }
 
 function ProfileDetails({
+  activity,
   team,
   employeeId,
   locate,
@@ -146,10 +150,11 @@ function ProfileDetails({
             <Unplug />
             Activity
           </h4>
-          <span className="profile-note" data-observed>Runtime · Not connected</span>
+          <span className="profile-note" data-observed>Agent runtime · Not connected</span>
         </div>
         {member ? (
           <>
+            <div role="status"><ActivityIndicator state={activity} /></div>
             <div className="profile-status">
               <label htmlFor="profile-status">Manual status</label>
               <select
@@ -177,7 +182,7 @@ function ProfileDetails({
               </span>
             </div>
             <p className="profile-note text-xs" id="profile-status-note">
-              Changes save immediately and update the studio pose. No agent session starts.
+              A manual status overrides reports. Choose Unset to follow recent reports. No agent session starts.
             </p>
             {error && (
               <p className="text-destructive" role="alert">

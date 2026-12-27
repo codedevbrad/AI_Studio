@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 8.7 · Employee activity
+
+- Show reported, idle, unavailable and manual activity on employee cards and profiles. Expire reports after five minutes without modifying assignments or capacity.
+
 ## Phase 8.6 · Task and delivery evidence
 
 - Added task and employee report history, links to related work, versioned skills and safe previews. Attach reports explicitly when submitting a task for internal review.

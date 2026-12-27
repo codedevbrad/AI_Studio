@@ -50,8 +50,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [08.4 · Studio feed](08.4-feed.md) | Show recent work beside the animated office. | 08.3 | Complete | Inherit |
 | [08.5 · Activity workspace](08.5-workspace.md) | Browse and investigate a game’s history. | 08.4 | Complete | Inherit |
 | [08.6 · Task and delivery evidence](08.6-delivery.md) | Connect reported evidence to the existing review workflow. | 08.5 | Complete | Inherit |
-| [08.7 · Employee activity](08.7-state.md) | Reconcile reported sessions with availability and manual status. | 08.6 | Current | Inherit |
-| [08.8 · Animated office activity](08.8-office.md) | Reflect supported employee activity at the right desk. | 08.7 | Planned | Inherit |
+| [08.7 · Employee activity](08.7-state.md) | Reconcile reported sessions with availability and manual status. | 08.6 | Complete | Inherit |
+| [08.8 · Animated office activity](08.8-office.md) | Reflect supported employee activity at the right desk. | 08.7 | Current | Inherit |
 | [08.9 · Integration and handoff](08.9-handoff.md) | Verify the complete reporting and office workflow at scale. | 08.8 | Planned | Inherit |
 | [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Planned | `phase-nine` |
 | [10 · Usage](10-usage.md) | Measured usage, labelled estimates and budgets | 08, 09 | Planned | `phase-ten` |
