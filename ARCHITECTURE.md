@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Orchestration · 9.2
+
+SQLite migration 19 adds employee_runtime. Each revision belongs to a studio identity. Membership, selection, validation and compare-and-save run in one transaction. Reset retains the revision. Delete cascades with the employee. Requests are capability preferences, never permissions.
+
 ## Orchestration · 9.1
 
 The window owns a ProviderController. Only the mode persists in SQLite. A check starts the Windows packaged Codex executable from a recognised installation, outside game folders with a reduced environment. Fixed messages read sign-in type and model IDs over bounded stdio. The bridge exposes no provider command, prompt, raw account information or model-turn API.

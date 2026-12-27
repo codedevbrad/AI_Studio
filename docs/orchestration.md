@@ -18,6 +18,12 @@ Disabled is the initial mode. Choose Manual handoff to allow reviewed copying wi
 
 A successful check shows the sign-in type and up to 20 visible model identifiers from supported families. Custom variants can be omitted. Codex can then be saved as a preference. Only the preference survives restart. Recheck before relying on that listing. No check starts a task, verifies subscription coverage or grants permission to run.
 
+### Team → Employee → Skills & agent → Runtime preferences
+
+Choose an active member of the selected game. Preferences follow that employee across the studio. Inherit follows Settings. Disabled at either level prevents handoff. Manual at either level limits work to reviewed copying. Even with Codex selected, dispatch remains unavailable.
+
+A blank model uses the provider default. Request a supported model ID, reasoning effort, 1–120 minutes, tools, read-only or isolated staging, and approval before each run or action. None of these preferences grant access. Reset defaults restores the read-only, 20-minute profile. Reload saved values after a conflicting edit.
+
 ## Batch 2 · Controlled execution
 
 Keep a distinct run ID, external session and turn IDs, approval scope, instruction snapshot, cancellation state and terminal result. Reserve resources before dispatch. A scheduler can admit one approved assignment, a batch or an approved dependency graph. Default to one execution per employee and two studio-wide until measured limits are known. Approve additions separately. Preserve independent game repositories, use isolated staging for writes and serialise shared assets. Fail closed if the required restrictions cannot be enforced.

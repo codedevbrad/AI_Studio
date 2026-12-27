@@ -1,3 +1,5 @@
+import type { RuntimeReply } from '../../shared/agent-runtime'
+import { RuntimeError } from '../orchestration/runtime'
 import { ProviderController } from '../orchestration/provider'
 import type { ActivitySearchReply } from '../../shared/activity-search'
 import { ActivityAlerts } from '../activity/alerts'
@@ -264,6 +266,20 @@ export class ProjectService {
       ok: false,
       error: 'Cannot reach this game folder. Check the connection in Project Settings.',
     }))
+  }
+
+  async employeeRuntime(id: unknown, action: unknown): Promise<RuntimeReply> {
+    try {
+      return await this.selected<RuntimeReply>(id, false, async (game) => ({
+        ok: true,
+        profile: this.db.employeeRuntime(game.id, action),
+      }))
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof RuntimeError ? error.message : 'Open the selected game and check the employee.',
+      }
+    }
   }
 
   async tasks(id: unknown, action: unknown): Promise<TaskReply> {

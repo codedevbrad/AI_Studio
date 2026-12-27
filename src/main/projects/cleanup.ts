@@ -81,6 +81,7 @@ const counts = [
   'skills',
   'skill_versions',
   'employee_skills',
+  'employee_runtime',
   'agent_identities',
   'skill_overrides',
   'skill_receipts',
@@ -93,7 +94,7 @@ function totals(db: DatabaseSync) {
     ['department links', 'memberships WHERE department_id IS NOT NULL'],
     ['studio defaults', 'skills WHERE studio=1'],
     ['current selection', 'selection WHERE project_id IS NOT NULL'],
-    ['location, cameras and activity preferences', "settings WHERE key='gamesRoot' OR key LIKE 'loft:%' OR key LIKE 'activity:%'"],
+    ['location, cameras, provider and activity preferences', "settings WHERE key IN ('gamesRoot','orchestration:mode') OR key LIKE 'loft:%' OR key LIKE 'activity:%'"],
   ] as const
   return new Map(
     metrics.map(([name, query]) => [
@@ -185,7 +186,7 @@ function apply(db: DatabaseSync, scope: Scope, id?: string) {
   }
   function settings() {
     db.exec(
-      "DELETE FROM settings WHERE key='gamesRoot' OR key LIKE 'loft:%' OR key LIKE 'activity:%'; DELETE FROM project_preferences; UPDATE selection SET project_id=NULL;",
+      "DELETE FROM settings WHERE key IN ('gamesRoot','orchestration:mode') OR key LIKE 'loft:%' OR key LIKE 'activity:%'; DELETE FROM project_preferences; UPDATE selection SET project_id=NULL;",
     )
   }
   switch (scope) {

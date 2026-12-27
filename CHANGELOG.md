@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 9.2 · Employee runtime profiles
+
+- Added studio-wide employee runtime preferences to Skills & agent with versioned saves, reset and effective manual restrictions.
+
 ## Phase 9.1 · Provider foundation
 
 - Added Settings → Agent handoff, a disabled default, manual mode and a cancellable Codex metadata check.

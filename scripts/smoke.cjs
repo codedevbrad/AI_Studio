@@ -40,6 +40,7 @@ app.once('browser-window-created', (_event, window) => {
       assert.equal(await evaluate("typeof require + '/' + typeof process"), 'undefined/undefined')
       assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
         'provider',
+        'employeeRuntime',
         'projects',
         'onProjectsChanged',
         'workforce',

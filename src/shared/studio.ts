@@ -1,3 +1,4 @@
+import type { RuntimeAction, RuntimeReply } from './agent-runtime'
 import type { ProviderAction, ProviderReply } from './orchestration'
 import type { ActivitySearchReply, ActivitySearchQuery } from './activity-search'
 import type { ActivityReply, SignalsReply } from './activity'
@@ -25,6 +26,7 @@ export interface RuntimeInfo {
 export interface StudioBridge {
   workforce(): Promise<WorkforceSnapshot | null>
   provider(action: ProviderAction): Promise<ProviderReply>
+  employeeRuntime(id: string, action: RuntimeAction): Promise<RuntimeReply>
   projects(action: ProjectAction): Promise<ProjectReply>
   onProjectsChanged(listener: () => void): () => void
   skills(id: string, action: SkillAction): Promise<SkillReply>

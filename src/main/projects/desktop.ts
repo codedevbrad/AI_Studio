@@ -1,3 +1,4 @@
+import { employeeRuntimeChannel } from '../../shared/agent-runtime'
 import { providerChannel } from '../../shared/orchestration'
 import { ActivityAlerts } from '../activity/alerts'
 import { activitySearchChannel } from '../../shared/activity-search'
@@ -169,6 +170,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
   contents.ipc.handle(providerChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
     return service?.provider(args[0]) ?? { ok: false, error: 'Open the studio library first.' }
+  })
+  contents.ipc.handle(employeeRuntimeChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.employeeRuntime(args[0], args[1]) ?? { ok: false, error: 'Open the studio library first.' }
   })
   contents.ipc.handle(workforceChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 0)

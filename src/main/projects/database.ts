@@ -1,3 +1,4 @@
+import { applyRuntimeAction, runtimeSchema, checkRuntimeSchema } from '../orchestration/runtime.ts'
 import { parseOverview } from '../../shared/overview.ts'
 import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync } from 'node:fs'
@@ -120,6 +121,7 @@ const migrations = [
   addTaskOrder,
   addTaskReviews,
   activitySchema,
+  runtimeSchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -202,6 +204,7 @@ function migrate(db: DatabaseSync, file: string) {
     checkBuildSchema(db)
     checkTaskSchema(db)
     checkActivitySchema(db)
+    checkRuntimeSchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
 }
@@ -269,6 +272,7 @@ export class ProjectDatabase {
       if (version >= 12) checkBuildSchema(db, version)
       if (version >= 14) checkTaskSchema(db, version)
       if (version >= 18) checkActivitySchema(db)
+      if (version >= 19) checkRuntimeSchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -460,6 +464,10 @@ export class ProjectDatabase {
     cursor?: { expected: ActivityCursor | null; next: ActivityCursor },
   ): number {
     return transaction(this.db, () => appendActivity(this.db, id, rows, cursor))
+  }
+
+  employeeRuntime(projectId: string, action: unknown) {
+    return transaction(this.db, () => applyRuntimeAction(this.db, projectId, action))
   }
 
   tasks(projectId: string, action: unknown): TaskReply {
