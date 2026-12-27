@@ -10,6 +10,8 @@ Open **Team** in a game's sidebar to manage its roster. The [employee directory]
 
 Open **Game Build** for milestones, features, categories and revision history. Select a feature under **Features** to [plan tasks](docs/tasks.md), including independent work. Use **Tasks** in the game sidebar for an overview, Kanban board, filtered list and review queue. **Codex plan** lets you preview a task breakdown for one feature and choose the entries to keep. **Game Files** shows the selected game's documents, source, assets and recorded decisions. See [Game Build and Game Files](docs/game-build.md) for usage, preview limits, SQLite ownership and repeatable tests.
 
+For the [Phase 7 walkthrough](docs/tasks.md#verification), run `npm run verify:tasks`. It includes the complete desktop checks, a second Electron launch with saved review history and a 200-task board.
+
 Open **Dev Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
 
 Open the [animated studio](docs/roadmap/04-animated-studio.md) to explore four teams of three. Choose a desk or team, cycle with Left and Right, and use Home to reset. Workers are simulated. A selected project starts in Idle and remembers its desk layout and camera.

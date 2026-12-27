@@ -102,6 +102,30 @@ Select the entries to keep. Cancel discards the preview without saving. Accept c
 
 Use 1–25 distinct titles per plan and at most 64 KiB of pasted JSON. The prompt lists allowed fields. The app rejects proposed IDs, completion flags, status changes and staffing instructions as fields. A stale game or locked milestone prevents saving. This is a manual exchange with Codex. Nothing is sent automatically.
 
+## 07.9 · Integration and handoff
+
+### Try the complete loop
+
+1. In a disposable game open **Tasks → Codex plan**. Use the sample above to preview two entries. Cancel once and verify the list is unchanged. Preview again and accept. Both entries should appear under the selected feature.
+2. Assign the Planning task to an owner and a separate reviewer. Start work, tick the criterion after checking it, then submit evidence through **Change stage**. In **Reviews** request a revision with a reason. Check that the task returns to In progress.
+3. Return to Assigned and reassign the revision. Submit the revised evidence, record reviewer findings and cancel the technical prompt once. Verify the task stays open. Confirm the next approval and reopen the task details to compare the two rounds and their credits.
+4. Make the second task depend on another open item, assign it after adding a brief, and check the queue. Resolve the prerequisite and finish any required checklists before submitting. A task never moves forward on its own.
+5. Check Game Build totals, restart the app and inspect the saved board order and approval history. Switch games and verify the other game has its own task numbers, progress and history.
+
+### Handoff to Phase 8
+
+Task status, effort and evidence are local records entered by a person. They cannot establish that a model ran, a file changed or a human tested the game. The next phase adds a separate activity feed with validated project and task IDs, source, event ID and time. Keep observed events distinct from review decisions. Agent execution comes later.
+
 ## Verification
 
-Use disposable profiles and game folders. Run `npm run test:tasks` for focused tests. After a build, `npm run smoke:game -- --snapshot` exercises task editing, assignment, the board and employee queues. It saves example screens under `out/`. Run `npm run check` and `npm run smoke` for desktop changes. Each [subphase brief](roadmap/README.md) records its own acceptance evidence.
+Run from the AI Studio repository root with the installed dependencies. `npm run verify:tasks` builds the app, runs type and lint checks, executes all automated tests, then runs the desktop, restart and 200-task checks. The scenarios use disposable databases and simulated dialog responses. No personal game or real GitHub repository is required.
+
+| Command | Coverage |
+| --- | --- |
+| `npm run test:tasks` | Focused SQL, service, plan, workflow, matching, queue, board and recovery tests |
+| `npm run test:roadmap` | Dev Roadmap parsing and phase grouping |
+| `npm run smoke:task-restart` | Two Electron launches with reassignment, revision, approval, ordering and matching task history |
+| `npm run smoke:task-scale -- --snapshot` | 8 milestones, 16 employees, 50 features and 200 tasks. Inspect the board and list captures under `out/` |
+| `npm run smoke:game -- --snapshot` | Game Build, feature work, employee queues, review decisions, proposal preview and milestone gates in Electron |
+
+Run `npm run build` before individual desktop checks if the sources changed. The scale test checks correct results at this size. It sets no performance guarantee. Native confirmation responses are simulated. Use your own judgement when accepting a real delivery and playtest in Unreal separately.

@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 7.9 · Integration and handoff
+
+- Completed Phase 7 with repeatable checks for a full Electron restart, SQLite backup recovery, revision credits and a 200-task board. Run `npm run verify:tasks` for the [integrated checks](docs/tasks.md#verification).
+
 ## Phase 7.8 · Reviews and Codex planning
 
 - Added a Reviews queue, delivery evidence, feedback and desktop confirmation of completed work. Preview a pasted Codex plan and save selected tasks in one transaction.

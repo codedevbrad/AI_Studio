@@ -108,6 +108,13 @@ app.once('browser-window-created', (_event, window) => {
         assert.equal(reply.ok, true, reply.error)
         return reply.library
       }
+      if (process.argv.includes('--task-scale')) {
+        await require('./smoke-task-scale.cjs')({
+          profile, window, action, until, click, snapshot, evaluate, fill,
+        })
+        window.close()
+        return
+      }
       if (process.argv.includes('--game-only')) {
         await require('./smoke-projects.cjs')(profile, action)
         await require('./smoke-workspaces.cjs')({

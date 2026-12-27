@@ -33,6 +33,10 @@ See [Tasks and assignments](../tasks.md). Batch 1 covers 07.1–07.3, batch 2 co
 8. [Reviews and Codex planning](07.8-reviews.md) — Review evidence, request changes and preview proposed task plans.
 9. [Integration and handoff](07.9-verification.md) — Prove the task lifecycle and publish repeatable tests before activity tracking.
 
+## Verification
+
+Run `npm run verify:tasks` from the repository root. See [the test matrix and manual steps](../tasks.md#verification) for individual checks. The [final handoff](07.9-verification.md) covers restart, workload, isolation and recovery. Observed activity is next in [Phase 8](08-codex-activity.md).
+
 ## Exit checks
 
 - [x] 07.1 · SQLite task storage
@@ -43,8 +47,8 @@ See [Tasks and assignments](../tasks.md). Batch 1 covers 07.1–07.3, batch 2 co
 - [x] 07.6 · Employee queues and office
 - [x] 07.7 · Feature and milestone progress
 - [x] 07.8 · Reviews and Codex planning
-- [ ] 07.9 · Integration and handoff
+- [x] 07.9 · Integration and handoff
 
-- [ ] Exercise a task through assignment, review, revision and approval. Restore board order and audit history on restart.
-- [ ] Reject dependency cycles, cross-project references, stale edits and invalid transitions. Flag over-capacity assignments.
-- [ ] Verify a blocked dependency keeps dependent work out of the runnable queue. Completing a task never signs off a human playtest.
+- [x] Exercise a task through assignment, review, revision and approval. Restore board order and audit history on restart.
+- [x] Reject dependency cycles, cross-project references, stale edits and invalid transitions. Flag over-capacity assignments.
+- [x] Verify a blocked dependency keeps dependent work out of the runnable queue. Completing a task never signs off a human playtest.

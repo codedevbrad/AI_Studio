@@ -38,7 +38,11 @@ Run `npm run test:roadmap` after editing these files. **Refresh** rereads local 
 | Dev server or CSP | Run `npm run smoke:dev` then `npm run verify`. |
 | Layout | Run `npm run smoke -- -- --snapshot` for a capture under `out/smoke.png`. Inspect keyboard navigation, scaling and resize manually as needed. |
 
-Desktop smoke runs in a hidden window using a fresh temporary profile. It exercises the project form and SQLite lifecycle, local Git workspace creation, a synthetic Unreal descriptor, a cover and a backup. The [workspace scenarios](../scripts/smoke-workspaces.cjs) cover the five-page sidebar, project isolation, a conflicting file edit, restored selection and layout at three widths. Native dialog responses are substituted in the test. Run `npm run test:workspaces` for isolated Git and simulated GitHub operations. No smoke test creates a remote. See the [project guide](projects.md) for manual checks. It checks the expected URL, bridge surface, lack of renderer Node globals, in-memory database result, displayed versions and loaded CSS. It does not exercise GPU acceleration, game rendering, account access or human playtests.
+Desktop smoke runs in a hidden window using a fresh temporary profile. It exercises the project form and SQLite lifecycle, local Git workspace creation, a synthetic Unreal descriptor, a cover and a backup. The [workspace scenarios](../scripts/smoke-workspaces.cjs) cover the seven-page sidebar, project isolation, a conflicting file edit, restored selection and layout at three widths. Native dialog responses are substituted in the test. Run `npm run test:workspaces` for isolated Git and simulated GitHub operations. No smoke test creates a remote. See the [project guide](projects.md) for manual checks. It checks the expected URL, bridge surface, lack of renderer Node globals, in-memory database result, displayed versions and loaded CSS. It does not exercise GPU acceleration, game rendering, account access or human playtests.
+
+## Task workflow regression checks
+
+Run `npm run verify:tasks` for the full suite plus a cold restart and a 200-task walkthrough. See [Tasks and assignments](tasks.md#verification) for the focused commands. The temporary games use the product bridge and the tests supply the answers to native approval prompts.
 
 ## Troubleshooting
 

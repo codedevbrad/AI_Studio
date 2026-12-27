@@ -33,7 +33,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [06.7 · Asset gallery and previews](06.7-previews.md) | Review game assets and their source locations inside the project. | 06.6 | Complete | Inherit |
 | [06.8 · Git and employee contributions](06.8-history.md) | Relate reported work to real staff identities and local repository evidence. | 06.7 | Complete | Inherit |
 | [06.9 · Integration and handoff](06.9-verification.md) | Prove the complete workflow in isolated projects and publish repeatable checks. | 06.8 | Complete | Inherit |
-| [07 · Tasks and assignments](07-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05, 06 | Current | `phase-seven` |
+| [07 · Tasks and assignments](07-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05, 06 | Complete | `phase-seven` |
 | [07.1 · SQLite task storage](07.1-storage.md) | Persist task records and history against existing projects and features. | 03, 05, 06 | Complete | Inherit |
 | [07.2 · Task creation and editing](07.2-editor.md) | Plan work from a Game Build feature, including independent work. | 07.1 | Complete | Inherit |
 | [07.3 · Employee assignments and skills](07.3-assignments.md) | Choose an owner and reviewer with visible skill matches and workload warnings. | 07.2 | Complete | Inherit |
@@ -42,8 +42,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [07.6 · Employee queues and office](07.6-queues.md) | Show assignments, reviews and capacity from Team and the animated office. | 07.5 | Complete | Inherit |
 | [07.7 · Feature and milestone progress](07.7-progress.md) | Summarise tasks on features and milestones while preserving independent work. | 07.6 | Complete | Inherit |
 | [07.8 · Reviews and Codex planning](07.8-reviews.md) | Review evidence, request changes and preview proposed task plans. | 07.7 | Complete | Inherit |
-| [07.9 · Integration and handoff](07.9-verification.md) | Prove the task lifecycle and publish repeatable tests before activity tracking. | 07.8 | Current | Inherit |
-| [08 · Codex activity](08-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 07 | Planned | `phase-eight` |
+| [07.9 · Integration and handoff](07.9-verification.md) | Prove the task lifecycle and publish repeatable tests before activity tracking. | 07.8 | Complete | Inherit |
+| [08 · Codex activity](08-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 07 | Current | `phase-eight` |
 | [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Planned | `phase-nine` |
 | [10 · Usage](10-usage.md) | Measured usage, labelled estimates and budgets | 08, 09 | Planned | `phase-ten` |
 | [11 · Codex Conversations](11-codex-conversations.md) | Search selected chats and link discussions to games, features and tasks | 03, 06, 07 | Planned | `phase-eleven` |
