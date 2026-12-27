@@ -14,7 +14,7 @@
 
 **Phase 5 complete** — All nine [team management subphases](docs/roadmap/05-team.md) are complete. Locate employees in the office, manage allocations and manual statuses, assign [shared skills](docs/skills-library.md) and review game-specific handoffs. See [how to test the workflow](docs/team-review.md).
 
-**Phase 6 current** — [Game Build](docs/roadmap/06-game-build.md) starts with the project sidebar, Concept & Planning and two read-only cards. Saved milestones and editable feature cards follow. [Tasks and assignments](docs/roadmap/07-tasks.md) move to Phase 7 and agent execution to Phase 9.
+**Phase 6 current** — [Game Build and Game Files](docs/roadmap/06-game-build.md) cover project-wide milestones, feature revisions, categories, assets, logic and decisions. Work through [the nine subphases](docs/roadmap/README.md) on `phase-six`. [Tasks and assignments](docs/roadmap/07-tasks.md) follow in Phase 7.
 
 | Sequence | Product outcome |
 | --- | --- |

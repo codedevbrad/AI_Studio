@@ -2,30 +2,43 @@
 
 [Roadmap](README.md) · [Next phase](07-tasks.md)
 
-**Goal** — Organise each game's work by milestone and feature so the team can find the brief, design references and decisions for a feature in one place.
+**Goal** — See the whole game's development, drill into individual features and follow their decisions to the files they affect.
 
-**Depends on** — Project records, project navigation and the team directory. Work on `phase-six`.
+**Depends on** — Project persistence, workspace navigation and the studio team. All nine subphases share `phase-six`.
 
 ## Deliverables
 
-1. Replace Inspiration & Thoughts with a project-specific Game Build screen. Open Concept & Planning with Game Art Direction and Core Gameplay Ideas as the two starter cards.
-2. Give each game durable milestone and card records. Support new workspaces, linked games and planning-only projects without duplicating starter cards.
-3. Support adding, arranging and editing milestones and feature cards. Keep the two foundation cards available as work progresses. Preserve feature history across milestones.
-4. Link design images, documents, decisions and asset locations to their feature. Report missing files and preserve source files when removing links.
-5. Establish the category view for Gameplay, Programming, World Design, Level Design, Art & Assets, Artificial Intelligence, Audio, UI & UX, Optimisation and Testing & Bugs. Phase 7 will connect individual tasks and assignments.
+1. [SQLite storage](06.1-storage.md) — Persist each game’s milestones, features and stable identities in the studio database.
+2. [Milestones and feature cards](06.2-milestones.md) — Create, edit, order and move game work in Game Build.
+3. [Project timeline](06.3-timeline.md) — Record changes with explanations, owners, checks and milestone context at the time of the change.
+4. [Project overview and categories](06.4-categories.md) — Show the whole game, its current work and ten permanent disciplines.
+5. [Game Files and Unreal structure](06.5-files.md) — Explore the registered game’s relevant content from a separate project page.
+6. [Decisions and game logic](06.6-decisions.md) — Connect design and engineering decisions to the files, features and revisions they explain.
+7. [Asset gallery and previews](06.7-previews.md) — Review game assets and their source locations inside the project.
+8. [Git and employee contributions](06.8-history.md) — Relate reported work to real staff identities and local repository evidence.
+9. [Integration and handoff](06.9-verification.md) — Prove the complete workflow in isolated projects and publish repeatable checks.
 
-## First increment
+## Product decisions
 
-Only the sidebar, screen and read-only starter cards are in scope. The cards reference the selected game's overview. The illustrations are interface artwork. They do not represent approved game art. There are no saved milestones, generated documents, assigned employees or progress estimates in this increment.
+Use the studio’s SQLite library for project-owned records, transactional writes and restart recovery. Game files and local Git stay authoritative for actual content and commits. Export readable records into the game on request. Preserve the game’s own history. Never populate a real project with the Zombie Survival example.
+
+Group work by milestone or keep it independent. A feature retains its identity when its milestone changes. Record work type separately from discipline. A later bug fix can reference a released feature without reopening its earlier milestone. Keep the two planning cards pinned. Separate reported progress from tests, staff attribution, Git evidence and Unreal playtesting.
+
+The ten categories are Gameplay, Programming, World Design, Level Design, Art & Assets, Artificial Intelligence, Audio, UI & UX, Optimisation and Testing & Bugs. Task scheduling follows in Phase 7. Execution, formal asset approvals and Unreal launches remain separate.
 
 ## Exit checks
 
-- [x] Open Game Build from the expanded and collapsed sidebar. Check both starter cards, keyboard access, narrow layouts, project switches and reload.
-- [ ] Save milestones and cards independently in two games. Reopen a planning project after linking it and verify that its starter cards still appear exactly once.
-- [ ] Edit and reorder milestones and cards without losing the foundation cards or previous work.
-- [ ] Open references from a feature, handle missing locations and confirm that removing a link leaves the original file intact.
-- [ ] Browse all ten categories without duplicating feature records. Confirm project isolation and document the handoff to Tasks and assignments.
+- [x] Open the initial Game Build sidebar entry and the two starter cards.
+- [ ] 06.1 · SQLite storage
+- [ ] 06.2 · Milestones and feature cards
+- [ ] 06.3 · Project timeline
+- [ ] 06.4 · Project overview and categories
+- [ ] 06.5 · Game Files and Unreal structure
+- [ ] 06.6 · Decisions and game logic
+- [ ] 06.7 · Asset gallery and previews
+- [ ] 06.8 · Git and employee contributions
+- [ ] 06.9 · Integration and handoff
 
 ## Verification
 
-The [Electron walkthrough](../../scripts/smoke-workspaces.cjs) opens Game Build in two disposable projects, one with a blank overview. It exercises the collapsed sidebar, saved navigation, milestone toggle, Space and Enter on the cards, the settings link and layout at 680, 1024 and 1440 pixels. The [project tests](../../tests/projects.test.ts) cover resuming a previously saved Inspiration page. Next, define durable milestone and card records for each game.
+Use disposable projects, local repositories and isolated SQLite files. Check the shared contract in main and exercise the real desktop bridge. Preserve user workspaces and avoid live GitHub calls. Each child brief records its own evidence.
