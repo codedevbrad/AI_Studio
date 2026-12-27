@@ -6,6 +6,7 @@ import {
   Crown,
   LayoutGrid,
   List,
+  ListChecks,
   Pencil,
   Plus,
   Search,
@@ -20,6 +21,8 @@ import { EmployeeDialog, EmployeeEditor } from './EmployeeEditor'
 import { CapacitySummary, StatusBadge } from './StatusBadge'
 import { Portrait } from './Portrait'
 import { filtered, initialFilters, roster, type DirectoryView } from './people'
+import { queueSize } from './task-queues'
+import type { Queues } from './useEmployeeQueues'
 import './directory.css'
 
 type Modal =
@@ -33,7 +36,8 @@ type Props = {
   projectName: string
   recruiting: boolean
   openRecruitment: () => void
-  openProfile: (employeeId: string) => void
+  openProfile: (employeeId: string, queue?: boolean) => void
+  queues: Queues
   busy: boolean
   run: (action: TeamMutation) => Promise<boolean>
   error: string | null
@@ -49,6 +53,7 @@ export function Directory({
   recruiting,
   openRecruitment,
   openProfile,
+  queues,
 }: Props) {
   const [layout, setLayout] = useState<'grid' | 'list'>('grid')
   const [search, setSearch] = useState('')
@@ -360,6 +365,20 @@ export function Directory({
                   />
                 )}
                 {member?.status && <StatusBadge status={member.status} />}
+                {member && queues.board?.byEmployee.has(e.id) && (
+                  <button
+                    type="button"
+                    className="emp-tag cursor-pointer text-primary hover:underline focus-visible:outline-2"
+                    data-open-queue={e.id}
+                    aria-haspopup="dialog"
+                    aria-label={'View task queue for ' + e.name}
+                    disabled={busy}
+                    onClick={() => openProfile(e.id, true)}
+                  >
+                    <ListChecks size={14} aria-hidden="true" />
+                    Queue · {queueSize(queues.board.byEmployee.get(e.id))}
+                  </button>
+                )}
                 {projectLead && (
                   <span className="emp-tag text-primary">
                     <Crown size={12} /> Project lead

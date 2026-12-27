@@ -51,6 +51,7 @@ function task(number: number, values: Partial<Task> = {}): Task {
     id: 'task-' + number,
     number,
     title: 'Tuning ' + number,
+    locked: false,
     description: '',
     featureId: 'locomotion',
     priority: 'Medium',

@@ -200,6 +200,23 @@ module.exports = async function boardSmoke({
   await click('[data-tasks-back]')
   await until('document.querySelector("[data-tasks-total]")?.textContent.startsWith("10 of 10 ")')
   state = (await api('tasks')).snapshot
+  await require('./smoke-queues.cjs')({
+    api,
+    member,
+    reviewer,
+    held,
+    review,
+    assigned,
+    waiting,
+    page,
+    rendered,
+    click,
+    until,
+    evaluate,
+    snapshot,
+    fits,
+    window,
+  })
   // Return memberships to a neutral state for the independent staffing walkthrough.
   for (const task of state.tasks.filter((t) => t.assignment)) await step(task.id, 'Cancelled')
   console.log(

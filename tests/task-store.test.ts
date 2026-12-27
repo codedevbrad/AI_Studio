@@ -167,6 +167,7 @@ it('isolates task reads and history by active project and cascades cleanup only 
       status: 'Backlog',
       assignment: null,
       position: 0,
+      locked: false,
       dependencies: [],
       hold: null,
       dueDate: null,
@@ -601,6 +602,8 @@ it('blocks workflow writes under approved milestones and allows them after reope
   const other = f.add('Prerequisite')
   f.plan({ type: 'approve', id: milestone.id })
   const locked = f.snapshot()
+  expect(locked.tasks.find((t) => t.id === id)?.locked).toBe(true)
+  expect(locked.tasks.find((t) => t.id === other)?.locked).toBe(false)
   expect(() => f.hold(id, 'Waiting', 'Not yet')).toThrow(/reopen/i)
   expect(() => f.transition(id, 'In progress')).toThrow(/reopen/i)
   expect(() => f.depend(id, other)).toThrow(/reopen/i)

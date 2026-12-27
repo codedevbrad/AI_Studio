@@ -27,6 +27,10 @@ function taskQuery(ordered: boolean) {
     due_date AS dueDate,effort_minutes AS effortMinutes,token_estimate AS tokenEstimate,
     owner_id AS ownerId,owner_name AS ownerName,reviewer_id AS reviewerId,reviewer_name AS reviewerName,
     department_id AS departmentId,department_name AS departmentName,instructions,
+    EXISTS(SELECT 1 FROM build_features f JOIN build_milestones m
+      ON m.project_id=f.project_id AND m.id=f.milestone_id
+      WHERE f.project_id=tasks.project_id AND f.id=tasks.feature_id AND m.approved_at IS NOT NULL
+    ) AS scope_locked,
     created_at AS createdAt,updated_at AS updatedAt FROM tasks WHERE project_id=?`
 }
 
@@ -58,7 +62,8 @@ export function checkTaskSchema(db: DatabaseSync, version = 16) {
   }
 }
 
-type TaskRow = Omit<Task, 'assignment' | 'subtasks' | 'criteria' | 'hold' | 'dependencies'> & {
+type TaskRow = Omit<Task, 'locked' | 'assignment' | 'subtasks' | 'criteria' | 'hold' | 'dependencies'> & {
+  scope_locked: number
   ownerId: string | null
   ownerName: string | null
   reviewerId: string | null
@@ -80,6 +85,7 @@ function readTasks(db: DatabaseSync, projectId: string, id?: string) {
   const rows = db.prepare(sql).all(...params) as unknown as TaskRow[]
   for (const row of rows) {
     const {
+      scope_locked,
       ownerId,
       ownerName,
       reviewerId,
@@ -111,7 +117,7 @@ function readTasks(db: DatabaseSync, projectId: string, id?: string) {
     } else {
       ensureTask(!ownerId, invalid)
     }
-    tasks.set(row.id, { ...fields, assignment, criteria: [], subtasks: [], dependencies: [], hold: null })
+    tasks.set(row.id, { ...fields, locked: scope_locked === 1, assignment, criteria: [], subtasks: [], dependencies: [], hold: null })
   }
   const edges = db.prepare(dependencies + related + ' ORDER BY task_id,position')
   for (const row of edges.iterate(...params)) {

@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 7.6 · Employee queues and office
+
+- Linked the employee queue to the office and Team. Show separate assignment and review lists, estimated effort and capacity warnings. Restore the same employee when returning from Tasks.
+
 ## Phase 7.5 · Task workspace and Kanban
 
 - Added a project Tasks page with Overview, Board and List views. Move cards with drag and drop or keyboard controls, filter work across features and resume saved column order.

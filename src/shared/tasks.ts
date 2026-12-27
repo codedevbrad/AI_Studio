@@ -47,6 +47,8 @@ export interface Task extends TaskFields {
   featureId: string
   status: TaskStatus
   position: number
+  // Derived from the feature's current milestone. It is never accepted on a task write.
+  locked: boolean
   dependencies: string[]
   hold: { kind: HoldKind; reason: string } | null
   assignment:

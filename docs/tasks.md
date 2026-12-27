@@ -49,6 +49,14 @@ Open **Tasks** from the game sidebar. **Overview** shows open, held, review and 
 - **List** uses the same order. Search by number, title, person or feature. Combine filters for milestone, feature, stage or hold, department, priority and owner or reviewer. Clear filters restores the full game.
 - SQLite stores the order of each column for each game. Reordering filtered work uses the full column for placement. Opening a task shows the underlying feature, history, workflow and assignment controls.
 
+## 07.6 · Employee queues and desks
+
+Open **Team → Project team** and choose an employee’s **Queue**, or select their desk in **Studio** and open the **Queue** tab. Desk counts include open assignments and planned reviews for this game. Team provides the same access to people without desks. Select a task, then **Back to employee** to return to the person you were inspecting.
+
+The queue separates owned tasks from reviews. In-progress assignments appear first for owners and internal reviews first for reviewers. Within each stage, rows follow the saved board order. Holds, unmet dependencies and approved scope disable readiness. Review counts include future work. Effort totals count known estimates for owned work only.
+
+Allocation warnings use the employee’s reported availability and aggregate commitments. Details from other games stay private. Desk badges are static, work with reduced motion and never change the worker’s animation. Task stages and manual employee status are planning records. Actual activity and agent execution are later phases.
+
 ## Batch 3 plan
 
 - **07.7** — Calculate progress separately for tasks, features and milestones. Preserve independent work and require explicit feature and milestone decisions.
@@ -57,4 +65,4 @@ Open **Tasks** from the game sidebar. **Overview** shows open, held, review and 
 
 ## Verification
 
-Use disposable profiles and game folders. Run `npm run test:tasks` for focused tests. After a build, `npm run smoke:game -- --snapshot` exercises task editing, assignment, reassignment and return to Planning and saves example screens under `out/`. Run `npm run check` and `npm run smoke` for desktop changes. Each [subphase brief](roadmap/README.md) records its own acceptance evidence.
+Use disposable profiles and game folders. Run `npm run test:tasks` for focused tests. After a build, `npm run smoke:game -- --snapshot` exercises task editing, assignment, the board and employee queues. It saves example screens under `out/`. Run `npm run check` and `npm run smoke` for desktop changes. Each [subphase brief](roadmap/README.md) records its own acceptance evidence.

@@ -6,7 +6,7 @@ A local Windows companion for Unreal Engine. Plan and review work here, then ope
 
 **Phase 4.5 adds [game workspaces](docs/projects.md#game-workspace).** Select a game and open Studio. Switch games from the collapsible sidebar and inspect its Git history. Set up GitHub only when ready to confirm the account, destination and visibility.
 
-Open **Team** in a game's sidebar to manage its roster. The [employee directory](docs/projects.md#employees) is shared across games. Use [Skills Library](docs/skills-library.md) to assign reusable expertise, edit game instructions and review files before export. Employee records never start an AI session. See the [team acceptance walkthrough](docs/team-review.md).
+Open **Team** in a game's sidebar to manage its roster. The [employee directory](docs/projects.md#employees) is shared across games. Use [Skills Library](docs/skills-library.md) to assign reusable expertise, edit game instructions and review files before export. Open **Queue** from a profile or desk to review [task assignments](docs/tasks.md) for the selected game. Employee records never start an AI session. See the [team acceptance walkthrough](docs/team-review.md).
 
 Open **Game Build** for milestones, features, categories and revision history. Select a feature under **Features** to [plan tasks](docs/tasks.md), including independent work. Use **Tasks** in the game sidebar for an overview, Kanban board or filtered task list. **Game Files** shows the selected game's documents, source, assets and recorded decisions. See [Game Build and Game Files](docs/game-build.md) for usage, preview limits, SQLite ownership and repeatable tests.
 

@@ -76,6 +76,7 @@ const task: Task = {
   status: 'Planning',
   dependencies: [],
   position: 0,
+  locked: false,
   hold: null,
   assignment: null,
   featureId: 'f',

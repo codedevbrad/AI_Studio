@@ -1,10 +1,11 @@
 import { Departments } from './Departments'
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { projectURL } from '@/features/projects/common'
 import { ProfileDrawer } from './ProfileDrawer'
 import { Archive, Network, BookUser, Library, RefreshCw, Users } from 'lucide-react'
 import { useTeam } from './useTeam'
+import { useEmployeeQueues } from './useEmployeeQueues'
 import type { ProjectView } from '../../../../shared/projects'
 import { Button } from '@/components/ui/button'
 import { SkillsLibrary } from './SkillsLibrary'
@@ -23,11 +24,24 @@ type View = (typeof tabs)[number][0]
 
 export function Team({ project }: { project: ProjectView }) {
   const navigate = useNavigate()
-  const [employeeId, setEmployeeId] = useState<string>()
+  const location = useLocation()
+  const [profile, setProfile] = useState<{ employeeId: string; queue: boolean }>()
+  const queues = useEmployeeQueues(project.id)
   const [libraryKey, setLibraryKey] = useState(0)
   const [tab, setTab] = useState<View | 'recruit'>('team')
   const view = tab === 'recruit' ? 'directory' : tab
   const { team, busy, error, run, refresh, clearError } = useTeam(project.id)
+  useEffect(() => {
+    const employeeId = location.state?.queueEmployee
+    if (!team || typeof employeeId !== 'string') return
+    if (team.members.some((member) => member.employeeId === employeeId)) {
+      const opener = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-open-profile]'))
+        .find((button) => button.dataset.openProfile === employeeId)
+      opener?.focus({ preventScroll: true })
+      setProfile({ employeeId, queue: true })
+    }
+    void navigate(location.pathname, { replace: true, state: null })
+  }, [location, navigate, team])
   function openTab(next: View | 'recruit') {
     clearError()
     setTab(next)
@@ -55,6 +69,7 @@ export function Team({ project }: { project: ProjectView }) {
           title="Refresh team"
           onClick={() => {
             if (view === 'skills') setLibraryKey((key) => key + 1)
+            queues.refresh()
             refresh()
           }}
         >
@@ -97,7 +112,8 @@ export function Team({ project }: { project: ProjectView }) {
           key={tab}
           recruiting={tab === 'recruit'}
           openRecruitment={() => openTab('recruit')}
-          openProfile={setEmployeeId}
+          openProfile={(employeeId, queue = false) => setProfile({ employeeId, queue })}
+          queues={queues}
           team={team}
           view={view}
           projectName={project.name}
@@ -106,16 +122,19 @@ export function Team({ project }: { project: ProjectView }) {
           run={run}
         />
       )}
-      {team && employeeId && (
+      {team && profile && (
         <ProfileDrawer
           team={team}
-          employeeId={employeeId}
+          employeeId={profile.employeeId}
+          openQueue={profile.queue}
+          queues={queues}
+          queueFrom="team"
           run={run}
           busy={busy}
           error={error}
-          close={() => setEmployeeId(undefined)}
+          close={() => setProfile(undefined)}
           locate={() =>
-            navigate(projectURL(project.id) + '/studio', { state: { locate: employeeId } })
+            navigate(projectURL(project.id) + '/studio', { state: { locate: profile.employeeId } })
           }
         />
       )}

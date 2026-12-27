@@ -21,6 +21,9 @@ import {
   type TeamSnapshot,
 } from '../../../../shared/team'
 import { CapacitySummary, StatusBadge, statusName } from './StatusBadge'
+import { ProfileQueue } from './ProfileQueue'
+import { queueSize } from './task-queues'
+import type { Queues } from './useEmployeeQueues'
 import { ProfileSkills } from './ProfileSkills'
 import { Portrait } from './Portrait'
 import './profile.css'
@@ -33,6 +36,9 @@ interface DrawerProps {
   error: string | null
   close: () => void
   locate: () => void
+  queues: Queues
+  queueFrom: 'team' | 'studio'
+  openQueue: boolean
 }
 
 function Capacity({ member }: { member: Membership }) {
@@ -71,7 +77,7 @@ function ProfileDetails({
   run,
   busy,
   error,
-}: Omit<DrawerProps, 'close'>) {
+}: Omit<DrawerProps, 'close' | 'queues' | 'queueFrom' | 'openQueue'>) {
   const employee = team.employees.find((person) => person.id === employeeId)
   if (!employee)
     return (
@@ -139,7 +145,7 @@ function ProfileDetails({
             <Unplug />
             Activity
           </h4>
-          <span className="profile-note">Runtime · Not connected</span>
+          <span className="profile-note" data-observed>Runtime · Not connected</span>
         </div>
         {member ? (
           <>
@@ -229,10 +235,6 @@ function ProfileDetails({
             <p className="profile-copy">{employee.personality}</p>
           </details>
         )}
-        <dl>
-          <dt>Assignments</dt>
-          <dd className="profile-note">No tasks assigned</dd>
-        </dl>
       </section>
 
       <section>
@@ -258,9 +260,12 @@ function ProfileDetails({
 }
 
 export function ProfileDrawer({ close, ...props }: DrawerProps) {
-  const { employeeId, busy } = props
+  const { employeeId, busy, team, queues, queueFrom, openQueue } = props
   const { projectId } = useParams()
-  const [skills, setSkills] = useState(false)
+  const employee = team.employees.find((e) => e.id === employeeId && !e.archived)
+  const member = employee && team.members.find((m) => m.employeeId === employeeId)
+  const count = queueSize(queues.board?.byEmployee.get(employeeId))
+  const [view, setView] = useState<'overview' | 'queue' | 'skills'>(openQueue ? 'queue' : 'overview')
   const dialog = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const el = dialog.current!
@@ -301,29 +306,42 @@ export function ProfileDrawer({ close, ...props }: DrawerProps) {
       <div className="profile-tabs" role="group" aria-label="Employee profile views">
         <button
           type="button"
-          aria-pressed={!skills}
+          aria-pressed={view === 'overview'}
           data-profile-overview
-          onClick={() => setSkills(false)}
+          onClick={() => setView('overview')}
         >
           Overview
         </button>
+        {member && (
+          <button
+            type="button"
+            aria-pressed={view === 'queue'}
+            data-profile-queue
+            disabled={busy}
+            onClick={() => setView('queue')}
+          >
+            Queue{count > 0 && ' · ' + count}
+          </button>
+        )}
         <button
           type="button"
-          aria-pressed={skills}
+          aria-pressed={view === 'skills'}
           data-profile-skills
-          onClick={() => setSkills(true)}
+          onClick={() => setView('skills')}
         >
           Skills &amp; agent
         </button>
       </div>
       <div
         className="profile-scroll"
-        key={employeeId + String(skills)}
+        key={employeeId + view}
         tabIndex={0}
         role="region"
         aria-label="Profile details"
       >
-        {skills ? (
+        {view === 'queue' && employee && member ? (
+          <ProfileQueue name={employee.name} member={member} queues={queues} queueFrom={queueFrom} />
+        ) : view === 'skills' ? (
           projectId ? (
             <ProfileSkills projectId={projectId} team={props.team} employeeId={employeeId} />
           ) : (
