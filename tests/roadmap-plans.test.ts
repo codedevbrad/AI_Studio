@@ -45,6 +45,8 @@ it('reads the checkout and accounts for every numbered phase exactly once', asyn
   expect(plans.find(plan => plan.number === '07')).toMatchObject({
     title: 'Tasks and assignments', branch: 'phase-seven', file: '07-tasks.md',
   })
+  expect(plans.filter(plan => plan.number.startsWith('06.')).map(plan => plan.branch))
+    .toEqual(Array(9).fill('phase-six'))
   const children = plans.filter(plan => plan.number.startsWith('05.'))
   expect(children.map(plan => plan.branch)).toEqual(Array(9).fill('phase-five'))
   expect(plans.find(plan => plan.number === '04.5')?.branch).toBe('phase-four-five')

@@ -43,6 +43,7 @@ app.once('browser-window-created', (_event, window) => {
         'onProjectsChanged',
         'workforce',
         'skills',
+        'gameBuild',
         'team',
         'loft',
         'workspace',
@@ -129,6 +130,12 @@ app.once('browser-window-created', (_event, window) => {
       assert.ok(id)
       const teamRequest = (game) => evaluate('window.studio.team(' + JSON.stringify(game) + ',{type:"read"})')
       assert.equal((await teamRequest('wrong-game')).ok, false)
+      const buildRequest = (game, data) => evaluate('window.studio.gameBuild(' +
+        JSON.stringify(game) + ',' + JSON.stringify(data) + ')')
+      assert.equal((await buildRequest('wrong-game', { type: 'read' })).ok, false)
+      assert.equal((await buildRequest(id, { type: 'read', extra: true })).ok, false)
+      const initial = (await buildRequest(id, { type: 'read' })).build
+      assert.equal(initial.features.length, 2)
       const firstRoster = (await teamRequest(id)).team
       assert.equal(firstRoster.employees.length, 16)
       assert.equal(firstRoster.members.length, 16)

@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 6.1 · SQLite storage
+
+- Added transactional, versioned SQLite storage for per-game milestones, features, revisions and references. Keep planning records through linking and reload.
+
 ## Phase 6 · Game Build screen
 
 - Replaced Inspiration & Thoughts with Game Build. Expand the two Concept & Planning cards to review the selected game's art and gameplay details. Existing game folders stay unchanged.

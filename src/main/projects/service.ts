@@ -1,3 +1,5 @@
+import type { BuildReply } from '../../shared/game-build'
+import { parseBuildAction, BuildError } from '../game-build/validation'
 import { needsWorkspace, skillFailure, skillRequest, type SkillDialogs } from '../team/skill-actions'
 import type { SkillReply } from '../../shared/skills'
 import type { TeamReply } from '../../shared/team'
@@ -86,6 +88,20 @@ export class ProjectService {
   // Run in the same queue as selection and relinking, with identity checked at execution.
   withActive<T>(id: unknown, run: (project: Project) => Promise<T>): Promise<T> {
     return this.selected(id, true, run)
+  }
+
+  gameBuild(id: unknown, action: unknown): Promise<BuildReply> {
+    return this.selected<BuildReply>(id, false, async (project) => {
+      const request = parseBuildAction(action)
+      if (request.type === 'link')
+        return { ok: false, error: 'Select a file in Game Files.' }
+      if (request.type === 'revision' && request.value.commit !== null)
+        return { ok: false, error: 'Select a verified game commit.' }
+      return this.db.gameBuild(project.id, request)
+    }).catch((error) => ({
+      ok: false,
+      error: error instanceof BuildError ? error.message : 'Reopen the selected game and retry.',
+    }))
   }
 
   skills(id: unknown, action: unknown): Promise<SkillReply> {

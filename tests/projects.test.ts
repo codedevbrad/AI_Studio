@@ -87,6 +87,17 @@ afterEach(async () => {
 })
 
 describe('project requests', () => {
+  it('keeps a planning game’s exact foundations after linking Unreal and reopening SQLite', async () => {
+    const id = (await create('plan', 'Birch')).activeId!
+    const before = await service.gameBuild(id, { type: 'read' })
+    if (!before.ok) throw new Error(before.error)
+    selected = await fixture(join(temp, 'Birch'), 'Birch')
+    await run({ type: 'link', id })
+    await service.close()
+    start()
+    expect(await service.gameBuild(id, { type: 'read' })).toEqual(before)
+    expect(before.build.features.map(f => f.foundation)).toEqual(['art', 'gameplay'])
+  })
   it('rejects unapproved operations, paths from renderer and invalid identifiers', () => {
     for (const action of [
       null,

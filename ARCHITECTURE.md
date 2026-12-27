@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Phase 6 · Game Build
+
+SQLite migration 12 adds project-owned milestones, features, revisions and references. The renderer sends typed commands via `gameBuild` and receives fresh snapshots. The existing project queue checks the selected ID at execution. SQL mutations check a project-specific version in a transaction. New and older libraries initialise each game's real planning records on first access. Planning and disconnected games need no disk access for planning edits. Removing a registration removes its local records, leaving the game folder alone.
+
 ## Local maintenance
 
 The [data command](scripts/data.mjs) opens the existing Windows profile library independently of Electron. [Cleanup](src/main/projects/cleanup.ts) validates scopes, previews on a temporary copy and backs up under a writer lock before applying changes atomically. Seed suppression keys in SQLite preserve intentional employee and template deletions. No maintenance operations cross the renderer bridge.
@@ -46,7 +50,7 @@ The [layout model](src/renderer/src/features/studio/loft/layout.ts) maps logical
 
 ## Phase 4.5 game workspaces
 
-[ProjectShell](src/renderer/src/app/ProjectShell.tsx) scopes five pages to the active game. Routes live under `/projects/:projectId` with suffixes `studio`, `team`, `game-build`, `source-control` and `settings`. The unscoped application roadmap stays at `/roadmap`. The animated office releases its renderer on route changes. Reload and game switching read the destination and sidebar state from SQLite. Older saved inspiration links resolve to Game Build. The [Game Build screen](src/renderer/src/features/game-build/GameBuild.tsx) renders two read-only planning cards from the active project overview. Disclosure state resets when the game changes. No milestone data is written.
+[ProjectShell](src/renderer/src/app/ProjectShell.tsx) scopes five pages to the active game. Routes live under `/projects/:projectId` with suffixes `studio`, `team`, `game-build`, `source-control` and `settings`. The unscoped application roadmap stays at `/roadmap`. The animated office releases its renderer on route changes. Reload and game switching read the destination and sidebar state from SQLite. Older saved inspiration links resolve to Game Build. The [Game Build screen](src/renderer/src/features/game-build/GameBuild.tsx) keeps its project overview alongside the two planning foundations.
 
 The window-scoped [IPC handlers](src/main/projects/desktop.ts) verify the frame and argument count. Main checks the active ID again inside the project queue before repository work. Application-level account and access checks accept no game paths. SQLite migration 3 adds per-game preferences and setup checkpoints with cascading removal. Older file-backed databases get a snapshot before migration. Project setup stores user choices and the next step. The Git repository remains authoritative for the actual connection. Recovery rechecks the destination before repeating a step.
 
