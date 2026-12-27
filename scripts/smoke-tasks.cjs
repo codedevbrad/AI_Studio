@@ -39,6 +39,7 @@ module.exports = async function checkTasks({
   const [task] = (await read()).tasks
   assert.equal(task.featureId, feature.id)
   assert.equal(task.number, 1)
+  await rendered('[data-task-row="' + task.id + '"] [data-copy-reporting-context]:enabled')
   await click('[data-edit-task="' + task.id + '"]')
   await rendered('#task-brief')
   await fill(

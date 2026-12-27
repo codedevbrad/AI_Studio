@@ -1,0 +1,4 @@
+interface:
+  display_name: "Report game activity"
+  short_description: "Record verified facts about work on a managed game"
+  default_prompt: "Use $studio-activity to record verified facts about work on a managed game."

@@ -6,9 +6,9 @@ Open **this repository root** as the Codex workspace. Keep the project guidance 
 
 Open the game's own root for game work. Read its AGENTS file and current handoff. Use **Copy Codex context** in Project Settings for the current game brief. Keep AI Studio milestones in [the application index](roadmap/README.md).
 
-## Planned employee skills
+## Employee skills
 
-[Phase 5.9](roadmap/05.9-skills.md) describes a future Skills Library for reusable studio workflows, employee specialisations and game-specific guidance. The plan includes assignment review and approved per-game exports. The repository skills below are for developing AI Studio itself. Planning the library does not install or enable any new skills.
+[Phase 5.9](roadmap/05.9-skills.md) provides the [Skills Library](skills-library.md) for reusable employee workflows and project guidance. The repository workflows below are separate from game assignments. Using one does not change the roster or install files in games.
 
 ## Project workflows
 
@@ -17,6 +17,10 @@ Open the game's own root for game work. Read its AGENTS file and current handoff
 | [`$studio-phase`](../.agents/skills/studio-phase/SKILL.md) | “Check the Phase 2 prerequisites and plan the first keyboard-accessible shell increment.” |
 | [`$studio-ipc`](../.agents/skills/studio-ipc/SKILL.md) | “Review the project picker contract and add tests for rejected requests.” |
 | [`$studio-unreal-review`](../.agents/skills/studio-unreal-review/SKILL.md) | “Summarize these build logs and prepare a manual playtest checklist with unknowns marked.” |
+| [`$studio-activity`](../.agents/skills/studio-activity/SKILL.md) | Record verified facts about work on a managed game. |
+| [`$studio-task-context`](../.agents/skills/studio-task-context/SKILL.md) | Confirm the game, task and credited employee before reporting. |
+| [`$studio-delivery`](../.agents/skills/studio-delivery/SKILL.md) | Prepare relative evidence for a game delivery report. |
+| [`$studio-verification`](../.agents/skills/studio-verification/SKILL.md) | Record a test outcome and describe its actual scope. |
 
 A skill provides reusable instructions. Invoking one does not itself start an independent worker, grant account access or establish a connection to running Codex sessions.
 
@@ -32,4 +36,4 @@ A skill provides reusable instructions. Invoking one does not itself start an in
 
 Record the requested outcome, files changed, commands run and observed results. Note skipped checks and remaining gaps. Link the phase's next acceptance criterion. Never copy credentials or private conversations into project files.
 
-When event ingestion arrives in [Phase 8](roadmap/08-codex-activity.md), document the validated writer here. Until then, use normal development notes. Never manufacture feed activity or claim billing data from an unavailable source.
+Use the [validated reporting command](activity.md#report-a-change) for explicit reports on a managed game. Use normal development notes for AI Studio itself. Never manufacture feed activity or claim billing data from an unavailable source.

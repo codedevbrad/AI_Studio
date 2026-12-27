@@ -28,6 +28,7 @@
     "test:skills": "vitest run tests/skills-store tests/team-skill- tests/team-core",
     "test:blender": "node scripts/test-blender.mjs",
     "test:projects": "vitest run tests/database.test.ts tests/workspace.test.ts tests/projects.test.ts",
+    "activity": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/activity.mjs",
     "data": "node scripts/data.mjs",
     "test:data": "vitest run tests/data-cleanup.test.ts",
     "recover:library": "node scripts/recover.mjs",

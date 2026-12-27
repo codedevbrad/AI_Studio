@@ -37,7 +37,7 @@ it('resolves local guidance links from the document that owns them', () => {
   }
 })
 
-it.each(['studio-phase', 'studio-ipc', 'studio-unreal-review'])('validates %s metadata', name => {
+it.each(['studio-phase', 'studio-ipc', 'studio-unreal-review', 'studio-activity', 'studio-task-context', 'studio-delivery', 'studio-verification'])('validates %s metadata', name => {
   const folder = join(skills, name)
   const header = /^---\r?\n([\s\S]*?)\r?\n---/.exec(read(join(folder, 'SKILL.md')))?.[1]
   expect(parse(header ?? '')).toMatchObject({ name, description: expect.stringMatching(/\S/) })

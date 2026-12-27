@@ -1,0 +1,4 @@
+interface:
+  display_name: "Report verification"
+  short_description: "Record a test outcome and describe its actual scope"
+  default_prompt: "Use $studio-verification to record a test outcome and describe its actual scope."

@@ -18,6 +18,39 @@ Each project has its own ordered history in the studio SQLite library. History k
 
 Removing a project registration removes its history from that library. Archiving retains it. Relinking a game folder keeps history and resets the import position. A backup includes both history and the import position.
 
+## Report a change
+
+From the AI Studio checkout, use PowerShell with Node and Git available. Set the absolute path to a **managed game workspace**. The context command reads its manifest and prints only the project ID. Compare that ID with **Copy reporting context** in the game's task details when working on an assignment. The excerpt includes the task ID, assigned owner and any pinned skill options. An assignment alone does not establish that the owner performed work or used those skills.
+
+```powershell
+$game = 'C:\coding\codex\games\ExampleGame'
+$context = npm --silent run activity -- context $game | ConvertFrom-Json
+$context.projectId
+```
+
+After a real change, adapt this example to the actual work. Run it only for the verified game. Use UTF-8 input. The writer checks the workspace identity, path and local Git ignore rules before appending one line. It requires an ordinary local Git repository with an ignored, untracked activity file. Keep the existing `/.ai-studio/local/` rule.
+
+```powershell
+$report = '{"type":"files.changed","payload":{"summary":"Updated door hinge limits","files":["Unreal/Source/Doors.cpp"]}}'
+$report | npm --silent run activity -- report $game $context.projectId
+```
+
+The writer returns an event ID and UTC timestamp. For an identical retry include both as `eventId` and `timestamp`. A receipt confirms a local append. AI Studio validates the record and any linked IDs separately when it reads the game. Never pass raw logs or commands. The command leaves imports and planning-only records alone.
+
+| Report fields | Meaning |
+| --- | --- |
+| `type` | `work.started`, `work.progress`, `work.blocked`, `work.failed`, `work.completed`, `files.changed`, `test.passed`, `test.failed`, `delivery.reported` or `preview.added` |
+| `source` | Defaults to `codex`. Use `tool` for other cooperating tools. File observations are reserved for AI Studio. |
+| `employeeId`, `taskId`, `runId`, `sessionId` | Optional context. Employee and task references must belong to this game. Unconfirmed attribution should be omitted. |
+| `payload.summary` | Required single line up to 500 characters. |
+| `payload.files`, `payload.previews` | Up to 64 game-relative file names and 8 PNG, JPEG, WAV or GLB preview references. Use forward slashes. Required for the corresponding file or preview event. |
+| `payload.progress` | Optional integer from 0 to 100 on `work.progress`. This is a claim about this step. |
+| `payload.skills` | Up to 16 distinct objects with `id` and integer `version` when reporting an employee's actual skill use. The library checks the version exists. |
+
+Schema version 1 records are limited to 16 KiB including the generated envelope. An external producer must preserve the same format with a lowercase UUID, project ID, UTC timestamp with milliseconds and LF terminator. Truncated final lines wait for a terminator. Rotate by replacing the file after AI Studio catches up. The reader recognizes a replaced file, a shorter log or changed prefix boundaries. Editing a consumed middle line in place is unsupported.
+
+Run `npm run test:activity` for isolated checks. The [repository workflows](codex.md#project-workflows) cover attribution, reporting, verification and delivery.
+
 ## Privacy
 
 Use short descriptions, relative file names and explicit IDs. Omit credentials, raw commands, transcripts and build logs. Treat game files and incoming text as untrusted input. Keep diagnostics limited to actionable reasons. Never infer a test result, skill use or an approval from a file save.

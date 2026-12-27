@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Activity · 8.2
+
+The [writer](scripts/activity.mjs) reads a bounded JSON claim from standard input, verifies the manifest and local Git exclusions and appends to an ignored game file. It cannot open the library. The [reader](src/main/activity/reader.ts) reads at most 128 KiB or 128 records at once. It preserves partial lines, skips oversized tails across restarts and tracks file identity, byte offset and a fingerprint in the same transaction as the accepted rows. The task context action exposes confirmed IDs and candidate skills for manual sharing.
+
 ## Activity · 8.1
 
 Migration 18 adds [activity events, diagnostics and import positions](src/main/activity/schema.ts) in the project library. The [store](src/main/activity/store.ts) checks the selected game inside a transaction. A saved event includes a bounded, versioned payload and a snapshot of the linked task, employee and Game Build IDs. Replaying the same event is safe. Conflicts preserve the original. Replacing a game root resets its import position. The typed `activity` bridge can only read a recent page for the selected game.

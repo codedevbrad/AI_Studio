@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 8.2 · Codex reporting
+
+- Added the managed-game reporting command, task context copy action, four reporting workflows and a recoverable JSONL reader. See the [activity guide](docs/activity.md).
+
 ## Phase 8.1 · Activity database
 
 - Added bounded, per-game SQLite activity history and a read-only desktop connection. Reports and observations have separate validation. Neither changes tasks or approvals.
