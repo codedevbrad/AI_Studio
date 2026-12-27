@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 6.2 · Milestones and feature cards
+
+- Create, edit and reorder milestones and features, move work between milestones and keep standalone work separately. Pinned planning cards retain access to Project Settings.
+
 ## Phase 6.1 · SQLite storage
 
 - Added transactional, versioned SQLite storage for per-game milestones, features, revisions and references. Keep planning records through linking and reload.

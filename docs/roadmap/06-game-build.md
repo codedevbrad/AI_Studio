@@ -30,7 +30,7 @@ The ten categories are Gameplay, Programming, World Design, Level Design, Art & 
 
 - [x] Open the initial Game Build sidebar entry and the two starter cards.
 - [x] 06.1 · SQLite storage
-- [ ] 06.2 · Milestones and feature cards
+- [x] 06.2 · Milestones and feature cards
 - [ ] 06.3 · Project timeline
 - [ ] 06.4 · Project overview and categories
 - [ ] 06.5 · Game Files and Unreal structure
