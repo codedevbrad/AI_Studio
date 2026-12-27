@@ -187,7 +187,7 @@ function ProfileDetails({
               </span>
             </div>
             <p className="profile-note text-xs" id="profile-status-note">
-              Manual status overrides reports. Active rehearsals stay visible until confirmed
+              Manual status overrides reports. Active runs stay visible until confirmed
               stopped. Choose Unset to follow reports.
             </p>
             {error && (

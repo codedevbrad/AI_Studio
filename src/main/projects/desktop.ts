@@ -1,3 +1,4 @@
+import { liveReviewChannel } from '../../shared/live-review'
 import { runTimelineChannel } from '../../shared/runs'
 import { runsChannel } from '../../shared/runs'
 import { briefChannel } from '../../shared/execution-brief'
@@ -33,6 +34,22 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
   }
   return {
     folder: (title) => choose(title),
+    async confirmLive(details) {
+      const start=details.type==='start'
+      const result=await dialog.showMessageBox(window,{
+        type:'warning',title:'Codex live review',
+        message:start?'Send the reviewed brief to Codex now?':'Have you independently verified that this Codex session has ended?',
+        detail:[
+          details.game+' · #'+details.number+' '+details.title,
+          details.owner+' → '+details.reviewer,
+          details.model+' · '+details.effort+' effort · '+details.minutes+' min limit',
+          start?'One text review through the signed-in ChatGPT account. Sends the game description, task, employee and pinned skill instructions. No file access requested. May use your Codex allowance. No monetary cap is enforced.':'Release only after checking the provider. This records an unsuccessful attempt. It cannot cancel a remote turn or approve delivery.'
+        ].join('\n\n'),
+        buttons:['Cancel',start?'Send one live review':'Verified stopped · Release slot'],
+        defaultId:0,cancelId:0,noLink:true
+      })
+      return result.response===1
+    },
     async confirmTask(game, task, submission, review, note) {
       const result = await dialog.showMessageBox(window, {
         title: 'Technical approval',
@@ -193,6 +210,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
   contents.ipc.handle(runTimelineChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
     return service?.runTimeline(args[0]) ?? { ok: false, error: 'Open the studio library first.' }
+  })
+  contents.ipc.handle(liveReviewChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.liveReview(args[0],args[1]) ?? { ok: false, error: 'Open the studio library first.' }
   })
   contents.ipc.handle(workforceChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 0)

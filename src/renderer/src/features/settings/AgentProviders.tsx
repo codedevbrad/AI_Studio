@@ -74,7 +74,7 @@ export function AgentProviders() {
               <option value="disabled">Disabled</option>
               <option value="manual">Manual handoff</option>
               <option value="codex" disabled={last?.status !== 'ready'}>
-                Codex · connection required
+                Codex · text review trial
               </option>
             </select>
           </label>
@@ -83,8 +83,25 @@ export function AgentProviders() {
               ? 'Inspect task briefs only. Choose Manual handoff to copy a reviewed brief.'
               : state.mode === 'manual'
                 ? 'Copy reviewed briefs yourself. No provider connection required.'
-                : 'Codex is preferred for future work. Recheck after restart. Briefs still require manual handoff.'}
+                : 'Prepare a text-only review from an assigned task. Each request requires separate desktop approval.'}
           </p>
+          {state.mode === 'codex' && (
+            <div className="grid gap-1 rounded-md border bg-background/50 p-3 text-xs leading-5">
+              <strong>Live trial · one review at a time · five minutes maximum</strong>
+              <p>
+                Use a disposable project. Select a read-only employee with pinned skills, no tools
+                and no file paths. Review the exact brief before sending it.
+              </p>
+              <p className="text-amber-200">
+                Reviews may use your Codex allowance. Available balance and cost are unknown.
+              </p>
+              {!checking && (last?.status !== 'ready' || last.auth !== 'chatgpt' || !last.models.length) && (
+                <p role="status">
+                  Sign in with ChatGPT in Codex and check for supported models. Check again after restart.
+                </p>
+              )}
+            </div>
+          )}
           <div className="grid gap-2 border-t pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold">Codex App Server</h3>
@@ -119,8 +136,9 @@ export function AgentProviders() {
               </p>
             )}
             <p className="text-xs leading-5 text-muted-foreground">
-              Checks sign-in and model names only. Execution, billing, cancellation, concurrency and
-              account limits remain unverified.
+              Checking lists the account type and models. It never starts a review or verifies
+              execution, cancellation or billing. Live trials require ChatGPT sign-in and a fresh
+              connection check after restart.
             </p>
           </div>
         </>

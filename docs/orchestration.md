@@ -20,9 +20,9 @@ A successful check shows the sign-in type and up to 20 visible model identifiers
 
 ### Team → Employee → Skills & agent → Runtime preferences
 
-Choose an active member of the selected game. Preferences follow that employee across the studio. Inherit follows Settings. Disabled at either level prevents handoff. Manual at either level limits work to reviewed copying. Even with Codex selected, dispatch remains unavailable.
+Choose an active member of the selected game. Preferences follow that employee across the studio. Inherit follows Settings. Disabled at either level prevents handoff. Manual at either level limits work to reviewed copying. Codex enables the guarded text review described below. Automatic dispatch remains disabled.
 
-A blank model uses the provider default. Request a supported model ID, reasoning effort, 1–120 minutes, tools, read-only or isolated staging, and approval before each run or action. None of these preferences grant access. Reset defaults restores the read-only, 20-minute profile. Reload saved values after a conflicting edit.
+A blank model uses the first supported model from the latest connection check for a live review. Request a supported model ID, reasoning effort, 1–120 minutes, tools, read-only or isolated staging, and approval before each run or action. None of these preferences grant access. Reset defaults restores the read-only, 20-minute profile. Reload saved values after a conflicting edit.
 
 ### Tasks → Assigned task → Execution brief
 
@@ -79,9 +79,23 @@ The default studio limit is two in-process simulations, one per employee. Sixtee
 | Work and recovery | Local scheduling, waiting, timeout, stop acknowledgement, retained staging, reconciliation and separate review | Provider cancellation, remote session identity after restart and provider concurrency |
 | Tools | Approved file lists, staging checks and exclusive resource reservations | Blender execution and exports, Unreal import, collision and manual level playtest |
 
+### Live review workflow
+
+1. Use a disposable project with a single assigned review task. Choose an owner and a different reviewer. In Settings → Agent handoff, explicitly check the ChatGPT connection and select Codex. A connection check expires after ten minutes. An API key is ineligible.
+2. Set the employee to Inherit or Codex, read-only scope and no requested tools. Leave both path lists empty. Refresh the execution brief and read the game, task, instructions and pinned skill text it includes. Do not include confidential data.
+3. Prepare a review, verify the owner, model, effort and time, then request the live review. The preview expires after two minutes. Cancel is the default in the native confirmation. Confirming sends the reviewed text for one turn and may consume allowance.
+4. Operations → Live Codex reviews shows the response and confirmed status. Follow the employee to their desk. A connecting worker waits until the thread and turn are acknowledged. Progress counts are activity updates, never a completion estimate. Returned text requires independent review.
+5. Stop requests interruption. Switching games, disabling Codex, closing Studio or reaching the time limit also requests a stop. A missing acknowledgement holds the slot across restart. Only release it after independently verifying that the session has ended. If verification is unavailable, leave the slot held. A retry requires a fresh preview and approval.
+
+The main process uses the [Codex App Server protocol](https://developers.openai.com/codex/app-server/) and [configuration options](https://developers.openai.com/codex/config-reference/). The trial requests a temporary empty working directory, read-only access, no network tools, disabled command tools and an ephemeral thread. Unknown configuration or an incompatible provider can prevent a start. The live provider’s enforcement remains unverified. Studio stores the attempt, scope revision, provider identifiers, status and bounded reply. It excludes raw protocol logs, streamed deltas, reasoning and credentials. Operations shows the 50 most recent live attempts for this game.
+
 ### Separate trial before enabling a provider
 
-No provider is marked operational. The app has no live execution adapter. A diagnostic check or a saved provider preference cannot turn on dispatch.
+No provider is marked operational. [9.10](roadmap/09.10-live-codex.md) introduces a guarded live review path. A diagnostic check or saved preference cannot start a turn.
+
+The first scope is one text-only review, using the selected employee’s reviewed brief and pinned instructions. Leave file lists and requested tools empty. Use a read-only employee profile. One active live slot, one turn, at most five minutes and no automatic retries. Stop and timeout need a provider outcome. Interrupted attempts hold their slot until resolved. The result is advisory. No game edits, Git actions, Blender execution, Unreal launch or automatic task approval are part of this trial.
+
+Use the existing signed-in ChatGPT account only. The trial may use Codex allowance. Studio cannot verify the available balance or enforce a currency budget. Do not authorise a run unless the provider and account limits are acceptable. Approval to implement the adapter does not authorise its use.
 
 1. Obtain separate approval from the technical director for the provider, account, one employee, exact task and files, time and spend limits, and stop conditions. Confirm support for execution and cancellation before enabling a trial. Use a disposable game, read-only access and one slot.
 2. Start with a single small text review and no tools. Verify the external session and turn against the approved attempt. Record the provider, model, timestamps, observed result, stop acknowledgement, measured usage if supplied and independent review. Exclude prompts, credentials and raw logs.

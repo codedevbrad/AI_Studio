@@ -44,6 +44,7 @@ app.once('browser-window-created', (_event, window) => {
         'executionBrief',
         'runs',
         'runTimeline',
+        'liveReview',
         'projects',
         'onProjectsChanged',
         'workforce',
@@ -349,7 +350,10 @@ app.once('browser-window-created', (_event, window) => {
 })
 
 try {
-  require('../out/main/index.js')
+  if (process.argv.includes('--offline-review')) {
+    assert.ok(process.argv.includes('--orchestration-only'))
+    require('../out/main/offline-review.cjs')
+  } else require('../out/main/index.js')
 } catch (error) {
   console.error(error)
   app.exit(1)

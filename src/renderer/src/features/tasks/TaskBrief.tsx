@@ -3,6 +3,7 @@ import { Copy, Files, RefreshCw } from 'lucide-react'
 import { projectURL } from '@/features/projects/common'
 import { useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { LiveReviewRequest } from '@/features/operations/LiveReviewRequest'
 import type { Task } from '../../../../shared/tasks'
 import type { BriefAction, ExecutionBrief } from '../../../../shared/execution-brief'
 
@@ -24,6 +25,8 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
   const [output, setOutput] = useState('')
   const [brief, setBrief] = useState<ExecutionBrief>()
   const [pending, setPending] = useState(false)
+  const [livePending, setLivePending] = useState(false)
+  const busy = pending || livePending
   const [dirty, setDirty] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
@@ -34,7 +37,7 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
     setError('')
   }
   async function request(copy = false, propose = false) {
-    if (pending) return
+    if (busy) return
     const scope = {
       taskId,
       inputs,
@@ -89,6 +92,7 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
         type="button"
         aria-expanded={open}
         data-brief-toggle
+        disabled={busy}
         className="flex w-full cursor-pointer items-center gap-2 p-3 text-left font-semibold"
         onClick={() => {
           setOpen(!open)
@@ -102,12 +106,12 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
         </span>
       </button>
       {open && (
-        <div className="grid min-w-0 gap-3 border-t p-3" aria-busy={pending}>
+        <div className="grid min-w-0 gap-3 border-t p-3" aria-busy={busy}>
           <p className="text-sm text-muted-foreground">
             Review the instructions before sharing. Only selected path names are included. No files
             are opened or sent.
           </p>
-          <fieldset className="grid min-w-0 gap-3" disabled={pending}>
+          <fieldset className="grid min-w-0 gap-3" disabled={busy}>
             {paths.length > 0 ? (
               <fieldset className="grid max-h-32 min-w-0 gap-1 overflow-auto">
                 <legend className="mb-1 text-sm font-medium">
@@ -158,7 +162,7 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
               type="button"
               variant="outline"
               data-brief-refresh
-              disabled={pending}
+              disabled={busy}
               onClick={() => void request()}
             >
               <RefreshCw />
@@ -168,7 +172,7 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
               size="sm"
               type="button"
               data-brief-copy
-              disabled={pending || dirty || !brief?.text || !!brief.blockers.length}
+              disabled={busy || dirty || !brief?.text || !!brief.blockers.length}
               onClick={() => void request(true)}
             >
               <Copy />
@@ -179,7 +183,7 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
               size="sm"
               variant="outline"
               data-propose-run
-              disabled={pending || dirty || !brief?.text || !!brief.blockers.length}
+              disabled={busy || dirty || !brief?.text || !!brief.blockers.length}
               onClick={() => void request(false, true)}
             >
               Propose rehearsal
@@ -224,6 +228,17 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
                 >
                   {brief.text}
                 </pre>
+              )}
+              {!pending && brief.text && (
+                <LiveReviewRequest
+                  key={brief.revision}
+                  game={game}
+                  taskId={taskId}
+                  revision={brief.revision}
+                  blocked={!!brief.blockers.length}
+                  hasPaths={!!inputs.length || !!output.trim()}
+                  onBusy={setLivePending}
+                />
               )}
             </>
           )}

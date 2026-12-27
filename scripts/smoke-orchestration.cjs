@@ -192,6 +192,12 @@ module.exports = async ({ evaluate, click, until, snapshot, window, fill, action
   await edit('')
   await click('[data-brief-refresh]')
   await show('[data-propose-run]:enabled')
+  await show('[data-live-prepare]:enabled')
+  await click('[data-live-prepare]')
+  await show('[data-live-error]')
+  assert.equal(await evaluate('!!document.querySelector("[data-live-start]")'), false)
+  assert.equal((await call('liveReview', { type: 'read' }, 'other')).ok, false)
+  assert.equal((await call('liveReview', { type: 'start', brief: 'no' })).ok, false)
   await click('[data-propose-run]')
   const row = (state) => '[data-run-id][data-state="' + state + '"]'
   await show(row('proposed'))
@@ -264,6 +270,22 @@ module.exports = async ({ evaluate, click, until, snapshot, window, fill, action
   )
   console.log('Operations passed: proposal, approval, queue pause, start and stop acknowledgement.')
   assert.deepEqual((await call('tasks')).snapshot, before)
+  if (process.argv.includes('--offline-review')) {
+    await click('[data-run-task]')
+    await show('[data-brief-toggle]')
+    await click('[data-brief-toggle]')
+    await show('[data-brief-copy]:enabled')
+    await require('./smoke-live-review.cjs')({
+      call,
+      evaluate,
+      until,
+      click,
+      show,
+      employeeId,
+      snapshot,
+    })
+    assert.deepEqual((await call('tasks')).snapshot, before)
+  }
   console.log(
     'Execution brief passed with a test clipboard, pinned skill, reviewed output, stale revision and disabled mode.',
   )

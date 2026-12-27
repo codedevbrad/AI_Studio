@@ -6,7 +6,9 @@ const { shell } = require('electron')
 
 module.exports = async function checkRoadmap(window, { evaluate, click, until, snapshot }) {
   const folder = join(process.cwd(), 'docs/roadmap')
-  const files = readdirSync(folder).filter((file) => /^\d\d(?:\.\d)?-.*\.md$/.test(file)).sort()
+  const files = readdirSync(folder)
+    .filter((file) => /^\d\d(?:\.\d+)?-.*\.md$/.test(file))
+    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
   const read = (file) => readFileSync(join(folder, file), 'utf8')
   const checked = files.map((file) => {
     const lines = read(file).split('## Exit checks')[1].split(/\r?\n## /)[0]
@@ -35,6 +37,19 @@ module.exports = async function checkRoadmap(window, { evaluate, click, until, s
   await click('[data-phase="04.5"]')
   assert.equal(await evaluate('document.querySelector(\'[data-phase="04.5"]\').offsetWidth > 0'), true)
   await snapshot('roadmap')
+  const ninth = '[data-toggle-phase="09"]'
+  const live = '#children-09 [data-phase="09.10"]'
+  assert.deepEqual(
+    await evaluate('Array.from(document.querySelectorAll("#children-09 [data-phase]"), el => el.dataset.phase)'),
+    roadmap.plans.filter((plan) => plan.number.startsWith('09.')).map((plan) => plan.number),
+  )
+  await click(live)
+  assert.equal(await evaluate('document.querySelector(".road-detail h2").textContent'), 'Live Codex integration')
+  await click(ninth)
+  assert.equal(await evaluate('document.querySelector("#children-09").hidden'), true)
+  assert.equal(await evaluate('document.querySelector("[data-phase][aria-pressed=true]").dataset.phase'), '09.10')
+  await click(ninth)
+  assert.equal(await evaluate('document.querySelector("#children-09").hidden'), false)
   const open = shell.openExternal
   const opened = []
   try {
@@ -56,19 +71,19 @@ module.exports = async function checkRoadmap(window, { evaluate, click, until, s
         await evaluate('Array.from(document.querySelectorAll("[data-done]"), el => el.dataset.done === "true")'),
         checked[i],
       )
-      if (/^0[567]\./.test(plan.number) || plan.number === '04.5') {
-        const expected = plan.number === '04.5' ? 'phase-four-five' :
-          plan.number.startsWith('07.') ? 'phase-seven' :
-          plan.number.startsWith('06.') ? 'phase-six' : 'phase-five'
+      if (/^0[5-9]\./.test(plan.number) || plan.number === '04.5') {
+        const parent = roadmap.plans.find((p) => p.number === plan.number.split('.')[0])
+        const expected = plan.number === '04.5' ? 'phase-four-five' : parent.branch
         assert.equal(plan.branch, expected)
         assert.ok(await evaluate('document.querySelector(".road-branch").textContent.includes(' + JSON.stringify(expected) + ')'))
       }
       const tracked = roadmap.git.branches[plan.branch].tracked
       assert.equal(await evaluate('!!document.querySelector("button.road-branch")'), tracked)
-      if (tracked && !checkedLink) {
+      if (tracked && (!checkedLink || plan.number === '09.10')) {
+        const index = opened.length
         await click('button.road-branch')
-        for (let tries = 0; tries < 100 && opened.length < 2; tries++) await wait(50)
-        assert.equal(opened[1], repository + '/tree/' + plan.branch)
+        for (let tries = 0; tries < 100 && opened.length === index; tries++) await wait(50)
+        assert.equal(opened[index], repository + '/tree/' + plan.branch)
         checkedLink = true
       }
     }
@@ -87,7 +102,7 @@ module.exports = async function checkRoadmap(window, { evaluate, click, until, s
   await click('button[aria-label="Refresh roadmap"]')
   await until('document.querySelector(".road-body")?.getAttribute("aria-busy") === "false"')
   assert.equal(await evaluate('document.querySelector("[data-phase][aria-pressed=true]").dataset.phase'), '03')
-  await click('[data-phase="04"]')
+  await click(live)
   for (const pixels of [1440, 1024, 840, 680, 640]) {
     window.setContentSize(pixels, 720)
     await wait(100)
@@ -95,6 +110,8 @@ module.exports = async function checkRoadmap(window, { evaluate, click, until, s
   }
   await until('document.querySelector(".road-picker select").offsetWidth > 0')
   assert.equal(await evaluate('document.querySelector(\'.road-picker optgroup option[value="04.5"]\') !== null'),true)
+  assert.equal(await evaluate('document.querySelector(".road-picker select").value'), '09.10')
+  assert.equal(await evaluate('document.querySelector(\'.road-picker optgroup option[value="09.10"]\').previousElementSibling.value'), '09.9')
   await evaluate('document.querySelector(".road-picker select").value="01"; document.querySelector(".road-picker select").dispatchEvent(new Event("change", {bubbles:true}))')
   await until('document.querySelector("[data-phase][aria-pressed=true]").dataset.phase === "01"')
   assert.equal(await evaluate('document.documentElement.scrollHeight <= innerHeight'), true, 'Unexpected compact scrollbar')

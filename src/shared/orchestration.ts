@@ -11,7 +11,7 @@ export function isModelId(value: unknown): value is string {
   return (
     typeof value === 'string' &&
     value.length <= 80 &&
-    /^(?:gpt-\d{1,3}o?|codex|o\d{1,3})(?:\.\d{1,3})*(?:-(?:codex|spark|mini|nano|max|pro|latest|preview|chat|fast|high|medium|low|turbo|lite|\d{1,4}))*$/.test(
+    /^(?:gpt-\d{1,3}o?|codex|o\d{1,3})(?:\.\d{1,3})*(?:-(?:codex|sol|spark|mini|nano|max|pro|latest|preview|chat|fast|high|medium|low|turbo|lite|\d{1,4}))*$/.test(
       value,
     )
   )

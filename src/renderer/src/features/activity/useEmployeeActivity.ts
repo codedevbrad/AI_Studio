@@ -57,7 +57,7 @@ export function useEmployeeActivity(
     const map = new Map<string, EmployeeState>()
     for (const member of team?.members ?? []) {
       const connected = root === 'plan'
-        ? current?.some((s) => s.source === 'simulation' && s.employeeId === member.employeeId)
+        ? current?.some((s) => (s.source === 'simulation'||s.source==='live') && s.employeeId === member.employeeId)
         : !!current
       const state = reconcileEmployee(
         member.employeeId,

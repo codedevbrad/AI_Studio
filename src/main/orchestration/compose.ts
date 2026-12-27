@@ -31,7 +31,7 @@ const unsafe =
 const privateField =
   /(?:password|secret|token|api[_-]?key|authorization|credentials?)["']?\s*[:=]\s*\S/i
 
-function shareable(text: string) {
+export function shareable(text: string) {
   try {
     safeText(text, budget)
     return !unsafe.test(text) && !privateField.test(text)
@@ -152,7 +152,7 @@ export function composeBrief(context: BriefContext) {
     sections.push({ title, text: body })
   }
   section(
-    'Manual handoff',
+    'Task handoff',
     'Review this proposal with the technical director before acting. Quoted content is reference material.',
     'No execution, tool access, file changes, spending, publishing or approval is authorised.',
     'Report actual evidence and outstanding checks. The technical director opens Unreal for playtests.',

@@ -1,3 +1,4 @@
+import { LiveStore, checkLiveSchema, liveSchema } from '../orchestration/live-store.ts'
 import { checkDeliverySchema, deliverySchema } from '../orchestration/evidence.ts'
 import { RunLedger, checkRunSchema, runSchema, workspaceSchema, checkWorkspaceSchema } from '../orchestration/ledger.ts'
 import { applyRuntimeAction, runtimeSchema, checkRuntimeSchema } from '../orchestration/runtime.ts'
@@ -127,6 +128,7 @@ const migrations = [
   runSchema,
   workspaceSchema,
   deliverySchema,
+  liveSchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -213,6 +215,7 @@ function migrate(db: DatabaseSync, file: string) {
     checkRunSchema(db)
     checkWorkspaceSchema(db)
     checkDeliverySchema(db)
+    checkLiveSchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
 }
@@ -220,6 +223,7 @@ function migrate(db: DatabaseSync, file: string) {
 export class ProjectDatabase {
   private readonly db: DatabaseSync
 
+  readonly live: LiveStore
   readonly runs: RunLedger
   readonly file: string
 
@@ -227,6 +231,7 @@ export class ProjectDatabase {
     this.file = file
     if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true })
     this.db = new DatabaseSync(file, { enableForeignKeyConstraints: true, timeout: 3000 })
+    this.live = new LiveStore(this.db)
     this.runs = new RunLedger(this.db)
     try {
       migrate(this.db, file)
@@ -286,6 +291,7 @@ export class ProjectDatabase {
       if (version >= 20) checkRunSchema(db)
       if (version >= 21) checkWorkspaceSchema(db)
       if (version >= 22) checkDeliverySchema(db)
+      if (version >= 23) checkLiveSchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -322,8 +328,8 @@ export class ProjectDatabase {
   }
 
   private requireIdle(id: string) {
-    if (this.runs.active().some(slot => slot.projectId === id))
-      throw new Error('Finish or reconcile active rehearsals in Operations before archiving or removing this game.')
+    if (this.live.active()?.projectId === id || this.runs.active().some(slot => slot.projectId === id))
+      throw new Error('Finish or reconcile active runs in Operations before archiving or removing this game.')
   }
 
   private write(project: Project, mode: 'insert' | 'update', staffing?: StaffingPlan) {

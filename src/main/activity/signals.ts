@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
 import {
-  signalTTL, type DeskSignal, type RehearsalSignal, type Signal,
+  signalTTL, type DeskSignal, type LiveSignal, type RehearsalSignal, type Signal,
 } from '../../shared/activity-state.ts'
 import { active, decode, eventQuery, type Stored } from './store.ts'
 
@@ -58,7 +58,13 @@ function rehearsals(db: DatabaseSync, id: string): RehearsalSignal[] {
 
 export function readSignals(db: DatabaseSync, id: string, now = Date.now()): DeskSignal[] {
   active(db, id)
-  const runs = rehearsals(db, id)
+  const runs:DeskSignal[] = rehearsals(db, id)
+  // A starting connection stays in the waiting pose until both IDs are confirmed.
+  const live=db.prepare(`SELECT id,employee_id,state,started,minutes FROM live_reviews
+   WHERE project_id=? AND state IN ('starting','running','stopping','interrupted')
+   AND (state!='running' OR (thread_id IS NOT NULL AND turn_id IS NOT NULL))`).get(id)
+  if(live)runs.unshift({source:'live',runId:String(live.id),employeeId:String(live.employee_id),
+    state:live.state as LiveSignal['state'],deadline:Date.parse(String(live.started))+Number(live.minutes)*60000})
   const after = new Date(now - signalTTL).toISOString()
   const rows = db.prepare(recent).all(id, after, new Date(now).toISOString(), after, id, limit + 1)
   if (rows.length > limit) throw Error('Too many simultaneous reports.')

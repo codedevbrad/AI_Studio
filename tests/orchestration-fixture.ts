@@ -1,9 +1,9 @@
 import { expect, onTestFinished, vi } from 'vitest'
-import { fixture, result } from './team-fixture'
+import { fixture, result, type ReviewFixture } from './team-fixture'
 import type { TaskAction } from '../src/shared/tasks'
 
-export async function setup(file = ':memory:') {
-  const { db, service, createGame } = fixture(file)
+export async function setup(file = ':memory:', live?: ReviewFixture) {
+  const { db, service, createGame } = fixture(file, live)
   onTestFinished(() => service.close())
   const created = await service.request({
     type: 'create',

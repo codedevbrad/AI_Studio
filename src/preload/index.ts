@@ -1,3 +1,4 @@
+import { liveReviewChannel } from '../shared/live-review'
 import { runTimelineChannel } from '../shared/runs'
 import { runsChannel } from '../shared/runs'
 import { briefChannel } from '../shared/execution-brief'
@@ -27,6 +28,7 @@ const bridge: StudioBridge = {
   executionBrief: (id, action) => ipcRenderer.invoke(briefChannel, id, action),
   runs: (id, action) => ipcRenderer.invoke(runsChannel, id, action),
   runTimeline: (id) => ipcRenderer.invoke(runTimelineChannel, id),
+  liveReview: (id, action) => ipcRenderer.invoke(liveReviewChannel, id, action),
   projects: (action) => ipcRenderer.invoke(projectChannel, action),
   onProjectsChanged: (listener) => {
     const update = () => listener()

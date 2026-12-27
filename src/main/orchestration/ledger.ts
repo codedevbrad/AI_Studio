@@ -1,3 +1,4 @@
+import { liveBusy } from './live-store.ts'
 import { resources } from './resource-keys.ts'
 import { readDelivery } from './evidence.ts'
 import type { RunDelivery, RunSummary } from '../../shared/runs'
@@ -270,6 +271,7 @@ export class RunLedger {
       )
       const occupied = this.occupied()
       requireRun(occupied.length < limit, 'Studio capacity changed.')
+      requireRun(!occupied.some((slot) => slot.employeeId === run.employeeId), 'Employee is busy.')
       const required = resources(game, run.inputs, run.outputs, run.tools)
       requireRun(
         required.length === keys.length && required.every((key) => keys.includes(key)),
@@ -306,9 +308,23 @@ export class RunLedger {
   }
   // Losing one reservation does not release an interrupted run's claim.
   // Include both the immutable scope and every surviving row across games.
+  openTask(game: string, task: string) {
+    return this.db
+      .prepare(
+        `SELECT 1 FROM agent_runs WHERE project_id=? AND task_id=? AND state IN (${current})`,
+      )
+      .get(game, task)
+  }
+  private liveSlot() {
+    return this.db
+      .prepare(
+        `SELECT id,project_id AS projectId,employee_id AS employeeId,task_id AS taskId FROM live_reviews WHERE state IN (${liveBusy})`,
+      )
+      .get() as { id: string; projectId: string; employeeId: string; taskId: string } | undefined
+  }
   occupied() {
     const scope = this.db.prepare('SELECT snapshot FROM agent_runs WHERE project_id=? AND id=?')
-    return this.active().map((slot) => {
+    const slots = this.active().map((slot) => {
       const row = scope.get(slot.projectId, slot.id)
       requireRun(row)
       const run = JSON.parse(String(row.snapshot)) as Snapshot
@@ -316,6 +332,9 @@ export class RunLedger {
       const expected = resources(slot.projectId, run.inputs, run.outputs, run.tools)
       return { ...slot, resources: [...new Set([...expected, ...this.reservations(slot.id)])] }
     })
+    const live = this.liveSlot()
+    if (live) slots.push({ ...live, resources: [] })
+    return slots
   }
   active() {
     return this.db
@@ -328,6 +347,10 @@ export class RunLedger {
     return this.atomic(() => {
       const { projectId: game, taskId, employeeId } = snapshot
       this.selected(game)
+      requireRun(
+        this.liveSlot()?.taskId !== taskId,
+        'Finish the active Codex review for this task first.',
+      )
       const prior = this.db
         .prepare(
           `SELECT id FROM agent_runs WHERE project_id=? AND task_id=? AND state IN (${current})`,

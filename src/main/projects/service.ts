@@ -1,3 +1,7 @@
+import type { LiveReply } from '../../shared/live-review'
+import type { LiveConfirm, LiveDriver } from '../orchestration/live-types'
+import { LiveController } from '../orchestration/live-control'
+import { launchReview } from '../orchestration/live-launch'
 import type { TimelineReply } from '../../shared/runs'
 import { operations } from '../orchestration/operations'
 import { RunError } from '../orchestration/ledger'
@@ -53,6 +57,7 @@ import { isPreference, parseAction } from './validation'
 import { ProjectMonitor } from './monitor'
 
 export interface ProjectDialogs extends SkillDialogs {
+  confirmLive?: LiveConfirm
   confirmTask?(
     game: string,
     task: Task,
@@ -97,10 +102,12 @@ export class ProjectService {
   private monitor: ProjectMonitor
   private activityMonitor: ActivityMonitor
   private warning: string | null = null
-  private readonly providers = new ProviderController()
+  private readonly live: LiveController
 
-  provider(action: unknown) {
-    return this.providers.request(this.db, action)
+  async provider(action: unknown) {
+    const reply = await this.providers.request(this.db, action)
+    if (reply.ok && reply.state.mode !== 'codex' && !this.closed) this.live.disable()
+    return reply
   }
 
   private monitoring = ''
@@ -113,9 +120,12 @@ export class ProjectService {
     notify: () => void,
     private readonly onActivity: (id: string) => void = () => {},
     private alerts?: ActivityAlerts,
+    private readonly providers = new ProviderController(),
+    driver: LiveDriver = launchReview,
   ) {
     // Only the desktop session owns simulations. Read-only tooling must not interrupt runs.
     db.runs.interruptSessions()
+    this.live = new LiveController(db, providers, dialogs.confirmLive, onActivity, driver)
     this.activityMonitor = monitorActivity(
       db,
       (id, run) => this.withActive(id, run),
@@ -155,7 +165,9 @@ export class ProjectService {
       if (this.closed) return { ok: false, error: 'Library is closing.' }
       try {
         const action = parseAction(payload)
+        const before = this.db.active()
         const cancelled = await this.apply(action)
+        if (before !== this.db.active()) this.live.selectionChanged()
         return { ok: true, cancelled, library: await this.library() }
       } catch (error) {
         return { ok: false, error: errorMessage(error) }
@@ -175,7 +187,9 @@ export class ProjectService {
       return await this.withActive<SignalsReply>(id, async (game) => {
         const signals = this.db.activitySignals(game.id)
         if (!game.root || game.kind === 'plan') {
-          const rehearsals = signals.filter((signal) => signal.source === 'simulation')
+          const rehearsals = signals.filter(
+            (signal) => signal.source === 'simulation' || signal.source === 'live',
+          )
           if (!rehearsals.length) throw Error('No local game.')
           return { ok: true, signals: rehearsals }
         }
@@ -294,12 +308,32 @@ export class ProjectService {
     }))
   }
 
+  async liveReview(id: unknown, action: unknown): Promise<LiveReply> {
+    try {
+      return await this.selected(id, false, (game) => this.live.request(game.id, action))
+    } catch (error) {
+      return {
+        ok: false,
+        error:
+          error instanceof RunError
+            ? error.message
+            : 'Check the selected game and refresh live reviews.',
+      }
+    }
+  }
+
   async runTimeline(id: unknown): Promise<TimelineReply> {
     try {
       return await this.selected<TimelineReply>(id, false, async (game) => ({
         ok: true,
         projectId: game.id,
-        runs: this.db.runs.timeline(game.id),
+        runs: [...this.db.live.timeline(game.id), ...this.db.runs.timeline(game.id)].sort(
+          (a, b) => {
+            const busy = (state: string) =>
+              Number(['starting', 'running', 'waiting', 'interrupted', 'stopping'].includes(state))
+            return busy(b.state) - busy(a.state) || b.updatedAt.localeCompare(a.updatedAt)
+          },
+        ),
       }))
     } catch {
       return { ok: false, error: 'Rehearsal history is unavailable for this game.' }
@@ -560,10 +594,11 @@ export class ProjectService {
   async close() {
     this.closed = true
     this.providers.close()
+    const liveStopping = this.live.close()
     const stopping = this.activityMonitor.close()
     await this.pending
     try {
-      await Promise.all([stopping, this.monitor.close()])
+      await Promise.all([liveStopping, stopping, this.monitor.close()])
     } finally {
       this.db.close()
     }

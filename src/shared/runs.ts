@@ -9,12 +9,14 @@ export type RunSummary = Pick<
   | 'title'
   | 'owner'
   | 'number'
-  | 'state'
-  | 'source'
   | 'updatedAt'
   | 'startedAt'
   | 'minutes'
-> & { hasDelivery: number }
+> & {
+  hasDelivery: number
+  source: 'simulation' | 'live'
+  state: RunState | 'starting' | 'completed'
+}
 export type TimelineReply =
   { ok: true; projectId: string; runs: RunSummary[] } | { ok: false; error: string }
 export const runsChannel = 'studio:runs'

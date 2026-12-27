@@ -26,15 +26,19 @@ export type RehearsalSignal = {
   deadline: number
   eventId?: never
 }
-export type DeskSignal = Signal | RehearsalSignal
+export type LiveSignal = Omit<RehearsalSignal, 'source' | 'state'> & {
+  source: 'live'
+  state: 'starting' | 'running' | 'stopping' | 'interrupted'
+}
+export type DeskSignal = Signal | RehearsalSignal | LiveSignal
 export type EmployeeState = {
-  origin: 'report' | 'manual' | 'idle' | 'unavailable' | 'demo' | 'simulation'
+  origin: 'report' | 'manual' | 'idle' | 'unavailable' | 'demo' | 'simulation' | 'live'
   mode: ReportMode | null
   label: string
   expiresAt?: number
   eventId?: string
   runId?: string
-  runState?: RehearsalSignal['state'] | 'stale'
+  runState?: RehearsalSignal['state'] | 'starting' | 'stale'
   sessions: number
 }
 
@@ -71,7 +75,8 @@ function title(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-const rehearsalModes = {
+const runModes = {
+  starting: ['Connecting', 'waiting'],
   running: ['Running', 'typing'],
   waiting: ['Waiting', 'waiting'],
   stopping: ['Stop pending', 'waiting'],
@@ -79,19 +84,19 @@ const rehearsalModes = {
   stale: ['Limit reached · Check status', 'attention'],
 } as const
 
-function rehearsal(signal: RehearsalSignal, now: number): EmployeeState {
+function execution(signal: RehearsalSignal | LiveSignal, now: number): EmployeeState {
   // The clock cannot finish or cancel a run. Keep its seat visible until
   // the next adapter step or an explicit resolution changes the ledger.
   const stale = signal.state !== 'interrupted' && now >= signal.deadline
   const runState = stale ? 'stale' : signal.state
-  const [label, mode] = rehearsalModes[runState]
+  const [label, mode] = runModes[runState]
   return {
-    origin: 'simulation',
-    label: 'Rehearsal · ' + label,
+    origin: signal.source,
+    label: (signal.source === 'live' ? 'Codex · ' : 'Rehearsal · ') + label,
     mode,
     runId: signal.runId,
     runState,
-    sessions: 0,
+    sessions: signal.source === 'live' && signal.state === 'running' ? 1 : 0,
     ...(!stale && runState !== 'interrupted' && { expiresAt: signal.deadline }),
   }
 }
@@ -105,8 +110,11 @@ export function reconcileEmployee(
   demo = false,
 ): EmployeeState {
   if (online && employeeId) {
-    const run = signals.find((item) => item.source === 'simulation' && item.employeeId === employeeId)
-    if (run?.source === 'simulation') return rehearsal(run, now)
+    const run = signals.find(
+      (item) =>
+        (item.source === 'simulation' || item.source === 'live') && item.employeeId === employeeId,
+    )
+    if (run?.source === 'simulation' || run?.source === 'live') return execution(run, now)
   }
   if (demo) return { origin: 'demo', mode: null, label: 'Demo', sessions: 0 }
   if (manual)

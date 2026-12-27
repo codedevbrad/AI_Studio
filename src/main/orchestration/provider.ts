@@ -30,7 +30,7 @@ export function supportedDirectory(candidate: string) {
     candidate.toLowerCase() === win32.join(parent, 'app', 'resources').toLowerCase()
   )
 }
-async function executable() {
+export async function executable() {
   if (process.platform !== 'win32') return null
   const candidates = (process.env.PATH ?? '').split(';').filter(supportedDirectory)
   const packages = await readdir(apps).catch(() => [] as string[])
@@ -57,6 +57,19 @@ async function diagnose(signal: AbortSignal): Promise<ProviderCheck> {
   if (signal.aborted) return empty('cancelled')
   if (!file) return empty('unavailable')
   const cwd = win32.dirname(file)
+  const env = providerEnvironment()
+  return probeCodex(
+    spawn(file, ['app-server', '--listen', 'stdio://'], {
+      cwd,
+      env,
+      windowsHide: true,
+      shell: false,
+      stdio: 'pipe',
+    }),
+    signal,
+  )
+}
+export function providerEnvironment() {
   const env: NodeJS.ProcessEnv = {}
   for (const key of [
     'SystemRoot',
@@ -70,16 +83,7 @@ async function diagnose(signal: AbortSignal): Promise<ProviderCheck> {
   ])
     env[key] = process.env[key]
   env.Path = win32.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32')
-  return probeCodex(
-    spawn(file, ['app-server', '--listen', 'stdio://'], {
-      cwd,
-      env,
-      windowsHide: true,
-      shell: false,
-      stdio: 'pipe',
-    }),
-    signal,
-  )
+  return env
 }
 const invalid = { ok: false, error: 'Invalid provider request.' } as const
 export class ProviderController {

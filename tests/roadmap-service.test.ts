@@ -23,7 +23,10 @@ it('opens only the fixed studio repository and a verified phase ref', async () =
 
 it('declines raw URLs, paths, objects and malformed phase IDs', async () => {
   const open = vi.fn()
-  for (const target of [repo, 'file:///C:/', '../phase-one', 'phase:1', 'phase:01/..', {}, null]) {
+  for (const target of [
+    repo, 'file:///C:/', '../phase-one', 'phase:1', 'phase:01/..', 'phase:00', 'phase:09.01',
+    'phase:09.10/..', 'phase:09.100', 'phase:09.1.0', 'phase:9.10', {}, null,
+  ]) {
     expect((await openRoadmapLink(root, target, open)).ok).toBe(false)
   }
   expect(open).not.toHaveBeenCalled()
@@ -40,7 +43,7 @@ it('rejects local-only, missing and unrelated origin refs', async () => {
     expect((await openRoadmapLink(root, 'phase:01', open)).ok).toBe(false)
   }
   vi.mocked(readBranches).mockResolvedValueOnce({ available: true, originMatches: true, branches: {} })
-  expect((await openRoadmapLink(root, 'phase:00', open)).ok).toBe(false)
+  expect((await openRoadmapLink(root, 'phase:99', open)).ok).toBe(false)
   expect(open).not.toHaveBeenCalled()
 })
 
@@ -85,7 +88,10 @@ it('reloads edited checkboxes without changing the recorded phase status, even w
 
 it('uses the verified shared ref for children and the independent ref for 04.5', async () => {
   const open = vi.fn()
-  for (const [number, branch] of [['05.1','phase-five'],['05.9','phase-five'],['04.5','phase-four-five']] as const) {
+  for (const [number, branch] of [
+    ['05.1', 'phase-five'], ['05.9', 'phase-five'], ['04.5', 'phase-four-five'],
+    ['09.1', 'phase-nine'], ['09.10', 'phase-nine'],
+  ] as const) {
     vi.mocked(readBranches).mockResolvedValueOnce({
       available: true, originMatches: true, branches: { [branch]: { local:true, tracked:true } },
     })

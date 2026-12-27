@@ -213,7 +213,7 @@ export function EmployeeRuntime({ projectId, employeeId }: Props) {
                 ? 'Handoff disabled'
                 : manual
                   ? 'Manual handoff only'
-                  : 'Codex preferred · manual handoff only'}
+                  : 'Codex preferred · live review requires confirmation'}
             </strong>
             <p>
               Studio mode · {studio?.mode ?? 'Unavailable'}. Automatic runs are off. No tool or file

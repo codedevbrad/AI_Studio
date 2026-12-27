@@ -22,7 +22,7 @@ The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan 
 
 **Phase 8 complete** — [Codex activity](docs/roadmap/08-codex-activity.md) covers all nine subphases. See the [activity guide](docs/activity.md) and [measured results](docs/roadmap/08.9-handoff.md).
 
-**Phase 9 in progress** — All nine [orchestration subphases](docs/roadmap/09-agent-orchestration.md) are implemented for local rehearsals. [Integration results](docs/roadmap/09.9-verification.md) cover scale and restart recovery. Live dispatch remains disabled pending a separate authorised trial. See [provider readiness](docs/orchestration.md#provider-readiness).
+**Phase 9 in progress** — [9.10 · Live Codex integration](docs/roadmap/09.10-live-codex.md) adds a single approved employee review after [local rehearsal verification](docs/roadmap/09.9-verification.md). A separate authorised trial is required before marking a provider operational. See [provider readiness](docs/orchestration.md#provider-readiness).
 
 | Sequence | Product outcome |
 | --- | --- |

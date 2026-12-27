@@ -18,6 +18,8 @@ import { projectURL } from '@/features/projects/common'
 import type { RunRecord } from '../../../../shared/runs'
 import { RunReview } from './RunReview'
 import { RunRow } from './RunRow'
+import { LiveReviews } from './LiveReviews'
+import { useRunTimeline } from './RunTimeline'
 import { useRuns } from './useRuns'
 import './operations.css'
 
@@ -44,7 +46,12 @@ export function OperationsPage({ id }: { id: string }) {
   const [recentLimit, setRecentLimit] = useState(10)
   const runs = snapshot?.runs ?? []
   const active = runs.filter((run) => groupOf(run) === 'active')
-  const occupied = active.length + (snapshot?.otherActive ?? 0)
+  const live = useRunTimeline()?.some(
+    (r) =>
+      r.source === 'live' && ['starting', 'running', 'stopping', 'interrupted'].includes(r.state),
+  )
+  const localSlots = active.length + Number(!!live)
+  const occupied = localSlots + (snapshot?.otherActive ?? 0)
   const canAdvance =
     active.some((run) => run.state !== 'interrupted') ||
     (!snapshot?.paused && runs.some((run) => run.state === 'queued'))
@@ -62,10 +69,12 @@ export function OperationsPage({ id }: { id: string }) {
 
   return (
     <section className="operations" data-operations>
+      <h1>Operations</h1>
+      <LiveReviews key={id} game={id} />
       <div className="op-controls justify-between">
         <div>
           <div className="op-controls">
-            <h1>Operations</h1>
+            <h2 className="text-lg">Rehearsal queue</h2>
             <span className="op-badge">
               <FlaskConical size={14} /> Rehearsal only
             </span>
@@ -77,8 +86,8 @@ export function OperationsPage({ id }: { id: string }) {
             data-run-refresh
             size="sm"
             variant="outline"
-            aria-label="Refresh operations"
-            title="Refresh operations"
+            aria-label="Refresh rehearsals"
+            title="Refresh rehearsals"
             disabled={!!pending}
             onClick={() => void send({ type: 'read', ...(focusId && { focusId }) })}
           >
@@ -121,21 +130,23 @@ export function OperationsPage({ id }: { id: string }) {
             <div className="op-controls">
               <span className="op-slots" aria-hidden="true">
                 {Array.from({ length: snapshot.limit }, (_, index) => (
-                  <i key={index} data-used={index < occupied} data-local={index < active.length} />
+                  <i key={index} data-used={index < occupied} data-local={index < localSlots} />
                 ))}
               </span>
               <strong>
                 {occupied} / {snapshot.limit} studio slots occupied
               </strong>
               <span>
-                {active.length} here · {snapshot.otherActive} in other games · One per employee
+                {localSlots} here · {snapshot.otherActive} in other games · One per employee
               </span>
             </div>
             <p role="status">
               {snapshot.paused ? (
-                <strong className="op-warning">Dispatch paused for this game. </strong>
+                <strong className="op-warning">
+                  New live reviews and rehearsals paused for this game.{' '}
+                </strong>
               ) : (
-                'Approved work starts as slots open. '
+                'Approved rehearsals start as slots open. '
               )}
               Each step advances this game’s running and waiting simulations and confirms pending
               stops.

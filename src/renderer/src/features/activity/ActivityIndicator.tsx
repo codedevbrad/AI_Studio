@@ -7,7 +7,7 @@ export function ActivityIndicator({ state }: { state: EmployeeState | undefined 
   const rehearsal = state.origin === 'simulation'
   const Icon = attention ? CircleAlert : rehearsal ? FlaskConical : state.mode === 'waiting' ? Clock3 : Activity
   const color = attention ? 'text-amber-300' : rehearsal ? 'text-sky-300'
-    : state.origin === 'report' ? 'text-primary' : 'text-muted-foreground'
+    : state.origin === 'report' || state.origin==='live' ? 'text-primary' : 'text-muted-foreground'
   return (
     <span
       className={'inline-flex items-center gap-1 text-xs ' + color}

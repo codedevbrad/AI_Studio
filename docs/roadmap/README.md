@@ -63,13 +63,14 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [09.7 · Live studio integration](09.7-studio.md) | Show confirmed execution alongside reports and manual availability. | 09.6 | Complete | Inherit |
 | [09.8 · Delivery and recovery](09.8-recovery.md) | Reconcile interrupted work and preserve review evidence. | 09.7 | Complete | Inherit |
 | [09.9 · Integration and handoff](09.9-verification.md) | Prove orchestration safely at scale and document provider readiness. | 09.8 | Complete | Inherit |
+| [09.10 · Live Codex integration](09.10-live-codex.md) | Authorise one text review and follow the employee through delivery or interruption. | 09.9 | Current | Inherit |
 | [10 · Usage](10-usage.md) | Measured usage, labelled estimates and budgets | 08, 09 | Planned | `phase-ten` |
 | [11 · Codex Conversations](11-codex-conversations.md) | Search selected chats and link discussions to games, features and tasks | 03, 06, 07 | Planned | `phase-eleven` |
 | [12 · Windows release](12-windows-release.md) | Tested desktop distribution and recovery instructions | 01–11 | Planned | `phase-twelve` |
 
 ## How to use these plans
 
-The Dev Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. Inherit follows the numbered parent, so 05.1–05.9 use `phase-five`, 06.1–06.9 use `phase-six`, 07.1–07.9 use `phase-seven`, 08.1–08.9 use `phase-eight` and 09.1–09.9 use `phase-nine`. Phase 04.5 keeps `phase-four-five`. GitHub links depend on the local remote-tracking refs for AI Studio.
+The Dev Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. Inherit follows the numbered parent, so 05.1–05.9 use `phase-five`, 06.1–06.9 use `phase-six`, 07.1–07.9 use `phase-seven`, 08.1–08.9 use `phase-eight` and 09.1–09.10 use `phase-nine`. Phase 04.5 keeps `phase-four-five`. GitHub links depend on the local remote-tracking refs for AI Studio.
 
 1. Open the active phase. Check its prerequisites against the repository and choose the next deliverable.
 2. Work in small, testable increments. Keep features whose prerequisites are missing out of the active UI.

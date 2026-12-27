@@ -279,10 +279,10 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
             const occupant = occupants?.get(id)
             const count = queueSize(occupant && queues.board?.byEmployee.get(occupant.employee.id))
             const state = occupant?.state
-            const rehearsal = state?.origin === 'simulation'
-            const preview = demo && !rehearsal
+            const execution = state?.origin === 'simulation' || state?.origin === 'live'
+            const preview = demo && !execution
             const label = preview ? 'Simulated preview' : state?.label
-            const reporting = !preview && (state?.origin === 'report' || rehearsal)
+            const reporting = !preview && (state?.origin === 'report' || execution)
             const name = (occupant?.department ?? available[team]) + ' · Desk ' + (id+1) +
               (occupants ? ' · ' + (occupant?.employee.name ?? 'Vacant') : '') +
               (label ? ' · ' + label : '') + (count ? ' · Queue ' + count : '')
@@ -301,7 +301,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
                 if (occupant) setProfile({ employeeId: occupant.employee.id, queue: false })
               }}>
               {count > 0 && <b className="loft-queue" aria-hidden="true">{count > 99 ? '99+' : count}</b>}
-              {rehearsal && <b className="loft-rehearsal" aria-hidden="true">SIM</b>}
+              {execution && <b className="loft-rehearsal" aria-hidden="true">{state.origin==='live'?'CODEX':'SIM'}</b>}
               <span>{occupant ? occupant.employee.name : occupants ? 'Vacant · '+(id+1) : v.zoom>2 ? 'Desk '+(id+1) : id+1}
                 {reporting && <small>{label}</small>}
               </span>
@@ -315,7 +315,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
                 <span className="block truncate">{title}</span>
                 {(selected || tracked) && (
                   <div className="loft-activity">
-                    {demo && focusedState?.origin !== 'simulation'
+                    {demo && focusedState?.origin !== 'simulation' && focusedState?.origin !== 'live'
                       ? 'Simulated preview' : <ActivityIndicator state={focusedState} />}
                     {trackedName && target === null && (
                       <button onClick={() => setSeating({ employeeId: following })}>Assign a desk</button>

@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Orchestration · 9.10
+
+Migration 23 adds a separate live review table with a unique active slot and immutable approved scope. The main process owns one explicitly confirmed Codex App Server text review at a time. It resolves the selected game and employee, validates the reviewed revision and provider preferences and manages the child process. Only bounded status and reviewed output cross the bridge. The rehearsal scheduler cannot start a live turn. Persist attempt identity and unknown outcomes across restarts, and keep the provider trial separate from offline verification.
+
 ## Orchestration · 9.9
 
 The production scheduler retains the two-slot cap. Both planning and transactional reservation check the union of the approved resource keys and surviving reservations. Game archive and removal operations check active ownership inside their write transaction. A disposable test harness exercises 16 simultaneous simulation reservations directly. The recovery check restarts the desktop process and verifies run and review continuity. Diagnostics, saved preferences and rehearsal approval cannot enable live execution. Future usage reporting must preserve the source of each observation and exclude simulations from measured totals.

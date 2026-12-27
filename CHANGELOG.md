@@ -1,5 +1,11 @@
 # Change history
 
+## Phase 9.10 · Live Codex integration
+
+- Added a separately confirmed, one-turn Codex text review for an assigned employee. Studio uses the reviewed brief and pinned skills. Results remain advisory and all game files stay outside the requested scope.
+- Added SQLite migration 23 for live review records, single-slot ownership, stop handling, interrupted-session recovery and activity across Operations, the studio, the employee and task.
+- Added two-digit subphase support, mock protocol tests and an offline Electron review walkthrough. Real provider readiness is pending a separately authorised trial.
+
 ## Phase 9.9 · Integration and handoff
 
 - Blocked game removal and archiving during unresolved sessions. A missing reservation cannot free a tool or file that the active scope still holds.

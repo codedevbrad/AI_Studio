@@ -37,7 +37,8 @@ it('reads the checkout and accounts for every numbered phase exactly once', asyn
   const plans = await readPlans(process.cwd())
   const files = await readdir('docs/roadmap')
   expect(plans.map((plan) => plan.file)).toEqual(
-    files.filter((file) => /^\d\d(?:\.\d)?-.*\.md$/.test(file)).sort(),
+    files.filter((file) => /^\d\d(?:\.\d+)?-.*\.md$/.test(file))
+      .sort((a, b) => a.localeCompare(b, 'en', { numeric: true })),
   )
   expect(plans.find(plan => plan.number === '06')).toMatchObject({
     title: 'Game Build', branch: 'phase-six', file: '06-game-build.md',
@@ -49,6 +50,12 @@ it('reads the checkout and accounts for every numbered phase exactly once', asyn
     .toEqual(Array(9).fill('phase-six'))
   expect(plans.filter(plan => plan.number.startsWith('07.')).map(plan => plan.branch))
     .toEqual(Array(9).fill('phase-seven'))
+  const live = plans.findIndex((p) => p.number === '09.10')
+  expect(plans[live]).toMatchObject({
+    title: 'Live Codex integration', branch: 'phase-nine', file: '09.10-live-codex.md',
+  })
+  expect(plans[live - 1]?.number).toBe('09.9')
+  expect(plans[live + 1]?.number).toBe('10')
   const children = plans.filter(plan => plan.number.startsWith('05.'))
   expect(children.map(plan => plan.branch)).toEqual(Array(9).fill('phase-five'))
   expect(plans.find(plan => plan.number === '04.5')?.branch).toBe('phase-four-five')
@@ -118,13 +125,40 @@ it('rejects hard-linked phases and reports missing files without leaking absolut
   })
 })
 
-it('inserts a fractional milestone without renumbering the following phase', async () => {
+it('inserts a subphase without renumbering the following phase', async () => {
   const table = index + '\n| [01.5 · Bridge](01.5-bridge.md) | Link | 01 | Planned | `phase-one-five` |' +
     '\n| [02 · Stage](02-stage.md) | Test | 01.5 | Planned | `phase-two` |'
   const {root,folder} = await fixture(table)
   await writeFile(join(folder,'01.5-bridge.md'),brief.replace('# 01 ', '# 01.5 '))
   await writeFile(join(folder,'02-stage.md'),brief.replace('# 01 ', '# 02 '))
   expect((await readPlans(root)).map(p => p.number)).toEqual(['01','01.5','02'])
+})
+
+function child(id: string) {
+  return '\n| [' + id + ' · Child](' + id + '-child.md) | Work | 01 | Planned | Inherit |'
+}
+
+it('orders integers within the same parent while permitting gaps and shared branches', async () => {
+  const ids = ['01.1', '01.9', '01.10', '01.11', '01.99']
+  const { root, folder } = await fixture(index + ids.map(child).join(''))
+  for (const id of ids) {
+    await writeFile(join(folder, id + '-child.md'), brief.replace('# 01 ', '# ' + id + ' '))
+  }
+  const plans = await readPlans(root)
+  expect(plans.map((p) => p.number)).toEqual(['01', ...ids])
+  expect(plans.every((p) => p.branch === 'phase-one')).toBe(true)
+})
+
+it.each([
+  child('01.10') + child('01.9'),
+  child('01.10') + child('01.10'),
+  child('02.10'),
+  child('01.10').replace('01.10-child.md', '01.1-child.md'),
+  child('01.01'),
+  child('01.100'),
+])('rejects duplicate, misordered or malformed child links (case %#)', async (suffix) => {
+  const { root } = await fixture(index + suffix)
+  await expect(readPlans(root)).rejects.toThrow(/roadmap row/)
 })
 
 it.each(['', 'Inherit', '`phase-one`'])('resolves a shared branch cell %s', async cell => {

@@ -92,7 +92,7 @@ it('restricts executable discovery and model identifiers', () => {
     dir + '\\..\\resources',
   ])
     expect(supportedDirectory(candidate)).toBe(false)
-  for (const candidate of ['o4-mini', 'gpt-5.4', 'codex-mini-latest'])
+  for (const candidate of ['o4-mini', 'gpt-6.1-sol', 'gpt-5.4', 'codex-mini-latest'])
     expect(isModelId(candidate)).toBe(true)
   for (const candidate of [
     '',

@@ -45,6 +45,8 @@ export function RunTimelineProvider({ game, children }: { game: string; children
 }
 
 const states = {
+  starting: 'Connecting',
+  completed: 'Response ready',
   proposed: 'Awaiting approval',
   queued: 'Queued',
   running: 'Running',
@@ -93,10 +95,10 @@ export function RunLinks({ employeeId, taskId, feed, frozen }: Filter) {
     <section
       data-run-links={feed ? 'feed' : employeeId ? 'employee' : 'task'}
       className="run-links"
-      aria-label="Recent rehearsals"
+      aria-label="Recent runs"
     >
       <h4>
-        <FlaskConical size={14} /> {feed ? 'Rehearsals' : 'Recent rehearsals'}
+        <FlaskConical size={14} /> {feed ? 'Runs' : 'Recent runs'}
       </h4>
       {employeeId && (
         <p>
@@ -106,20 +108,25 @@ export function RunLinks({ employeeId, taskId, feed, frozen }: Filter) {
               ? 'Loading runs…'
               : !shown?.length
                 ? 'No recent runs for this employee.'
-                : 'Local simulations · owner and reviewer assignments'}
+                : 'Codex reviews and rehearsals · owner and reviewer assignments'}
         </p>
       )}
       {shown?.map((run) => (
         <Link
           key={run.id}
           data-linked-run={run.id}
-          to={projectURL(run.projectId) + '/operations?run=' + encodeURIComponent(run.id)}
+          to={
+            projectURL(run.projectId) +
+            (run.source === 'live' ? '/operations?live=' : '/operations?run=') +
+            encodeURIComponent(run.id)
+          }
         >
           <span>
             <strong>
               #{run.number} · {run.title}
             </strong>
             <small>
+              {run.source === 'live' ? 'Codex' : 'Rehearsal'} ·{' '}
               {employeeId ? (run.employeeId === employeeId ? 'Owner' : 'Reviewer') : run.owner} ·{' '}
               {status(run, now)}
             </small>
