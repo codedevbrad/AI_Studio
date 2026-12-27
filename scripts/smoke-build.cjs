@@ -192,6 +192,9 @@ module.exports = async ({
   console.log(
     'Game handoff passed: project employee, verified history, cancellation and new Markdown',
   )
+  await require('./smoke-board.cjs')({
+    window, game, page, click, rendered, until, evaluate, fill, fits, reload, snapshot, choose,
+  })
   if (process.argv.includes('--game-only')) {
     await require('./smoke-game-scale.cjs')({
       game,

@@ -21,15 +21,19 @@ import { context, credit, log } from './records.ts'
 import { ensureTask, parseTaskAction } from './validation.ts'
 import { applyWorkflow } from './workflow.ts'
 
+function taskQuery(ordered: boolean) {
+  return `SELECT id,number,feature_id AS featureId,title,description,category,priority,status,
+    ${ordered ? 'position,' : ''}
+    due_date AS dueDate,effort_minutes AS effortMinutes,token_estimate AS tokenEstimate,
+    owner_id AS ownerId,owner_name AS ownerName,reviewer_id AS reviewerId,reviewer_name AS reviewerName,
+    department_id AS departmentId,department_name AS departmentName,instructions,
+    created_at AS createdAt,updated_at AS updatedAt FROM tasks WHERE project_id=?`
+}
+
 const queries = {
   selected: `SELECT b.version FROM selection s JOIN projects p ON p.id=s.project_id
     JOIN build_state b ON b.project_id=p.id
     WHERE s.singleton=1 AND p.archived=0 AND p.id=?`,
-  tasks: `SELECT id,number,feature_id AS featureId,title,description,category,priority,status,
-    due_date AS dueDate,effort_minutes AS effortMinutes,token_estimate AS tokenEstimate,
-    owner_id AS ownerId,owner_name AS ownerName,reviewer_id AS reviewerId,reviewer_name AS reviewerName,
-    department_id AS departmentId,department_name AS departmentName,instructions,
-    created_at AS createdAt,updated_at AS updatedAt FROM tasks WHERE project_id=?`,
   checks: `SELECT task_id,kind,text,done,position FROM task_checks WHERE project_id=?`,
   skills: `SELECT task_id,skill_id,name,version,position FROM task_skills WHERE project_id=?`,
   history: `SELECT task_id AS taskId,at,actor,message,reason,feature_title AS featureTitle,
@@ -39,8 +43,15 @@ const queries = {
 const dependencies = 'SELECT task_id,prerequisite_id,position FROM task_dependencies WHERE project_id=?'
 const holds = 'SELECT task_id,kind,reason FROM task_holds WHERE project_id=?'
 
-export function checkTaskSchema(db: DatabaseSync, version = 15) {
+export function checkTaskSchema(db: DatabaseSync, version = 16) {
   for (const query of Object.values(queries)) db.prepare(query)
+  db.prepare(taskQuery(version >= 16))
+  if (version >= 16) {
+    const damaged = db.prepare(`SELECT 1 FROM tasks GROUP BY project_id,status
+      HAVING min(position)<>0 OR max(position)<>count(*)-1 OR count(DISTINCT position)<>count(*)
+      LIMIT 1`).get()
+    ensureTask(!damaged, 'Check the task order in this backup.')
+  }
   if (version >= 15) {
     db.prepare(dependencies)
     db.prepare(holds)
@@ -65,7 +76,7 @@ function readTasks(db: DatabaseSync, projectId: string, id?: string) {
   const params = id ? [projectId, id] : [projectId]
   const related = id ? ' AND task_id=?' : ''
   const tasks = new Map<string, Task>()
-  const sql = queries.tasks + (id ? ' AND id=?' : ' ORDER BY number')
+  const sql = taskQuery(true) + (id ? ' AND id=?' : ' ORDER BY number')
   const rows = db.prepare(sql).all(...params) as unknown as TaskRow[]
   for (const row of rows) {
     const {
@@ -132,7 +143,16 @@ function readTasks(db: DatabaseSync, projectId: string, id?: string) {
 
 function snapshot(db: DatabaseSync, projectId: string, version: number): TaskSnapshot {
   const history = db.prepare(queries.history).all(projectId) as unknown as TaskEvent[]
-  return { projectId, version, tasks: readTasks(db, projectId), history }
+  const tasks = readTasks(db, projectId)
+  const slots = new Map<string, Set<number>>()
+  for (const task of tasks) {
+    const lane = slots.get(task.status) ?? new Set<number>()
+    ensureTask(!lane.has(task.position), invalid)
+    lane.add(task.position)
+    slots.set(task.status, lane)
+  }
+  ensureTask(tasks.every(t => t.position >= 0 && t.position < slots.get(t.status)!.size), invalid)
+  return { projectId, version, tasks, history }
 }
 
 function task(db: DatabaseSync, game: string, id: string) {

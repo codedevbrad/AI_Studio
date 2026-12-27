@@ -41,6 +41,14 @@ Approval here records only a local manual decision. Completing or cancelling clo
 - **07.5** — Add the Tasks sidebar page, overview, Kanban and list. Preserve order across restarts and apply the same rules to drag-and-drop, keyboard controls and programmatic requests.
 - **07.6** — Connect employee queues, review workload and occupied desks. Keep manual plans distinct from observed activity and protect details of other games.
 
+## 07.5 · Project task workspace
+
+Open **Tasks** from the game sidebar. **Overview** shows open, held, review and completed counts alongside the stage breakdown. Held and review counts can overlap with open work. **New task** starts with an editable Game Build feature. A task on independent work has no milestone.
+
+- **Board** groups work by stage. Drag a card above or below another card, or drop onto a column to append. Use the arrow buttons or **Move** from the keyboard for exact placement. Changing stage uses the same guards as the feature editor. Use **Edit** for a brief and **Assign** for staffing.
+- **List** uses the same order. Search by number, title, person or feature. Combine filters for milestone, feature, stage or hold, department, priority and owner or reviewer. Clear filters restores the full game.
+- SQLite stores the order of each column for each game. Reordering filtered work uses the full column for placement. Opening a task shows the underlying feature, history, workflow and assignment controls.
+
 ## Batch 3 plan
 
 - **07.7** — Calculate progress separately for tasks, features and milestones. Preserve independent work and require explicit feature and milestone decisions.

@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 7.5 · Task workspace and Kanban
+
+- Added a project Tasks page with Overview, Board and List views. Move cards with drag and drop or keyboard controls, filter work across features and resume saved column order.
+
 ## Phase 7.4 · Dependencies and workflow
 
 - Added project-local prerequisites, holds, manual review stages, rejection and reopening with history and downstream risk warnings. SQLite migration 15 preserves existing plans.

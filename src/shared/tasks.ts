@@ -46,6 +46,7 @@ export interface Task extends TaskFields {
   number: number
   featureId: string
   status: TaskStatus
+  position: number
   dependencies: string[]
   hold: { kind: HoldKind; reason: string } | null
   assignment:
@@ -75,6 +76,7 @@ export interface TaskSnapshot {
   history: TaskEvent[]
 }
 export type TaskChange =
+  | { type: 'move'; id: string; to: TaskStatus; beforeId: string | null; reason: string }
   | { type: 'transition'; id: string; to: TaskStatus; reason: string }
   | { type: 'dependencies'; id: string; dependencies: string[]; reason: string }
   | { type: 'hold'; id: string; hold: HoldKind | null; reason: string }

@@ -39,7 +39,7 @@ See [Tasks and assignments](../tasks.md). Batch 1 covers 07.1–07.3, batch 2 co
 - [x] 07.2 · Task creation and editing
 - [x] 07.3 · Employee assignments and skills
 - [x] 07.4 · Dependencies and workflow
-- [ ] 07.5 · Task workspace and Kanban
+- [x] 07.5 · Task workspace and Kanban
 - [ ] 07.6 · Employee queues and office
 - [ ] 07.7 · Feature and milestone progress
 - [ ] 07.8 · Reviews and Codex planning

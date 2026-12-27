@@ -1,3 +1,5 @@
+import type { DatabaseSync } from 'node:sqlite'
+
 // Migration 14. The feature owns its tasks. Team references constrain only
 // current assignments, so unassigning never rewrites earlier history.
 export const taskSchema = `
@@ -128,3 +130,34 @@ export const workflowSchema = `
     SELECT RAISE(ABORT, 'Replace the dependency instead of changing its endpoints');
   END;
 `
+
+// Migration 16. Display order is independent of the permanent task number.
+// All existing ways of entering a stage (save, assign, transition) append to
+// that lane. An explicit board move can then reposition it in the same write.
+export function addTaskOrder(db: DatabaseSync) {
+  const present = db.prepare("SELECT 1 FROM pragma_table_info('tasks') WHERE name='position'").get()
+  if (!present) {
+    db.exec(`
+      ALTER TABLE tasks ADD COLUMN position INTEGER NOT NULL DEFAULT 0 CHECK(position>=0);
+      WITH ranked AS (
+        SELECT id,row_number() OVER (PARTITION BY project_id,status ORDER BY number)-1 AS slot FROM tasks
+      )
+      UPDATE tasks SET position=(SELECT slot FROM ranked WHERE ranked.id=tasks.id);
+    `)
+  }
+  const append = `UPDATE tasks SET position=(
+    SELECT count(*)-1 FROM tasks WHERE project_id=NEW.project_id AND status=NEW.status
+  ) WHERE id=NEW.id;`
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS task_lane ON tasks(project_id,status,position);
+    CREATE TRIGGER IF NOT EXISTS task_order_insert AFTER INSERT ON tasks BEGIN
+      ${append}
+    END;
+    CREATE TRIGGER IF NOT EXISTS task_order_transfer AFTER UPDATE OF status ON tasks
+      WHEN OLD.status<>NEW.status BEGIN
+      UPDATE tasks SET position=position-1
+        WHERE project_id=OLD.project_id AND status=OLD.status AND position>OLD.position;
+      ${append}
+    END;
+  `)
+}

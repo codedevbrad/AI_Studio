@@ -18,7 +18,7 @@
 
 The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan and manual approvals.
 
-**Phase 7 current** — [Tasks and assignments](docs/roadmap/07-tasks.md) connect work to existing features. Track [the nine subphases](docs/roadmap/README.md) on `phase-seven`. [Batch 1](docs/tasks.md) is complete through 07.3. 07.4 is complete. Next is [07.5 · Task workspace and Kanban](docs/roadmap/07.5-board.md).
+**Phase 7 current** — [Tasks and assignments](docs/roadmap/07-tasks.md) connect work to existing features. Track [the nine subphases](docs/roadmap/README.md) on `phase-seven`. [Batch 1](docs/tasks.md) is complete through 07.3. 07.4 and 07.5 are complete. Next is [07.6 · Employee queues and office](docs/roadmap/07.6-queues.md).
 
 | Sequence | Product outcome |
 | --- | --- |

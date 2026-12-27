@@ -348,6 +348,16 @@ describe('game workspace boundaries', () => {
       expect(() => parseAction({ ...input, setup: { ...options, ...invalid } })).toThrow()
   })
 
+  it('remembers the task workspace without persisting task or search details', async () => {
+    const id = (await create('plan', 'Garden')).activeId!
+    const page = { collapsed: false, page: 'tasks' }
+    expect(service.preferences(id, page)).toEqual(page)
+    expect(service.preferences(id, { ...page, page: 'tasks?task=other-game' })).toBeNull()
+    await service.close()
+    start()
+    expect(service.preferences(id, null)).toEqual(page)
+  })
+
   it('resumes the former inspiration page on Game Build without losing sidebar state', async () => {
     const id = (await create('plan', 'Game')).activeId!
     db.preferences(id, { collapsed: true, page: 'inspiration' })

@@ -8,7 +8,7 @@ import { buildSchema } from '../game-build/schema.ts'
 import { applyBuildAction, checkBuildSchema, seedPlanning, upgradePlanning } from '../game-build/store.ts'
 import { BuildError } from '../game-build/validation.ts'
 import type { TaskReply } from '../../shared/tasks'
-import { taskSchema, workflowSchema } from '../tasks/schema.ts'
+import { addTaskOrder, taskSchema, workflowSchema } from '../tasks/schema.ts'
 import { applyTaskAction, checkTaskSchema } from '../tasks/store.ts'
 import { TaskError } from '../tasks/validation.ts'
 import type { StaffingPlan } from '../../shared/staffing'
@@ -105,6 +105,7 @@ const migrations = [
   upgradePlanning,
   taskSchema,
   workflowSchema,
+  addTaskOrder,
 ]
 
 export const libraryVersion = migrations.length

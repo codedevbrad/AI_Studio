@@ -8,6 +8,7 @@ import {
   GitBranch,
   PanelsTopLeft,
   Blocks,
+  ListChecks,
   PanelLeftClose,
   PanelLeftOpen,
   Settings2,
@@ -19,6 +20,7 @@ import { projectURL } from '@/features/projects/common'
 import { ProjectDetails } from '@/features/projects/Projects'
 import { useLibrary, type ProjectView } from '@/features/projects/store'
 import { SourceControl } from '@/features/source-control/SourceControl'
+import { TasksPage } from '@/features/tasks/TasksPage'
 import { Team } from '@/features/team/Team'
 import { Studio } from '@/features/studio/Studio'
 import { routes } from './routes'
@@ -28,6 +30,7 @@ const pages = [
   ['studio', 'Studio', PanelsTopLeft],
   ['team', 'Team', Users],
   ['game-build', 'Game Build', Blocks],
+  ['tasks', 'Tasks', ListChecks],
   ['game-files', 'Game Files', FolderTree],
   ['source-control', 'Source Control', GitBranch],
   ['settings', 'Project Settings', Settings2],
@@ -192,6 +195,7 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
         )}
         {page === 'studio' && <Studio />}
         {page === 'team' && <Team key={id} project={project} />}
+        {page === 'tasks' && <TasksPage key={id} project={project} />}
         {page === 'game-files' && <GameFiles project={project} />}
         {page === 'game-build' && <GameBuild project={project} />}
         {page === 'source-control' && <SourceControl project={project} />}

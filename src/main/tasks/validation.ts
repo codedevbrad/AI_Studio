@@ -167,6 +167,16 @@ export function parseTaskAction(action: unknown): TaskAction {
     case 'read':
       fields(action, 'type')
       return { type: 'read' }
+    case 'move':
+      fields(action, 'type', 'id', 'version', 'to', 'beforeId', 'reason')
+      return {
+        type: 'move',
+        id: id(action.id),
+        to: status(action.to),
+        beforeId: action.beforeId === null ? null : id(action.beforeId),
+        version: version(action.version),
+        reason: text(action.reason, 'reason', 500, false, true),
+      }
     case 'transition':
       fields(action, 'type', 'id', 'version', 'to', 'reason')
       return {

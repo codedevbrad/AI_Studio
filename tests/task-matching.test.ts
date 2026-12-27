@@ -75,6 +75,7 @@ const task: Task = {
   category: 'Audio',
   status: 'Planning',
   dependencies: [],
+  position: 0,
   hold: null,
   assignment: null,
   featureId: 'f',

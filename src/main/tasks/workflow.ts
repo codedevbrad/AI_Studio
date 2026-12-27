@@ -10,7 +10,7 @@ import {
 import { context, credit, log } from './records.ts'
 import { ensureTask, TaskError } from './validation.ts'
 
-type WorkflowAction = Extract<TaskChange, { type: 'dependencies' | 'hold' | 'transition' }>
+type WorkflowAction = Extract<TaskChange, { type: 'dependencies' | 'hold' | 'transition' | 'move' }>
 
 // A changed prerequisite can affect multiple paths into one task. UNION
 // records one warning per descendant, including already completed work.
@@ -93,7 +93,7 @@ function transition(
   game: string,
   tasks: Task[],
   current: Task,
-  action: Extract<TaskChange, { type: 'transition' }>,
+  action: Extract<TaskChange, { type: 'transition' | 'move' }>,
   at: string,
 ) {
   const { id, to } = action
@@ -120,6 +120,38 @@ function transition(
   return { message, reason }
 }
 
+function move(
+  db: DatabaseSync,
+  game: string,
+  tasks: Task[],
+  current: Task,
+  action: Extract<TaskChange, { type: 'move' }>,
+  at: string,
+) {
+  const { to, beforeId } = action
+  const same = current.status === to
+  const lane = tasks.filter(t => t.status === to && t.id !== current.id)
+    .sort((a, b) => a.position - b.position)
+  const target = beforeId === null ? lane.length : lane.findIndex(t => t.id === beforeId)
+  ensureTask(target >= 0, 'Choose an anchor in the destination column of this game.')
+  const start = same ? current.position : lane.length
+  ensureTask(!same || start !== target, 'Choose a different position.')
+
+  // A change of stage always passes through the same policy, history and
+  // assignment cleanup as a transition requested from the task editor.
+  const event = same
+    ? { message: 'Reordered within ' + to + '.', reason: action.reason || 'Adjusted board order.' }
+    : transition(db, game, tasks, current, action, at)
+  if (start !== target) {
+    const update = db.prepare(`UPDATE tasks SET position=CASE WHEN id=? THEN ? ELSE position+? END
+      WHERE project_id=? AND status=? AND position BETWEEN ? AND ?`)
+      .run(current.id, target, start < target ? -1 : 1, game, to,
+        Math.min(start, target), Math.max(start, target))
+    ensureTask(update.changes === Math.abs(start - target) + 1, 'Refresh before moving this task.')
+  }
+  return { ...event, message: event.message + ' Placed at position ' + (target + 1) + '.' }
+}
+
 export function applyWorkflow(
   db: DatabaseSync,
   game: string,
@@ -130,9 +162,21 @@ export function applyWorkflow(
   ensureTask(current, 'Choose a task in the current game.')
   const feature = context(db, game, current.featureId)
   const at = new Date().toISOString()
-  const event = action.type === 'dependencies' ? setDependencies(db, game, tasks, current, action, at)
-    : action.type === 'hold' ? setHold(db, game, current, action)
-      : transition(db, game, tasks, current, action, at)
+  let event: { message: string; reason: string }
+  switch (action.type) {
+    case 'dependencies':
+      event = setDependencies(db, game, tasks, current, action, at)
+      break
+    case 'hold':
+      event = setHold(db, game, current, action)
+      break
+    case 'move':
+      event = move(db, game, tasks, current, action, at)
+      break
+    case 'transition':
+      event = transition(db, game, tasks, current, action, at)
+      break
+  }
   db.prepare('UPDATE tasks SET updated_at=? WHERE project_id=? AND id=?').run(at, game, action.id)
   log(db, game, action.id, at, feature, event.message, event.reason)
 }

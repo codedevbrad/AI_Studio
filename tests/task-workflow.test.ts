@@ -16,6 +16,7 @@ function item(id: string, status: TaskStatus, dependencies: string[] = []): Task
     featureId: 'f',
     number: 1,
     title: 'Test',
+    position: 0,
     description: 'Test room',
     category: 'Gameplay',
     priority: 'Medium',

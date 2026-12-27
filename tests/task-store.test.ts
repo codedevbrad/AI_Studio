@@ -166,6 +166,7 @@ it('isolates task reads and history by active project and cascades cleanup only 
       priority: 'Medium',
       status: 'Backlog',
       assignment: null,
+      position: 0,
       dependencies: [],
       hold: null,
       dueDate: null,
@@ -524,7 +525,9 @@ it('keeps parallel tasks independent and records one downstream risk per affecte
   expect(events[0]!.taskId).toBe(root)
   expect(events.slice(1).map(event => event.taskId).sort()).toEqual([left, right, end].sort())
   expect(events.slice(1).every(event => event.message.includes('risk'))).toBe(true)
-  expect(after.tasks.slice(1)).toEqual(before.tasks.slice(1))
+  expect(after.tasks.slice(1)).toEqual(before.tasks.slice(1).map(t => ({
+    ...t, position: t.status === 'Completed' ? t.position - 1 : t.position,
+  })))
   expect(f.current(parallel).status).toBe('In progress')
   expect(f.current(end).dependencies).toEqual([right, left])
   await f.service.close()
@@ -605,6 +608,120 @@ it('blocks workflow writes under approved milestones and allows them after reope
   f.plan({ type: 'reopen', id: milestone.id })
   f.transition(id, 'In progress')
   expect(f.current(id).status).toBe('In progress')
+})
+
+function move(id: string, to: TaskStatus, beforeId: string | null = null, reason = '') {
+  return { type: 'move', id, to, beforeId, reason } as const
+}
+
+it('backfills v15 lanes by permanent task number and restores the pre-migration snapshot', async () => {
+  const f = await workflow()
+  const a = f.add('First')
+  const b = f.add('Second')
+  const c = f.add('Third')
+  f.transition(b, 'In progress')
+  f.depend(c, a)
+  f.hold(a, 'Waiting', 'Waiting for input.')
+  const before = f.snapshot()
+  await f.service.close()
+  f.inspect(db => db.exec(`
+    DROP TRIGGER task_order_insert;
+    DROP TRIGGER task_order_transfer;
+    DROP INDEX task_lane;
+    ALTER TABLE tasks DROP COLUMN position;
+    PRAGMA user_version=15;
+  `))
+  const upgraded = f.open()
+  expect(upgraded.snapshot()).toEqual(before)
+  expect(upgraded.snapshot().tasks.map(t => t.position)).toEqual([0, 0, 1])
+  const backups = readdirSync(f.folder).filter(name => name.startsWith('library.sqlite.before-v16-'))
+  expect(backups).toHaveLength(1)
+  const copy = join(f.folder, 'restore-order.sqlite')
+  ProjectDatabase.restoreBackup(join(f.folder, backups[0]!), copy)
+  f.inspect(db => expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(15), copy)
+  expect(f.open(copy).snapshot()).toEqual(before)
+})
+
+it('persists board order independently of task numbers and appends ordinary editor and assignment moves', async () => {
+  const f = await workflow()
+  const a = f.add('A')
+  const b = f.add('B')
+  const c = f.add('C')
+  const lane = (status: TaskStatus) => f.snapshot().tasks.filter(t => t.status === status)
+    .sort((x, y) => x.position - y.position).map(t => t.id)
+  const initial = f.snapshot()
+  const reordered = f.change(move(c, 'Assigned', a))
+  expect(reordered.version).toBe(initial.version + 1)
+  expect(reordered.history).toHaveLength(initial.history.length + 1)
+  expect(lane('Assigned')).toEqual([c, a, b])
+  expect(() => f.change(move(c, 'Assigned', a))).toThrow()
+  f.change(move(c, 'Assigned', b))
+  expect(lane('Assigned')).toEqual([a, c, b])
+  f.change(move(a, 'Assigned'))
+  expect(lane('Assigned')).toEqual([c, b, a])
+  f.transition(c, 'In progress')
+  f.change(move(a, 'In progress', c))
+  expect(lane('In progress')).toEqual([a, c])
+  expect(f.current(b).position).toBe(0)
+  f.change(move(c, 'Assigned', b, 'Pause for review.'))
+  expect(lane('Assigned')).toEqual([c, b])
+  f.change(f.assign(c, null, 'Replan.'))
+  f.change(f.assign(c, f.value))
+  expect(lane('Assigned')).toEqual([b, c])
+  const d = f.change(save(f.featureId)).tasks.at(-1)!.id
+  const e = f.change(save(f.featureId, { description: 'A plan.' })).tasks.at(-1)!.id
+  f.change(save(f.featureId, { description: 'Ready.' }, d))
+  expect(lane('Planning')).toEqual([e, d])
+  f.transition(a, 'Cancelled', 'Changed scope.')
+  f.transition(c, 'Cancelled', 'Changed scope.')
+  const saved = f.change(move(c, 'Cancelled', a))
+  expect(lane('Cancelled')).toEqual([c, a])
+  expect(saved.tasks.map(t => t.number)).toEqual([1, 2, 3, 4, 5])
+  await f.service.close()
+  expect(f.open().snapshot()).toEqual(saved)
+})
+
+it('enforces workflow rules, validates anchors and rolls back transitions and order together', async () => {
+  const f = await workflow()
+  const a = f.add('A')
+  const b = f.add('B')
+  const c = f.add('C')
+  f.transition(c, 'In progress')
+  await f.createGame('Other')
+  const foreign = f.change(save(f.build().features[0]!.id)).tasks[0]!.id
+  f.db.select(f.game)
+  const before = f.snapshot()
+  for (const action of [
+    move(a, 'Assigned', a), move(a, 'Assigned', foreign), move(a, 'In progress', b),
+    move(a, 'Completed'), move(foreign, 'Assigned', b), move(c, 'Assigned', a),
+    move(b, 'Assigned', randomUUID()), move(c, 'Cancelled'),
+  ]) expect(() => f.change(action)).toThrow()
+  expect(f.db.tasks(f.game, { ...move(b, 'Assigned', a), version: before.version - 1 }).ok).toBe(false)
+  expect(f.snapshot()).toEqual(before)
+  f.depend(a, b)
+  expect(() => f.change(move(a, 'In progress', c))).toThrow()
+  f.hold(b, 'Waiting', 'External review.')
+  expect(() => f.change(move(b, 'In progress', c))).toThrow()
+  f.hold(b, null)
+  const released = f.snapshot()
+  f.inspect(db => db.exec(`CREATE TRIGGER refuse_move BEFORE INSERT ON task_history
+    BEGIN SELECT RAISE(ABORT, 'interrupted'); END;`))
+  expect(() => f.change(move(b, 'In progress', c))).toThrow()
+  expect(f.snapshot()).toEqual(released)
+})
+
+it('allows an approved task as a destination anchor while protecting it from direct moves', async () => {
+  const f = await workflow()
+  const milestone = f.build().milestones[1]!
+  const parent = f.plan(feature(milestone.id)).features.at(-1)!
+  const locked = f.add('Locked', {}, parent.id)
+  const other = f.add('Other')
+  f.plan({ type: 'approve', id: milestone.id })
+  expect(() => f.change(move(locked, 'Assigned'))).toThrow(/reopen/i)
+  expect(() => f.change(move(locked, 'In progress'))).toThrow(/reopen/i)
+  f.change(move(other, 'Assigned', locked))
+  expect(f.current(other).position).toBe(0)
+  expect(f.current(locked).position).toBe(1)
 })
 
 it('pins effective skill versions, preserves prior credits and restores assignment snapshots with the game', async () => {

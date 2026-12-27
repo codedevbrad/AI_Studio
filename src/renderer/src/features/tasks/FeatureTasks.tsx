@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { ListChecks, Pencil, Plus, RefreshCw, UserRoundPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { BuildSnapshot, Feature } from '../../../../shared/game-build'
@@ -16,6 +16,9 @@ interface Props {
   feature: Feature
   locked: boolean
   refresh: () => Promise<void>
+  taskId?: string
+  onSaved?: (id: string) => void
+  onCloseNew?: () => void
 }
 
 type Editor =
@@ -28,10 +31,22 @@ type Editor =
       version: number
     }
 
-export function FeatureTasks({ build, feature, locked, refresh }: Props) {
+export function FeatureTasks({
+  build,
+  feature,
+  locked,
+  refresh,
+  taskId,
+  onSaved,
+  onCloseNew,
+}: Props) {
   const { projectId, version } = build
   const [snapshot, setSnapshot] = useState<TaskSnapshot>()
-  const [editor, setEditor] = useState<Editor>()
+  const createOnly = taskId === 'new'
+  const submitted = useRef(false)
+  const [editor, setEditor] = useState<Editor | undefined>(() =>
+    createOnly ? { type: 'edit', task: null, version } : undefined,
+  )
   const [problem, setProblem] = useState('')
   const [retry, setRetry] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -79,10 +94,29 @@ export function FeatureTasks({ build, feature, locked, refresh }: Props) {
     await refresh()
     setSnapshot(reply.snapshot)
     setLoading(false)
+    if (change.type === 'save' && !change.id && onSaved) {
+      const previous = new Set(snapshot.tasks.map((t) => t.id))
+      const added = reply.snapshot.tasks.find(
+        (t) => t.featureId === feature.id && !previous.has(t.id),
+      )
+      if (added) {
+        submitted.current = true
+        onSaved(added.id)
+      }
+    }
     return null
   }
-  const tasks = current ? snapshot.tasks.filter((task) => task.featureId === feature.id) : []
-  const close = () => setEditor(undefined)
+  const tasks = current
+    ? snapshot.tasks.filter(
+        (task) => task.featureId === feature.id && (!taskId || task.id === taskId),
+      )
+    : []
+  const close = () => {
+    setEditor(undefined)
+    if (createOnly && !submitted.current) onCloseNew?.()
+  }
+  if (createOnly && current && !locked)
+    return <TaskEditor feature={feature} task={null} save={save} onClose={close} />
 
   return (
     <section className="gb-panel gb-stack task-panel" data-feature-tasks aria-label="Feature tasks">
@@ -103,14 +137,16 @@ export function FeatureTasks({ build, feature, locked, refresh }: Props) {
           >
             <RefreshCw aria-hidden="true" />
           </Button>
-          <Button
-            size="sm"
-            data-new-task
-            disabled={locked || !current || loading}
-            onClick={() => setEditor({ type: 'edit', task: null, version })}
-          >
-            <Plus aria-hidden="true" /> New task
-          </Button>
+          {!taskId && (
+            <Button
+              size="sm"
+              data-new-task
+              disabled={locked || !current || loading}
+              onClick={() => setEditor({ type: 'edit', task: null, version })}
+            >
+              <Plus aria-hidden="true" /> New task
+            </Button>
+          )}
         </div>
       </div>
       {problem && (
@@ -121,9 +157,11 @@ export function FeatureTasks({ build, feature, locked, refresh }: Props) {
       {loading && <small role="status">Reading tasks…</small>}
       {current && !tasks.length && (
         <small>
-          {locked
-            ? 'No tasks in this approved feature.'
-            : 'Start with a title for the backlog or add a brief to plan the work.'}
+          {taskId
+            ? 'Task unavailable for this feature.'
+            : locked
+              ? 'No tasks in this approved feature.'
+              : 'Start with a title for the backlog or add a brief to plan the work.'}
         </small>
       )}
       {tasks.map((task) => (
@@ -185,7 +223,7 @@ export function FeatureTasks({ build, feature, locked, refresh }: Props) {
           onClose={close}
         />
       )}
-      {editor?.type === 'edit' && !locked && (
+      {!createOnly && editor?.type === 'edit' && !locked && (
         <TaskEditor feature={feature} task={editor.task} save={save} onClose={close} />
       )}
       {editor?.type === 'assign' && snapshot && !locked && (
