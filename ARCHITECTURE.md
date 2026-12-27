@@ -6,6 +6,10 @@ SQLite migration 12 adds project-owned milestones, features, revisions and refer
 
 Game Files uses an explicit inventory refresh under the verified project root. The [catalog](src/main/game-build/catalog.ts) ignores generated, hidden and sensitive locations, rejects redirected and hard-linked files, and rechecks each read. A stored relative reference cannot authorise a file operation. Unlinking deletes the association alone. External folder mappings do not give the inventory additional access.
 
+The asset browser uses validated PNG, JPEG, WAV or self-contained static GLB data only. The GLB reader consumes embedded geometry without fetching dependencies. A matching local GLB provides a Blender preview. The isolated renderer can play a local WAV blob. It releases media URLs and model controls when leaving the file.
+
+Contributions save a current member's identity and name at reporting time. Main verifies optional commit selection against the same recent history used by Source Control. On explicit export with native confirmation, [the handoff writer](src/main/game-build/handoff.ts) creates a new game-local Markdown file. No export overwrites a previous version or publishes changes.
+
 ## Local maintenance
 
 The [data command](scripts/data.mjs) opens the existing Windows profile library independently of Electron. [Cleanup](src/main/projects/cleanup.ts) validates scopes, previews on a temporary copy and backs up under a writer lock before applying changes atomically. Seed suppression keys in SQLite preserve intentional employee and template deletions. No maintenance operations cross the renderer bridge.

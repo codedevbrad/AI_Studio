@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 6.8 · Git and employee contributions
+
+- Credit a current project employee, associate a verified recent game commit and export a readable game-local handoff after confirmation. SQLite retains the original attribution.
+
 ## Phase 6.7 · Asset gallery and previews
 
 - Browse project assets, preview PNG, JPEG and WAV files, and orbit static GLB geometry. Blender sources use a matching sibling GLB export.

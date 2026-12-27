@@ -6,6 +6,7 @@ import type { Project } from '../../../../shared/projects'
 import { categories, type Category, type Feature } from '../../../../shared/game-build'
 import { BuildProvider, type BuildSession } from './BuildProvider'
 import { Milestones } from './Milestones'
+import { HandoffButton } from './Contributions'
 import { FileLinks } from './GameFiles'
 import { FeatureForm } from './BuildForms'
 import { Revisions, RevisionDetail, FeatureHistory } from './Revisions'
@@ -52,6 +53,7 @@ function BuildPages(props: Props) {
       <div className="build-header">
         <h1 ref={heading} id="build-heading">Game Build</h1>
         <span>{project.name}</span>
+        <HandoffButton build={build} connected={!!project.root} />
       </div>
       <nav className="gb-tabs" aria-label="Game Build views">
         {['overview', 'milestones', 'features', 'timeline', 'categories'].map(t => <button key={t} data-build-tab={t}

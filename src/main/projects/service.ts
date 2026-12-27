@@ -1,3 +1,4 @@
+import { exportHandoff, verifyCommit } from '../game-build/handoff'
 import { preview } from '../game-build/preview'
 import type { FileReply } from '../../shared/game-files'
 import { catalog, checkedGameFile, readGameText } from '../game-build/catalog'
@@ -27,6 +28,7 @@ import { isPreference, parseAction } from './validation'
 import { ProjectMonitor } from './monitor'
 
 export interface ProjectDialogs extends SkillDialogs {
+  confirmGameHandoff?(name: string, root: string): Promise<boolean>
   folder(title: string): Promise<string | null>
   descriptor(): Promise<string | null>
   artwork(): Promise<string | null>
@@ -97,6 +99,18 @@ export class ProjectService {
     return this.withActive<FileReply>(id, async project => {
       if (action && typeof action === 'object' && 'type' in action) {
         const count = Object.keys(action).length
+        if (count === 2 && action.type === 'export' && 'version' in action &&
+            typeof action.version === 'number' && Number.isSafeInteger(action.version)) {
+          const result = this.db.gameBuild(project.id, {type:'read'})
+          if (!result.ok || result.build.version !== action.version || !project.root)
+            return {ok:false, error:'Open a connected game and refresh its records before exporting.'}
+          if (!await this.dialogs.confirmGameHandoff?.(project.name, project.root))
+            return {ok:true, type:'export', path:null}
+          try { return {ok:true, type:'export', path: await exportHandoff(project, result.build)} }
+          catch (err) {
+            return {ok:false, error:err instanceof BuildError ? err.message : 'Unable to write this handoff.'}
+          }
+        }
         if (count === 1 && action.type === 'catalog')
           return { ok: true, type: 'catalog', catalog: await catalog(project) }
         if (count === 2 && 'path' in action && typeof action.path === 'string') {
@@ -118,15 +132,20 @@ export class ProjectService {
   }
 
   gameBuild(id: unknown, action: unknown): Promise<BuildReply> {
-    const needsRoot = !!action && typeof action === 'object' && 'type' in action && action.type === 'link'
+    let request
+    try { request = parseBuildAction(action) }
+    catch (error) {
+      return Promise.resolve({ ok:false, error:error instanceof BuildError ? error.message : 'Invalid Game Build request.' })
+    }
+    const needsRoot = request.type === 'link' || (request.type === 'revision' && !!request.value.commit)
     return this.selected<BuildReply>(id, needsRoot, async (project) => {
-      const request = parseBuildAction(action)
       if (request.type === 'link') {
         try { await checkedGameFile(project, request.path) }
         catch { return { ok: false, error: 'File unavailable. Refresh Game Files and try again.' } }
       }
-      if (request.type === 'revision' && request.value.commit !== null)
-        return { ok: false, error: 'Select a verified game commit.' }
+      if (request.type === 'revision' && request.value.commit &&
+          !(await verifyCommit(project, request.value.commit)))
+        return { ok: false, error: 'Choose a recent commit from this game’s current branch.' }
       return this.db.gameBuild(project.id, request)
     }).catch((error) => ({
       ok: false,

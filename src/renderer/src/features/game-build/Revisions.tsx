@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, GitCommitHorizontal, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { projectURL } from '@/features/projects/common'
+import { ContributionFields, type Evidence } from './Contributions'
 import { Button } from '@/components/ui/button'
 import {
   workTypes,
@@ -109,6 +110,7 @@ function RevisionForm({ feature, build, save, close, error }: BuildSession & {
   const [reason, setReason] = useState('')
   const [verification, setVerification] = useState('')
   const [independent, setIndependent] = useState(!feature.milestoneId)
+  const [evidence,setEvidence] = useState<Evidence>({ employeeId:null, commit:null })
   const [paths, setPaths] = useState<string[]>([])
   const [pending, setPending] = useState(false)
   const links = build.links.filter(l => l.featureId === feature.id)
@@ -117,7 +119,7 @@ function RevisionForm({ feature, build, save, close, error }: BuildSession & {
     setPending(true)
     const ok = await save({ type: 'revision', value: {
       title, kind, featureId: feature.id, independent, reason, verification,
-      employeeId: null, commit: null, paths,
+      ...evidence, paths,
     } })
     if (ok) close()
     else setPending(false)
@@ -138,6 +140,7 @@ function RevisionForm({ feature, build, save, close, error }: BuildSession & {
       <label>Testing and open questions
         <textarea id="revision-check" maxLength={4000} rows={2} value={verification} onChange={e => setVerification(e.target.value)} />
       </label>
+      <ContributionFields id={build.projectId} value={evidence} onChange={setEvidence} />
       {feature.milestoneId && <label className="gb-check">
         <input id="revision-independent" type="checkbox" checked={independent}
           onChange={e => setIndependent(e.target.checked)} /> Record outside the feature’s milestone

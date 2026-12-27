@@ -15,8 +15,9 @@ export interface GameCatalog {
 }
 
 export const filesChannel = 'studio:game-files'
-export type FileRequest = { type: 'catalog' } | { type: 'text' | 'preview'; path: string }
+export type FileRequest = { type: 'export'; version: number } | { type: 'catalog' } | { type: 'text' | 'preview'; path: string }
 export type FileReply =
+  | { ok: true; type: 'export'; path: string | null }
   | { ok: true; type: 'preview'; preview: GamePreview }
   | { ok: true; type: 'catalog'; catalog: GameCatalog }
   | { ok: true; type: 'text'; text: string }

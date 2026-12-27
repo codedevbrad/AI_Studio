@@ -24,6 +24,18 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
   }
   return {
     folder: (title) => choose(title),
+    async confirmGameHandoff(name, root) {
+      const result = await dialog.showMessageBox(window, {
+        type: 'question',
+        title: 'Export Game Build',
+        message: 'Write a new Markdown handoff for ' + name + '?',
+        detail: 'Includes milestone briefs, feature notes, employee credits, decisions, checks, file references and Git hashes. No existing file will change.\n\n' + join(root,'Documentation'),
+        buttons: ['Cancel', 'Write handoff'],
+        defaultId: 0,
+        cancelId: 0,
+      })
+      return result.response === 1
+    },
     packageFile: () => choose('Import SKILL.md', ['md']),
     async confirmSkillFiles(game, root, files) {
       const { response } = await dialog.showMessageBox(window, {

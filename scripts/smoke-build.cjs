@@ -57,6 +57,12 @@ module.exports = async ({ game, page, click, rendered, until, evaluate, fill, fi
   await fill('revision-reason', 'Do not apply a second penalty for the frame.')
   await fill('revision-check', 'Manual corridor test still pending.')
   await choose('revision-kind','Fix')
+  await until('document.querySelector("#revision-employee")?.options.length === 17')
+  await until('document.querySelector("#revision-commit")?.options.length > 1')
+  const credit = await evaluate('document.querySelector("#revision-employee").options[1].value')
+  const commit = await evaluate('document.querySelector("#revision-commit").options[1].value')
+  await choose('revision-employee', credit)
+  await choose('revision-commit', commit)
   await click('#revision-independent')
   await click('[data-save-revision]')
   await rendered('[data-revision="1"]')
@@ -67,6 +73,16 @@ module.exports = async ({ game, page, click, rendered, until, evaluate, fill, fi
   const entry = (await read()).revisions[0]
   assert.equal(entry.milestoneTitle, null)
   assert.equal(entry.kind, 'Fix')
+  assert.equal(entry.employeeId, credit)
+  assert.ok(entry.employeeName)
+  assert.equal(entry.commit, commit)
+  const bad = { type:'revision', version:(await read()).version, value:{
+    title:'Unverified commit', featureId:feature.id, reason:'Reject an invented hash',
+    verification:'', independent:false, employeeId:null, commit:'f'.repeat(40), paths:[], kind:'Fix',
+  } }
+  const failed = await evaluate('window.studio.gameBuild(' + JSON.stringify(game.id) + ',' + JSON.stringify(bad) + ')')
+  assert.equal(failed.ok, false)
+  assert.equal((await read()).revisions.length, 1)
   assert.equal(entry.featureId, feature.id)
   await fits('Game timeline')
   await snapshot('game-timeline')
@@ -92,5 +108,28 @@ module.exports = async ({ game, page, click, rendered, until, evaluate, fill, fi
   assert.equal(await evaluate('document.querySelector("#build-filter-status").value'), 'In progress')
   await require('./smoke-game-files.cjs')({game, feature, page, click, rendered, until, evaluate, fill, fits, reload, snapshot, choose})
   await require('./smoke-previews.cjs')({ game, page, until, rendered, click, evaluate, fits, snapshot })
+  const { dialog } = require('electron')
+  const { readFileSync, readdirSync } = require('node:fs')
+  const { join } = require('node:path')
+  const records = () => readdirSync(join(game.root, 'Documentation')).filter(n => n.startsWith('Game-Build-'))
+  const confirm = dialog.showMessageBox
+  try {
+    await page('game-build')
+    await rendered('[data-export-build]')
+    dialog.showMessageBox = async () => ({ response: 0 })
+    await click('[data-export-build]')
+    await rendered('[data-export-note]')
+    assert.equal(records().length, 0)
+    dialog.showMessageBox = async () => ({ response: 1 })
+    await click('[data-export-build]')
+    await until('document.querySelector("[data-export-note]")?.innerText.startsWith("Saved")')
+    assert.equal(records().length, 1)
+    const text = readFileSync(join(game.root, 'Documentation',records()[0]),'utf8')
+    assert.ok(text.includes(commit) && text.includes('Zombie hearing'))
+    assert.ok(text.includes('Noise.md') && text.includes(entry.employeeName))
+  } finally {
+    dialog.showMessageBox = confirm
+  }
+  console.log('Game handoff passed: project employee, verified history, cancellation and new Markdown')
   console.log('Game Build passed: milestone, typed feature, edit, SQLite reload')
 }

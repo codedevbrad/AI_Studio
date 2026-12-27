@@ -31,8 +31,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [06.5 · Game Files and Unreal structure](06.5-files.md) | Explore the registered game’s relevant content from a separate project page. | 06.4 | Complete | Inherit |
 | [06.6 · Decisions and game logic](06.6-decisions.md) | Connect design and engineering decisions to the files, features and revisions they explain. | 06.5 | Complete | Inherit |
 | [06.7 · Asset gallery and previews](06.7-previews.md) | Review game assets and their source locations inside the project. | 06.6 | Complete | Inherit |
-| [06.8 · Git and employee contributions](06.8-history.md) | Relate reported work to real staff identities and local repository evidence. | 06.7 | Current | Inherit |
-| [06.9 · Integration and handoff](06.9-verification.md) | Prove the complete workflow in isolated projects and publish repeatable checks. | 06.8 | Planned | Inherit |
+| [06.8 · Git and employee contributions](06.8-history.md) | Relate reported work to real staff identities and local repository evidence. | 06.7 | Complete | Inherit |
+| [06.9 · Integration and handoff](06.9-verification.md) | Prove the complete workflow in isolated projects and publish repeatable checks. | 06.8 | Current | Inherit |
 | [07 · Tasks and assignments](07-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05, 06 | Planned | `phase-seven` |
 | [08 · Codex activity](08-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 07 | Planned | `phase-eight` |
 | [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Planned | `phase-nine` |
