@@ -34,6 +34,15 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [06.8 · Git and employee contributions](06.8-history.md) | Relate reported work to real staff identities and local repository evidence. | 06.7 | Complete | Inherit |
 | [06.9 · Integration and handoff](06.9-verification.md) | Prove the complete workflow in isolated projects and publish repeatable checks. | 06.8 | Complete | Inherit |
 | [07 · Tasks and assignments](07-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05, 06 | Current | `phase-seven` |
+| [07.1 · SQLite task storage](07.1-storage.md) | Persist task records and history against existing projects and features. | 03, 05, 06 | Current | Inherit |
+| [07.2 · Task creation and editing](07.2-editor.md) | Plan work from a Game Build feature, including independent work. | 07.1 | Planned | Inherit |
+| [07.3 · Employee assignments and skills](07.3-assignments.md) | Choose an owner and reviewer with visible skill matches and workload warnings. | 07.2 | Planned | Inherit |
+| [07.4 · Dependencies and workflow](07.4-workflow.md) | Enforce task transitions, dependencies, blockers and reasons. | 07.3 | Planned | Inherit |
+| [07.5 · Task workspace and Kanban](07.5-board.md) | Open Tasks from the game sidebar and organise work in overview, board and list views. | 07.4 | Planned | Inherit |
+| [07.6 · Employee queues and office](07.6-queues.md) | Show assignments, reviews and capacity from Team and the animated office. | 07.5 | Planned | Inherit |
+| [07.7 · Feature and milestone progress](07.7-progress.md) | Summarise tasks on features and milestones while preserving independent work. | 07.6 | Planned | Inherit |
+| [07.8 · Reviews and Codex planning](07.8-reviews.md) | Review evidence, request changes and preview proposed task plans. | 07.7 | Planned | Inherit |
+| [07.9 · Integration and handoff](07.9-verification.md) | Prove the task lifecycle and publish repeatable tests before activity tracking. | 07.8 | Planned | Inherit |
 | [08 · Codex activity](08-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 07 | Planned | `phase-eight` |
 | [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Planned | `phase-nine` |
 | [10 · Usage](10-usage.md) | Measured usage, labelled estimates and budgets | 08, 09 | Planned | `phase-ten` |
@@ -42,7 +51,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 
 ## How to use these plans
 
-The Dev Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. Inherit follows the numbered parent, so 05.1–05.9 use `phase-five` and 06.1–06.9 use `phase-six`. Phase 04.5 keeps `phase-four-five`. GitHub links depend on the local remote-tracking refs for AI Studio.
+The Dev Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. Inherit follows the numbered parent, so 05.1–05.9 use `phase-five`, 06.1–06.9 use `phase-six` and 07.1–07.9 use `phase-seven`. Phase 04.5 keeps `phase-four-five`. GitHub links depend on the local remote-tracking refs for AI Studio.
 
 1. Open the active phase. Check its prerequisites against the repository and choose the next deliverable.
 2. Work in small, testable increments. Keep features whose prerequisites are missing out of the active UI.

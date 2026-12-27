@@ -18,7 +18,7 @@
 
 The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan and manual approvals.
 
-**Phase 7 current** — [Tasks and assignments](docs/roadmap/07-tasks.md) will connect queued work to existing features.
+**Phase 7 current** — [Tasks and assignments](docs/roadmap/07-tasks.md) connect work to existing features. Track [the nine subphases](docs/roadmap/README.md) on `phase-seven`. [Batch 1](docs/tasks.md) covers storage, task editing and assignments.
 
 | Sequence | Product outcome |
 | --- | --- |
