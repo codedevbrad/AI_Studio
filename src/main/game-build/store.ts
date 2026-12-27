@@ -216,7 +216,7 @@ function editableMilestone(db: DatabaseSync, game: string, id: string) {
 function feature(db: DatabaseSync, game: string, id: string, independentRevision = false) {
   const row = db
     .prepare(
-      `SELECT f.title,f.milestone_id,f.foundation,f.kind,f.category,f.position,
+      `SELECT f.title,f.milestone_id,f.foundation,f.kind,f.category,f.position,f.status,
     m.title AS milestone,m.approved_at FROM build_features f
     LEFT JOIN build_milestones m ON m.project_id=f.project_id AND m.id=f.milestone_id
     WHERE f.project_id=? AND f.id=?`,
@@ -225,6 +225,29 @@ function feature(db: DatabaseSync, game: string, id: string, independentRevision
   ensureBuild(row, 'Choose a feature in this game.')
   ensureBuild(independentRevision || row.approved_at === null, locked)
   return row
+}
+
+// A cancelled task is outside the scope. A cancelled prerequisite of a
+// required task is still unmet, even when that task was completed earlier.
+// Read the current feature placement and full graph in the write transaction.
+function requireFinishedWork(
+  db: DatabaseSync,
+  game: string,
+  scope: 'feature' | 'milestone',
+  id: string,
+) {
+  const column = scope === 'feature' ? 'f.id' : 'f.milestone_id'
+  const unfinished = db.prepare(`WITH RECURSIVE required(id) AS (
+      SELECT t.id FROM tasks t
+      JOIN build_features f ON f.project_id=t.project_id AND f.id=t.feature_id
+      WHERE t.project_id=? AND ${column}=? AND t.status<>'Cancelled'
+      UNION
+      SELECT d.prerequisite_id FROM task_dependencies d
+      JOIN required r ON r.id=d.task_id WHERE d.project_id=?
+    )
+    SELECT 1 FROM required r LEFT JOIN tasks t ON t.project_id=? AND t.id=r.id
+    WHERE t.status IS NOT 'Completed' LIMIT 1`).get(game, id, game, game)
+  ensureBuild(!unfinished, 'Finish or cancel open tasks and resolve unmet prerequisites first.')
 }
 
 function saveFeature(
@@ -237,6 +260,10 @@ function saveFeature(
   const { milestoneId, title, description, category, kind, status } = value
   if (milestoneId !== null) editableMilestone(db, game, milestoneId)
   const current = id ? feature(db, game, id) : undefined
+  // Follow-up work never silently undoes an earlier decision or prevents a
+  // move. A fresh Done decision and each approval must check the work again.
+  if (id && status === 'Done' && current?.status !== 'Done')
+    requireFinishedWork(db, game, 'feature', id)
   if (current?.foundation)
     ensureBuild(
       current.title === title &&
@@ -370,6 +397,7 @@ function approve(db: DatabaseSync, game: string, id: string) {
     )
     .get(game, id)
   ensureBuild(ready, 'Add at least one feature and mark every feature Done before approval.')
+  requireFinishedWork(db, game, 'milestone', id)
   db.prepare('UPDATE build_milestones SET approved_at=? WHERE project_id=? AND id=?').run(
     new Date().toISOString(),
     game,

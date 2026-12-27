@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import type { BuildChange, Feature, Milestone } from '../../../../shared/game-build'
 import { availableCards, milestonePlan, readyForApproval } from '../../../../shared/milestone-plan'
 import { DisciplineIcon } from './DisciplineIcon'
+import { useTaskProgress } from './TaskProgress'
 
 interface Props {
   milestone: Milestone
@@ -13,14 +14,25 @@ interface Props {
 
 export function MilestoneReview({ milestone, features, pending, run }: Props) {
   const stage = milestonePlan.find((m) => m.key === milestone.templateKey)
-  const ready = readyForApproval(milestone, features)
+  const counts = useTaskProgress()?.milestones.get(milestone.id)
+  const ready = readyForApproval(milestone, features) && !!counts?.ready
   const remaining = features.filter((f) => f.status !== 'Done').length
   const { id, approvedAt } = milestone
-  const status = !features.length
-    ? 'Add at least one feature to this milestone.'
-    : ready
-      ? 'All features done. Review the criteria before approving.'
-      : remaining + (remaining === 1 ? ' feature left' : ' features left') + ' to mark Done.'
+  function reviewStatus() {
+    if (!features.length) return 'Add at least one feature to this milestone.'
+    if (!counts) return 'Verify task progress before approval.'
+    if (!counts.ready)
+      return (
+        <span className="build-task-warning" data-progress-blocked>
+          {counts.completed < counts.total
+            ? 'Finish all required tasks before approval.'
+            : 'Resolve unmet prerequisites before approval.'}
+        </span>
+      )
+    if (remaining)
+      return remaining + (remaining === 1 ? ' feature left' : ' features left') + ' to mark Done.'
+    return 'All features done. Review the criteria before approving.'
+  }
   return (
     <section className="milestone-review" aria-label="Milestone review">
       <div className="grid gap-1">
@@ -36,7 +48,7 @@ export function MilestoneReview({ milestone, features, pending, run }: Props) {
               Reopen to edit this milestone or its features.
             </span>
           ) : (
-            status
+            reviewStatus()
           )}
         </div>
       </div>

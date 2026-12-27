@@ -1,0 +1,54 @@
+.build-progress-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 10px 22px;
+  padding: 12px 15px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.build-milestone .build-progress-summary {
+  margin-top: 14px;
+}
+.build-progress-summary > div {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  align-content: center;
+}
+.build-progress-summary progress {
+  width: 100%;
+  appearance: none;
+  height: 4px;
+}
+.build-progress-summary progress::-webkit-progress-bar {
+  background: #394044;
+  border-radius: 4px;
+}
+.build-progress-summary progress::-webkit-progress-value {
+  background: var(--primary);
+  border-radius: 4px;
+}
+.build-progress-summary > div + div progress::-webkit-progress-value {
+  background: #93ccff;
+}
+.build-progress-summary > .build-task-warning {
+  grid-column: 1 / -1;
+}
+.game-build .feature-task-count {
+  display: flex;
+  gap: 3px 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.game-build [data-feature-details] .feature-task-count {
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  padding-top: 12px;
+}
+.game-build .build-task-warning {
+  color: #ffca84;
+}

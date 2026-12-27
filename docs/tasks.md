@@ -16,7 +16,7 @@ All writes must validate the selected game, current data and feature scope in th
 
 Select **New task** to start a numbered item. A title alone saves to Backlog. Add a brief to enter Planning. The category starts from the feature and can be changed. Use the arrows beside a checklist row to reorder it, then save. **History** shows the actor, reason and original context. Dates use calendar days. Estimates are whole minutes and tokens.
 
-Milestone review is still manual. The confirmation warns about any open plans. Approval locks their editing until the milestone is reopened. Checklist progress does not change the feature’s status. Automatic progress gates are scheduled for 07.7.
+Feature completion and milestone approval remain manual. Both check [required work and prerequisites](#077--feature-and-milestone-progress).
 
 ## Assigning a plan
 
@@ -57,11 +57,17 @@ The queue separates owned tasks from reviews. In-progress assignments appear fir
 
 Allocation warnings use the employee’s reported availability and aggregate commitments. Details from other games stay private. Desk badges are static, work with reduced motion and never change the worker’s animation. Task stages and manual employee status are planning records. Actual activity and agent execution are later phases.
 
-## Batch 3 plan
+## Batch 3 scope
 
 - **07.7** — Calculate progress separately for tasks, features and milestones. Preserve independent work and require explicit feature and milestone decisions.
 - **07.8** — Centralise delivery evidence and review feedback. Support review policies for routine, significant and critical changes. Preview proposed Codex task breakdowns and save only accepted changes. Keep personal sign-off under desktop control.
 - **07.9** — Verify the full lifecycle, larger projects, restart and migration recovery. Publish repeatable checks before Phase 8 activity and Phase 9 execution.
+
+## 07.7 · Feature and milestone progress
+
+Open **Game Build → Milestones**. The feature count tracks cards marked Done. The task count shows Completed divided by all tasks except Cancelled. Backlog, held and review tasks still count. Independent features stay outside milestone totals. The current milestone follows the feature, while earlier events keep their original context.
+
+Finish required tasks before setting a card to Done. A completed task with a reopened or cancelled prerequisite stays in the completed count and raises a warning until you resolve that dependency. Adding a follow-up to a Done card preserves the card status and blocks milestone approval. A card without required tasks can still be completed manually. Reopen approved scope before editing it.
 
 ## Verification
 

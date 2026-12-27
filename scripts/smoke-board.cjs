@@ -217,8 +217,17 @@ module.exports = async function boardSmoke({
     fits,
     window,
   })
-  // Return memberships to a neutral state for the independent staffing walkthrough.
-  for (const task of state.tasks.filter((t) => t.assignment)) await step(task.id, 'Cancelled')
+  // Release members and close outstanding M01 work before the scale fixture approves it.
+  const planning = new Set(
+    build.features.filter((f) => f.milestoneId === build.milestones[0].id).map((f) => f.id),
+  )
+  for (const task of state.tasks) {
+    if (
+      task.assignment ||
+      (planning.has(task.featureId) && !['Completed', 'Cancelled'].includes(task.status))
+    )
+      await step(task.id, 'Cancelled')
+  }
   console.log(
     'Tasks page passed: overview, filters, list, board, drag events, keyboard, order on reload, detail and creation',
   )

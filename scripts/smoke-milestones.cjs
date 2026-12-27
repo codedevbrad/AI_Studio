@@ -114,6 +114,54 @@ async function exercise({ id, click, rendered, until, evaluate, reload, fits, fi
   }
   await summary(0)
   await rendered('[data-approve-milestone]:enabled')
+  // A follow-up on a Done card must block sign-off without silently changing its status.
+  const tasks = async (action) => {
+    const reply = await evaluate(
+      'window.studio.tasks(' + JSON.stringify(id) + ',' + JSON.stringify(action) + ')',
+    )
+    assert.equal(reply.ok, true, reply.error)
+    return reply.snapshot
+  }
+  const open = await tasks({
+    type: 'save',
+    id: null,
+    version: (await read()).version,
+    featureId: planned[0].id,
+    reason: '',
+    value: {
+      title: 'Check controller fallback',
+      description: '',
+      priority: 'Medium',
+      category: 'Gameplay',
+      dueDate: null,
+      effortMinutes: null,
+      tokenEstimate: null,
+      criteria: [],
+      subtasks: [],
+    },
+  })
+  await reload()
+  await rendered('[data-build-overview]')
+  await click(tile)
+  const progress = '[data-milestone-progress="' + prototype.id + '"] '
+  await rendered(progress + '[data-required-tasks]')
+  const text = (selector) =>
+    evaluate('document.querySelector(' + JSON.stringify(progress + selector) + ').textContent')
+  assert.match(await text('[data-feature-total]'), /7\/7/)
+  assert.match(await text('[data-required-tasks]'), /0\/1/)
+  await rendered('[data-approve-milestone]:disabled')
+  await rendered('[data-progress-blocked]')
+  await fits('Milestone task progress')
+  await snapshot('milestone-progress')
+  await tasks({
+    type: 'transition',
+    id: open.tasks[0].id,
+    version: open.version,
+    to: 'Cancelled',
+    reason: 'Covered by another check',
+  })
+  await summary(0)
+  await rendered('[data-approve-milestone]:enabled')
   const ready = await read()
   const original = dialog.showMessageBox
   const prompts = []

@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 7.7 · Feature and milestone progress
+
+- Show separate counts for completed features and required tasks. Block new completion and approval decisions while required work or its prerequisites remain open.
+
 ## Phase 7.6 · Employee queues and office
 
 - Linked the employee queue to the office and Team. Show separate assignment and review lists, estimated effort and capacity warnings. Restore the same employee when returning from Tasks.

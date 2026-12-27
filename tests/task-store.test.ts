@@ -310,11 +310,16 @@ it('rejects stale requests on both sides of Game Build, protects approved work a
   const edit = save(parent.id, { description: 'Updated' }, first.tasks[0]!.id)
   const approval = { type: 'approve', id } as const
   expect(f.db.gameBuild(game, { ...approval, version: before.version }).ok).toBe(false)
+  expect(() => f.plan(approval)).toThrow(/tasks/i)
+  expect(f.snapshot()).toEqual(first)
+  const taskId = first.tasks[0]!.id
+  f.change({ type: 'transition', id: taskId, to: 'Cancelled', reason: 'Out of scope.' })
   f.plan(approval)
   expect(f.db.tasks(game, { ...edit, version: first.version }).ok).toBe(false)
   expect(() => f.change(edit)).toThrow(/reopen/i)
   expect(() => f.change(save(parent.id))).toThrow(/reopen/i)
   f.plan({ type: 'reopen', id })
+  f.change({ type: 'transition', id: taskId, to: 'Backlog', reason: 'Restore the follow-up.' })
   const reopened = f.snapshot()
   inspect((sql) =>
     sql.exec(`CREATE TRIGGER refuse_history BEFORE INSERT ON task_history
@@ -594,12 +599,97 @@ it('rejects cycles, duplicates, foreign dependencies and stale commands and roll
   })
 })
 
+it('checks current feature scope without rewriting follow-up work, history or other games', async () => {
+  const f = await workflow()
+  const source = f.build().milestones[1]!
+  const target = f.build().milestones[2]!
+  const parent = f.plan(feature(source.id)).features.at(-1)!
+  f.plan(feature(source.id))
+  const id = f.add('Check horizon', {}, parent.id)
+  const approve = (id: string) => f.plan({ type: 'approve', id })
+  const history = f.snapshot().history
+  expect(() => approve(source.id)).toThrow(/tasks/i)
+  const done = feature(target.id, parent.id)
+  f.plan(done)
+  expect(f.current(id).featureId).toBe(parent.id)
+  expect(f.snapshot().history).toEqual(history)
+  expect(history[0]!.milestoneTitle).toBe(source.title)
+  expect(approve(source.id).milestones[1]!.approvedAt).toBeTruthy()
+  expect(() => approve(target.id)).toThrow(/tasks/i)
+  f.plan({ ...done, value: { ...done.value, status: 'In review' } })
+  f.hold(id, 'Blocked', 'Check reference files.')
+  const build = f.build()
+  const tasks = f.snapshot()
+  expect(() => f.plan(done)).toThrow(/tasks/i)
+  expect(f.build()).toEqual(build)
+  expect(f.snapshot()).toEqual(tasks)
+
+  // Unrelated active work and a different game's identically named feature
+  // must not participate in this game's completion or approval.
+  const unrelated = f.plan(feature(null)).features.at(-1)!
+  f.change(save(unrelated.id))
+  await f.createGame('Other')
+  const elsewhere = f.plan(feature(f.build().milestones[2]!.id)).features.at(-1)!
+  const foreign = f.change(save(elsewhere.id))
+  f.db.select(f.game)
+  f.transition(id, 'Cancelled', 'Dropped the horizon comparison.')
+  const closed = f.snapshot()
+  f.plan(done)
+  const approved = approve(target.id)
+  expect(approved.milestones[2]!.approvedAt).toBeTruthy()
+  expect(f.snapshot().history).toEqual(closed.history)
+  f.db.select(foreign.projectId)
+  expect(f.snapshot()).toEqual(foreign)
+})
+
+it('blocks new Done and approval decisions after a transitive prerequisite reopens, retaining prior sign-off', async () => {
+  const f = await workflow()
+  const stage = f.build().milestones[1]!
+  const target = f.plan(feature(stage.id)).features.at(-1)!
+  const independent = f.plan(feature(null)).features.at(-1)!
+  const first = f.add('Input asset', {}, independent.id)
+  const middle = f.add('Integrate asset')
+  const last = f.add('Test result', {}, target.id)
+  f.depend(middle, first)
+  f.depend(last, middle)
+  f.finish(first)
+  f.finish(middle)
+  f.transition(last, 'In progress')
+  f.transition(last, 'Internal review')
+  f.transition(last, 'Awaiting approval')
+  const approval = { type: 'approve', id: stage.id } as const
+  expect(() => f.plan(approval)).toThrow(/tasks/i)
+  f.transition(last, 'Completed')
+  const approvedAt = f.plan(approval).milestones[1]!.approvedAt
+  expect(approvedAt).toBeTruthy()
+  f.transition(first, 'Planning', 'Update source mesh.')
+  expect(f.build().milestones[1]!.approvedAt).toBe(approvedAt)
+  expect(f.current(last)).toMatchObject({ status: 'Completed', locked: true })
+  f.plan({ type: 'reopen', id: stage.id })
+  const open = f.snapshot()
+  expect(() => f.plan(approval)).toThrow(/prerequisites/i)
+  expect(f.snapshot()).toEqual(open)
+  const done = feature(stage.id, target.id)
+  f.plan({ ...done, value: { ...done.value, status: 'In review' } })
+  expect(() => f.plan(done)).toThrow(/prerequisites/i)
+  f.transition(first, 'Cancelled', 'Requires replacement.')
+  expect(() => f.plan(done)).toThrow(/prerequisites/i)
+  f.transition(first, 'Planning', 'Restored the asset.')
+  f.change(f.assign(first, f.value))
+  f.finish(first)
+  expect(f.build().features.find(t => t.id === target.id)!.status).toBe('In review')
+  f.plan(done)
+  expect(f.build().milestones[1]!.approvedAt).toBeNull()
+  expect(f.plan(approval).milestones[1]!.approvedAt).toBeTruthy()
+})
+
 it('blocks workflow writes under approved milestones and allows them after reopening', async () => {
   const f = await workflow()
   const milestone = f.build().milestones[1]!
   const parent = f.plan(feature(milestone.id)).features.at(-1)!
   const id = f.add('Review', {}, parent.id)
   const other = f.add('Prerequisite')
+  f.finish(id)
   f.plan({ type: 'approve', id: milestone.id })
   const locked = f.snapshot()
   expect(locked.tasks.find((t) => t.id === id)?.locked).toBe(true)
@@ -609,6 +699,8 @@ it('blocks workflow writes under approved milestones and allows them after reope
   expect(() => f.depend(id, other)).toThrow(/reopen/i)
   expect(f.snapshot()).toEqual(locked)
   f.plan({ type: 'reopen', id: milestone.id })
+  f.transition(id, 'Planning', 'Add another review.')
+  f.change(f.assign(id, f.value))
   f.transition(id, 'In progress')
   expect(f.current(id).status).toBe('In progress')
 })
@@ -719,10 +811,12 @@ it('allows an approved task as a destination anchor while protecting it from dir
   const parent = f.plan(feature(milestone.id)).features.at(-1)!
   const locked = f.add('Locked', {}, parent.id)
   const other = f.add('Other')
+  f.finish(locked)
+  f.finish(other)
   f.plan({ type: 'approve', id: milestone.id })
-  expect(() => f.change(move(locked, 'Assigned'))).toThrow(/reopen/i)
-  expect(() => f.change(move(locked, 'In progress'))).toThrow(/reopen/i)
-  f.change(move(other, 'Assigned', locked))
+  expect(() => f.change(move(locked, 'Completed'))).toThrow(/reopen/i)
+  expect(() => f.change(move(locked, 'Planning', null, 'Recheck.'))).toThrow(/reopen/i)
+  f.change(move(other, 'Completed', locked))
   expect(f.current(other).position).toBe(0)
   expect(f.current(locked).position).toBe(1)
 })
@@ -830,7 +924,11 @@ it('rejects missing briefs, invalid assignments and stale teams, and blocks unas
   expect(f.snapshot()).toEqual(before)
   f.write({ type: 'recruit', employeeId: nonMember.id })
   f.change(f.assign(id, { ...value, reviewerId: nonMember.id }))
-  f.plan({ type: 'approve', id: milestoneId })
+  // An earlier release allowed approval while work was assigned. Preserve
+  // those decisions and require explicit reopening before any task change.
+  expect(() => f.plan({ type: 'approve', id: milestoneId })).toThrow(/tasks/i)
+  f.inspect(db => db.prepare('UPDATE build_milestones SET approved_at=? WHERE project_id=? AND id=?')
+    .run(new Date().toISOString(), f.game, milestoneId))
   const unassign = f.assign(id, null, 'Review the design.')
   expect(() => f.change(unassign)).toThrow(/reopen/i)
   f.plan({ type: 'reopen', id: milestoneId })

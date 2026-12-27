@@ -52,24 +52,50 @@ async function reviewFixture() {
   return { db, game, stage, service, original, read, request, ready, confirm }
 }
 
-it('reports only the selected milestone’s open plans before a manual decision', async () => {
+it('checks required work before prompting, ignoring open plans in other milestones', async () => {
   const { game, service, stage, ready, read, request, confirm } = await reviewFixture()
   const { features } = ready()
   const featureIds = [features.find((f) => f.milestoneId === stage.id)!.id, features[0]!.id]
   for (const featureId of featureIds) {
     const result = await service.tasks(game, {
-      type: 'save', id: null, version: read().version, featureId, reason: '',
+      type: 'save',
+      id: null,
+      version: read().version,
+      featureId,
+      reason: '',
       value: {
-        title: 'Playtest checklist', description: '', category: 'Gameplay', priority: 'Medium',
-        effortMinutes: null, tokenEstimate: null, dueDate: null, subtasks: [], criteria: [],
+        title: 'Playtest checklist',
+        description: '',
+        category: 'Gameplay',
+        priority: 'Medium',
+        effortMinutes: null,
+        tokenEstimate: null,
+        dueDate: null,
+        subtasks: [],
+        criteria: [],
       },
     })
     expect(result.ok).toBe(true)
   }
   const before = read()
-  await service.gameBuild(game, request('approve'))
-  expect(confirm).toHaveBeenCalledWith('North', stage.title, 'approve', 1, 1)
+  expect(await service.gameBuild(game, request('approve'))).toMatchObject({
+    ok: false,
+    error: expect.stringMatching(/required tasks/),
+  })
+  expect(confirm).not.toHaveBeenCalled()
   expect(read()).toEqual(before)
+  const snapshot = await service.tasks(game, { type: 'read' })
+  if (!snapshot.ok) throw new Error(snapshot.error)
+  const cancel = await service.tasks(game, {
+    type: 'transition',
+    id: snapshot.snapshot.tasks[0]!.id,
+    to: 'Cancelled',
+    reason: 'Removed from scope',
+    version: before.version,
+  })
+  expect(cancel.ok).toBe(true)
+  await service.gameBuild(game, request('approve'))
+  expect(confirm).toHaveBeenCalledWith('North', stage.title, 'approve', 1, 0)
 })
 
 it('offers 48 optional cards with stable unique keys, valid categories and useful briefs', async () => {

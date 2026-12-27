@@ -33,10 +33,11 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
         title: button,
         message: (approving ? 'Approve' : 'Reopen') + ' “' + milestone + '” for ' + game + '?',
         detail: approving
-          ? count + (count === 1 ? ' card is' : ' cards are') +
-            ' done. Approval marks the milestone complete and locks its scope until you reopen it.' +
-            (taskCount ? '\n\n' + taskCount + (taskCount === 1 ? ' task remains' : ' tasks remain') +
-              ' open. Approval will lock task editing and assignments without completing them.' : '')
+          ? count +
+            (count === 1 ? ' card is' : ' cards are') +
+            ' done. ' +
+            (taskCount ? 'All required tasks are complete (' + taskCount + '). ' : '') +
+            'Approval locks the milestone until you reopen it. Unreal playtesting is separate.'
           : 'This removes the current approval and allows edits. You can approve the milestone again after review.',
         buttons: ['Cancel', button],
         defaultId: 0,
@@ -49,7 +50,9 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
         type: 'question',
         title: 'Export Game Build',
         message: 'Write a new Markdown handoff for ' + name + '?',
-        detail: 'Includes milestone briefs, feature notes, employee credits, decisions, checks, file references and Git hashes. No existing file will change.\n\n' + join(root,'Documentation'),
+        detail:
+          'Includes milestone briefs, feature notes, employee credits, decisions, checks, file references and Git hashes. No existing file will change.\n\n' +
+          join(root, 'Documentation'),
         buttons: ['Cancel', 'Write handoff'],
         defaultId: 0,
         cancelId: 0,

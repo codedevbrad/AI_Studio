@@ -3,7 +3,7 @@ import { preview } from '../game-build/preview'
 import type { FileReply } from '../../shared/game-files'
 import { catalog, checkedGameFile, readGameText } from '../game-build/catalog'
 import { readyForApproval } from '../../shared/milestone-plan'
-import { isClosed } from '../../shared/task-workflow'
+import { taskProgress } from '../../shared/task-progress'
 import type { TaskReply } from '../../shared/tasks'
 import { parseTaskAction, TaskError } from '../tasks/validation'
 import type { BuildReply } from '../../shared/game-build'
@@ -215,16 +215,25 @@ export class ProjectService {
           return { ok: false, error: 'This milestone is already open.' }
         if (!this.dialogs.confirmMilestone)
           return { ok: false, error: 'Milestone confirmation is unavailable.' }
-        const scope = new Set(features.filter((f) => f.milestoneId === milestone.id).map((f) => f.id))
+        const scope = new Set(
+          features.filter((f) => f.milestoneId === milestone.id).map((f) => f.id),
+        )
         const tasks = this.db.tasks(project.id, { type: 'read' })
         if (!tasks.ok || tasks.snapshot.version !== version)
           return { ok: false, error: 'Refresh this game before reviewing its tasks.' }
+        const progress = taskProgress(tasks.snapshot.tasks, scope)
+        if (request.type === 'approve' && !progress.ready)
+          return {
+            ok: false,
+            error:
+              'Complete the remaining required tasks and their prerequisites before approving this milestone.',
+          }
         const confirmed = await this.dialogs.confirmMilestone(
           project.name,
           milestone.title,
           request.type,
           scope.size,
-          tasks.snapshot.tasks.filter((t) => scope.has(t.featureId) && !isClosed(t)).length,
+          progress.total,
         )
         if (!confirmed) return current
       }

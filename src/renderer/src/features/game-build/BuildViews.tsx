@@ -10,6 +10,7 @@ import {
 import { MilestoneStrip } from './Milestones'
 import { buildSummary, categoryGroups, filterFeatures, type FeatureFilters } from './build-views'
 import { DisciplineIcon } from './DisciplineIcon'
+import { FeatureProgress, ProgressSummary } from './TaskProgress'
 import './views.css'
 
 interface ViewProps {
@@ -44,6 +45,7 @@ function FeatureRow({
           {feature.category} · {feature.kind}
           {group && ' · ' + group}
         </span>
+        <FeatureProgress feature={feature} />
       </span>
       <span className="build-feature-status" data-status={feature.status}>
         {feature.status}
@@ -266,9 +268,9 @@ export function Features({ build, openFeature, category, show }: ViewProps) {
         </label>
       </div>
       <p className="text-sm text-muted-foreground" role="status">
-        {features.length} of {count(build.features.length, 'feature')} ·{' '}
-        {features.filter((f) => f.status === 'Done').length} done
+        Showing {features.length} of {count(build.features.length, 'feature')}
       </p>
+      <ProgressSummary features={features} />
       <div className="panel bv-results">
         {(['In progress', 'In review', 'Planned', 'Done'] as const).map((status) => {
           const group = features.filter((f) => f.status === status)
