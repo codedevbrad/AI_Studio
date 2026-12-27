@@ -167,7 +167,9 @@ class Subscription {
     this.timer = setTimeout(() => {
       delete this.timer
       void this.flush()
-    }, this.baseline ? 0 : 150)
+    // A single append can contain hundreds of ready reports. Keep the longer
+    // window for editor saves, where rename/write pairs need coalescing.
+    }, this.baseline ? 0 : this.reports && !this.full && !this.pending.size ? 25 : 150)
     this.timer.unref()
   }
 

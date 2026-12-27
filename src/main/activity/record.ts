@@ -31,6 +31,7 @@ export function monitorActivity(
   selected: Selected,
   onError: () => void,
   onActivity: (id: string, count: number) => void,
+  now = Date.now,
 ) {
   return new ActivityMonitor(async (project: ProjectView, changes, readReports, isCurrent) => {
     const { id } = project
@@ -54,16 +55,33 @@ export function monitorActivity(
       })
     }
     if (!readReports || project.kind !== 'workspace') return
-    while (isCurrent()) {
-      const more = await selected(id, async (current) => {
-        if (!matches(current) || !current.root) return false
-        const page = await readActivityBatch(current.root, id, db.activityCursor(id))
-        if (!page || !matches(current)) return false
-        const added = db.appendActivity(id, page.rows, page.cursor)
-        if (added) onActivity(id, added)
-        return page.more
-      })
-      if (!more) return
+    // Preserve one transaction and selection check per page. Group up to four
+    // pages (512 events) for the feed, desk and alert readers, so a busy log
+    // doesn't trigger a full UI refresh after every 128 rows.
+    let pending = 0
+    let pages = 0
+    let since = now()
+    function notify() {
+      const count = pending
+      pending = pages = 0
+      since = now()
+      if (count && isCurrent()) onActivity(id, count)
+    }
+    try {
+      while (isCurrent()) {
+        const more = await selected(id, async (current) => {
+          if (!matches(current) || !current.root) return false
+          const page = await readActivityBatch(current.root, id, db.activityCursor(id))
+          if (!page || !matches(current)) return false
+          pending += db.appendActivity(id, page.rows, page.cursor)
+          if (++pages === 4 || now() - since >= 100) notify()
+          return page.more
+        })
+        if (!more) return
+      }
+    } finally {
+      // Preserve already committed notifications if the next read failed.
+      notify()
     }
   }, onError)
 }

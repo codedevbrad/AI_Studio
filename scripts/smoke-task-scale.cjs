@@ -285,3 +285,5 @@ module.exports = async function run({
     'Task scale passed: 8 milestones, 16 employees, 50 features, 200 tasks, filters, ordering, reload and game isolation',
   )
 }
+
+module.exports.populate = populate

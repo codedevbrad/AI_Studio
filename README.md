@@ -42,7 +42,8 @@ Use **Check again** to repeat the query. Close the window to stop development. T
 | `npm run typecheck` | Check strict TypeScript for desktop code and renderer separately |
 | `npm run lint` | Enforce import boundaries and catch React hook mistakes |
 | `npm run test:activity` | Test activity storage, reporting, watcher and recovery with disposable games |
-| `npm run verify:activity` | Full verification followed by an Electron check of the local writer, replay and switching |
+| `npm run verify:activity` | Full verification, the activity walkthrough and the three-game scale test |
+| `npm run smoke:activity-scale` | After building, measure desk latency and verify recovery over two Electron launches |
 | `npm run test:projects` | Exercise the project lifecycle, Git setup and SQLite recovery with disposable fixtures |
 | `npm run test:roadmap` | Check the AI Studio roadmap, changes on disk and branch detection |
 | `npm run test:team` | Verify staffing transactions, migration, employee records and roster filters |

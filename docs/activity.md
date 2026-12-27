@@ -46,7 +46,7 @@ The numbers above the timeline apply to all matching events. **Attention** inclu
 
 The first batch adds local history, a reporting command and monitoring. SQLite owns the history. Managed games use `.ai-studio/local/activity.jsonl` for transport because existing workspace templates already exclude that directory from Git. This avoids changing existing game instructions and publication checks. Imports can be observed without writing support files into them. A project without a local root has no file activity.
 
-The second batch includes the Studio feed, Activity workspace and task evidence links. The last batch connects reconciled activity to employees and animation and verifies the whole workflow. Execution belongs to Phase 9, usage to Phase 10 and conversation access to Phase 11.
+The Studio feed, Activity workspace, task evidence and employee poses all use that same history. [Integration checks](roadmap/08.9-handoff.md) cover the workflow across multiple games. Execution belongs to Phase 9, usage to Phase 10 and conversation access to Phase 11.
 
 ## Local history
 
@@ -101,6 +101,14 @@ A missing or mismatched workspace suspends monitoring. Restore the original fold
 - `npm run test:activity` checks validation, migrations, attribution, cursor recovery, writer safety, Chokidar and project switching.
 - `npm run verify:activity` runs the full checks and opens a separate temporary desktop profile. It reports work with the actual local command, repeats the same event, adds a source file and checks SQLite history through the desktop bridge. It switches games, writes a bad line followed by a failure report and verifies the first game catches up in isolation.
 - `npm run smoke:activity` repeats just the activity walkthrough after `npm run build`. The walkthrough checks group navigation and unread state, searches more than 100 events, tests narrow screens and takes a task report through preview and submission. No real game, provider, remote repository, user clipboard or Unreal session is needed.
+- `npm run smoke:activity-scale` after a build runs just the [scale and restart test](roadmap/08.9-handoff.md). The printed times cover ingestion through the desk display. Run on an idle machine for comparable measurements.
+
+### Manual checks
+
+1. Open a disposable managed game. Choose **Studio → Follow employee**. Open the profile and set the manual status to **Unset**. Save a source file in the game. Confirm the feed lists a file change without assigning it to a person.
+2. When an employee is actually involved, use **Copy reporting context** in the task and the [reporting command](#report-a-change). Use the confirmed IDs, an accurate summary and a consistent session ID. Check that **Team**, the employee’s desk and the task agree. Verify an unassigned report stays anonymous.
+3. Pause the office, leave the feed running and report a real change in work. Look for a new static pose. Move the employee in **Seating**, then switch to another game. Check the new game shows only its own evidence.
+4. Return to the first game. Check that a completed session settles back to idle, or let the last update expire. Inspect a report on the task. A delivery still needs an explicit submission and review.
 
 ## Privacy
 

@@ -1,5 +1,10 @@
 # Change history
 
+## Phase 8.9 · Integration and handoff
+
+- Reduced repeated desk and feed refreshes during large imports while preserving alert coverage and individual SQLite commits.
+- Completed all nine Codex activity subphases. Added repeatable checks for desk response time, concurrent reports, three-game isolation, evidence links and interrupted writes across two Electron launches. Published manual checks and the execution handoff.
+
 ## Phase 8.8 · Animated office activity
 
 - Drive five worker poses and matching pixel indicators from reports. Follow an employee across desk and floor changes, including unseated staff.

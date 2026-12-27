@@ -26,8 +26,8 @@ All nine share `phase-eight`. Follow the [activity guide](../activity.md) for au
 - [x] Append an event, repeat it, interrupt a write and rotate the log. Confirm valid records appear once after restart and bad lines are diagnosable.
 - [x] Switch between two projects while changes arrive. No stale event updates the newly selected project.
 - [x] Reject malformed paths, unrelated project IDs and oversized records. A file observation cannot mark a test passed or approve work.
-- [ ] Follow a report through the feed, Activity workspace, task review and office. Verify expiry, accessibility and the integrated scale run.
+- [x] Follow a report through the feed, Activity workspace, task review and office. Verify expiry, accessibility and the integrated scale run.
 
 ## Verification
 
-Subphases through 8.8 are complete. Run `npm run verify:activity` for the automated checks and [Electron walkthrough](../activity.md#verification). The next open work is [8.9 · Integration and handoff](08.9-handoff.md).
+All nine subphases are complete. Run `npm run verify:activity` to exercise [reporting through review](../activity.md#verification), employee state, animation and the two-launch scale test. See the [measurements and Phase 9 handoff](08.9-handoff.md).

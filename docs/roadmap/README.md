@@ -43,7 +43,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [07.7 · Feature and milestone progress](07.7-progress.md) | Summarise tasks on features and milestones while preserving independent work. | 07.6 | Complete | Inherit |
 | [07.8 · Reviews and Codex planning](07.8-reviews.md) | Review evidence, request changes and preview proposed task plans. | 07.7 | Complete | Inherit |
 | [07.9 · Integration and handoff](07.9-verification.md) | Prove the task lifecycle and publish repeatable tests before activity tracking. | 07.8 | Complete | Inherit |
-| [08 · Codex activity](08-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 07 | Current | `phase-eight` |
+| [08 · Codex activity](08-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 07 | Complete | `phase-eight` |
 | [08.1 · Activity database](08.1-storage.md) | Store validated events and their attribution in the selected game. | 03, 05, 07 | Complete | Inherit |
 | [08.2 · Codex reporting](08.2-reporting.md) | Give cooperating tools a documented local way to report work. | 08.1 | Complete | Inherit |
 | [08.3 · File monitoring](08.3-monitoring.md) | Follow the selected game and import its activity automatically. | 08.2 | Complete | Inherit |
@@ -52,8 +52,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [08.6 · Task and delivery evidence](08.6-delivery.md) | Connect reported evidence to the existing review workflow. | 08.5 | Complete | Inherit |
 | [08.7 · Employee activity](08.7-state.md) | Reconcile reported sessions with availability and manual status. | 08.6 | Complete | Inherit |
 | [08.8 · Animated office activity](08.8-office.md) | Reflect supported employee activity at the right desk. | 08.7 | Complete | Inherit |
-| [08.9 · Integration and handoff](08.9-handoff.md) | Verify the complete reporting and office workflow at scale. | 08.8 | Current | Inherit |
-| [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Planned | `phase-nine` |
+| [08.9 · Integration and handoff](08.9-handoff.md) | Verify the complete reporting and office workflow at scale. | 08.8 | Complete | Inherit |
+| [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Current | `phase-nine` |
 | [10 · Usage](10-usage.md) | Measured usage, labelled estimates and budgets | 08, 09 | Planned | `phase-ten` |
 | [11 · Codex Conversations](11-codex-conversations.md) | Search selected chats and link discussions to games, features and tasks | 03, 06, 07 | Planned | `phase-eleven` |
 | [12 · Windows release](12-windows-release.md) | Tested desktop distribution and recovery instructions | 01–11 | Planned | `phase-twelve` |
