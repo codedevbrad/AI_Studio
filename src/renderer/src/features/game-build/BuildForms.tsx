@@ -214,8 +214,9 @@ export function FeatureForm({
             onChange={(e) => setValue({ ...value, milestoneId: e.target.value || null })}
           >
             {build.milestones.map((m) => (
-              <option key={m.id} value={m.id}>
+              <option key={m.id} value={m.id} disabled={!!m.approvedAt}>
                 {m.title}
+                {m.approvedAt && ' · Approved'}
               </option>
             ))}
             <option value="">Independent work</option>

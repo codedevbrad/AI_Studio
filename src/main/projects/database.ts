@@ -5,7 +5,7 @@ import { dirname, win32 } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import type { BuildReply } from '../../shared/game-build'
 import { buildSchema } from '../game-build/schema.ts'
-import { applyBuildAction, checkBuildSchema } from '../game-build/store.ts'
+import { applyBuildAction, checkBuildSchema, seedPlanning, upgradePlanning } from '../game-build/store.ts'
 import { BuildError } from '../game-build/validation.ts'
 import type { StaffingPlan } from '../../shared/staffing'
 import type { TeamReply } from '../../shared/team'
@@ -98,6 +98,7 @@ const migrations = [
               WHEN json_extract(options, '$.remote') IN ('connect','create') THEN 'remote'
               ELSE 'done' END;`,
   buildSchema,
+  upgradePlanning,
 ]
 
 export const libraryVersion = migrations.length
@@ -242,7 +243,7 @@ export class ProjectDatabase {
       }
       if (version >= 4) checkTeamSchema(db, version)
       if (version >= 8) checkSkillSchema(db)
-      if (version >= 12) checkBuildSchema(db)
+      if (version >= 12) checkBuildSchema(db, version)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -322,6 +323,7 @@ export class ProjectDatabase {
         'INSERT INTO project_paths (project_id, role, location) VALUES (?, ?, ?)',
       )
       for (const [key, path] of Object.entries(paths)) add.run(project.id, key, path)
+      if (mode === 'insert') seedPlanning(this.db, project.id)
       if (staffing) staffGame(this.db, project.id, staffing)
       if (overview) {
         this.db

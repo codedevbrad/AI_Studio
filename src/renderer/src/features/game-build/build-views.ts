@@ -34,23 +34,47 @@ export function categoryGroups(features: Feature[]) {
   })
 }
 
+export function lockedFeature(build: BuildSnapshot, feature: Feature) {
+  return build.milestones.some((m) => m.id === feature.milestoneId && !!m.approvedAt)
+}
+
+export function milestoneProgress({ features, milestones }: BuildSnapshot) {
+  const counts = new Map<string, { total: number; done: number; started: boolean }>()
+  for (const feature of features) {
+    if (!feature.milestoneId) continue
+    const tally = counts.get(feature.milestoneId) ?? { total: 0, done: 0, started: false }
+    tally.total++
+    if (feature.status !== 'Planned') tally.started = true
+    if (feature.status === 'Done') tally.done++
+    counts.set(feature.milestoneId, tally)
+  }
+  return milestones.map((milestone) => {
+    const { total, done, started } = counts.get(milestone.id) ?? {
+      total: 0,
+      done: 0,
+      started: false,
+    }
+    const state = milestone.approvedAt
+      ? 'approved'
+      : total && total === done
+        ? 'ready'
+        : started
+          ? 'active'
+          : 'planned'
+    return { milestone, total, done, state } as const
+  })
+}
+
 export function buildSummary({ features, milestones, revisions }: BuildSnapshot) {
   const progress = features.filter((feature) => feature.status === 'In progress')
   const review = features.filter((feature) => feature.status === 'In review')
   const active = new Set([...progress, ...review].map((feature) => feature.milestoneId))
-  const populated = new Set(features.map((feature) => feature.milestoneId))
-  const unfinished = new Set(
-    features.filter((feature) => feature.status !== 'Done').map((f) => f.milestoneId),
-  )
-  // An empty milestone has no evidence of completion.
-  const complete = milestones.filter(({ id }) => populated.has(id) && !unfinished.has(id))
-  const focus =
-    milestones.find(({ id }) => active.has(id)) ??
-    milestones.find(({ id }) => unfinished.has(id) || !populated.has(id))
+  const open = milestones.filter((m) => !m.approvedAt)
+  const focus = open.find(({ id }) => active.has(id)) ?? open[0]
   return {
     progress,
     review,
-    complete: complete.length,
+    complete: milestones.length - open.length,
     focusId: focus?.id ?? null,
     independent: features.filter((f) => f.milestoneId === null).length,
     // A revision can be independent even when its feature belongs to a milestone.

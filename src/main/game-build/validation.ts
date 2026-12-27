@@ -139,6 +139,19 @@ export function parseBuildAction(action: unknown): BuildAction {
     'Refresh Game Build before saving.',
   )
   switch (type) {
+    case 'approve':
+    case 'reopen':
+      fields(action, 'type', 'id', 'version')
+      return { type, version, id: id(action.id) }
+    case 'suggest': {
+      fields(action, 'type', 'id', 'key', 'version')
+      const key = action.key
+      ensureBuild(
+        key === null || (typeof key === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(key)),
+        'Choose a suggested card.',
+      )
+      return { type, version, id: id(action.id), key }
+    }
     case 'milestone':
       fields(action, 'type', 'id', 'value', 'version')
       fields(value, 'title', 'description')

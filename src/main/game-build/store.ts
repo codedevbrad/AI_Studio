@@ -1,4 +1,6 @@
 import { categories, statuses, workTypes } from '../../shared/game-build.ts'
+import { availableCards, milestonePlan } from '../../shared/milestone-plan.ts'
+import { addPlanColumns } from './schema.ts'
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import type {
@@ -12,13 +14,22 @@ import type {
 } from '../../shared/game-build'
 import { ensureBuild, parseBuildAction } from './validation.ts'
 
+// Restore validates v12 backups before upgrading a separate copy.
+function planQueries(current: boolean) {
+  return {
+    milestones: `SELECT id,title,description,foundation
+      ${current ? ',template_key AS templateKey,approved_at AS approvedAt' : ''}
+      FROM build_milestones WHERE project_id=? ORDER BY position`,
+    features: `SELECT f.id,f.title,f.description,f.milestone_id AS milestoneId,f.category,f.kind,f.status,f.foundation
+      ${current ? ',f.suggestion_key AS suggestionKey' : ''}
+      FROM build_features f LEFT JOIN build_milestones m ON m.project_id=f.project_id AND m.id=f.milestone_id
+      WHERE f.project_id=? ORDER BY m.position IS NULL,m.position,f.position`,
+  }
+}
+
 const queries = {
+  ...planQueries(true),
   version: 'SELECT version FROM build_state WHERE project_id=?',
-  milestones: `SELECT id,title,description,foundation FROM build_milestones
-    WHERE project_id=? ORDER BY position`,
-  features: `SELECT f.id,f.title,f.description,f.milestone_id AS milestoneId,f.category,f.kind,f.status,f.foundation
-    FROM build_features f LEFT JOIN build_milestones m ON m.project_id=f.project_id AND m.id=f.milestone_id
-    WHERE f.project_id=? ORDER BY m.position IS NULL,m.position,f.position`,
   revisions: `SELECT number,created_at AS createdAt,feature_id AS featureId,feature_title AS featureTitle,
     milestone_title AS milestoneTitle,title,kind,independent,reason,verification,employee_id AS employeeId,
     employee_name AS employeeName,commit_hash AS "commit"
@@ -27,8 +38,8 @@ const queries = {
   links: `SELECT feature_id AS featureId,path FROM build_links WHERE project_id=? ORDER BY rowid`,
 }
 
-export function checkBuildSchema(db: DatabaseSync) {
-  for (const sql of Object.values(queries)) db.prepare(sql)
+export function checkBuildSchema(db: DatabaseSync, version = 13) {
+  for (const sql of Object.values({ ...queries, ...planQueries(version >= 13) })) db.prepare(sql)
   const incomplete = db
     .prepare(
       `SELECT 1 FROM build_state b WHERE
@@ -42,7 +53,7 @@ export function checkBuildSchema(db: DatabaseSync) {
   ensureBuild(!incomplete, 'This Game Build is missing its planning cards.')
 }
 
-function snapshot(db: DatabaseSync, projectId: string, version: number): BuildSnapshot {
+function readPlan(db: DatabaseSync, projectId: string) {
   const milestones = db.prepare(queries.milestones).all(projectId) as unknown as (Omit<
     Milestone,
     'foundation'
@@ -65,6 +76,13 @@ function snapshot(db: DatabaseSync, projectId: string, version: number): BuildSn
     ),
     'Check your backup. A Game Build entry has an unsupported category, status or type.',
   )
+  return {
+    milestones: milestones.map((m) => ({ ...m, foundation: m.foundation === 1 })),
+    features,
+  }
+}
+
+function snapshot(db: DatabaseSync, projectId: string, version: number): BuildSnapshot {
   const paths = new Map<number, string[]>()
   for (const row of db.prepare(queries.paths).iterate(projectId)) {
     const number = Number(row.number)
@@ -79,8 +97,7 @@ function snapshot(db: DatabaseSync, projectId: string, version: number): BuildSn
   return {
     projectId,
     version,
-    milestones: milestones.map((m) => ({ ...m, foundation: m.foundation === 1 })),
-    features,
+    ...readPlan(db, projectId),
     revisions: revisions.map((r) => ({
       ...r,
       independent: r.independent === 1,
@@ -90,65 +107,135 @@ function snapshot(db: DatabaseSync, projectId: string, version: number): BuildSn
   }
 }
 
-const newFeature = `INSERT INTO build_features(id,project_id,milestone_id,title,description,category,kind,status,foundation,position)
-  VALUES(?,?,?,?,?,?,?,?,?,?)`
+const newFeature = `INSERT INTO build_features(id,project_id,milestone_id,title,description,
+  category,kind,status,foundation,position,suggestion_key) VALUES(?,?,?,?,?,?,?,?,?,?,?)`
 
-function seedPlanning(db: DatabaseSync, game: string) {
-  const planning = randomUUID()
-  db.prepare('INSERT INTO build_state(project_id) VALUES(?)').run(game)
-  db.prepare(
-    `INSERT INTO build_milestones(id,project_id,title,description,foundation,position)
-    VALUES(?,?,'Concept & Planning','',1,0)`,
-  ).run(planning, game)
+// Both project registration and migration already own an immediate transaction.
+// A pristine v12 game keeps its planning milestone and two pinned card IDs.
+export function seedPlanning(db: DatabaseSync, game: string, existing?: string) {
+  const planning = existing ?? randomUUID()
+  const first = milestonePlan[0]!
+  if (!existing) db.prepare('INSERT INTO build_state(project_id) VALUES(?)').run(game)
+  const insertMilestone = db.prepare(`INSERT INTO build_milestones
+    (id,project_id,title,description,foundation,position,template_key) VALUES(?,?,?,?,?,?,?)`)
+  for (const [position, entry] of milestonePlan.entries()) {
+    if (existing && position === 0) {
+      db.prepare(
+        'UPDATE build_milestones SET description=?, template_key=? WHERE project_id=? AND id=?',
+      ).run(entry.description, entry.key, game, existing)
+    } else {
+      insertMilestone.run(
+        position ? randomUUID() : planning,
+        game,
+        entry.title,
+        entry.description,
+        Number(position === 0),
+        position,
+        entry.key,
+      )
+    }
+  }
   const insert = db.prepare(newFeature)
-  insert.run(
-    randomUUID(),
-    game,
-    planning,
-    'Game Art Direction',
-    '',
-    'Art & Assets',
-    'Major feature',
-    'Planned',
-    'art',
-    0,
-  )
-  insert.run(
-    randomUUID(),
-    game,
-    planning,
-    'Core Gameplay Ideas',
-    '',
-    'Gameplay',
-    'Major feature',
-    'Planned',
-    'gameplay',
-    1,
-  )
+  for (const [position, card] of first.cards.entries()) {
+    const foundation = position < 2 ? card.key : null
+    if (existing && foundation) {
+      db.prepare(
+        `UPDATE build_features SET description=?, suggestion_key=?
+        WHERE project_id=? AND milestone_id=? AND foundation=?`,
+      ).run(card.description, card.key, game, existing, foundation)
+    } else {
+      insert.run(
+        randomUUID(),
+        game,
+        planning,
+        card.title,
+        card.description,
+        card.category,
+        card.kind,
+        'Planned',
+        foundation,
+        position,
+        card.key,
+      )
+    }
+  }
 }
 
-function feature(db: DatabaseSync, game: string, id: string) {
+export function upgradePlanning(db: DatabaseSync) {
+  addPlanColumns(db)
+  const games = db
+    .prepare(
+      `SELECT p.id,b.version FROM projects p
+    LEFT JOIN build_state b ON b.project_id=p.id
+    WHERE b.project_id IS NULL OR (b.version=0 AND
+      NOT EXISTS (SELECT 1 FROM build_revisions r WHERE r.project_id=p.id) AND
+      NOT EXISTS (SELECT 1 FROM build_links l WHERE l.project_id=p.id))`,
+    )
+    .all()
+  for (const row of games) {
+    const id = String(row.id)
+    if (row.version === null) {
+      seedPlanning(db, id)
+      continue
+    }
+    // A zero counter alone isn't enough to conclude there is no user work.
+    const { milestones, features } = readPlan(db, id)
+    const planning = milestones[0]!
+    if (
+      milestones.length === 1 &&
+      features.length === 2 &&
+      planning.title === 'Concept & Planning' &&
+      !planning.description &&
+      !planning.approvedAt &&
+      !planning.templateKey &&
+      features.every(
+        (f, i) =>
+          !f.description &&
+          !f.suggestionKey &&
+          f.status === 'Planned' &&
+          f.kind === 'Major feature' &&
+          f.title === (i ? 'Core Gameplay Ideas' : 'Game Art Direction') &&
+          f.category === (i ? 'Gameplay' : 'Art & Assets'),
+      )
+    ) {
+      seedPlanning(db, id, planning.id)
+    }
+  }
+}
+
+const locked = 'Reopen the approved milestone before editing it or its features.'
+
+function editableMilestone(db: DatabaseSync, game: string, id: string) {
+  const row = db
+    .prepare('SELECT approved_at FROM build_milestones WHERE project_id=? AND id=?')
+    .get(game, id)
+  ensureBuild(row, 'Choose a milestone in this game.')
+  ensureBuild(row.approved_at === null, locked)
+}
+
+function feature(db: DatabaseSync, game: string, id: string, independentRevision = false) {
   const row = db
     .prepare(
       `SELECT f.title,f.milestone_id,f.foundation,f.kind,f.category,f.position,
-    m.title AS milestone FROM build_features f
+    m.title AS milestone,m.approved_at FROM build_features f
     LEFT JOIN build_milestones m ON m.project_id=f.project_id AND m.id=f.milestone_id
     WHERE f.project_id=? AND f.id=?`,
     )
     .get(game, id)
   ensureBuild(row, 'Choose a feature in this game.')
+  ensureBuild(independentRevision || row.approved_at === null, locked)
   return row
 }
 
-function saveFeature(db: DatabaseSync, game: string, id: string | null, value: FeatureInput) {
+function saveFeature(
+  db: DatabaseSync,
+  game: string,
+  id: string | null,
+  value: FeatureInput,
+  suggestionKey: string | null = null,
+) {
   const { milestoneId, title, description, category, kind, status } = value
-  if (milestoneId !== null)
-    ensureBuild(
-      db
-        .prepare('SELECT 1 FROM build_milestones WHERE project_id=? AND id=?')
-        .get(game, milestoneId),
-      'Choose a milestone in this game.',
-    )
+  if (milestoneId !== null) editableMilestone(db, game, milestoneId)
   const current = id ? feature(db, game, id) : undefined
   if (current?.foundation)
     ensureBuild(
@@ -181,6 +268,7 @@ function saveFeature(db: DatabaseSync, game: string, id: string | null, value: F
       status,
       null,
       position,
+      suggestionKey,
     )
   } else {
     db.prepare(
@@ -208,6 +296,10 @@ function move(db: DatabaseSync, game: string, action: Extract<BuildChange, { typ
     current && other && !current.foundation && !other.foundation,
     'Cannot move past this boundary or a pinned item.',
   )
+  if (!cards) {
+    editableMilestone(db, game, id)
+    editableMilestone(db, game, String(other.id))
+  }
   // Use a free slot for the swap so the unique order constraint always holds.
   const place = db.prepare(`UPDATE ${table} SET position=? WHERE project_id=? AND id=?`)
   place.run(Number(rows.at(-1)!.position) + 1, game, id)
@@ -218,7 +310,7 @@ function move(db: DatabaseSync, game: string, action: Extract<BuildChange, { typ
 function report(db: DatabaseSync, game: string, value: RevisionInput) {
   const { featureId, title, kind, independent, reason, verification, employeeId, commit, paths } =
     value
-  const card = feature(db, game, featureId)
+  const card = feature(db, game, featureId, independent)
   const outside = independent || card.milestone_id === null
   let employeeName: string | null = null
   if (employeeId !== null) {
@@ -269,8 +361,68 @@ function report(db: DatabaseSync, game: string, value: RevisionInput) {
   })
 }
 
+function approve(db: DatabaseSync, game: string, id: string) {
+  editableMilestone(db, game, id)
+  const ready = db
+    .prepare(
+      `SELECT 1 FROM build_features WHERE project_id=? AND milestone_id=?
+    GROUP BY milestone_id HAVING count(*) = sum(status='Done')`,
+    )
+    .get(game, id)
+  ensureBuild(ready, 'Add at least one feature and mark every feature Done before approval.')
+  db.prepare('UPDATE build_milestones SET approved_at=? WHERE project_id=? AND id=?').run(
+    new Date().toISOString(),
+    game,
+    id,
+  )
+}
+
+function suggest(db: DatabaseSync, game: string, id: string, key: string | null) {
+  const { milestones, features } = readPlan(db, game)
+  const milestone = milestones.find((m) => m.id === id)
+  ensureBuild(milestone, 'Choose a milestone in this game.')
+  ensureBuild(!milestone.approvedAt, locked)
+  const remaining = availableCards(milestone, features).filter(
+    (card) => key === null || card.key === key,
+  )
+  ensureBuild(
+    remaining.length,
+    'This suggestion is unavailable or already added. Refresh Game Build.',
+  )
+  for (const { key, title, description, category, kind } of remaining) {
+    saveFeature(
+      db,
+      game,
+      null,
+      {
+        milestoneId: id,
+        title,
+        description,
+        category,
+        kind,
+        status: 'Planned',
+      },
+      key,
+    )
+  }
+}
+
 function change(db: DatabaseSync, game: string, action: BuildChange) {
   switch (action.type) {
+    case 'approve':
+      return approve(db, game, action.id)
+    case 'reopen': {
+      const result = db
+        .prepare(
+          `UPDATE build_milestones SET approved_at=NULL
+        WHERE project_id=? AND id=? AND approved_at IS NOT NULL`,
+        )
+        .run(game, action.id)
+      ensureBuild(result.changes, 'Choose an approved milestone in this game.')
+      return
+    }
+    case 'suggest':
+      return suggest(db, game, action.id, action.key)
     case 'milestone': {
       const {
         id,
@@ -282,6 +434,7 @@ function change(db: DatabaseSync, game: string, action: BuildChange) {
           SELECT ?,?,?,?,0,max(position)+1 FROM build_milestones WHERE project_id=?`,
         ).run(randomUUID(), game, title, description, game)
       } else {
+        editableMilestone(db, game, id)
         const result = db
           .prepare(
             `UPDATE build_milestones SET title=?,description=?
@@ -328,7 +481,7 @@ function change(db: DatabaseSync, game: string, action: BuildChange) {
   }
 }
 
-// ProjectDatabase keeps authorization, first-read seeding and each mutation
+// ProjectDatabase keeps authorization, versioning and each mutation
 // inside a single immediate transaction. A rejected write consumes no version.
 export function applyBuildAction(
   db: DatabaseSync,
@@ -348,8 +501,8 @@ export function applyBuildAction(
   const action = parseBuildAction(input)
   if (action.type === 'read') {
     const row = db.prepare(queries.version).get(projectId)
-    if (!row) seedPlanning(db, projectId)
-    return snapshot(db, projectId, Number(row?.version ?? 0))
+    ensureBuild(row, 'This game is missing its plan. Check the studio backup.')
+    return snapshot(db, projectId, Number(row.version))
   }
   const result = db
     .prepare('UPDATE build_state SET version=version+1 WHERE project_id=? AND version=?')

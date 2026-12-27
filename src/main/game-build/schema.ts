@@ -1,3 +1,5 @@
+import type { DatabaseSync } from 'node:sqlite'
+
 // Migration 12. The project owns one version counter. Every reference to a
 // milestone, feature or revision is qualified by that project, including in
 // writes where a caller supplied an ID from another game.
@@ -79,3 +81,23 @@ export const buildSchema = `
     PRIMARY KEY(project_id,number,position),
     FOREIGN KEY(project_id,number) REFERENCES build_revisions(project_id,number) ON DELETE CASCADE
   ) STRICT;`
+
+// Migration 13. Keys belong to records, independent of their editable labels,
+// their position, and the current parent of a suggested card.
+export function addPlanColumns(db: DatabaseSync) {
+  const additions = [
+    ['build_milestones', 'template_key'],
+    ['build_milestones', 'approved_at'],
+    ['build_features', 'suggestion_key'],
+  ] as const
+  for (const [table, column] of additions) {
+    const exists = db.prepare('SELECT 1 FROM pragma_table_info(?) WHERE name=?').get(table, column)
+    if (!exists) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT`)
+  }
+  db.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS build_template_key
+      ON build_milestones(project_id,template_key) WHERE template_key IS NOT NULL;
+    CREATE UNIQUE INDEX IF NOT EXISTS build_suggestion_key
+      ON build_features(project_id,suggestion_key) WHERE suggestion_key IS NOT NULL;
+  `)
+}

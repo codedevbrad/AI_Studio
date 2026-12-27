@@ -2,6 +2,7 @@ import { exportHandoff, verifyCommit } from '../game-build/handoff'
 import { preview } from '../game-build/preview'
 import type { FileReply } from '../../shared/game-files'
 import { catalog, checkedGameFile, readGameText } from '../game-build/catalog'
+import { readyForApproval } from '../../shared/milestone-plan'
 import type { BuildReply } from '../../shared/game-build'
 import { parseBuildAction, BuildError } from '../game-build/validation'
 import {
@@ -33,6 +34,12 @@ import { isPreference, parseAction } from './validation'
 import { ProjectMonitor } from './monitor'
 
 export interface ProjectDialogs extends SkillDialogs {
+  confirmMilestone?(
+    game: string,
+    milestone: string,
+    action: 'approve' | 'reopen',
+    count: number,
+  ): Promise<boolean>
   confirmGameHandoff?(name: string, root: string): Promise<boolean>
   folder(title: string): Promise<string | null>
   descriptor(): Promise<string | null>
@@ -175,6 +182,29 @@ export class ProjectService {
     const needsRoot =
       request.type === 'link' || (request.type === 'revision' && !!request.value.commit)
     return this.selected<BuildReply>(id, needsRoot, async (project) => {
+      if (request.type === 'approve' || request.type === 'reopen') {
+        // Show trusted names from the selected game's current snapshot.
+        // The write rechecks selection, eligibility and version after the prompt.
+        const current = this.db.gameBuild(project.id, { type: 'read' })
+        if (!current.ok) return current
+        const { milestones, features, version } = current.build
+        const milestone = milestones.find((m) => m.id === request.id)
+        if (!milestone || version !== request.version)
+          return { ok: false, error: 'Refresh this game before reviewing a milestone.' }
+        if (request.type === 'approve' && !readyForApproval(milestone, features))
+          return { ok: false, error: 'Only milestones with all cards done can be approved.' }
+        if (request.type === 'reopen' && !milestone.approvedAt)
+          return { ok: false, error: 'This milestone is already open.' }
+        if (!this.dialogs.confirmMilestone)
+          return { ok: false, error: 'Milestone confirmation is unavailable.' }
+        const confirmed = await this.dialogs.confirmMilestone(
+          project.name,
+          milestone.title,
+          request.type,
+          features.filter((f) => f.milestoneId === milestone.id).length,
+        )
+        if (!confirmed) return current
+      }
       if (request.type === 'link') {
         try {
           await checkedGameFile(project, request.path)

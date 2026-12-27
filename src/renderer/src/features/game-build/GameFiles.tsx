@@ -7,6 +7,7 @@ import type { Project } from '../../../../shared/projects'
 import { sameGameFile, type GameCatalog, type GameFile } from '../../../../shared/game-files'
 import type { Feature } from '../../../../shared/game-build'
 import { BuildProvider, type BuildSession } from './BuildProvider'
+import { lockedFeature } from './build-views'
 import { AssetGallery, PreviewPanel } from './AssetGallery'
 import { Decisions, Explanation, logicFiles, recordURL } from './Knowledge'
 import { FileTree } from './FileTree'
@@ -327,6 +328,7 @@ function FileDetail({
     build.links.some((l) => l.featureId === f.id && sameGameFile(l.path, file.path)),
   )
   const options = build.features.filter((f) => !linked.includes(f))
+  const selected = options.find((f) => f.id === id && !lockedFeature(build, f))
   return (
     <>
       <div className="gb-panel gb-stack">
@@ -356,22 +358,27 @@ function FileDetail({
               className="gb-select"
               aria-label="Feature to link"
               id="link-feature"
-              value={id}
+              value={selected?.id ?? ''}
               onChange={(e) => setId(e.target.value)}
             >
               <option value="">Choose a feature</option>
-              {options.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.title}
-                </option>
-              ))}
+              {options.map((f) => {
+                const disabled = lockedFeature(build, f)
+                return (
+                  <option key={f.id} value={f.id} disabled={disabled}>
+                    {f.title}
+                    {disabled && ' · Approved'}
+                  </option>
+                )
+              })}
             </select>
             <Button
               data-link-file
-              disabled={pending || !options.some((f) => f.id === id)}
+              disabled={pending || !selected}
               onClick={async () => {
+                if (!selected) return
                 setPending(true)
-                if (await save({ type: 'link', path: file.path, featureId: id })) setId('')
+                if (await save({ type: 'link', path: file.path, featureId: selected.id })) setId('')
                 setPending(false)
               }}
             >
@@ -387,15 +394,18 @@ function FileDetail({
 
 export function FileLinks({ build, save, feature }: BuildSession & { feature: Feature }) {
   const links = build.links.filter((l) => l.featureId === feature.id)
+  const locked = lockedFeature(build, feature)
   return (
     <section className="gb-panel gb-stack">
       <div className="gb-between">
         <h3>Game files · {links.length}</h3>
-        <Button asChild size="sm" variant="outline">
-          <Link data-find-file to={fileURL(build.projectId, '', feature.id)}>
-            Link a file <ArrowRight />
-          </Link>
-        </Button>
+        {!locked && (
+          <Button asChild size="sm" variant="outline">
+            <Link data-find-file to={fileURL(build.projectId, '', feature.id)}>
+              Link a file <ArrowRight />
+            </Link>
+          </Button>
+        )}
       </div>
       {links.map((l) => (
         <div className="gb-between" key={l.path}>
@@ -410,6 +420,7 @@ export function FileLinks({ build, save, feature }: BuildSession & { feature: Fe
             size="sm"
             variant="outline"
             data-unlink-file
+            disabled={locked}
             aria-label={'Unlink ' + l.path}
             onClick={() => void save({ type: 'unlink', ...l })}
           >
@@ -417,7 +428,7 @@ export function FileLinks({ build, save, feature }: BuildSession & { feature: Fe
           </Button>
         </div>
       ))}
-      <small>Unlinking keeps the original file and all recorded revisions.</small>
+      {!locked && <small>Unlinking keeps the original file and all recorded revisions.</small>}
     </section>
   )
 }

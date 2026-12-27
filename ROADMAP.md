@@ -16,6 +16,8 @@
 
 **Phase 6 complete** — [Game Build and Game Files](docs/roadmap/06-game-build.md) cover project-wide milestones, feature revisions, categories, assets, logic and decisions. See the [workflow and test guide](docs/game-build.md).
 
+The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan and manual approvals.
+
 **Phase 7 current** — [Tasks and assignments](docs/roadmap/07-tasks.md) will connect queued work to existing features.
 
 | Sequence | Product outcome |

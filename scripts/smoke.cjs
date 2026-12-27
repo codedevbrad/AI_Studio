@@ -145,7 +145,7 @@ app.once('browser-window-created', (_event, window) => {
       assert.equal((await buildRequest('wrong-game', { type: 'read' })).ok, false)
       assert.equal((await buildRequest(id, { type: 'read', extra: true })).ok, false)
       const initial = (await buildRequest(id, { type: 'read' })).build
-      assert.equal(initial.features.length, 2)
+      require('./smoke-milestones.cjs').assertDefaults(initial)
       const firstRoster = (await teamRequest(id)).team
       assert.equal(firstRoster.employees.length, 16)
       assert.equal(firstRoster.members.length, 16)

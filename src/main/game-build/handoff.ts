@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, open, realpath } from 'node:fs/promises'
 import { isAbsolute, join, parse } from 'node:path'
-import type { BuildSnapshot, Feature } from '../../shared/game-build'
+import { milestonePlan } from '../../shared/milestone-plan'
+import type { BuildSnapshot, Feature, Milestone } from '../../shared/game-build'
 import type { Project } from '../../shared/projects'
 import { gameRoot, inspect } from '../repositories/local'
 import { BuildError, ensureBuild } from './validation'
@@ -75,8 +76,19 @@ function markdown(project: Project, build: BuildSnapshot, timestamp: string) {
     list.push(feature)
     cards.set(feature.milestoneId, list)
   }
-  function group(id: string | null, title: string, description: string) {
-    lines.push('### ' + plain(title), '')
+  function group(milestone: Milestone | null) {
+    const id = milestone?.id ?? null
+    const description = milestone?.description
+    lines.push('### ' + plain(milestone?.title ?? 'Independent features'), '')
+    if (milestone) {
+      const template = milestonePlan.find((stage) => stage.key === milestone.templateKey)
+      if (template) lines.push('**Completion criteria** · ' + plain(template.criteria), '')
+      lines.push(
+        '**Approval** · ' +
+          (milestone.approvedAt ? 'Approved ' + plain(milestone.approvedAt) : 'Pending'),
+        '',
+      )
+    }
     if (description) lines.push('**Notes** · ' + plain(description), '')
     const features = cards.get(id) ?? []
     if (!features.length) lines.push('No features yet.', '')
@@ -92,8 +104,8 @@ function markdown(project: Project, build: BuildSnapshot, timestamp: string) {
       if (linked) lines.push('**Linked files** · ' + linked.join(', '), '')
     }
   }
-  for (const m of build.milestones) group(m.id, m.title, m.description)
-  if (cards.has(null)) group(null, 'Independent features', '')
+  for (const m of build.milestones) group(m)
+  if (cards.has(null)) group(null)
   lines.push('## Recorded work', '')
   if (!build.revisions.length) lines.push('No changes recorded yet.', '')
   for (const update of build.revisions) {

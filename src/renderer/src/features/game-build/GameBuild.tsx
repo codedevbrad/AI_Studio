@@ -11,6 +11,7 @@ import { FileLinks } from './GameFiles'
 import { FeatureForm } from './BuildForms'
 import { Revisions, RevisionDetail, FeatureHistory } from './Revisions'
 import { Overview, Categories, Features } from './BuildViews'
+import { buildSummary } from './build-views'
 import './build-pages.css'
 
 export function GameBuild({ project }: { project: Project }) {
@@ -49,7 +50,14 @@ function BuildPages(props: Props) {
     openRevision,
     openMilestone,
     category: categories.find((c) => c === params.get('category')),
-    show: (tab: string, category?: Category) => navigate(category ? { tab, category } : { tab }),
+    show: (tab: string, category?: Category) => {
+      if (tab === 'milestones') {
+        // Choose the next review once on navigation. Keep the selection stable during approval.
+        openMilestone(buildSummary(build).focusId ?? build.milestones[0]?.id ?? null)
+      } else {
+        navigate(category ? { tab, category } : { tab })
+      }
+    },
   }
   function back() {
     const next = new URLSearchParams(params)
@@ -71,7 +79,7 @@ function BuildPages(props: Props) {
             key={t}
             data-build-tab={t}
             aria-pressed={tab === t}
-            onClick={() => navigate({ tab: t })}
+            onClick={() => view.show(t)}
           >
             {t}
           </button>
@@ -85,6 +93,7 @@ function BuildPages(props: Props) {
           {...props}
           feature={feature}
           back={back}
+          openMilestone={openMilestone}
           openRevision={openRevision}
         />
       ) : tab === 'overview' ? (
@@ -125,11 +134,13 @@ function BuildPages(props: Props) {
 function FeatureDetails({
   feature,
   back,
+  openMilestone,
   openRevision,
   ...props
 }: Props & {
   feature: Feature
   back: () => void
+  openMilestone: (id: string) => void
   openRevision: (n: number) => void
 }) {
   const [editing, setEditing] = useState(false)
@@ -140,7 +151,12 @@ function FeatureDetails({
         <Button variant="outline" size="sm" onClick={back}>
           <ArrowLeft /> Back
         </Button>
-        <Button size="sm" data-detail-edit onClick={() => setEditing(true)}>
+        <Button
+          size="sm"
+          data-detail-edit
+          disabled={!!milestone?.approvedAt}
+          onClick={() => setEditing(true)}
+        >
           <Pencil /> Edit feature
         </Button>
       </div>
@@ -153,11 +169,19 @@ function FeatureDetails({
         <small>
           {feature.category} · {feature.kind}
         </small>
-        <p className="gb-text">{feature.description || 'Add a brief to explain this feature.'}</p>
+        <p className="gb-text">{feature.description || 'No feature brief yet.'}</p>
+        {milestone?.approvedAt && (
+          <div className="gb-between">
+            <small>This milestone is approved. Reopen it to edit features or file links.</small>
+            <Button size="sm" variant="outline" onClick={() => openMilestone(milestone.id)}>
+              View milestone
+            </Button>
+          </div>
+        )}
       </div>
       <FileLinks {...props} feature={feature} />
       <FeatureHistory {...props} feature={feature} openRevision={openRevision} />
-      {editing && (
+      {editing && !milestone?.approvedAt && (
         <FeatureForm
           {...props}
           feature={feature}

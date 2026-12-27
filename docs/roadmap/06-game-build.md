@@ -22,7 +22,7 @@
 
 Use the studio’s SQLite library for project-owned records, transactional writes and restart recovery. Game files and local Git stay authoritative for actual content and commits. Export readable records into the game on request. Preserve the game’s own history. Never populate a real project with the Zombie Survival example.
 
-Group work by milestone or keep it independent. A feature retains its identity when its milestone changes. Record work type separately from discipline. A later bug fix can reference a released feature without reopening its earlier milestone. Keep the two planning cards pinned. Separate reported progress from tests, staff attribution, Git evidence and Unreal playtesting.
+Group work by milestone or keep it independent. A feature retains its identity when its milestone changes. Record work type separately from discipline. A later bug fix can reference a released feature without reopening its earlier milestone. Keep the first two planning cards pinned. Use [eight default milestones](../game-build.md#default-milestones-and-approval), seven planning cards and optional suggestions for later milestones. Require explicit approval for completion. Separate reported progress from tests, staff attribution, Git evidence and Unreal playtesting.
 
 The ten categories are Gameplay, Programming, World Design, Level Design, Art & Assets, Artificial Intelligence, Audio, UI & UX, Optimisation and Testing & Bugs. Task scheduling follows in Phase 7. Execution, formal asset approvals and Unreal launches remain separate.
 
@@ -30,7 +30,7 @@ The ten categories are Gameplay, Programming, World Design, Level Design, Art & 
 
 - [x] Open the initial Game Build sidebar entry and the two starter cards.
 - [x] 06.1 · SQLite storage
-- [x] 06.2 · Milestones and feature cards
+- [x] 06.2 · Milestones, suggested cards and approval
 - [x] 06.3 · Project timeline
 - [x] 06.4 · Project overview and categories
 - [x] 06.5 · Game Files and Unreal structure

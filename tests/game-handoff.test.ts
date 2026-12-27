@@ -125,6 +125,21 @@ it('only accepts full hashes in the same ten local commits shown by Source Contr
 it('exports the selected game as readable Markdown and preserves every earlier handoff', async () => {
   const { project, root, other } = await game()
   const snapshot = sample(project)
+  snapshot.milestones[0]!.templateKey = 'prototype'
+  snapshot.milestones.push({
+    id: 'release',
+    title: 'Release',
+    foundation: false,
+    description: '',
+    approvedAt: '2026-05-10T12:00:00.000Z',
+  })
+  snapshot.features.push({
+    ...snapshot.features[0]!,
+    id: 'launch',
+    milestoneId: 'release',
+    title: 'Launch',
+    status: 'Done',
+  })
   const path = await exportHandoff(project, snapshot)
   expect(path).toMatch(/^Documentation\/Game-Build-[\w.-]+\.md$/)
   const text = await readFile(join(root, path), 'utf8')
@@ -133,6 +148,9 @@ it('exports the selected game as readable Markdown and preserves every earlier h
     'Climb the ridge.',
     'First playable',
     'Find the trail.',
+    '**Completion criteria** · A player can complete the loop',
+    '**Approval** · Pending',
+    '**Approval** · Approved 2026-05-10T12:00:00.000Z',
     'Traversal',
     'Reach the peak.',
     'Gameplay',

@@ -73,6 +73,9 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await click('.build-milestone > summary')
   await click('[data-foundation="art"] summary')
   await rendered('[data-foundation="art"][open] .build-brief p')
+  await require('./smoke-milestones.cjs').exercise({
+    id: other, click, rendered, until, evaluate, reload, fits, fill, snapshot,
+  })
   await reload()
   await rendered('.game-pages [aria-label="Game Build"][aria-current="page"]')
   await click('nav a[href="/projects"]')

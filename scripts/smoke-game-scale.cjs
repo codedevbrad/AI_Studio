@@ -1,7 +1,8 @@
 const assert = require('node:assert/strict')
 const { realpathSync } = require('node:fs')
 const { basename, join } = require('node:path')
-const { app } = require('electron')
+const { app, dialog } = require('electron')
+const { defaults } = require('./smoke-milestones.cjs')
 
 // Only the throwaway Hollow Keep project from smoke-workspaces may receive these examples.
 module.exports = async ({
@@ -33,29 +34,23 @@ module.exports = async ({
   let build = await call({ type: 'read' })
   assert.deepEqual(
     build.milestones.map((m) => m.title),
-    ['Concept & Planning', 'First playable'],
+    defaults,
   )
   assert.deepEqual(
-    build.features.map((f) => f.title),
-    ['Game Art Direction', 'Core Gameplay Ideas', 'Zombie hearing'],
+    build.features.filter((f) => f.milestoneId !== build.milestones[0].id).map((f) => f.title),
+    ['Zombie hearing'],
   )
   assert.equal(build.revisions.length, 2)
   const save = async (action) => {
     build = await call({ ...action, version: build.version })
   }
-  for (const [title, description] of [
-    ['Survival systems', 'Gather supplies, craft tools and survive until dawn.'],
-    ['Rebuild the keep', 'Fortify the ruins before the next horde arrives.'],
-    ['Public playtest', 'Test the first night and the evacuation route.'],
-  ]) {
-    await save({ type: 'milestone', id: null, value: { title, description } })
-  }
-  const survival = build.milestones[2].id
+  const slice = build.milestones[2].id
   for (const feature of build.features) {
     const { id, title, description, milestoneId, category, kind } = feature
-    const updates = feature.foundation
-      ? { status: 'Done' }
-      : { status: 'In progress', milestoneId: survival }
+    const updates =
+      milestoneId === build.milestones[0].id
+        ? { status: 'Done' }
+        : { status: 'In progress', milestoneId: slice }
     await save({
       type: 'feature',
       id,
@@ -67,12 +62,9 @@ module.exports = async ({
   const rows = [
     [2, 'Done', 'Gameplay', 'Player movement'],
     [2, 'Done', 'Programming', 'Shared interaction system'],
-    [2, 'Done', 'Gameplay', 'Health and damage'],
     [2, 'Done', 'Level Design', 'Old market district'],
-    [2, 'Done', 'Art & Assets', 'Pine forest pack', 'Asset creation'],
     [2, 'Done', 'Gameplay', 'Scavenging and loot'],
     [2, 'Done', 'Artificial Intelligence', 'Undead patrols'],
-    [2, 'Done', 'Art & Assets', 'Undead knight kit', 'Asset creation'],
     [3, 'Done', 'World Design', 'Day and night cycle'],
     [3, 'Done', 'Art & Assets', 'Woodland cabin kit', 'Asset creation'],
     [3, 'Done', 'Gameplay', 'Hunger and thirst'],
@@ -86,13 +78,11 @@ module.exports = async ({
     [4, 'Planned', 'Programming', 'Drawbridge controls'],
     [4, 'Planned', 'Artificial Intelligence', 'Horde navigation'],
     [4, 'Planned', 'Art & Assets', 'Barricade kit', 'Asset creation'],
-    [4, 'Planned', 'World Design', 'Rainwater and crops'],
     [4, 'Planned', 'Audio', 'Watchtower bells'],
-    [4, 'Planned', 'Gameplay', 'Fence vaulting', 'Minor change'],
     [5, 'Planned', 'UI & UX', 'First night tutorial'],
-    [5, 'Planned', 'Optimisation', 'Frame budgets'],
-    [5, 'Planned', 'Testing & Bugs', 'Save compatibility'],
-    [5, 'Planned', 'Testing & Bugs', 'Full demo playthrough'],
+    [6, 'Planned', 'Optimisation', 'Frame budgets'],
+    [7, 'Planned', 'Testing & Bugs', 'Save compatibility'],
+    [8, 'Planned', 'Testing & Bugs', 'Verify the released build'],
     [0, 'Done', 'World Design', 'Rain and ground splashes', 'Minor change'],
     [0, 'Done', 'Optimisation', 'Distant foliage', 'Minor change'],
     [0, 'Done', 'Testing & Bugs', 'Camera clipping', 'Fix'],
@@ -216,6 +206,19 @@ module.exports = async ({
       },
     })
   }
+  // Only the two finished milestones in this isolated example receive approval.
+  const confirm = dialog.showMessageBox
+  let confirmations = 0
+  try {
+    dialog.showMessageBox = async () => {
+      confirmations++
+      return { response: 1 }
+    }
+    for (const { id } of build.milestones.slice(0, 2)) await save({ type: 'approve', id })
+    assert.equal(confirmations, 2)
+  } finally {
+    dialog.showMessageBox = confirm
+  }
   await page('game-build')
   await reload()
   await rendered('[data-build-overview]')
@@ -223,9 +226,9 @@ module.exports = async ({
   assert.deepEqual(saved, build)
   assert.deepEqual(
     [saved.milestones.length, saved.features.length, saved.revisions.length],
-    [5, 36, 15],
+    [8, 36, 15],
   )
-  assert.equal(saved.revisions.find((r) => r.number === 2).milestoneTitle, 'First playable')
+  assert.equal(saved.revisions.find((r) => r.number === 2).milestoneTitle, 'Playable Prototype')
   assert.equal(new Set(saved.features.map((f) => f.category)).size, 10)
   const list = (selector, attr) =>
     evaluate(
@@ -243,8 +246,21 @@ module.exports = async ({
   ])
   assert.deepEqual(
     await list('[data-build-overview] [data-milestone] progress', 'value'),
-    [2, 8, 3, 0, 0],
+    [7, 5, 3, 0, 0, 0, 0, 0],
   )
+  await until(
+    'document.querySelector("[data-build-overview]").innerText.includes("2 of 8 approved")',
+  )
+  assert.deepEqual(await list('[data-build-overview] [data-milestone]', 'dataset.state'), [
+    'approved',
+    'approved',
+    'active',
+    'planned',
+    'planned',
+    'planned',
+    'planned',
+    'planned',
+  ])
   assert.deepEqual(await list('[data-overview-revision]', 'dataset.overviewRevision'), [
     '15',
     '14',
@@ -254,6 +270,11 @@ module.exports = async ({
     '10',
   ])
   assert.equal((await list('[data-overview-feature]', 'dataset.overviewFeature')).length, 6)
+  await click('[data-build-tab="milestones"]')
+  await rendered('[data-milestone="' + slice + '"][aria-pressed="true"]')
+  await rendered('[data-suggestions]')
+  await click('[data-build-tab="overview"]')
+  await rendered('[data-independent-work]')
   await click('[data-independent-work]')
   await rendered('[data-revision="7"]')
   assert.deepEqual(await list('[data-revision]', 'dataset.revision'), ['12', '9', '7', '1'])
@@ -280,16 +301,16 @@ module.exports = async ({
     )
     await until(select + '.value === ' + JSON.stringify(value))
   }
-  await choose('build-filter-milestone', survival)
+  await choose('build-filter-milestone', slice)
   await choose('build-filter-status', 'In progress')
   await until('document.querySelectorAll("[data-feature-result]").length === 1')
   assert.deepEqual(await list('[data-feature-result] b', 'textContent'), ['Tool crafting'])
   await click('[data-build-tab="overview"]')
   await rendered('[data-overview-revision="15"]')
   await fits('Populated Game Build')
-  window.setContentSize(1440, 1170)
+  window.setContentSize(1440, 1230)
   await snapshot('game-overview-populated')
   console.log(
-    'Populated project passed: five milestones, 36 features, 15 revisions, ten categories and independent work',
+    'Populated project passed: eight milestones, two approvals, 36 features, 15 revisions, ten categories and independent work',
   )
 }

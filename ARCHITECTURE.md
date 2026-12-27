@@ -2,7 +2,9 @@
 
 ## Phase 6 · Game Build
 
-SQLite migration 12 adds project-owned milestones, features, revisions and references. The renderer sends typed commands via `gameBuild` and receives fresh snapshots. The existing project queue checks the selected ID at execution. SQL mutations check a project-specific version in a transaction. New and older libraries initialise each game's real planning records on first access. Planning and disconnected games need no disk access for planning edits. Removing a registration removes its local records, leaving the game folder alone.
+SQLite migration 12 adds project-owned milestones, features, revisions and references. The renderer sends typed commands via `gameBuild` and receives fresh snapshots. The existing project queue checks the selected ID at execution. SQL mutations check a project-specific version in a transaction. Migration 13 adds template keys, accepted suggestion keys and milestone approval timestamps. Registration creates the [default plan](src/shared/milestone-plan.ts) in the project insert transaction. The upgrade fills missing and untouched starter plans once, preserving both original card IDs and leaving edited plans alone. Planning and disconnected games need no disk access for planning edits. Removing a registration removes its local records, leaving the game folder alone.
+
+Each game has unique template and suggestion keys so moves and renames preserve associations. Only accepted suggestions and the seven initial cards become feature rows. Approve and reopen actions require a native confirmation using main-owned names. SQLite rechecks the selected project, version and milestone before saving. Approved scope is locked until reopened. Independent revisions remain possible.
 
 Game Files uses an explicit inventory refresh under the verified project root. The [catalog](src/main/game-build/catalog.ts) ignores generated, hidden and sensitive locations, rejects redirected and hard-linked files, and rechecks each read. A stored relative reference cannot authorise a file operation. Unlinking deletes the association alone. External folder mappings do not give the inventory additional access.
 

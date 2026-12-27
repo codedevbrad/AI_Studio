@@ -49,7 +49,7 @@ To staff an older game, open **Team → Departments → Fill missing departments
 
 ### Game Build
 
-Open **Game Build → Milestones → Concept & Planning** to expand **Game Art Direction** or **Core Gameplay Ideas**. Edit each card's brief and status here. The overview fields come from **Project Settings**. The cover illustrations are shared interface artwork. **Game Files** opens a separate inventory for the selected game. The [workflow and tests](game-build.md) cover independent changes, file links, decision history and exports.
+New games get [eight milestones](game-build.md#default-milestones-and-approval) and seven planning cards. Suggestions for later milestones stay optional. Only your approval marks a milestone complete. Open **Game Build → Milestones → Concept & Planning** to expand **Game Art Direction** or **Core Gameplay Ideas**. Edit each card's brief and status here. The overview fields come from **Project Settings**. The cover illustrations are shared interface artwork. **Game Files** opens a separate inventory for the selected game. The [workflow and tests](game-build.md) cover independent changes, file links, decision history and exports.
 
 ### Studio seating
 

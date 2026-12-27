@@ -74,7 +74,7 @@ export function Overview({ build, openFeature, openMilestone, openRevision, show
             <Flag aria-hidden="true" /> Milestones
           </h3>
           <button onClick={() => show('milestones')}>
-            {complete} of {build.milestones.length} complete <ArrowRight aria-hidden="true" />
+            {complete} of {build.milestones.length} approved <ArrowRight aria-hidden="true" />
           </button>
         </div>
         <MilestoneStrip build={build} selectedId={focusId} onSelect={openMilestone} />
@@ -93,7 +93,7 @@ export function Overview({ build, openFeature, openMilestone, openRevision, show
             <FeatureRow key={feature.id} feature={feature} openFeature={openFeature} />
           ))}
           {!current.length && (
-            <p className="bv-empty">No active or planned features. Add a feature in Milestones.</p>
+            <p className="bv-empty">No active or planned features. Review your milestones above.</p>
           )}
         </section>
         <section className="panel">

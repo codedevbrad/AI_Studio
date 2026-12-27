@@ -96,7 +96,9 @@ describe('project requests', () => {
     await service.close()
     start()
     expect(await service.gameBuild(id, { type: 'read' })).toEqual(before)
-    expect(before.build.features.map(f => f.foundation)).toEqual(['art', 'gameplay'])
+    expect(before.build.milestones).toHaveLength(8)
+    expect(before.build.features).toHaveLength(7)
+    expect(before.build.features.filter(f => f.foundation).map(f => f.foundation)).toEqual(['art', 'gameplay'])
   })
   it('rejects unapproved operations, paths from renderer and invalid identifiers', () => {
     for (const action of [

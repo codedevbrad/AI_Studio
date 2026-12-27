@@ -1,5 +1,11 @@
 # Change history
 
+## Phase 6 · Default game milestones and approval
+
+- New and untouched games start with eight milestones from Concept & Planning through Release. Edited plans retain their structure. SQLite migration 13 backs up older databases before upgrading.
+- Seven planning cards start as Planned. Add any of the 48 later suggestions individually or all remaining for the selected milestone. Renaming or moving a suggested card preserves its identity.
+- Finishing all cards makes a milestone ready for review. Confirm approval to count it as complete and lock its scope. Reopen to edit it. Independent fixes remain available and exported handoffs show current approval timestamps. See the [milestone guide](docs/game-build.md#default-milestones-and-approval).
+
 ## Phase 6.9 · Integration and handoff
 
 - Verified the complete Game Build and Game Files workflow in development and production. Added a [repeatable test guide](docs/game-build.md) and a populated project test that covers all ten disciplines.

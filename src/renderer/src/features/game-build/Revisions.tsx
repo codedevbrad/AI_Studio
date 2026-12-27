@@ -12,6 +12,7 @@ import {
   type WorkType,
 } from '../../../../shared/game-build'
 import type { BuildSession } from './BuildProvider'
+import { lockedFeature } from './build-views'
 
 export const revisionId = (n: number) => 'R' + String(n).padStart(3, '0')
 const when = (r: BuildRevision) =>
@@ -187,7 +188,9 @@ function RevisionForm({
   const [kind, setKind] = useState<WorkType>(feature.kind)
   const [reason, setReason] = useState('')
   const [verification, setVerification] = useState('')
+  const locked = lockedFeature(build, feature)
   const [independent, setIndependent] = useState(!feature.milestoneId)
+  const outside = locked || !feature.milestoneId || independent
   const [evidence, setEvidence] = useState<Evidence>({ employeeId: null, commit: null })
   const [paths, setPaths] = useState<string[]>([])
   const [pending, setPending] = useState(false)
@@ -201,7 +204,7 @@ function RevisionForm({
         title,
         kind,
         featureId: feature.id,
-        independent,
+        independent: outside,
         reason,
         verification,
         ...evidence,
@@ -269,10 +272,13 @@ function RevisionForm({
             <input
               id="revision-independent"
               type="checkbox"
-              checked={independent}
+              checked={outside}
+              disabled={locked}
               onChange={(e) => setIndependent(e.target.checked)}
             />{' '}
-            Record outside the feature’s milestone
+            {locked
+              ? 'Record outside the approved milestone'
+              : 'Record outside the feature’s milestone'}
           </label>
         )}
         {!!links.length && (

@@ -25,7 +25,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [05.9 · Skills Library and agent identities](05.9-skills.md) | Give employees reusable expertise across games and apply each game’s instructions only within its own workspace. | 05.1, 05.2, 05.3, 05.6 | Complete | Inherit |
 | [06 · Game Build](06-game-build.md) | Game Build, project history and Game Files | 03, 04.5, 05 | Complete | `phase-six` |
 | [06.1 · SQLite storage](06.1-storage.md) | Persist each game’s milestones, features and stable identities in the studio database. | 03, 04.5, 05 | Complete | Inherit |
-| [06.2 · Milestones and feature cards](06.2-milestones.md) | Create, edit, order and move game work in Game Build. | 06.1 | Complete | Inherit |
+| [06.2 · Milestones and feature cards](06.2-milestones.md) | Eight default milestones, planning cards, optional suggestions and approval. | 06.1 | Complete | Inherit |
 | [06.3 · Project timeline](06.3-timeline.md) | Record changes with explanations, owners, checks and milestone context at the time of the change. | 06.2 | Complete | Inherit |
 | [06.4 · Project overview and categories](06.4-categories.md) | Show the whole game, its current work and ten permanent disciplines. | 06.3 | Complete | Inherit |
 | [06.5 · Game Files and Unreal structure](06.5-files.md) | Explore the registered game’s relevant content from a separate project page. | 06.4 | Complete | Inherit |

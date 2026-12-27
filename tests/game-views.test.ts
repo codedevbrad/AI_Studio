@@ -10,6 +10,8 @@ import {
   buildSummary,
   categoryGroups,
   filterFeatures,
+  lockedFeature,
+  milestoneProgress,
 } from '../src/renderer/src/features/game-build/build-views'
 
 function feature(id: string, partial: Partial<Feature> = {}): Feature {
@@ -54,14 +56,42 @@ function example(): BuildSnapshot {
   }
 }
 
-it('counts only populated, complete milestones and highlights work underway over empty slots', () => {
+it('leaves finished work ready for approval and highlights work underway over empty slots', () => {
   const build = example()
   const summary = buildSummary(build)
-  expect(summary).toMatchObject({ complete: 1, independent: 1, focusId: 'playable', recent: [] })
+  expect(summary).toMatchObject({ complete: 0, independent: 1, focusId: 'playable', recent: [] })
+  expect(milestoneProgress(build)).toMatchObject([
+    { total: 2, done: 2, state: 'ready' },
+    { total: 0, done: 0, state: 'planned' },
+    { total: 3, done: 0, state: 'active' },
+  ])
   expect(summary.progress.map((f) => f.id)).toEqual(['hearing'])
   expect(summary.review.map((f) => f.id)).toEqual(['movement'])
   const empty = buildSummary({ ...build, features: [] })
   expect(empty).toMatchObject({ complete: 0, progress: [], review: [], independent: 0, outside: 0 })
+})
+
+it('only counts approvals, locks just the approved features and restores access on reopen', () => {
+  const build = example()
+  build.features = build.features.filter((f) => f.status === 'Done')
+  const concept = build.milestones[0]!
+  expect(buildSummary(build)).toMatchObject({ complete: 0, focusId: 'concept' })
+  concept.approvedAt = '2026-01-02T00:00:00Z'
+  expect(milestoneProgress(build)[0]?.state).toBe('approved')
+  expect(buildSummary(build)).toMatchObject({ complete: 1, focusId: 'future' })
+  expect(build.features.map((f) => lockedFeature(build, f))).toEqual([true, true, false])
+  concept.approvedAt = null
+  expect(milestoneProgress(build)[0]?.state).toBe('ready')
+  expect(buildSummary(build)).toMatchObject({ complete: 0, focusId: 'concept' })
+  expect(build.features.some((f) => lockedFeature(build, f))).toBe(false)
+})
+
+it('distinguishes queued features from partially completed work and excludes independent changes', () => {
+  const build = example()
+  build.features = [feature('one'), feature('other', { milestoneId: null, status: 'Done' })]
+  expect(milestoneProgress(build)[2]).toMatchObject({ total: 1, done: 0, state: 'planned' })
+  build.features.push(feature('two', { status: 'Done' }))
+  expect(milestoneProgress(build)[2]).toMatchObject({ total: 2, done: 1, state: 'active' })
 })
 
 it('keeps historical independent changes separate from current feature placement', () => {

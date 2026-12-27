@@ -24,6 +24,23 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
   }
   return {
     folder: (title) => choose(title),
+    async confirmMilestone(game, milestone, action, count) {
+      const approving = action === 'approve'
+      const button = approving ? 'Approve milestone' : 'Reopen milestone'
+      const { response } = await dialog.showMessageBox(window, {
+        type: 'question',
+        title: button,
+        message: (approving ? 'Approve' : 'Reopen') + ' “' + milestone + '” for ' + game + '?',
+        detail: approving
+          ? count + (count === 1 ? ' card is' : ' cards are') +
+            ' done. Approval marks the milestone complete and locks its scope until you reopen it.'
+          : 'This removes the current approval and allows edits. You can approve the milestone again after review.',
+        buttons: ['Cancel', button],
+        defaultId: 0,
+        cancelId: 0,
+      })
+      return response === 1
+    },
     async confirmGameHandoff(name, root) {
       const result = await dialog.showMessageBox(window, {
         type: 'question',

@@ -23,6 +23,8 @@ export interface MilestoneInput {
 export interface Milestone extends MilestoneInput {
   id: string
   foundation: boolean
+  templateKey?: string | null
+  approvedAt?: string | null
 }
 export interface FeatureInput extends MilestoneInput {
   milestoneId: string | null
@@ -33,6 +35,7 @@ export interface FeatureInput extends MilestoneInput {
 export interface Feature extends FeatureInput {
   id: string
   foundation: 'art' | 'gameplay' | null
+  suggestionKey?: string | null
 }
 export interface RevisionInput {
   featureId: string
@@ -65,6 +68,8 @@ export interface BuildSnapshot {
   links: BuildLink[]
 }
 export type BuildChange =
+  | { type: 'approve' | 'reopen'; id: string }
+  | { type: 'suggest'; id: string; key: string | null }
   | { type: 'milestone'; id: string | null; value: MilestoneInput }
   | { type: 'feature'; id: string | null; value: FeatureInput }
   | { type: 'move'; target: 'milestone' | 'feature'; id: string; direction: -1 | 1 }

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { expect, it, onTestFinished } from 'vitest'
 import { ProjectDatabase } from '../src/main/projects/database'
+import { milestonePlan } from '../src/shared/milestone-plan'
 import type { BuildChange, BuildReply, FeatureInput, RevisionInput } from '../src/shared/game-build'
 import { fixture, profile } from './team-fixture'
 
@@ -86,7 +87,7 @@ function report(featureId: string, extra: Partial<RevisionInput> = {}) {
   return { type: 'revision', value } as const
 }
 
-it('backs up v11, seeds plans once on first valid read and restores the edited cards after restart', async () => {
+it('backs up v11, seeds plans during migration and restores the edited cards after restart', async () => {
   const { open, folder, inspect, downgrade } = sessions()
   const old = open()
   const game = await old.createGame('Harbour')
@@ -108,20 +109,21 @@ it('backs up v11, seeds plans once on first valid read and restores the edited c
     join(folder, backups()[0]!),
   )
   expect(f.db.gameBuild(game, { type: 'read', version: 0 }).ok).toBe(false)
-  expect(f.db.gameBuild(game, { ...milestone('Unopened'), version: 0 }).ok).toBe(false)
-  inspect((sql) => expect(sql.prepare('SELECT 1 FROM build_state').get()).toBeUndefined())
+  inspect((sql) => expect(sql.prepare('SELECT version FROM build_state').get()?.version).toBe(0))
   const initial = f.snapshot()
   expect(initial).toMatchObject({
     projectId: game,
     version: 0,
     revisions: [],
     links: [],
-    milestones: [{ foundation: true, title: 'Concept & Planning' }],
-    features: [
-      { foundation: 'art', title: 'Game Art Direction', category: 'Art & Assets' },
-      { foundation: 'gameplay', title: 'Core Gameplay Ideas', category: 'Gameplay' },
-    ],
   })
+  expect(initial.milestones[0]).toMatchObject({ foundation: true, title: 'Concept & Planning' })
+  expect(initial.features.slice(0, 2)).toMatchObject([
+    { foundation: 'art', title: 'Game Art Direction', category: 'Art & Assets' },
+    { foundation: 'gameplay', title: 'Core Gameplay Ideas', category: 'Gameplay' },
+  ])
+  expect(initial.milestones).toHaveLength(8)
+  expect(initial.features).toHaveLength(7)
   expect(f.snapshot()).toEqual(initial)
   const planning = initial.milestones[0]!
   f.change({
@@ -161,7 +163,7 @@ it('backs up v11, seeds plans once on first valid read and restores the edited c
 it('rolls back an incompatible migration and a partially seeded build without replacing the original state', async () => {
   const { open, inspect, downgrade, file } = sessions()
   const original = open()
-  const game = await original.createGame('Rain')
+  await original.createGame('Rain')
   await original.service.close()
   downgrade()
   inspect((sql) => sql.exec('CREATE TABLE build_links(unrelated TEXT)'))
@@ -174,16 +176,20 @@ it('rolls back an incompatible migration and a partially seeded build without re
     sql.exec('ALTER TABLE build_links RENAME TO unrelated')
   })
   const f = open()
+  const originalBuild = f.snapshot()
   inspect((sql) =>
     sql.exec(`CREATE TRIGGER stop_seed BEFORE INSERT ON build_features
     WHEN NEW.foundation='gameplay' BEGIN SELECT RAISE(ABORT,'temporary failure'); END;`),
   )
-  expect(f.db.gameBuild(game, read)).toMatchObject({ ok: false })
+  await expect(f.createGame('Rain II')).rejects.toThrow()
   inspect((sql) => {
-    for (const table of tables) expect(sql.prepare('SELECT 1 FROM ' + table).get()).toBeUndefined()
+    expect(sql.prepare('SELECT count(*) AS n FROM projects').get()?.n).toBe(1)
+    expect(sql.prepare('SELECT count(*) AS n FROM build_state').get()?.n).toBe(1)
     sql.exec('DROP TRIGGER stop_seed')
   })
-  expect(f.snapshot().features).toHaveLength(2)
+  expect(f.snapshot()).toEqual(originalBuild)
+  await f.createGame('Rain II')
+  expect(f.snapshot().features).toHaveLength(7)
 })
 
 it('reports invalid restored categories instead of breaking the overview', async () => {
@@ -195,6 +201,197 @@ it('reports invalid restored categories instead of breaking the overview', async
   expect(f.db.gameBuild(game, read)).toMatchObject({ ok: false })
 })
 
+it('upgrades only unopened and pristine v12 games, keeping IDs, edited work and a restorable backup', async () => {
+  const { open, inspect, folder } = sessions()
+  const old = open()
+  const unopened = await old.createGame('Unopened')
+  const pristine = await old.createGame('Pristine')
+  const initial = old.snapshot()
+  const edited = await old.createGame('Custom')
+  const custom = old.change(milestone('Private preview')).milestones.at(-1)!
+  const cardId = old.change(card('Check controls', custom.id)).features.at(-1)!.id
+  const recorded = old.change(report(cardId))
+  await old.service.close()
+  inspect((sql) => {
+    sql.prepare('DELETE FROM build_state WHERE project_id=?').run(unopened)
+    sql.exec(`
+      DELETE FROM build_features WHERE suggestion_key IS NOT NULL AND foundation IS NULL;
+      DELETE FROM build_milestones WHERE template_key IS NOT NULL AND foundation=0;
+      UPDATE build_features SET description='' WHERE foundation IS NOT NULL;
+      UPDATE build_milestones SET description='' WHERE foundation=1;
+      DROP INDEX build_template_key;
+      DROP INDEX build_suggestion_key;
+      ALTER TABLE build_features DROP COLUMN suggestion_key;
+      ALTER TABLE build_milestones DROP COLUMN approved_at;
+      ALTER TABLE build_milestones DROP COLUMN template_key;
+      PRAGMA user_version=12;
+    `)
+  })
+  const f = open()
+  expect(f.db.active()).toBe(edited)
+  const preserved = f.snapshot()
+  expect(preserved.milestones.map((m) => m.title)).toEqual([
+    'Concept & Planning',
+    'Private preview',
+  ])
+  expect(preserved.milestones.at(-1)).toEqual(custom)
+  expect(preserved.features.map((c) => c.title)).toEqual([
+    'Game Art Direction',
+    'Core Gameplay Ideas',
+    'Check controls',
+  ])
+  expect(preserved.revisions).toEqual(recorded.revisions)
+  expect(preserved.version).toBe(recorded.version)
+  expect(preserved.milestones.every((m) => !m.templateKey && !m.approvedAt)).toBe(true)
+  expect(() => f.change({ type: 'suggest', id: custom.id, key: null })).toThrow()
+  f.db.select(unopened)
+  expect(f.snapshot().milestones).toHaveLength(8)
+  expect(f.snapshot().features).toHaveLength(7)
+  f.db.select(pristine)
+  const upgraded = f.snapshot()
+  expect(upgraded.milestones).toHaveLength(8)
+  expect(upgraded.milestones[0]).toEqual(initial.milestones[0])
+  expect(upgraded.features).toHaveLength(7)
+  expect(upgraded.features.slice(0, 2)).toEqual(initial.features.slice(0, 2))
+  await f.service.close()
+  expect(open().snapshot()).toEqual(upgraded)
+  const backups = readdirSync(folder).filter((name) =>
+    name.startsWith('library.sqlite.before-v13-'),
+  )
+  expect(backups).toHaveLength(1)
+  const copy = join(folder, 'recovered.sqlite')
+  ProjectDatabase.restoreBackup(join(folder, backups[0]!), copy)
+  inspect((sql) => {
+    expect(sql.prepare('PRAGMA user_version').get()?.user_version).toBe(12)
+    expect(
+      sql.prepare('SELECT 1 FROM build_state WHERE project_id=?').get(unopened),
+    ).toBeUndefined()
+  }, copy)
+  expect(open(copy).snapshot()).toEqual(preserved)
+})
+
+it('registers the full ordered plan immediately and accepts each suggested card only once even after edits', async () => {
+  const { open, inspect } = sessions()
+  const f = open()
+  const game = await f.createGame('Orchard')
+  inspect((sql) => {
+    for (const [table, expected] of [
+      ['build_milestones', 8],
+      ['build_features', 7],
+    ] as const)
+      expect(
+        sql.prepare('SELECT count(*) AS n FROM ' + table + ' WHERE project_id=?').get(game)?.n,
+      ).toBe(expected)
+  })
+  const initial = f.snapshot()
+  expect(initial.milestones.map((m) => m.templateKey)).toEqual([
+    'planning',
+    'prototype',
+    'slice',
+    'production',
+    'alpha',
+    'beta',
+    'candidate',
+    'release',
+  ])
+  expect(initial.features.map((c) => c.title)).toEqual([
+    'Game Art Direction',
+    'Core Gameplay Ideas',
+    'Game Design Document',
+    'Technical Architecture',
+    'Game World & Setting',
+    'Target Platforms',
+    'Project Scope & Requirements',
+  ])
+  expect(
+    initial.features.every(
+      (c) => c.status === 'Planned' && c.milestoneId === initial.milestones[0]!.id,
+    ),
+  ).toBe(true)
+  const id = initial.milestones[1]!.id
+  const suggest = (key: string | null) => f.change({ type: 'suggest', id, key })
+  f.change(milestone('Try the game loop', id))
+  const moved = f.change({ type: 'move', target: 'milestone', id, direction: 1 })
+  expect(moved.milestones[2]).toMatchObject({ id, templateKey: 'prototype' })
+  const added = suggest('setup').features.at(-1)!
+  expect(added).toMatchObject({ milestoneId: id, suggestionKey: 'setup', status: 'Planned' })
+  f.change(card('Renamed and moved', null, added.id))
+  f.change(card('CORE    gameplay Loop', id))
+  for (const key of ['setup', 'loop', 'art', 'missing']) expect(() => suggest(key)).toThrow()
+  const before = f.snapshot()
+  inspect((sql) =>
+    sql.exec(`CREATE TRIGGER stop_bulk BEFORE INSERT ON build_features
+    WHEN NEW.suggestion_key='camera' BEGIN SELECT RAISE(ABORT,'temporary failure'); END;`),
+  )
+  expect(() => suggest(null)).toThrow()
+  expect(f.snapshot()).toEqual(before)
+  inspect((sql) => sql.exec('DROP TRIGGER stop_bulk'))
+  const bulk = suggest(null)
+  expect(bulk.version).toBe(before.version + 1)
+  expect(bulk.features.filter((c) => c.milestoneId === id).map((c) => c.suggestionKey)).toEqual([
+    null,
+    ...milestonePlan[1]!.cards.slice(2).map((c) => c.key),
+  ])
+  expect(bulk.features.filter((c) => c.suggestionKey === 'setup')).toHaveLength(1)
+  expect(() => suggest(null)).toThrow()
+  expect(f.snapshot()).toEqual(bulk)
+  await f.service.close()
+  expect(open().snapshot()).toEqual(bulk)
+})
+
+it('requires finished work and explicit approval, locks both sides of moves and keeps independent fixes available', async () => {
+  const { open } = sessions()
+  const f = open()
+  const game = await f.createGame('Breeze')
+  const [planning, prototype, next] = f.snapshot().milestones
+  const id = prototype!.id
+  const approve = { type: 'approve', id } as const
+  expect(() => f.change(approve)).toThrow()
+  expect(() => f.change({ type: 'approve', id: planning!.id })).toThrow()
+  const first = f.change(card('Jump', id)).features.at(-1)!.id
+  const second = f.change(card('Land', id)).features.at(-1)!.id
+  const path = 'Source/Movement.cpp'
+  f.change({ type: 'link', featureId: first, path })
+  const finish = (title: string, featureId: string) => {
+    const edit = card(title, id, featureId)
+    return f.change({ ...edit, value: { ...edit.value, status: 'Done' } })
+  }
+  finish('Jump', first)
+  expect(() => f.change(approve)).toThrow()
+  expect(finish('Land', second).milestones[1]!.approvedAt).toBeNull()
+  const approved = f.change(approve)
+  expect(Date.parse(approved.milestones[1]!.approvedAt!)).toBeGreaterThan(0)
+  for (const action of [
+    approve,
+    milestone('Changed', id),
+    card('New', id),
+    card('Edited', id, first),
+    card('Transferred', next!.id, first),
+    card('Moved in', id, approved.features[2]!.id),
+    { type: 'move', target: 'milestone', id, direction: 1 },
+    { type: 'move', target: 'milestone', id: next!.id, direction: -1 },
+    { type: 'move', target: 'feature', id: second, direction: -1 },
+    { type: 'suggest', id, key: 'setup' },
+    { type: 'unlink', featureId: first, path },
+    { type: 'link', featureId: second, path },
+    report(first),
+  ])
+    expect(f.db.gameBuild(game, { ...action, version: approved.version }).ok).toBe(false)
+  expect(f.snapshot()).toEqual(approved)
+  f.change(card('Separate work', null))
+  const fixed = f.change(report(first, { independent: true, paths: [path] }))
+  expect(fixed.revisions[0]).toMatchObject({ independent: true, milestoneTitle: null })
+  expect(fixed.milestones).toEqual(approved.milestones)
+  await f.service.close()
+  const reopened = open()
+  expect(reopened.snapshot()).toEqual(fixed)
+  expect(reopened.change({ type: 'reopen', id }).milestones[1]!.approvedAt).toBeNull()
+  expect(() => reopened.change({ type: 'reopen', id })).toThrow()
+  expect(
+    reopened.change(card('Jump again', id, first)).features.find((c) => c.id === first)?.status,
+  ).toBe('Planned')
+})
+
 it('orders milestones and siblings, preserves card IDs on transfer and protects the pinned slots', async () => {
   const f = sessions().open()
   const game = await f.createGame('Rain')
@@ -204,20 +401,28 @@ it('orders milestones and siblings, preserves card IDs on transfer and protects 
   const first = f.change(milestone('Prototype')).milestones.at(-1)!.id
   const second = f.change(milestone('Release')).milestones.at(-1)!.id
   const order = f.change({ type: 'move', target: 'milestone', id: second, direction: -1 })
-  expect(order.milestones.map((m) => m.id)).toEqual([planning, second, first])
+  expect(order.milestones.map((m) => m.id)).toEqual([
+    ...initial.milestones.map((m) => m.id),
+    second,
+    first,
+  ])
   const a = f.change(card('Jump', first)).features.at(-1)!.id
   const b = f.change(card('Run', first)).features.at(-1)!.id
   const c = f.change(card('Save', null)).features.at(-1)!.id
   const reordered = f.change({ type: 'move', target: 'feature', id: a, direction: 1 })
-  expect(reordered.features.slice(2).map((v) => v.id)).toEqual([b, a, c])
+  expect(reordered.features.slice(-3).map((v) => v.id)).toEqual([b, a, c])
   expect(f.change(report(c)).revisions[0]).toMatchObject({
     independent: true,
     milestoneTitle: null,
   })
   const moved = f.change(card('Leap', null, a))
-  expect(moved.features.slice(2).map((v) => v.id)).toEqual([b, c, a])
+  expect(moved.features.slice(-3).map((v) => v.id)).toEqual([b, c, a])
   const pinned = f.change(card('Leap', planning, a))
-  expect(pinned.features[2]).toMatchObject({ id: a, title: 'Leap', milestoneId: planning })
+  expect(pinned.features[initial.features.length]).toMatchObject({
+    id: a,
+    title: 'Leap',
+    milestoneId: planning,
+  })
   const edit = {
     title: art.title,
     description: '',
@@ -228,8 +433,8 @@ it('orders milestones and siblings, preserves card IDs on transfer and protects 
   }
   for (const action of [
     milestone('Rename planning', planning),
-    { type: 'move', target: 'milestone', id: second, direction: -1 },
-    { type: 'move', target: 'feature', id: a, direction: -1 },
+    { type: 'move', target: 'milestone', id: initial.milestones[1]!.id, direction: -1 },
+    { type: 'move', target: 'feature', id: initial.features[2]!.id, direction: -1 },
     { type: 'move', target: 'feature', id: art.id, direction: 1 },
     ...[{ title: 'Rename' }, { kind: 'Fix' }, { category: 'Audio' }, { milestoneId: null }].map(
       (fields) => ({ type: 'feature', id: art.id, value: { ...edit, ...fields } }),
@@ -310,6 +515,9 @@ it('rejects inactive games, stale forms and foreign IDs, then cascades removal o
     { type: 'link', featureId, path },
     { type: 'unlink', featureId, path },
     { type: 'move', target: 'feature', id: featureId, direction: 1 },
+    { type: 'approve', id: mid },
+    { type: 'reopen', id: mid },
+    { type: 'suggest', id: first.milestones[1]!.id, key: null },
   ])
     expect(f.db.gameBuild(b, { ...action, version: other.version }).ok).toBe(false)
   expect(f.snapshot()).toEqual(other)

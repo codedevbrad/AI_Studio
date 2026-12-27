@@ -4,8 +4,10 @@ import {
   ArrowRight,
   ArrowUp,
   ChevronDown,
-  Circle,
+  CircleDashed,
   CircleCheck,
+  CircleDot,
+  ClipboardCheck,
   Flag,
   Gamepad2,
   GitBranch,
@@ -19,8 +21,10 @@ import { Button } from '@/components/ui/button'
 import { projectURL } from '@/features/projects/common'
 import { overviewLabels } from '../../../../shared/overview'
 import type { GameOverview, Project } from '../../../../shared/projects'
-import type { BuildSnapshot, Feature, Milestone } from '../../../../shared/game-build'
+import type { BuildChange, BuildSnapshot, Feature, Milestone } from '../../../../shared/game-build'
 import { FeatureForm, MilestoneForm, type FormActions } from './BuildForms'
+import { MilestoneReview, Suggestions } from './MilestoneReview'
+import { milestoneProgress } from './build-views'
 import './game-build.css'
 
 type Props = Omit<FormActions, 'onClose'> & {
@@ -34,6 +38,13 @@ type Props = Omit<FormActions, 'onClose'> & {
 type Editor =
   { type: 'milestone'; milestone: Milestone | null } | { type: 'feature'; feature: Feature | null }
 
+const milestoneStates = {
+  planned: { icon: CircleDashed, label: 'Planned' },
+  active: { icon: CircleDot, label: 'Active' },
+  ready: { icon: ClipboardCheck, label: 'Ready' },
+  approved: { icon: CircleCheck, label: 'Approved' },
+}
+
 export function MilestoneStrip({
   build,
   selectedId,
@@ -43,39 +54,32 @@ export function MilestoneStrip({
   selectedId: string | null
   onSelect: (id: string) => void
 }) {
-  const counts = new Map<string, { total: number; done: number }>()
-  for (const feature of build.features) {
-    if (!feature.milestoneId) continue
-    const tally = counts.get(feature.milestoneId) ?? { total: 0, done: 0 }
-    tally.total++
-    if (feature.status === 'Done') tally.done++
-    counts.set(feature.milestoneId, tally)
-  }
   return (
     <div className="milestone-strip" role="group" aria-label="Milestones">
-      {build.milestones.map((milestone, index) => {
-        const { total, done } = counts.get(milestone.id) ?? { total: 0, done: 0 }
+      {milestoneProgress(build).map(({ milestone, total, done, state }, index) => {
         const active = milestone.id === selectedId
-        const Icon = total && total === done ? CircleCheck : active ? Flag : Circle
+        const { icon: Icon, label } = milestoneStates[state]
         return (
           <button
             key={milestone.id}
             data-milestone={milestone.id}
+            data-state={state}
             aria-pressed={active}
             onClick={() => onSelect(milestone.id)}
           >
-            <span className="flex items-center justify-between gap-2 font-mono text-xs">
-              M{String(index + 1).padStart(2, '0')}
-              <Icon
-                aria-hidden="true"
-                size={16}
-                className={active || (total && total === done) ? 'text-primary' : ''}
-              />
+            <span className="flex items-center justify-between gap-1 text-xs">
+              <span className="font-mono font-semibold">M{String(index + 1).padStart(2, '0')}</span>
+              <span className="milestone-state">
+                <Icon aria-hidden="true" size={13} />
+                {label}
+              </span>
             </span>
             <b>{milestone.title}</b>
-            <progress value={done} max={total || 1} aria-label={milestone.title + ' progress'} />
-            <span className="text-xs text-muted-foreground">
-              {total ? done + ' / ' + total + ' done' : 'No features yet'}
+            <span className="flex items-center gap-2 text-xs text-muted-foreground">
+              <progress value={done} max={total || 1} aria-label={milestone.title + ' progress'} />
+              <span className="shrink-0">
+                {total ? done + '/' + total + ' done' : 'No features'}
+              </span>
             </span>
           </button>
         )
@@ -138,9 +142,10 @@ export function Milestones({
   error = null,
 }: Props) {
   const [editor, setEditor] = useState<Editor>()
-  const [moving, setMoving] = useState(false)
+  const [pending, setPending] = useState(false)
   const [previousIds, setPreviousIds] = useState<Set<string>>()
   const milestone = build.milestones.find((m) => m.id === selected)
+  const locked = !!milestone?.approvedAt
   const features = build.features.filter((feature) => feature.milestoneId === selected)
   const pinned = features.filter((feature) => feature.foundation)
   const regular = features.filter((feature) => !feature.foundation)
@@ -158,6 +163,16 @@ export function Milestones({
     }
   }, [build.milestones, previousIds, onSelect])
 
+  async function run(change: BuildChange) {
+    if (pending) return
+    setPending(true)
+    try {
+      await save(change)
+    } finally {
+      setPending(false)
+    }
+  }
+
   function orderControls(target: 'feature' | 'milestone', item: Feature | Milestone) {
     const group = target === 'milestone' ? editableMilestones : regular
     if (group.length < 2 || item.foundation) return null
@@ -166,6 +181,7 @@ export function Milestones({
       const way = direction === -1 ? 'up' : 'down'
       const Icon = direction === -1 ? ArrowUp : ArrowDown
       const title = 'Move ' + item.title + ' ' + way
+      const blocked = target === 'milestone' && !!editableMilestones[index + direction]?.approvedAt
       return (
         <Button
           key={way}
@@ -176,15 +192,8 @@ export function Milestones({
           aria-label={title}
           data-move-milestone={target === 'milestone' ? way : undefined}
           data-move-feature={target === 'feature' ? way : undefined}
-          disabled={moving || !group[index + direction]}
-          onClick={async () => {
-            setMoving(true)
-            try {
-              await save({ type: 'move', target, id: item.id, direction })
-            } finally {
-              setMoving(false)
-            }
-          }}
+          disabled={pending || locked || blocked || !group[index + direction]}
+          onClick={() => void run({ type: 'move', target, id: item.id, direction })}
         >
           <Icon aria-hidden="true" />
         </Button>
@@ -200,7 +209,7 @@ export function Milestones({
           variant="outline"
           data-edit-feature={feature.id}
           aria-label={'Edit ' + feature.title}
-          disabled={moving}
+          disabled={pending || locked}
           onClick={() => setEditor({ type: 'feature', feature })}
         >
           <Pencil aria-hidden="true" /> Edit
@@ -218,7 +227,7 @@ export function Milestones({
           <Button
             size="sm"
             variant="outline"
-            disabled={moving}
+            disabled={pending}
             data-new-milestone
             onClick={() => setEditor({ type: 'milestone', milestone: null })}
           >
@@ -226,7 +235,7 @@ export function Milestones({
           </Button>
           <Button
             size="sm"
-            disabled={moving}
+            disabled={pending || locked}
             data-new-feature
             onClick={() => setEditor({ type: 'feature', feature: null })}
           >
@@ -260,7 +269,7 @@ export function Milestones({
                 size="sm"
                 variant="outline"
                 data-edit-milestone
-                disabled={moving}
+                disabled={pending || locked}
                 onClick={() => setEditor({ type: 'milestone', milestone })}
               >
                 <Pencil aria-hidden="true" /> Edit milestone
@@ -268,6 +277,9 @@ export function Milestones({
               {orderControls('milestone', milestone)}
             </div>
           </div>
+        )}
+        {milestone && (
+          <MilestoneReview milestone={milestone} features={features} run={run} pending={pending} />
         )}
         {!!pinned.length && (
           <div className="build-cards">
@@ -332,11 +344,17 @@ export function Milestones({
             ))}
           </ul>
         )}
-        {!features.length && (
+        {milestone && (
+          <Suggestions
+            milestone={milestone}
+            features={build.features}
+            run={run}
+            pending={pending}
+          />
+        )}
+        {!milestone && !features.length && (
           <p className="mt-3 text-sm text-muted-foreground">
-            {milestone
-              ? 'Add the first feature for this milestone.'
-              : 'Use New feature to record work outside milestones.'}
+            Use New feature to record work outside milestones.
           </p>
         )}
       </details>
@@ -355,7 +373,7 @@ export function Milestones({
           <ArrowRight size={16} aria-hidden="true" className="ml-auto" />
         </button>
       )}
-      {editor?.type === 'milestone' && (
+      {editor?.type === 'milestone' && (!editor.milestone || !locked) && (
         <MilestoneForm
           {...formActions}
           milestone={editor.milestone}
@@ -364,7 +382,7 @@ export function Milestones({
           }}
         />
       )}
-      {editor?.type === 'feature' && (
+      {editor?.type === 'feature' && !locked && (
         <FeatureForm
           {...formActions}
           build={build}
