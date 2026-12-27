@@ -45,6 +45,7 @@ app.once('browser-window-created', (_event, window) => {
         'skills',
         'gameFiles',
         'gameBuild',
+        'tasks',
         'team',
         'loft',
         'workspace',
@@ -145,6 +146,13 @@ app.once('browser-window-created', (_event, window) => {
       assert.equal((await buildRequest('wrong-game', { type: 'read' })).ok, false)
       assert.equal((await buildRequest(id, { type: 'read', extra: true })).ok, false)
       const initial = (await buildRequest(id, { type: 'read' })).build
+      const readTasks = (game, data) => evaluate('window.studio.tasks(' +
+        JSON.stringify(game) + ',' + JSON.stringify(data) + ')')
+      assert.equal((await readTasks('wrong-game', { type: 'read' })).ok, false)
+      assert.equal((await readTasks(id, { type: 'read', actor: 'spoof' })).ok, false)
+      assert.deepEqual((await readTasks(id, { type: 'read' })).snapshot, {
+        projectId: id, version: initial.version, tasks: [], history: [],
+      })
       require('./smoke-milestones.cjs').assertDefaults(initial)
       const firstRoster = (await teamRequest(id)).team
       assert.equal(firstRoster.employees.length, 16)

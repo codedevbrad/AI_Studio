@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 7.1 · SQLite task storage
+
+- Added version 14 migration and backup checks, project-owned tasks and a selected-game desktop read. Existing libraries begin with no assigned work.
+
 ## Dev Roadmap update
 
 - Removed the planned Assets and reviews and Unreal playtesting phases. Scheduled [Codex Conversations](docs/roadmap/11-codex-conversations.md) for Phase 11 and moved Windows release to Phase 12. Existing app features are unchanged.

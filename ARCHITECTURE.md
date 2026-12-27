@@ -1,5 +1,11 @@
 # AI Studio architecture
 
+## Phase 7 · Tasks and assignments
+
+Migration 14 adds the [task tables](src/main/tasks/schema.ts). Tasks belong to one Game Build feature in one registered project. Ordered checks, pinned skill versions and historical events are separate rows. Removing the registration cascades to its tasks. The backup and restore checks include the task schema.
+
+The typed `tasks` bridge accepts the selected project ID and a structured action. Main validates the request, queues it with project changes and rechecks the active registration in SQLite. Tasks share Game Build’s version so an older edit cannot bypass a feature move or approval. Task history keeps the feature and milestone names at the time of each event. No operation requires an open Unreal project.
+
 ## Phase 6 · Game Build
 
 SQLite migration 12 adds project-owned milestones, features, revisions and references. The renderer sends typed commands via `gameBuild` and receives fresh snapshots. The existing project queue checks the selected ID at execution. SQL mutations check a project-specific version in a transaction. Migration 13 adds template keys, accepted suggestion keys and milestone approval timestamps. Registration creates the [default plan](src/shared/milestone-plan.ts) in the project insert transaction. The upgrade fills missing and untouched starter plans once, preserving both original card IDs and leaving edited plans alone. Planning and disconnected games need no disk access for planning edits. Removing a registration removes its local records, leaving the game folder alone.
@@ -125,9 +131,9 @@ The [project service](src/main/projects/service.ts) serializes requests. [SQLite
 | Phase | Authority | Invariant |
 | --- | --- | --- |
 | 03 | Main-owned SQLite database under Electron user data | Project IDs scope records. Version migrations and back up before upgrades. |
-| 04–06 | Project, staffing and task records | Camera, selection and animation reflect state. Employee profiles and executing agents have separate identities. |
-| 07 | Validated project event exchange and observed filesystem events | Ingest once by event ID. Mark each source. Detach watchers on project switch. |
-| 08–09 | Supported provider run records and usage observations | Treat missing capabilities as unavailable. Estimates, allowance units, token counts and charges stay distinct. |
-| 10–11 | Asset revisions, build output and technical director decisions | Bind reviews to revisions. Track build outcome separately from manual playtest results. |
+| 04–07 | Project, staffing and task records | Camera, selection and animation reflect state. Employee profiles and executing agents have separate identities. |
+| 08 | Validated project event exchange and observed filesystem events | Ingest once by event ID. Mark each source. Detach watchers on project switch. |
+| 09–10 | Supported provider run records and usage observations | Treat missing capabilities as unavailable. Estimates, allowance units, token counts and charges stay distinct. |
+| 11 | Selected conversations and links to game records | Respect project boundaries. Discussion alone cannot approve work. |
 
 The [runtime probe](src/main/runtime.ts) still uses an isolated in-memory query. Game records live in the persistent studio database. See [the roadmap](docs/roadmap/README.md) for gates before enabling each capability.

@@ -17,6 +17,7 @@
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.renderer.json",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
+    "test:tasks": "vitest run tests/task-",
     "test:game": "vitest run tests/game-",
     "test:roadmap": "vitest run tests/roadmap- tests/phase-groups",
     "test:repositories": "vitest run tests/repositories",

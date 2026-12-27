@@ -3,6 +3,8 @@ import { preview } from '../game-build/preview'
 import type { FileReply } from '../../shared/game-files'
 import { catalog, checkedGameFile, readGameText } from '../game-build/catalog'
 import { readyForApproval } from '../../shared/milestone-plan'
+import type { TaskReply } from '../../shared/tasks'
+import { parseTaskAction, TaskError } from '../tasks/validation'
 import type { BuildReply } from '../../shared/game-build'
 import { parseBuildAction, BuildError } from '../game-build/validation'
 import {
@@ -167,6 +169,20 @@ export class ProjectService {
       ok: false,
       error: 'Cannot reach this game folder. Check the connection in Project Settings.',
     }))
+  }
+
+  async tasks(id: unknown, action: unknown): Promise<TaskReply> {
+    try {
+      const request = parseTaskAction(action)
+      return await this.selected<TaskReply>(id, false, async (project) =>
+        this.db.tasks(project.id, request),
+      )
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof TaskError ? error.message : 'Reopen the selected game and retry.',
+      }
+    }
   }
 
   gameBuild(id: unknown, action: unknown): Promise<BuildReply> {

@@ -1,0 +1,74 @@
+import type { Category } from './game-build'
+export const taskChannel = 'studio:tasks'
+export const priorities = ['Low', 'Medium', 'High', 'Critical'] as const
+export type Priority = (typeof priorities)[number]
+export interface TaskCheck {
+  text: string
+  done: boolean
+}
+export interface TaskFields {
+  title: string
+  description: string
+  category: Category
+  priority: Priority
+  dueDate: string | null
+  effortMinutes: number | null
+  tokenEstimate: number | null
+  subtasks: TaskCheck[]
+  criteria: TaskCheck[]
+}
+export interface TaskSkill {
+  id: string
+  name: string
+  version: number
+}
+export interface Assignment {
+  ownerId: string
+  reviewerId: string
+  departmentId: string
+  skillIds: string[]
+  instructions: string
+}
+export interface Task extends TaskFields {
+  id: string
+  number: number
+  featureId: string
+  status: 'Backlog' | 'Planning' | 'Assigned'
+  assignment:
+    | (Assignment & {
+        ownerName: string
+        reviewerName: string
+        departmentName: string
+        skills: TaskSkill[]
+      })
+    | null
+  createdAt: string
+  updatedAt: string
+}
+export interface TaskEvent {
+  taskId: string
+  at: string
+  actor: string
+  message: string
+  reason: string
+  featureTitle: string
+  milestoneTitle: string | null
+}
+export interface TaskSnapshot {
+  projectId: string
+  version: number
+  tasks: Task[]
+  history: TaskEvent[]
+}
+export type TaskChange =
+  | { type: 'save'; id: string | null; featureId: string; value: TaskFields; reason: string }
+  | {
+      type: 'assign'
+      id: string
+      value: Assignment | null
+      teamRevision: number
+      skillRevision: number
+      reason: string
+    }
+export type TaskAction = { type: 'read' } | (TaskChange & { version: number })
+export type TaskReply = { ok: true; snapshot: TaskSnapshot } | { ok: false; error: string }
