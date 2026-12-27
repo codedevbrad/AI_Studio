@@ -71,3 +71,46 @@ it('shows only an anonymous count for reserved slots elsewhere', async () => {
   f.db.select(f.game)
   expect((await f.run({ type: 'advance' })).runs[0]?.state).toBe('delivered')
 })
+
+it('keeps even a saved Codex preference local and rejects live dispatch fields at every step', async () => {
+  const { db, service, game, scope, tasks, send } = await setup()
+  db.setSetting('orchestration:mode', 'codex')
+  const status = () => service.provider({ type: 'read' })
+  expect(await status()).toMatchObject({
+    ok: true,
+    state: { mode: 'codex', last: null, dispatch: false },
+  })
+  const before = tasks()
+  const target = { ...scope, outputs: [] }
+  const review = await send({ type: 'preview', ...target })
+  if (!review.ok) throw Error(review.error)
+  const propose = { type: 'propose', ...target, revision: review.brief.revision }
+  const request = (action: unknown) => service.runs(game, action)
+  expect((await request({ ...propose, provider: 'codex' })).ok).toBe(false)
+  const proposed = await request(propose)
+  if (!proposed.ok) throw Error(proposed.error)
+  const id = proposed.snapshot.runs[0]!.id
+  const approval = { type: 'approve', ids: [id] }
+  expect((await request({ ...approval, dispatch: true })).ok).toBe(false)
+  expect(db.runs.active()).toEqual([])
+  expect(await request(approval)).toMatchObject({
+    ok: true,
+    snapshot: { runs: [{ id, source: 'simulation', sessionId: expect.stringMatching(/^test-/) }] },
+  })
+  expect((await request({ type: 'advance', source: 'codex' })).ok).toBe(false)
+  expect(await request({ type: 'advance' })).toMatchObject({
+    ok: true,
+    snapshot: {
+      runs: [
+        {
+          source: 'simulation',
+          delivery: {
+            missing: expect.arrayContaining(['Live provider execution', 'Unreal playtest']),
+          },
+        },
+      ],
+    },
+  })
+  expect(await status()).toMatchObject({ ok: true, state: { dispatch: false } })
+  expect(tasks()).toEqual(before)
+})

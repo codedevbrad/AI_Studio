@@ -77,7 +77,7 @@ if (!process.versions.electron) {
           await evaluate('document.querySelector(\'.game-pages a[href$="/tasks"]\').click()')
           await until('!!document.querySelector("[data-tasks-view=board]")')
           await evaluate('document.querySelector("[data-tasks-view=board]").click()')
-          await until('document.querySelectorAll("[data-task-card]").length===3')
+          await until('document.querySelectorAll("[data-task-card]").length===4')
           const order = await evaluate(
             'Array.from(document.querySelectorAll("[data-task-lane=Planning] [data-task-card]"), e=>e.dataset.taskCard)',
           )
@@ -91,6 +91,45 @@ if (!process.versions.electron) {
               'Array.from(document.querySelectorAll("[data-review-kind]"),e=>e.dataset.reviewKind)',
             ),
             ['Approved', 'Review passed', 'Submitted', 'Changes requested', 'Submitted'],
+          )
+          const find = (sel) => 'document.querySelector(' + JSON.stringify(sel) + ')'
+          async function click(sel) {
+            await until('!!' + find(sel))
+            await evaluate(find(sel) + '.click()')
+          }
+          const { snapshot: history } = await call('runs', library.activeId, { type: 'read' })
+          assert.deepEqual(
+            history.runs.map((run) => run.state),
+            ['interrupted', 'delivered'],
+          )
+          const [stopped, finished] = history.runs
+          assert.equal(stopped.events.filter((e) => e.state === 'interrupted').length, 1)
+          await click('[data-review-rehearsal="' + finished.id + '"]')
+          await until('!!' + find('[data-state=delivered] [data-run-delivery][data-partial=false]'))
+          await click('[data-state=interrupted] [data-run-follow]')
+          await until(
+            '!!' +
+              find(
+                '[data-seat][data-occupant="' +
+                  stopped.employeeId +
+                  '"][data-run-state=interrupted]',
+              ),
+          )
+          await click('[data-run-links=feed] [data-linked-run="' + stopped.id + '"]')
+          await click('[data-run-reconcile]')
+          await until('!!' + find('[data-state=failed] [data-run-delivery][data-partial=true]'))
+          const after = (await call('runs', library.activeId, { type: 'read' })).snapshot
+          assert.deepEqual(
+            after.runs.map((run) => run.state),
+            ['failed', 'delivered'],
+          )
+          assert.deepEqual(after.runs[1], finished)
+          assert.deepEqual(
+            (await call('tasks', library.activeId, { type: 'read' })).snapshot,
+            expected,
+          )
+          console.log(
+            'Recovery passed across launches with review link, owner desk, feed and safe release.',
           )
         }
         window.close()
@@ -108,7 +147,7 @@ async function seed(call, game) {
   const { build } = await call('gameBuild', game, read)
   const { team } = await call('team', game, read)
   const { snapshot: skills } = await call('skills', game, read)
-  const entries = ['Palette', 'Mood board', 'Lighting'].map((title) => ({
+  const entries = ['Palette', 'Mood board', 'Lighting', 'Audio'].map((title) => ({
     title,
     description: 'Compare the day and night references.',
     priority: 'Medium',
@@ -125,15 +164,16 @@ async function seed(call, game) {
     version: build.version,
     entries,
   })
-  const [first, second, third] = snapshot.tasks
+  const [first, second, third, fourth] = snapshot.tasks
   const change = async (data) => {
     snapshot = (await call('tasks', game, { id: first.id, version: snapshot.version, ...data }))
       .snapshot
   }
-  const assign = async (index) => {
+  const assign = async (index, id = first.id) => {
     const owner = team.members[index]
     await change({
       type: 'assign',
+      id,
       teamRevision: team.revision,
       skillRevision: skills.revision,
       reason: 'Select a fresh pair for the review.',
@@ -154,7 +194,31 @@ async function seed(call, game) {
   await step('Assigned', 'Hand off to a new owner.')
   await assign(2)
   await step('In progress', 'Start revision.')
-  await step('Internal review', 'Compared day and night lighting.')
+  const provider = await call('provider', { type: 'set', mode: 'manual' })
+  assert.equal(provider.state.dispatch, false)
+  const start = async (taskId) => {
+    const scope = { taskId, inputs: [], outputs: [] }
+    const { brief } = await call('executionBrief', game, { type: 'preview', ...scope })
+    assert.deepEqual(brief.blockers, [])
+    const { snapshot: proposal } = await call('runs', game, {
+      type: 'propose',
+      ...scope,
+      revision: brief.revision,
+    })
+    const { id } = proposal.runs[0]
+    const { snapshot: running } = await call('runs', game, { type: 'approve', ids: [id] })
+    assert.equal(running.runs[0].state, 'running')
+    return id
+  }
+  const rehearsalRunId = await start(first.id)
+  const { snapshot: delivery } = await call('runs', game, { type: 'advance' })
+  assert.equal(delivery.runs[0].state, 'delivered')
+  await change({
+    type: 'transition',
+    to: 'Internal review',
+    reason: 'Compared day and night lighting.',
+    rehearsalRunId,
+  })
   await step('Awaiting approval', 'Both lighting checks passed.')
   const { dialog } = require('electron')
   const original = dialog.showMessageBox
@@ -171,5 +235,7 @@ async function seed(call, game) {
     beforeId: second.id,
     reason: 'Lighting first.',
   })
+  await assign(0, fourth.id)
+  await start(fourth.id)
   return snapshot
 }

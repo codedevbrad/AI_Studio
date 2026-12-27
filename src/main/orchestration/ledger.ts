@@ -1,3 +1,4 @@
+import { resources } from './resource-keys.ts'
 import { readDelivery } from './evidence.ts'
 import type { RunDelivery, RunSummary } from '../../shared/runs'
 import type { WorkspaceSnapshot } from './workspace'
@@ -267,7 +268,17 @@ export class RunLedger {
           manifest.projectId === game &&
           manifest.scope === run.scope,
       )
-      requireRun(this.active().length < limit, 'Studio capacity changed.')
+      const occupied = this.occupied()
+      requireRun(occupied.length < limit, 'Studio capacity changed.')
+      const required = resources(game, run.inputs, run.outputs, run.tools)
+      requireRun(
+        required.length === keys.length && required.every((key) => keys.includes(key)),
+        'Reservation scope changed.',
+      )
+      requireRun(
+        !occupied.some((slot) => slot.resources.some((key) => keys.includes(key))),
+        'Shared resource is busy.',
+      )
       this.db.prepare('INSERT INTO run_workspaces VALUES(?,?)').run(id, JSON.stringify(manifest))
       const insert = this.db.prepare('INSERT INTO run_reservations(resource,run_id) VALUES(?,?)')
       for (const key of keys) insert.run(key, id)
@@ -292,6 +303,19 @@ export class RunLedger {
       .prepare('SELECT resource FROM run_reservations WHERE run_id=? ORDER BY resource')
       .all(id)
       .map((row) => String(row.resource))
+  }
+  // Losing one reservation does not release an interrupted run's claim.
+  // Include both the immutable scope and every surviving row across games.
+  occupied() {
+    const scope = this.db.prepare('SELECT snapshot FROM agent_runs WHERE project_id=? AND id=?')
+    return this.active().map((slot) => {
+      const row = scope.get(slot.projectId, slot.id)
+      requireRun(row)
+      const run = JSON.parse(String(row.snapshot)) as Snapshot
+      requireRun(run.projectId === slot.projectId && run.employeeId === slot.employeeId)
+      const expected = resources(slot.projectId, run.inputs, run.outputs, run.tools)
+      return { ...slot, resources: [...new Set([...expected, ...this.reservations(slot.id)])] }
+    })
   }
   active() {
     return this.db

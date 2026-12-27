@@ -14,9 +14,9 @@
 
 All nine share `phase-nine`. See the [orchestration guide](../orchestration.md) and the [Phase 8 handoff](08.9-handoff.md).
 
-## Batch 3 progress
+## Batch 3 handoff
 
-9.1–9.8 are complete. Review a task brief, propose a rehearsal and approve it in Operations. Scheduling, scoped staging and reservations are available with the local test adapter only. Real provider dispatch stays off. Follow a run to the studio and inspect it from the feed, a profile or task. Interrupted attempts require reconciliation. Review retained partial evidence and earlier attempts in Operations. Scale verification and the provider readiness handoff are next.
+9.1–9.9 are complete for local rehearsals. Review a task brief, propose a rehearsal and approve it in Operations. Scheduling, scoped staging and reservations are available with the local test adapter only. Real provider dispatch stays off. Follow a run to the studio and inspect it from the feed, a profile or task. Interrupted attempts require reconciliation. Review retained partial evidence and earlier attempts in Operations. The [scale results](09.9-verification.md) and [provider readiness guide](../orchestration.md#provider-readiness) cover verification and the Phase 10 handoff. Phase 9 stays open for a separately authorised live trial.
 
 ## Deliverables
 
@@ -27,6 +27,7 @@ All nine share `phase-nine`. See the [orchestration guide](../orchestration.md) 
 
 ## Exit checks
 
-- [ ] Test queued, running, cancelled, failed and interrupted runs with a test adapter. Duplicate acknowledgements cannot create duplicate runs.
-- [ ] Exercise concurrent tasks with shared and disjoint files. Prove conflicting writes are prevented and stale reservations can be recovered.
-- [ ] Verify disabled dispatch with missing access. Document a real authorised integration test before marking a provider operational.
+- [x] Test queued, running, cancelled, failed and interrupted runs with a test adapter. Duplicate acknowledgements cannot create duplicate runs.
+- [x] Exercise concurrent tasks with shared and disjoint files. Prove conflicting writes are prevented and stale reservations can be recovered.
+- [x] Verify disabled dispatch with missing access.
+- [ ] Document a real authorised integration test before marking a provider operational.

@@ -2,12 +2,22 @@ import { createHash } from 'node:crypto'
 import { constants, type BigIntStats } from 'node:fs'
 import { lstat, mkdir, open, opendir, realpath } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path'
-import { runtimeTools } from '../../shared/agent-runtime.ts'
+import {
+  WorkspaceError,
+  check,
+  unsafe,
+  packageSuffix,
+  list,
+  fold,
+  resources,
+} from './resource-keys.ts'
 import type { Project } from '../../shared/projects'
 import { safeText } from '../../shared/skill-validation.ts'
 import { workspaceId } from '../activity/location.ts'
 import { classify } from '../game-build/catalog.ts'
 import { isBriefPath, maxBriefFiles } from './compose.ts'
+
+export { WorkspaceError, resources }
 
 interface WorkspaceFile {
   path: string
@@ -26,18 +36,10 @@ export interface WorkspaceSnapshot {
   files: WorkspaceFile[]
 }
 
-export class WorkspaceError extends Error {}
-
-const unsafe = 'Check the approved paths, original game and isolated workspace before continuing.'
 const oversized = 'Use files up to 1 MiB for text or 32 MiB for assets, and 128 MiB total.'
 const treeBytes = 128 * 1024 * 1024
-const packageSuffix = /\.(?:umap|uasset|uexp|uptnl|upayload|(?:[mo]\.)?ubulk)$/i
 const privateSetting =
   /(?:password|passphrase|secret|token|credentials?|authorization|private[_-]?exponent|(?:api|private|signing|access|encryption|secret|shared)[_-]?key(?:[_-]?id)?)["']?\s*[:=]\s*\S/i
-
-function check(ok: unknown, message = unsafe): asserts ok {
-  if (!ok) throw new WorkspaceError(message)
-}
 
 // Local errors can include absolute paths, filenames or rejected content.
 async function guarded<T>(operation: () => Promise<T>): Promise<T> {
@@ -47,43 +49,6 @@ async function guarded<T>(operation: () => Promise<T>): Promise<T> {
     if (error instanceof WorkspaceError) throw error
     throw new WorkspaceError(unsafe)
   }
-}
-
-function list<T>(items: T[], limit: number) {
-  check(
-    Array.isArray(items) &&
-      items.length <= limit &&
-      Object.getPrototypeOf(items) === Array.prototype &&
-      Reflect.ownKeys(items).length === items.length + 1,
-  )
-  for (let index = 0; index < items.length; index++) {
-    const item = Object.getOwnPropertyDescriptor(items, index)
-    check(item?.enumerable && 'value' in item)
-  }
-}
-
-// Fold conservatively even when the test host uses a case-sensitive disk.
-const fold = (value: string) => value.normalize('NFC').toUpperCase().toLowerCase().normalize('NFC')
-
-export function resources(projectId: string, inputs: string[], outputs: string[], tools: string[]) {
-  check(typeof projectId === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/.test(projectId))
-  list(inputs, maxBriefFiles)
-  list(outputs, maxBriefFiles)
-  list(tools, runtimeTools.length)
-  const keys = new Set<string>()
-  for (const path of [...inputs, ...outputs]) {
-    check(isBriefPath(path))
-    const key = fold(path)
-    keys.add('file:' + projectId + ':' + key)
-    // The map/asset and its split package data always share one reservation.
-    if (packageSuffix.test(key))
-      keys.add('package:' + projectId + ':' + key.replace(packageSuffix, ''))
-  }
-  for (const tool of tools) {
-    check(runtimeTools.some((name) => tool === name))
-    keys.add('tool:' + fold(tool))
-  }
-  return [...keys].sort()
 }
 
 function absolute(path: string) {

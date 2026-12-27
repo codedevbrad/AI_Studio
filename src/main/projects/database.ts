@@ -321,8 +321,14 @@ export class ProjectDatabase {
     this.write(project, 'update')
   }
 
+  private requireIdle(id: string) {
+    if (this.runs.active().some(slot => slot.projectId === id))
+      throw new Error('Finish or reconcile active rehearsals in Operations before archiving or removing this game.')
+  }
+
   private write(project: Project, mode: 'insert' | 'update', staffing?: StaffingPlan) {
     transaction(this.db, () => {
+      if (project.archived) this.requireIdle(project.id)
       // Archiving or restoring a game changes the capacity seen by its other teams.
       const prior = mode === 'update'
         ? this.db.prepare('SELECT archived,root_key FROM projects WHERE id=?').get(project.id)
@@ -398,6 +404,7 @@ export class ProjectDatabase {
 
   remove(id: string) {
     transaction(this.db, () => {
+      this.requireIdle(id)
       if (!this.db.prepare('DELETE FROM projects WHERE id = ?').run(id).changes)
         throw new Error('Project not found.')
       this.db.prepare('DELETE FROM settings WHERE key IN (?,?,?,?)').run('runs:pause:' + id, 'loft:' + id, 'activity:read:' + id, 'activity:alerts:' + id)

@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Orchestration · 9.9
+
+The production scheduler retains the two-slot cap. Both planning and transactional reservation check the union of the approved resource keys and surviving reservations. Game archive and removal operations check active ownership inside their write transaction. A disposable test harness exercises 16 simultaneous simulation reservations directly. The recovery check restarts the desktop process and verifies run and review continuity. Diagnostics, saved preferences and rehearsal approval cannot enable live execution. Future usage reporting must preserve the source of each observation and exclude simulations from measured totals.
+
 ## Orchestration · 9.8
 
 Migration 22 adds immutable run evidence to the studio database. Run completion records its checks and outcome in the transaction that releases reservations. Desktop startup interrupts unresolved in-process simulations without dispatching work. Recovery verifies the simulation identity, workspace and held resources before closing the attempt. Submission links are scoped to the active task, owner and reviewer. Restored evidence is checked against the original scope.

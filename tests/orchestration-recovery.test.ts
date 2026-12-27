@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto'
+import { reviewedScope } from '../src/main/orchestration/rehearsal'
+import { schedule, studioLimit } from '../src/main/orchestration/schedule'
 import { mkdtemp, realpath, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -172,3 +175,64 @@ it.each(['stop', 'timeout', 'missing', 'conflict'])(
     else await expect(readFile(join(root, output))).rejects.toThrow()
   },
 )
+it('keeps missing claims occupied across games during planning and reservation', async () => {
+  const f = await staged()
+  const initial = reviewedScope(f.db, f.game, f.propose)
+  await f.service.close()
+  const damaged = new DatabaseSync(f.file)
+  try {
+    damaged.exec("DELETE FROM run_reservations WHERE resource='tool:blender'")
+  } finally {
+    damaged.close()
+  }
+  const { db, createGame } = f.reopen()
+  const projectId = await createGame('Other')
+  const employeeId = randomUUID()
+  const { id } = db.runs.propose({
+    ...initial,
+    projectId,
+    employeeId,
+    taskId: randomUUID(),
+    outputs: [],
+    scope: 'read-only',
+  })
+  db.runs.move(projectId, id, 'queued')
+  const resources = ['tool:blender']
+  expect(db.runs.reservations(f.id)).not.toContain('tool:blender')
+  const waiting = schedule({
+    paused: false,
+    limit: studioLimit,
+    active: db.runs.occupied(),
+    queue: [{ id, employeeId, projectId, resources, blocker: null }],
+  })
+  expect(waiting).toEqual({ starts: [], waiting: { [id]: 'Shared resource is busy.' } })
+  expect(() =>
+    db.runs.reserve(
+      projectId,
+      id,
+      { projectId, runId: id, rootId: null, stageId: null, files: [], scope: 'read-only' },
+      resources,
+      2,
+    ),
+  ).toThrow(/busy/)
+  expect(db.runs.get(projectId, id).state).toBe('queued')
+  expect(db.runs.active()).toHaveLength(1)
+})
+it('keeps games accessible while a slot is held, including after restart', async () => {
+  const f = await staged()
+  const blocked = async (service: typeof f.service) => {
+    for (const type of ['archive', 'remove'] as const)
+      expect(await service.request({ type, id: f.game })).toMatchObject({
+        ok: false,
+        error: expect.stringMatching(/reconcile/),
+      })
+  }
+  await blocked(f.service)
+  await f.service.close()
+  const { db, service } = f.reopen()
+  await blocked(service)
+  expect(db.active()).toBe(f.game)
+  await operations(db, f.game, { type: 'reconcile', id: f.id })
+  expect((await service.request({ type: 'archive', id: f.game })).ok).toBe(true)
+  expect((await service.request({ type: 'remove', id: f.game })).ok).toBe(true)
+})

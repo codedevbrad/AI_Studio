@@ -62,7 +62,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [09.6 · Workspace and tool control](09.6-workspaces.md) | Isolate agent writes and reserve shared tools and files. | 09.5 | Complete | Inherit |
 | [09.7 · Live studio integration](09.7-studio.md) | Show confirmed execution alongside reports and manual availability. | 09.6 | Complete | Inherit |
 | [09.8 · Delivery and recovery](09.8-recovery.md) | Reconcile interrupted work and preserve review evidence. | 09.7 | Complete | Inherit |
-| [09.9 · Integration and handoff](09.9-verification.md) | Prove orchestration safely at scale and document provider readiness. | 09.8 | Current | Inherit |
+| [09.9 · Integration and handoff](09.9-verification.md) | Prove orchestration safely at scale and document provider readiness. | 09.8 | Complete | Inherit |
 | [10 · Usage](10-usage.md) | Measured usage, labelled estimates and budgets | 08, 09 | Planned | `phase-ten` |
 | [11 · Codex Conversations](11-codex-conversations.md) | Search selected chats and link discussions to games, features and tasks | 03, 06, 07 | Planned | `phase-eleven` |
 | [12 · Windows release](12-windows-release.md) | Tested desktop distribution and recovery instructions | 01–11 | Planned | `phase-twelve` |

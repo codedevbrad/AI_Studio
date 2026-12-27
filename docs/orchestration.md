@@ -4,7 +4,7 @@
 
 ## Scope and authority
 
-The technical director approves scope, provider use, spending, delivery and playtests. The creative director proposes work. Project and department leads coordinate handoffs. A named employee is an identity with reusable instructions. A task records a plan with an owner and a separate reviewer. A run will record one authorised attempt. An employee, assignment, copied prompt, file observation or activity report cannot authorise a run.
+The technical director approves scope, provider use, spending, delivery and playtests. The creative director proposes work. Project and department leads coordinate handoffs. A named employee is an identity with reusable instructions. A task records a plan with an owner and a separate reviewer. A run records one authorised attempt. An employee, assignment, copied prompt, file observation or activity report cannot authorise a run.
 
 ## Batch 1 · Preparation
 
@@ -57,7 +57,7 @@ In Operations, choose Follow to find the owner. An unseated employee can still b
 
 ### Interrupted or incomplete runs
 
-On restart, Studio marks a running, waiting or stop-pending simulation as interrupted. Queued work keeps its approval. Nothing starts on launch. Select the original game and choose **Reconcile** in Operations. Studio checks the test session, file and tool reservations and staging manifest. It keeps the slot held if ownership is uncertain or the workspace cannot be inspected. Restore access to the original game and staging area before retrying. A reconciled interruption ends as failed and retains any verified partial files. A confirmed stop, timeout, missing output or external edit cannot produce a successful delivery.
+On restart, Studio marks a running, waiting or stop-pending simulation as interrupted. Queued work keeps its approval. Nothing starts on launch. Select the original game and choose **Reconcile** in Operations. Studio checks the test session, file and tool reservations and staging manifest. It keeps the slot held if ownership is uncertain or the workspace cannot be inspected. Restore access to the original game and staging area before retrying. Studio blocks archiving or removing the game while a session holds a slot. File and tool claims from the approved scope continue to block conflicts even when a reservation record is missing. A reconciled interruption ends as failed and retains any verified partial files. A confirmed stop, timeout, missing output or external edit cannot produce a successful delivery.
 
 Open a rehearsal to see staged paths, conflicts, observed checks and remaining checks. To retry, return to the task, refresh the brief, propose a new rehearsal and approve it. The previous attempt remains linked. Each attempt has its own staging directory. Studio never copies staged output into the game.
 
@@ -65,8 +65,29 @@ Open a rehearsal to see staged paths, conflicts, observed checks and remaining c
 
 Submit a task for internal review with actual delivery evidence. Optionally attach one finished rehearsal with a matching game, task, owner and reviewer. It remains labelled as a simulation. Requested changes preserve previous submissions. The reviewer must record findings before the technical director can approve the task. Feature completion, milestone sign-off and manual Unreal testing remain separate.
 
-## Verification
+## Local integration and provider readiness
 
-Run `npm run test:orchestration` for focused tests. Run `npm run verify:orchestration` for all checks plus an isolated Electron walkthrough. To repeat just that walkthrough after building, run `npm run smoke:orchestration`. It uses a test clipboard and makes no provider connection.
+Run `npm run verify:orchestration` from the repository root. It builds the desktop app, runs the test suite and walks through Operations, restart recovery, task and activity scenarios and both scale tests. All scenarios use disposable libraries. Repeat the SQLite load test with `npm run test:orchestration` or run the rendered desk benchmark after a build with `npm run smoke:activity-scale`.
 
-Use temporary projects and a test provider. A real trial requires separate authorisation. Begin with a small scoped task and record which integration, tool and output checks actually ran. Never mark Blender, Unreal automation, subscription coverage, provider cancellation or an execution limit verified from a model listing alone. Detailed usage and conversation linking belong to Phases 10 and 11.
+The default studio limit is two in-process simulations, one per employee. Sixteen concurrent reservations are exercised only by the test harness. A queue can have up to 200 open attempts per game. The timeline and Operations show open work plus up to 100 recent closed runs. A direct link to an older attempt loads that record for the selected game. Pausing dispatch leaves active attempts running. Stop requests keep their reservations until acknowledged. See [interruption and recovery](#interrupted-or-incomplete-runs).
+
+### Provider readiness
+
+| Capability | Verified locally | Still unverified |
+| --- | --- | --- |
+| Provider access | Unavailable, cancelled, failed and simulated sign-in responses leave dispatch off | Real access, subscription coverage, model execution and billing |
+| Work and recovery | Local scheduling, waiting, timeout, stop acknowledgement, retained staging, reconciliation and separate review | Provider cancellation, remote session identity after restart and provider concurrency |
+| Tools | Approved file lists, staging checks and exclusive resource reservations | Blender execution and exports, Unreal import, collision and manual level playtest |
+
+### Separate trial before enabling a provider
+
+No provider is marked operational. The app has no live execution adapter. A diagnostic check or a saved provider preference cannot turn on dispatch.
+
+1. Obtain separate approval from the technical director for the provider, account, one employee, exact task and files, time and spend limits, and stop conditions. Confirm support for execution and cancellation before enabling a trial. Use a disposable game, read-only access and one slot.
+2. Start with a single small text review and no tools. Verify the external session and turn against the approved attempt. Record the provider, model, timestamps, observed result, stop acknowledgement, measured usage if supplied and independent review. Exclude prompts, credentials and raw logs.
+3. Test cancellation and interruption separately within the approved scope. Keep ownership held if the outcome is uncertain. Obtain fresh approval before expanding scopes, writing files or testing concurrent work.
+4. Record Blender availability and the exact export and import checks actually performed. Leave missing capabilities explicitly unverified. The technical director opens Unreal and records any manual playtest. Record the trial outcome before changing provider readiness.
+
+### Phase 10 handoff
+
+Use the project, task, employee and run IDs to attribute each attempt. Keep retries distinct. Preserve the source, session, turn and time of each measurement. Exclude simulations from actual usage totals. Elapsed minutes, queue slots, estimates and skill instructions do not establish provider cost, token use or subscription allowance. Keep unavailable measurements unknown. See [Usage](roadmap/10-usage.md).

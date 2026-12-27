@@ -87,9 +87,7 @@ function checkCandidate(db: ProjectDatabase, game: string, run: RunRecord): Cand
 function plan(db: ProjectDatabase, game: string) {
   const runs = db.runs.list(game)
   const paused = db.getSetting('runs:pause:' + game) === '1'
-  const active = db.runs
-    .active()
-    .map((slot) => ({ ...slot, resources: db.runs.reservations(slot.id) }))
+  const active = db.runs.occupied()
   const queue = runs
     .filter((run) => run.state === 'queued')
     .reverse()

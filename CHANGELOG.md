@@ -1,5 +1,10 @@
 # Change history
 
+## Phase 9.9 · Integration and handoff
+
+- Blocked game removal and archiving during unresolved sessions. A missing reservation cannot free a tool or file that the active scope still holds.
+- Added multi-game rehearsal load tests and a two-launch recovery walkthrough. The full orchestration check now includes task and activity stress tests. Documented timing results, provider limits and the Phase 10 handoff. A real trial requires separate authorisation.
+
 ## Phase 9.8 · Delivery and recovery
 
 - Preserved partial deliveries and prior attempts, protected interrupted sessions until reconciliation, and added optional rehearsal links to independent task review.
