@@ -23,7 +23,11 @@ All nine share `phase-eight`. Follow the [activity guide](../activity.md) for au
 
 ## Exit checks
 
-- [ ] Append an event, repeat it, interrupt a write and rotate the log. Confirm valid records appear once after restart and bad lines are diagnosable.
-- [ ] Switch between two projects while changes arrive. No stale event updates the newly selected project.
-- [ ] Reject malformed paths, unrelated project IDs and oversized records. A file observation cannot mark a test passed or approve work.
+- [x] Append an event, repeat it, interrupt a write and rotate the log. Confirm valid records appear once after restart and bad lines are diagnosable.
+- [x] Switch between two projects while changes arrive. No stale event updates the newly selected project.
+- [x] Reject malformed paths, unrelated project IDs and oversized records. A file observation cannot mark a test passed or approve work.
 - [ ] Follow a report through the feed, Activity workspace, task review and office. Verify expiry, accessibility and the integrated scale run.
+
+## Verification
+
+The first batch is complete. Run `npm run verify:activity` for the automated checks and [Electron walkthrough](../activity.md#verification). The next open work is [8.4 · Studio feed](08.4-feed.md).

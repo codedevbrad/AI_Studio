@@ -51,6 +51,20 @@ Schema version 1 records are limited to 16 KiB including the generated envelope.
 
 Run `npm run test:activity` for isolated checks. The [repository workflows](codex.md#project-workflows) cover attribution, reporting, verification and delivery.
 
+## What the monitor records
+
+Only the open game is watched. AI Studio starts with a silent inventory so existing files do not look newly created. It groups rapid saves in a 150 ms window. New, changed and deleted files use the same supported file types as Game Files. A move can appear as a removal and a creation. File observations contain a relative path and time. They never name an employee or count as a reported test result. A closed game can catch up on **stored reports** when reopened. File edits while away are outside live observation.
+
+The monitor skips generated builds, reports, hidden paths, exported Game Build handoffs, restricted names, links and external mappings. It tracks up to 5,000 eligible files, 20,000 watched entries and 20 path components. A 30-second reconciliation checks for missed notifications. Large projects can exceed the inventory limit. The log exchange is a separate managed-workspace input. Imports never need a local support folder.
+
+A missing or mismatched workspace suspends monitoring. Restore the original folder or relink it and refresh. The reader can skip malformed input, oversized lines, invalid claims, unknown references and conflicting IDs. It retains only the reason and time for these diagnostics. The history is accessible through a read-only desktop connection. The visible Studio feed is planned for 8.4.
+
+## Verification
+
+- `npm run test:activity` checks validation, migrations, attribution, cursor recovery, writer safety, Chokidar and project switching.
+- `npm run verify:activity` runs the full checks and opens a separate temporary desktop profile. It reports work with the actual local command, repeats the same event, adds a source file and checks SQLite history through the desktop bridge. It switches games, writes a bad line followed by a failure report and verifies the first game catches up in isolation.
+- `npm run smoke:activity` repeats just the activity walkthrough after `npm run build`. No real game, provider, remote repository, user clipboard or Unreal session is needed.
+
 ## Privacy
 
 Use short descriptions, relative file names and explicit IDs. Omit credentials, raw commands, transcripts and build logs. Treat game files and incoming text as untrusted input. Keep diagnostics limited to actionable reasons. Never infer a test result, skill use or an approval from a file save.

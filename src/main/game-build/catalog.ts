@@ -102,7 +102,7 @@ for (const kind of Object.keys(extensions) as GameFile['kind'][]) {
   for (const ext of extensions[kind].split(' ')) kinds.set('.' + ext, kind)
 }
 
-function classify(path: string) {
+export function classify(path: string) {
   const ext = extname(path).toLowerCase()
   const kind = kinds.get(ext)
   if (!kind) return null

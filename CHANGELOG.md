@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 8.3 · File monitoring
+
+- Selected games now record observed file changes. Managed workspaces also import explicit reports and resume after interruption. Run `npm run verify:activity` for the integrated desktop check.
+
 ## Phase 8.2 · Codex reporting
 
 - Added the managed-game reporting command, task context copy action, four reporting workflows and a recoverable JSONL reader. See the [activity guide](docs/activity.md).

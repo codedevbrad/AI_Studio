@@ -1,3 +1,5 @@
+import { monitorActivity } from '../activity/record'
+import type { ActivityMonitor } from '../activity/monitor'
 import type { ActivityReply } from '../../shared/activity'
 import { exportHandoff, verifyCommit } from '../game-build/handoff'
 import { preview } from '../game-build/preview'
@@ -82,6 +84,7 @@ function errorMessage(error: unknown) {
 
 export class ProjectService {
   private monitor: ProjectMonitor
+  private activityMonitor: ActivityMonitor
   private warning: string | null = null
   private monitoring = ''
   private closed = false
@@ -92,6 +95,12 @@ export class ProjectService {
     private dialogs: ProjectDialogs,
     notify: () => void,
   ) {
+    this.activityMonitor = monitorActivity(db, (id, run) => this.withActive(id, run), () => {
+      if (!this.closed && !this.warning) {
+        this.warning = 'Activity monitoring is limited. Check the game and its local activity folder.'
+        notify()
+      }
+    })
     this.monitor = new ProjectMonitor(notify, () => {
       if (!this.warning) {
         this.warning = 'Live monitoring is limited. Use Refresh to verify paths.'
@@ -390,9 +399,10 @@ export class ProjectService {
 
   async close() {
     this.closed = true
+    const stopping = this.activityMonitor.close()
     await this.pending
     try {
-      await this.monitor.close()
+      await Promise.all([stopping, this.monitor.close()])
     } finally {
       this.db.close()
     }
@@ -446,6 +456,7 @@ export class ProjectService {
         return view
       }),
     )
+    if (!this.closed) this.activityMonitor.follow(projects.find((p) => p.id === activeId) ?? null)
     return {
       projects,
       activeId,
