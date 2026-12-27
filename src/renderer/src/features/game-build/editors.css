@@ -1,0 +1,255 @@
+.milestone-strip {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(calc(25% - 6px), 1fr));
+}
+@container (width >= 710px) {
+  .milestone-strip:has(> :nth-child(4n + 1):last-child) {
+    grid-template-columns: repeat(auto-fit, minmax(calc(33.33% - 6px), 1fr));
+  }
+}
+.milestone-strip button,
+.build-independent {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.milestone-strip button {
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  color: var(--muted-foreground);
+}
+.milestone-state {
+  color: var(--muted-foreground);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.milestone-strip [data-state='approved'] .milestone-state {
+  color: var(--primary);
+}
+.milestone-strip [data-state='active'] .milestone-state {
+  color: #93ccff;
+}
+.milestone-strip [data-state='ready'] .milestone-state {
+  color: #ffca84;
+}
+.milestone-strip b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.milestone-strip button[aria-pressed='true'] {
+  background: #212a1b;
+  border-color: #718d3f;
+  box-shadow: inset 0 2px var(--primary);
+  color: var(--primary);
+}
+.milestone-strip button:hover,
+.build-independent:hover {
+  border-color: var(--primary);
+}
+.milestone-strip progress {
+  appearance: none;
+  display: block;
+  min-width: 0;
+  flex: 1;
+  height: 4px;
+}
+.milestone-strip progress::-webkit-progress-bar {
+  background: #394044;
+  border-radius: 3px;
+}
+.milestone-strip progress::-webkit-progress-value {
+  border-radius: 3px;
+  background: #93ccff;
+}
+.milestone-strip [data-state='ready'] progress::-webkit-progress-value {
+  background: #ffca84;
+}
+.milestone-strip [data-state='approved'] progress::-webkit-progress-value {
+  background: var(--primary);
+}
+.build-milestone-actions,
+.build-independent,
+.build-feature-list > li,
+.build-feature-list [data-open-feature] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.build-independent {
+  border-style: dashed;
+  padding-inline: 16px;
+  font-weight: 550;
+}
+.build-milestone-actions {
+  margin-top: 12px;
+  justify-content: space-between;
+}
+.build-milestone-actions p {
+  flex: 1 1 220px;
+}
+.milestone-review,
+.milestone-suggestions {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.milestone-review {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #1b2023;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.milestone-review > div {
+  flex: 1 1 320px;
+}
+.milestone-review h3,
+.milestone-suggestions h3,
+.milestone-suggestions strong {
+  font-weight: 600;
+}
+.milestone-review [role='status'],
+.milestone-suggestions span {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.milestone-review p,
+.milestone-suggestions p {
+  font-size: 13px;
+  color: #d0d6da;
+}
+.milestone-suggestions {
+  margin-top: 22px;
+}
+.milestone-suggestions h3 {
+  font-size: 16px;
+  margin-bottom: 3px;
+}
+.milestone-suggestions ul {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  gap: 10px;
+}
+.milestone-suggestions li {
+  display: grid;
+  align-items: start;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  border: 1px dashed #43484d;
+  border-radius: 10px;
+  background: var(--card);
+  padding: 14px;
+}
+.milestone-suggestions .bv-icon {
+  width: 34px;
+  height: 34px;
+}
+.build-feature-list {
+  overflow: hidden;
+  margin-top: 16px;
+}
+.build-feature-list > li {
+  padding: 12px 14px;
+}
+.build-feature-list > li + li {
+  border-top: 1px solid var(--border);
+}
+.build-feature-list [data-open-feature] {
+  cursor: pointer;
+  flex: 1 1 260px;
+  text-align: left;
+  justify-content: space-between;
+  border-radius: 5px;
+  padding: 3px;
+}
+.build-feature-list [data-open-feature]:hover {
+  color: var(--primary);
+}
+.build-feature-status[data-status] {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--muted-foreground);
+}
+.build-feature-status[data-status='Done'] {
+  color: var(--primary);
+}
+.build-feature-status[data-status='In review'] {
+  color: #ffca84;
+}
+.build-feature-status[data-status='In progress'] {
+  color: #93ccff;
+}
+dialog.build-editor {
+  width: min(540px, 92vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 22px;
+}
+.build-editor form {
+  position: static;
+}
+.build-form-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+}
+.build-editor label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.build-editor :is(input, select, textarea) {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: text;
+  font-weight: 400;
+  padding: 9px 11px;
+  width: 100%;
+  min-width: 0;
+}
+.build-editor :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.build-editor textarea {
+  resize: vertical;
+}
+.build-editor select {
+  cursor: pointer;
+}
+.build-editor :is(input[readonly], select:disabled) {
+  cursor: default;
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+@container (width < 710px) {
+  .milestone-strip {
+    grid-template-columns: repeat(auto-fit, minmax(calc(50% - 4px), 1fr));
+  }
+  .milestone-strip button {
+    padding: 8px 10px;
+  }
+}
+@container (width < 340px) {
+  .milestone-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

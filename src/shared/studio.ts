@@ -1,3 +1,5 @@
+import type { FileReply, FileRequest } from './game-files'
+import type { BuildAction, BuildReply } from './game-build'
 import type { SkillAction, SkillReply } from './skills'
 import type { WorkforceSnapshot } from './staffing'
 import type { TeamAction, TeamReply } from './team'
@@ -21,6 +23,8 @@ export interface StudioBridge {
   projects(action: ProjectAction): Promise<ProjectReply>
   onProjectsChanged(listener: () => void): () => void
   skills(id: string, action: SkillAction): Promise<SkillReply>
+  gameFiles(id: string, action: FileRequest): Promise<FileReply>
+  gameBuild(id: string, action: BuildAction): Promise<BuildReply>
   team(id: string, action: TeamAction): Promise<TeamReply>
   loft(id: string, view: LoftView | null): Promise<LoftView | null>
   workspace(id: string, value: WorkspacePreferences | null): Promise<WorkspacePreferences | null>

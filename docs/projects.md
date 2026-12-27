@@ -45,7 +45,11 @@ To staff an older game, open **Team → Departments → Fill missing departments
 
 ## Game workspace
 
-**Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Team, Inspiration & Thoughts, Source Control and Project Settings. Inspiration & Thoughts is intentionally blank. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.
+**Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Team, Game Build, Game Files, Source Control and Project Settings. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.
+
+### Game Build
+
+New games get [eight milestones](game-build.md#default-milestones-and-approval) and seven planning cards. Suggestions for later milestones stay optional. Only your approval marks a milestone complete. Open **Game Build → Milestones → Concept & Planning** to expand **Game Art Direction** or **Core Gameplay Ideas**. Edit each card's brief and status here. The overview fields come from **Project Settings**. The cover illustrations are shared interface artwork. **Game Files** opens a separate inventory for the selected game. The [workflow and tests](game-build.md) cover independent changes, file links, decision history and exports.
 
 ### Studio seating
 

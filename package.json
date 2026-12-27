@@ -17,6 +17,7 @@
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.renderer.json",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
+    "test:game": "vitest run tests/game-",
     "test:roadmap": "vitest run tests/roadmap- tests/phase-groups",
     "test:repositories": "vitest run tests/repositories",
     "test:project-setup": "vitest run tests/project-setup",
@@ -30,6 +31,7 @@
     "recover:library": "node scripts/recover.mjs",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "smoke:game": "electron scripts/smoke.cjs --game-only",
     "smoke": "electron-vite preview --entry scripts/smoke.cjs",
     "smoke:dev": "electron-vite dev --entry scripts/smoke.cjs",
     "verify": "npm run check && electron scripts/smoke.cjs"

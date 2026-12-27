@@ -69,8 +69,8 @@ module.exports = async ({ team, evaluate, maya, click, select, page, until, rend
   }
   await evaluate('delete window.lastOffice')
   await switchGame('Moon')
-  await page('inspiration')
-  await rendered('.game-content .project-page h1')
+  await page('game-build')
+  await rendered('.game-content [data-game-build] h1')
   await switchGame('Hollow Keep')
   await page('team')
   await rendered('[data-new-employee]')

@@ -28,7 +28,7 @@ Work from the repository root. AI Studio is a Windows desktop companion to Unrea
 
 Use [the project skills](docs/codex.md) when applicable. Run `npm run check` for code changes. Add `npm run smoke` after building for desktop changes. For development server or CSP changes, run `npm run smoke:dev` before `npm run verify`. For docs-only changes run `npm test` to validate links and skill metadata.
 
-Update the relevant acceptance checks and [change log](CHANGELOG.md) for shipped work. Update architecture for new boundaries. State what changed, which checks ran, anything unverified and the next open criterion. Until Phase 7 provides a writer, use normal progress reports and repository documentation.
+Update the relevant acceptance checks and [change log](CHANGELOG.md) for shipped work. Update architecture for new boundaries. State what changed, which checks ran, anything unverified and the next open criterion. Until Phase 8 provides a writer, use normal progress reports and repository documentation.
 
 ## Game workspaces
 

@@ -3,6 +3,10 @@ import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync } from 'node:fs'
 import { dirname, win32 } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import type { BuildReply } from '../../shared/game-build'
+import { buildSchema } from '../game-build/schema.ts'
+import { applyBuildAction, checkBuildSchema, seedPlanning, upgradePlanning } from '../game-build/store.ts'
+import { BuildError } from '../game-build/validation.ts'
 import type { StaffingPlan } from '../../shared/staffing'
 import type { TeamReply } from '../../shared/team'
 import type { SkillSnapshot } from '../../shared/skills'
@@ -93,6 +97,8 @@ const migrations = [
     step=CASE WHEN step<>'roadmap' THEN step
               WHEN json_extract(options, '$.remote') IN ('connect','create') THEN 'remote'
               ELSE 'done' END;`,
+  buildSchema,
+  upgradePlanning,
 ]
 
 export const libraryVersion = migrations.length
@@ -172,6 +178,7 @@ function migrate(db: DatabaseSync, file: string) {
       if (typeof step === 'string') db.exec(step)
       else step(db, version)
     }
+    checkBuildSchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
 }
@@ -236,6 +243,7 @@ export class ProjectDatabase {
       }
       if (version >= 4) checkTeamSchema(db, version)
       if (version >= 8) checkSkillSchema(db)
+      if (version >= 12) checkBuildSchema(db, version)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -315,6 +323,7 @@ export class ProjectDatabase {
         'INSERT INTO project_paths (project_id, role, location) VALUES (?, ?, ?)',
       )
       for (const [key, path] of Object.entries(paths)) add.run(project.id, key, path)
+      if (mode === 'insert') seedPlanning(this.db, project.id)
       if (staffing) staffGame(this.db, project.id, staffing)
       if (overview) {
         this.db
@@ -368,6 +377,20 @@ export class ProjectDatabase {
   active(): string | null {
     const row = this.db.prepare('SELECT project_id FROM selection WHERE singleton = 1').get()
     return typeof row?.project_id === 'string' ? row.project_id : null
+  }
+
+  gameBuild(projectId: string, action: unknown): BuildReply {
+    try {
+      const build = transaction(this.db, () => applyBuildAction(this.db, projectId, action))
+      return { ok: true, build }
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof BuildError
+          ? error.message
+          : 'Unable to access Game Build. Refresh the project and try again.',
+      }
+    }
   }
 
   team(projectId: string, action: unknown): TeamReply {

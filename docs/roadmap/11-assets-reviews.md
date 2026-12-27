@@ -1,10 +1,10 @@
-# 10 · Assets, previews and reviews
+# 11 · Assets, previews and reviews
 
-[Roadmap](README.md) · [Next phase](11-unreal-playtesting.md)
+[Roadmap](README.md) · [Next phase](12-unreal-playtesting.md)
 
 **Goal** — Let the technical director inspect a specific revision and approve it or request changes.
 
-**Depends on** — Phase 03 project isolation, Phase 06 review states and Phase 07 file evidence.
+**Depends on** — Phase 03 project isolation, Phase 07 review states and Phase 08 file evidence.
 
 ## Deliverables
 

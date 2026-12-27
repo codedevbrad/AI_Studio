@@ -43,6 +43,8 @@ app.once('browser-window-created', (_event, window) => {
         'onProjectsChanged',
         'workforce',
         'skills',
+        'gameFiles',
+        'gameBuild',
         'team',
         'loft',
         'workspace',
@@ -105,6 +107,15 @@ app.once('browser-window-created', (_event, window) => {
         assert.equal(reply.ok, true, reply.error)
         return reply.library
       }
+      if (process.argv.includes('--game-only')) {
+        await require('./smoke-projects.cjs')(profile, action)
+        await require('./smoke-workspaces.cjs')({
+          profile, window, action, until, click, snapshot, evaluate, fill,
+        })
+        console.log('Game project smoke passed')
+        window.close()
+        return
+      }
       assert.equal((await action('refresh')).projects.length, 0)
       assert.equal(await evaluate('(async()=> (await window.studio.workforce()).employees.length)()'), 16)
       await click('a[href="/projects/new"]')
@@ -129,6 +140,12 @@ app.once('browser-window-created', (_event, window) => {
       assert.ok(id)
       const teamRequest = (game) => evaluate('window.studio.team(' + JSON.stringify(game) + ',{type:"read"})')
       assert.equal((await teamRequest('wrong-game')).ok, false)
+      const buildRequest = (game, data) => evaluate('window.studio.gameBuild(' +
+        JSON.stringify(game) + ',' + JSON.stringify(data) + ')')
+      assert.equal((await buildRequest('wrong-game', { type: 'read' })).ok, false)
+      assert.equal((await buildRequest(id, { type: 'read', extra: true })).ok, false)
+      const initial = (await buildRequest(id, { type: 'read' })).build
+      require('./smoke-milestones.cjs').assertDefaults(initial)
       const firstRoster = (await teamRequest(id)).team
       assert.equal(firstRoster.employees.length, 16)
       assert.equal(firstRoster.members.length, 16)

@@ -1,5 +1,52 @@
 # Change history
 
+## Phase 6 · Default game milestones and approval
+
+- New and untouched games start with eight milestones from Concept & Planning through Release. Edited plans retain their structure. SQLite migration 13 backs up older databases before upgrading.
+- Seven planning cards start as Planned. Add any of the 48 later suggestions individually or all remaining for the selected milestone. Renaming or moving a suggested card preserves its identity.
+- Finishing all cards makes a milestone ready for review. Confirm approval to count it as complete and lock its scope. Reopen to edit it. Independent fixes remain available and exported handoffs show current approval timestamps. See the [milestone guide](docs/game-build.md#default-milestones-and-approval).
+
+## Phase 6.9 · Integration and handoff
+
+- Verified the complete Game Build and Game Files workflow in development and production. Added a [repeatable test guide](docs/game-build.md) and a populated project test that covers all ten disciplines.
+
+## Phase 6.8 · Git and employee contributions
+
+- Credit a current project employee, associate a verified recent game commit and export a readable game-local handoff after confirmation. SQLite retains the original attribution.
+
+## Phase 6.7 · Asset gallery and previews
+
+- Browse project assets, preview PNG, JPEG and WAV files, and orbit static GLB geometry. Blender sources use a matching sibling GLB export.
+
+## Phase 6.6 · Decisions and game logic
+
+- Read game specifications, inspect gameplay code and follow decisions from revisions to their affected files. Game logic identifies likely Blueprint packages by filename and leaves inspection to Unreal.
+
+## Phase 6.5 · Game Files and Unreal structure
+
+- Added the Game Files sidebar page, project guide, searchable tree and feature references. Refresh scans supported files inside the selected workspace. Unlinking never deletes a source file.
+
+## Phase 6.4 · Project overview and categories
+
+- Added a project-wide overview, category browser and feature filters. Independent revisions remain visible after a feature moves. Use npm run smoke:game after building to exercise these views in a disposable project.
+
+## Phase 6.3 · Project timeline
+
+- Record immutable revisions with a decision, work type and verification notes from a feature. Browse the project timeline, including changes outside milestones.
+
+## Phase 6.2 · Milestones and feature cards
+
+- Create, edit and reorder milestones and features, move work between milestones and keep standalone work separately. Pinned planning cards retain access to Project Settings.
+
+## Phase 6.1 · SQLite storage
+
+- Added transactional, versioned SQLite storage for per-game milestones, features, revisions and references. Keep planning records through linking and reload.
+
+## Phase 6 · Game Build screen
+
+- Replaced Inspiration & Thoughts with Game Build. Expand the two Concept & Planning cards to review the selected game's art and gameplay details. Existing game folders stay unchanged.
+- Moved Tasks and assignments through Windows release to Phases 7–13.
+
 ## Simpler game workspaces
 
 - Removed game phases and roadmap setup, navigation, editing and generated plans. New game repositories default to `develop`. Existing game files and AI Studio's Dev Roadmap remain available.

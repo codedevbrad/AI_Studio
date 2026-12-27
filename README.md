@@ -8,6 +8,8 @@ A local Windows companion for Unreal Engine. Plan and review work here, then ope
 
 Open **Team** in a game's sidebar to manage its roster. The [employee directory](docs/projects.md#employees) is shared across games. Use [Skills Library](docs/skills-library.md) to assign reusable expertise, edit game instructions and review files before export. Employee records never start an AI session. See the [team acceptance walkthrough](docs/team-review.md).
 
+Open **Game Build** for milestones, features, categories and revision history. **Game Files** shows the selected game's documents, source, assets and recorded decisions. See [Game Build and Game Files](docs/game-build.md) for usage, preview limits, SQLite ownership and repeatable tests.
+
 Open **Dev Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
 
 Open the [animated studio](docs/roadmap/04-animated-studio.md) to explore four teams of three. Choose a desk or team, cycle with Left and Right, and use Home to reset. Workers are simulated. A selected project starts in Idle and remembers its desk layout and camera.
@@ -25,7 +27,7 @@ npm run dev
 
 Installation downloads the locked Electron binary when it is missing from the local cache. Open Settings to see **Desktop bridge connected** with versions for Electron, Chromium, Node.js and SQLite. The Node.js version on screen belongs to Electron. Your terminal may report a different one.
 
-Use **Check again** to repeat the query. Close the window to stop development. To launch a production build locally, use `npm start`. Installer packaging is planned for [Phase 12](docs/roadmap/12-windows-release.md).
+Use **Check again** to repeat the query. Close the window to stop development. To launch a production build locally, use `npm start`. Installer packaging is planned for [Phase 13](docs/roadmap/13-windows-release.md).
 
 ## Verification
 

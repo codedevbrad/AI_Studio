@@ -1,0 +1,159 @@
+.project-page.game-build {
+  padding-inline: clamp(18px, 3.6cqw, 48px);
+  gap: 28px;
+}
+
+.build-header,
+.build-milestone > summary,
+.build-category {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.build-header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.build-header span,
+.build-milestone small,
+.build-card-text > span,
+.build-brief {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+.game-build summary {
+  cursor: pointer;
+  list-style: none;
+  border-radius: 8px;
+}
+.game-build summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+.game-build summary::-webkit-details-marker {
+  display: none;
+}
+
+.build-milestone > summary {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.build-milestone > summary > svg:first-child {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.build-milestone small {
+  margin-left: auto;
+  white-space: nowrap;
+  letter-spacing: normal;
+}
+.build-milestone > summary > svg:last-child,
+.build-card-text > svg {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+.build-milestone:not([open]) > summary > svg:last-child {
+  transform: rotate(-90deg);
+}
+.build-card[open] .build-card-text > svg {
+  transform: rotate(180deg);
+}
+.build-milestone > summary:hover,
+.build-card > summary:hover strong {
+  color: var(--primary);
+}
+
+.build-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+  margin-top: 18px;
+}
+.build-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+.build-card:hover,
+.build-card[open] {
+  border-color: #61734b;
+}
+.build-card > summary {
+  display: block;
+}
+.build-cover {
+  display: block;
+  aspect-ratio: 5 / 2;
+  border-radius: 11px 11px 0 0;
+  padding: 14px;
+  background: #292540 url('./art.svg') center / cover;
+}
+[data-foundation='gameplay'] .build-cover {
+  background-image: url('./gameplay.svg');
+}
+.build-category {
+  width: fit-content;
+  gap: 6px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: #0f1116e6;
+  border: 1px solid #ffffff26;
+  border-radius: 6px;
+}
+.build-card-text {
+  padding: 18px 20px 20px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+}
+.build-card-text strong {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.build-card-text > span {
+  grid-column: 1 / -1;
+  line-height: 1.55;
+}
+.build-brief {
+  margin-inline: 20px;
+  padding-block: 16px 20px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.build-brief dl {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+}
+.build-brief dl div {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  gap: 12px;
+}
+.build-brief dd {
+  color: var(--foreground);
+}
+@container (max-width: 760px) {
+  .build-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .build-milestone > summary {
+    gap: 8px;
+    font-size: 17px;
+  }
+}

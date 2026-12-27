@@ -1,0 +1,272 @@
+.bv-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  font-size: 14px;
+}
+.bv-view button,
+.bv-view select {
+  cursor: pointer;
+}
+.bv-view :is(select, button):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.bv-hero {
+  background:
+    linear-gradient(90deg, #12141cea, #12141caa 27%, transparent 65%),
+    #12141c url('./skyline.svg') right center / auto 100% no-repeat;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-height: clamp(132px, 16cqw, 176px);
+  padding: 20px 24px;
+  border-radius: 11px;
+  border: 1px solid #3e424b;
+  text-shadow: 0 1px 5px #11121c;
+}
+.bv-hero h2 {
+  font-size: clamp(24px, 3.5cqw, 34px);
+  line-height: 1.15;
+  font-weight: 730;
+  letter-spacing: -0.035em;
+}
+.bv-metrics,
+.bv-heading,
+.bv-heading :is(h3, button),
+.bv-row,
+.bv-results summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.bv-metrics {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+}
+.bv-metrics span + span::before {
+  content: '·';
+  margin-right: 12px;
+  color: #e4d3bd;
+}
+.bv-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.bv-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.bv-heading :is(h2, h3) {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.bv-heading h3 svg {
+  color: var(--primary);
+  width: 17px;
+  height: 17px;
+}
+.bv-heading button {
+  font-size: 13px;
+  color: #cdd4d8;
+  border-radius: 5px;
+  padding: 6px 3px;
+}
+.bv-heading button:hover,
+.bv-row:hover b,
+.bv-results summary:hover,
+.bv-group:hover b {
+  color: var(--primary);
+}
+.bv-heading button svg {
+  width: 16px;
+  height: 16px;
+}
+.bv-heading + .milestone-strip {
+  margin-top: 10px;
+}
+.bv-view .panel {
+  overflow: hidden;
+}
+.bv-view .panel .bv-heading,
+.bv-results summary {
+  padding: 10px 14px;
+  background: #1d2124;
+}
+.bv-row {
+  position: relative;
+  gap: 12px;
+  padding: 11px 14px;
+  min-height: 66px;
+  text-align: left;
+  width: 100%;
+  border-top: 1px solid var(--border);
+}
+.bv-row:hover {
+  background: var(--muted);
+}
+.bv-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  flex: none;
+}
+.bv-description {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  line-height: 1.3;
+}
+.bv-description b {
+  font-weight: 620;
+}
+.bv-description span,
+.bv-empty {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.bv-empty {
+  padding: 18px 14px;
+  font-size: 14px;
+}
+.bv-history {
+  padding-left: 35px;
+}
+.bv-history::before,
+.bv-history::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+}
+.bv-history::before {
+  width: 1px;
+  top: 0;
+  bottom: -1px;
+  background: #4b555d;
+}
+.bv-history:first-of-type::before {
+  top: 21px;
+}
+.bv-history:last-of-type::before {
+  bottom: calc(100% - 21px);
+}
+.bv-history::after {
+  width: 9px;
+  height: 9px;
+  top: 17px;
+  left: 12px;
+  border-radius: 50%;
+  background: #93ccff;
+  box-shadow: 0 0 0 3px var(--card);
+}
+.bv-history[data-kind='Minor change']::after {
+  background: #c8aff5;
+}
+.bv-history[data-kind='Asset creation']::after {
+  background: #b1e07e;
+}
+.bv-history[data-kind='Fix']::after {
+  background: #ffca84;
+}
+.bv-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 12px;
+}
+.bv-filters label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-weight: 550;
+  font-size: 13px;
+}
+.bv-filters select {
+  width: 100%;
+  min-width: 0;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 8px 10px;
+  font-weight: 400;
+}
+.bv-results summary {
+  font-weight: 600;
+  justify-content: space-between;
+}
+.bv-results details + details {
+  border-top: 1px solid var(--border);
+}
+.bv-results details:not([open]) svg {
+  transform: rotate(-90deg);
+}
+.bv-group {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  text-align: left;
+  gap: 14px 10px;
+  align-items: center;
+  padding: 16px;
+  align-self: stretch;
+}
+.bv-group:hover {
+  border-color: var(--primary);
+}
+.bv-group progress {
+  appearance: none;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 5px;
+  align-self: end;
+}
+.bv-group progress::-webkit-progress-bar {
+  background: #394044;
+  border-radius: 3px;
+}
+.bv-group progress::-webkit-progress-value {
+  background: var(--primary);
+  border-radius: 3px;
+}
+@container (width < 800px) {
+  .bv-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bv-hero {
+    background-size:
+      100% 100%,
+      auto 115px;
+    background-position:
+      center,
+      right -40px bottom;
+    min-height: 115px;
+    padding: 16px;
+    background-image:
+      linear-gradient(90deg, #12141cee, #12141c91 45%, transparent), url('./skyline.svg');
+  }
+  .bv-metrics {
+    max-width: 245px;
+  }
+  .bv-metrics span + span::before {
+    display: none;
+  }
+}
+@container (width < 420px) {
+  .bv-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .bv-row {
+    padding-inline: 10px;
+    gap: 8px;
+  }
+  .bv-history {
+    padding-left: 30px;
+  }
+  .bv-group {
+    padding-inline: 10px;
+  }
+}

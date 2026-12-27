@@ -1,10 +1,10 @@
-# 12 · Testing, optimisation and Windows release
+# 13 · Testing, optimisation and Windows release
 
 [Roadmap](README.md) · [First phase](01-foundation.md)
 
 **Goal** — Distribute an installable Windows application that preserves user data through upgrades and recovery.
 
-**Depends on** — Validated Phases 01–11 and a record of provider and engine capabilities that can be shipped.
+**Depends on** — Validated Phases 01–12 and a record of provider and engine capabilities that can be shipped.
 
 ## Deliverables
 

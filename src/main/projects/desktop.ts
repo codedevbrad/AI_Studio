@@ -1,3 +1,5 @@
+import { filesChannel } from '../../shared/game-files'
+import { buildChannel } from '../../shared/game-build'
 import { skillsChannel } from '../../shared/skills'
 import { repository } from '../repositories/service'
 import { workspaceChannel, repositoryChannel } from '../../shared/projects'
@@ -22,6 +24,35 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
   }
   return {
     folder: (title) => choose(title),
+    async confirmMilestone(game, milestone, action, count) {
+      const approving = action === 'approve'
+      const button = approving ? 'Approve milestone' : 'Reopen milestone'
+      const { response } = await dialog.showMessageBox(window, {
+        type: 'question',
+        title: button,
+        message: (approving ? 'Approve' : 'Reopen') + ' “' + milestone + '” for ' + game + '?',
+        detail: approving
+          ? count + (count === 1 ? ' card is' : ' cards are') +
+            ' done. Approval marks the milestone complete and locks its scope until you reopen it.'
+          : 'This removes the current approval and allows edits. You can approve the milestone again after review.',
+        buttons: ['Cancel', button],
+        defaultId: 0,
+        cancelId: 0,
+      })
+      return response === 1
+    },
+    async confirmGameHandoff(name, root) {
+      const result = await dialog.showMessageBox(window, {
+        type: 'question',
+        title: 'Export Game Build',
+        message: 'Write a new Markdown handoff for ' + name + '?',
+        detail: 'Includes milestone briefs, feature notes, employee credits, decisions, checks, file references and Git hashes. No existing file will change.\n\n' + join(root,'Documentation'),
+        buttons: ['Cancel', 'Write handoff'],
+        defaultId: 0,
+        cancelId: 0,
+      })
+      return result.response === 1
+    },
     packageFile: () => choose('Import SKILL.md', ['md']),
     async confirmSkillFiles(game, root, files) {
       const { response } = await dialog.showMessageBox(window, {
@@ -99,6 +130,14 @@ export function registerProjects(window: BrowserWindow, page: string) {
   contents.ipc.handle(skillsChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
     return service?.skills(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
+  })
+  contents.ipc.handle(filesChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.gameFiles(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
+  })
+  contents.ipc.handle(buildChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.gameBuild(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
   })
   contents.ipc.handle(teamChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)

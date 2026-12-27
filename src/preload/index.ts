@@ -1,3 +1,5 @@
+import { filesChannel } from '../shared/game-files'
+import { buildChannel } from '../shared/game-build'
 import { skillsChannel } from '../shared/skills'
 import { teamChannel, workforceChannel } from '../shared/team'
 import { loftChannel } from '../shared/loft'
@@ -22,6 +24,8 @@ const bridge: StudioBridge = {
   },
   workforce: () => ipcRenderer.invoke(workforceChannel),
   skills: (id, action) => ipcRenderer.invoke(skillsChannel, id, action),
+  gameFiles: (id, action) => ipcRenderer.invoke(filesChannel, id, action),
+  gameBuild: (id, action) => ipcRenderer.invoke(buildChannel, id, action),
   team: (id, action) => ipcRenderer.invoke(teamChannel, id, action),
   loft: (id, view) => ipcRenderer.invoke(loftChannel, id, view),
   workspace: (id, value) => ipcRenderer.invoke(workspaceChannel, id, value),

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#102744"/><stop offset=".5" stop-color="#28718a"/><stop offset="1" stop-color="#81dca8"/>
+    </linearGradient>
+    <path id="spire" d="M0 40V8h2V5h2V2h3V0h5v3h3v5h2v14h4V12h3V8h4v2h3v5h2v25z"/>
+    <g id="coin">
+      <path fill="#fcac41" d="M1 0h4v1h1v6H5v1H1V7H0V1h1z"/>
+      <path fill="#fff794" d="M1 1h4v1H2v4H1zM3 2h1v4H3z"/>
+      <path fill="#d56631" d="M2 2h1v4H2zM5 4h1v3H5v1H1V7h4z"/>
+    </g>
+    <g id="ledge">
+      <path fill="#16223b" d="M0 1h27v7h-2v3h-5v2h-7v-2H6V9H2V7H0z"/>
+      <path fill="#345363" d="M2 4h5v3H2zM8 4h8v4h-5v1H8zM17 4h7v3h-7zM15 9h5v2h-5z"/>
+      <path fill="#19846a" d="M0 0h27v3h-3v6h-2V4h-4v1h-5V3H6v3H4v2H3V3H0zM20 7h1v9h-1zM5 10h1v4H5z"/>
+      <path fill="#87da66" d="M0 0h4v-2h1v2h3v-1h2v1h11v-2h2v2h4v2H17v1h-2V2H3v1H0z"/>
+      <path fill="#d3f477" d="M0 0h7v1H0zM12 0h6v1h-6zM21 0h6v1h-6z"/>
+    </g>
+    <path id="spark" d="M0 0h1v2h1v1H1v2H0V3h-1V2h1z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h200v80H0z"/>
+  <path fill="#a4ffe1" d="M143 6h8v1h3v2h2v2h2v3h1v8h-1v3h-2v2h-2v2h-3v1h-8v-1h-3v-2h-2v-2h-2v-3h-1v-8h1v-3h2v-2h2V7h3z"/>
+  <path fill="#77cbcd" opacity=".65" d="M74 16h12v-2h6v1h6v2H74zM125 25h7v-2h8v2h10v1h-25zM153 16h7v-1h11v2h-18zM56 32h15v-2h6v3H56z"/>
+  <g fill="#b8ffe1"><use href="#spark" x="66" y="8"/><use href="#spark" x="120" y="6"/><use href="#spark" x="90" y="28"/>
+    <path d="M57 14h1v1h-1zM79 5h1v1h-1zM132 12h1v1h-1zM111 19h1v1h-1zM100 8h1v1h-1zM113 5h1v1h-1zM69 20h1v1h-1zM160 8h1v1h-1z"/>
+  </g>
+  <g fill="#276178" opacity=".7">
+    <use href="#spire" x="34" y="27"/><use href="#spire" x="68" y="44"/>
+    <use href="#spire" x="118" y="38"/><use href="#spire" x="154" y="24"/>
+    <path d="M94 61V42h4v-6h2v-4h1v4h2v6h7V31h2v-7h1v7h2v14h3v19z"/>
+  </g>
+  <path fill="#205268" d="M0 34h25v6h12v4h6v11h16v4h7v7h19v-4h9v-5h10v-6h22v4h10V45h23V33h41v47H0z"/>
+  <path fill="#64e3d1" d="M45 55h8v25h-8zM55 56h2v24h-2zM120 51h5v29h-5zM126 56h2v21h-2z" opacity=".65"/>
+  <path fill="#153453" d="M0 10h10v4h11v6h4v9h3v15h5v14h8v11h15v5h26v-4h8v-3h17v3h22v-5h21V54h14V34h7V23h6V7h23v73H0z"/>
+  <path fill="#0d192e" d="M0 0h34v4h-7v5h-7v4h-6v10h-4v22h8v6h8v6h6v8h8v15H0zM160 0h40v80h-45V49h16v-6h9V31h4V15h-5V9h-9V5h-10z"/>
+  <path fill="#20605f" d="M20 27h1v16h-1zM22 29h3v3h-3zM20 34h-3v3h3zM176 7h1v18h-1zM177 13h3v3h-3zM176 17h-3v2h3zM165 3h1v8h-1zM35 0h1v10h-1z"/>
+  <use href="#ledge" x="4" y="56"/><use href="#ledge" x="30" y="56"/>
+  <use href="#ledge" x="79" y="48"/><use href="#ledge" x="131" y="41"/>
+  <use href="#ledge" x="157" y="41"/><use href="#ledge" x="182" y="41"/>
+  <!-- A jumping traveller and a scarf -->
+  <path fill="#10182e" d="M65 26h8v1h2v3h1v5h-2v2h3v3h-5v3h-3v-2h-3v3h-5v-3h3v-4h-3v-4h2v-5h2z"/>
+  <path fill="#e58645" d="M69 30h6v4h-6zM73 37h3v2h-3z"/>
+  <path fill="#ffeabe" d="M68 31h7v2h-7z"/>
+  <path fill="#1c2135" d="M72 31h1v2h-1z"/>
+  <path fill="#526899" d="M65 36h6v4h-6zM65 28h7v1h-7z"/>
+  <path fill="#ff5343" d="M64 34h10v2H63v-1h-5v2h-7v-2h-4v-2h6v1h4v-2h6v1h1z"/>
+  <path fill="#ffb33b" d="M64 34h9v1h-9zM53 34h5v1h-5z"/>
+  <g fill="#d1ffc9"><path d="M54 50h2v2h-2zM57 46h1v2h-1zM43 53h6v1h-6zM47 51h4v2h-4z"/>
+    <use href="#spark" x="93" y="19"/><use href="#spark" x="122" y="21"/>
+  </g>
+  <use href="#coin" x="95" y="24"/><use href="#coin" x="107" y="19"/><use href="#coin" x="119" y="27"/>
+  <path fill="#16213a" d="M145 18h2v23h-2z"/>
+  <path fill="#f3ffc2" d="M145 18h1v22h-1zM144 17h3v2h-3z"/>
+  <path fill="#bafa34" d="M147 19h8v2h6v7h-6v-2h-8z"/>
+  <path fill="#619a38" d="M147 25h8v2h6v1h-7v-2h-7z"/>
+  <path fill="#0e192b" d="M0 63h29v5h8v4h12v4h16v4H0zM128 80v-4h14v-6h12v-9h7V49h39v31z"/>
+  <path fill="#248675" d="M0 45h4v-4h2v6h2v3h3v-6h3v-3h5v4h-3v4h-3v6H0zM180 40v-5h-4v-5h4v2h3v6h2v-9h2v-3h3v10h3v-3h7v7z"/>
+</svg>

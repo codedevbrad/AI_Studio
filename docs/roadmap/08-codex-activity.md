@@ -1,10 +1,10 @@
-# 07 · Codex activity and project events
+# 08 · Codex activity and project events
 
-[Roadmap](README.md) · [Next phase](08-agent-orchestration.md)
+[Roadmap](README.md) · [Next phase](09-agent-orchestration.md)
 
 **Goal** — Make observed file changes and explicitly reported work visible without requiring chat or voice transcript access.
 
-**Depends on** — Phase 03 project roots, Phase 05 identities and Phase 06 tasks.
+**Depends on** — Phase 03 project roots, Phase 05 identities and Phase 07 tasks.
 
 ## Deliverables
 

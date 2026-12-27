@@ -1,4 +1,16 @@
-import { needsWorkspace, skillFailure, skillRequest, type SkillDialogs } from '../team/skill-actions'
+import { exportHandoff, verifyCommit } from '../game-build/handoff'
+import { preview } from '../game-build/preview'
+import type { FileReply } from '../../shared/game-files'
+import { catalog, checkedGameFile, readGameText } from '../game-build/catalog'
+import { readyForApproval } from '../../shared/milestone-plan'
+import type { BuildReply } from '../../shared/game-build'
+import { parseBuildAction, BuildError } from '../game-build/validation'
+import {
+  needsWorkspace,
+  skillFailure,
+  skillRequest,
+  type SkillDialogs,
+} from '../team/skill-actions'
 import type { SkillReply } from '../../shared/skills'
 import type { TeamReply } from '../../shared/team'
 import { roundDesks } from '../../shared/seating'
@@ -22,6 +34,13 @@ import { isPreference, parseAction } from './validation'
 import { ProjectMonitor } from './monitor'
 
 export interface ProjectDialogs extends SkillDialogs {
+  confirmMilestone?(
+    game: string,
+    milestone: string,
+    action: 'approve' | 'reopen',
+    count: number,
+  ): Promise<boolean>
+  confirmGameHandoff?(name: string, root: string): Promise<boolean>
   folder(title: string): Promise<string | null>
   descriptor(): Promise<string | null>
   artwork(): Promise<string | null>
@@ -86,6 +105,124 @@ export class ProjectService {
   // Run in the same queue as selection and relinking, with identity checked at execution.
   withActive<T>(id: unknown, run: (project: Project) => Promise<T>): Promise<T> {
     return this.selected(id, true, run)
+  }
+
+  gameFiles(id: unknown, action: unknown): Promise<FileReply> {
+    return this.withActive<FileReply>(id, async (project) => {
+      if (action && typeof action === 'object' && 'type' in action) {
+        const count = Object.keys(action).length
+        if (
+          count === 2 &&
+          action.type === 'export' &&
+          'version' in action &&
+          typeof action.version === 'number' &&
+          Number.isSafeInteger(action.version)
+        ) {
+          const result = this.db.gameBuild(project.id, { type: 'read' })
+          if (!result.ok || result.build.version !== action.version || !project.root)
+            return {
+              ok: false,
+              error: 'Open a connected game and refresh its records before exporting.',
+            }
+          if (!(await this.dialogs.confirmGameHandoff?.(project.name, project.root)))
+            return { ok: true, type: 'export', path: null }
+          try {
+            return { ok: true, type: 'export', path: await exportHandoff(project, result.build) }
+          } catch (err) {
+            return {
+              ok: false,
+              error: err instanceof BuildError ? err.message : 'Unable to write this handoff.',
+            }
+          }
+        }
+        if (count === 1 && action.type === 'catalog')
+          return { ok: true, type: 'catalog', catalog: await catalog(project) }
+        if (count === 2 && 'path' in action && typeof action.path === 'string') {
+          if (action.type === 'preview') {
+            try {
+              return { ok: true, type: 'preview', preview: await preview(project, action.path) }
+            } catch {
+              return {
+                ok: false,
+                error:
+                  'Preview unavailable. Check file access, format and size. GLB must be static, embedded and at most 30,000 triangles.',
+              }
+            }
+          }
+          if (action.type === 'text') {
+            try {
+              return { ok: true, type: 'text', text: await readGameText(project, action.path) }
+            } catch {
+              return {
+                ok: false,
+                error:
+                  'Cannot display this file. Check its location, text format, privacy and 256 KiB size limit.',
+              }
+            }
+          }
+        }
+      }
+      return { ok: false, error: 'Invalid Game Files request.' }
+    }).catch(() => ({
+      ok: false,
+      error: 'Cannot reach this game folder. Check the connection in Project Settings.',
+    }))
+  }
+
+  gameBuild(id: unknown, action: unknown): Promise<BuildReply> {
+    let request
+    try {
+      request = parseBuildAction(action)
+    } catch (error) {
+      return Promise.resolve({
+        ok: false,
+        error: error instanceof BuildError ? error.message : 'Invalid Game Build request.',
+      })
+    }
+    const needsRoot =
+      request.type === 'link' || (request.type === 'revision' && !!request.value.commit)
+    return this.selected<BuildReply>(id, needsRoot, async (project) => {
+      if (request.type === 'approve' || request.type === 'reopen') {
+        // Show trusted names from the selected game's current snapshot.
+        // The write rechecks selection, eligibility and version after the prompt.
+        const current = this.db.gameBuild(project.id, { type: 'read' })
+        if (!current.ok) return current
+        const { milestones, features, version } = current.build
+        const milestone = milestones.find((m) => m.id === request.id)
+        if (!milestone || version !== request.version)
+          return { ok: false, error: 'Refresh this game before reviewing a milestone.' }
+        if (request.type === 'approve' && !readyForApproval(milestone, features))
+          return { ok: false, error: 'Only milestones with all cards done can be approved.' }
+        if (request.type === 'reopen' && !milestone.approvedAt)
+          return { ok: false, error: 'This milestone is already open.' }
+        if (!this.dialogs.confirmMilestone)
+          return { ok: false, error: 'Milestone confirmation is unavailable.' }
+        const confirmed = await this.dialogs.confirmMilestone(
+          project.name,
+          milestone.title,
+          request.type,
+          features.filter((f) => f.milestoneId === milestone.id).length,
+        )
+        if (!confirmed) return current
+      }
+      if (request.type === 'link') {
+        try {
+          await checkedGameFile(project, request.path)
+        } catch {
+          return { ok: false, error: 'File unavailable. Refresh Game Files and try again.' }
+        }
+      }
+      if (
+        request.type === 'revision' &&
+        request.value.commit &&
+        !(await verifyCommit(project, request.value.commit))
+      )
+        return { ok: false, error: 'Choose a recent commit from this game’s current branch.' }
+      return this.db.gameBuild(project.id, request)
+    }).catch((error) => ({
+      ok: false,
+      error: error instanceof BuildError ? error.message : 'Reopen the selected game and retry.',
+    }))
   }
 
   skills(id: unknown, action: unknown): Promise<SkillReply> {
@@ -154,6 +291,8 @@ export class ProjectService {
     if (this.closed || typeof id !== 'string' || id !== this.db.active()) return null
     if (value !== null && !isPreference(value)) return null
     const saved = this.db.preferences(id, value)
+    // Older libraries can resume on this page without rewriting their other preferences.
+    if (saved.page === 'inspiration') saved.page = 'game-build'
     return isPreference(saved) ? saved : null
   }
 
