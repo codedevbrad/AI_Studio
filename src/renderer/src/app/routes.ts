@@ -7,6 +7,7 @@ export const routes = {
   team: '/projects/:projectId/team',
   tasks: '/projects/:projectId/tasks',
   roadmap: '/roadmap',
+  gameFiles: '/projects/:projectId/game-files',
   gameBuild: '/projects/:projectId/game-build',
   projectSettings: '/projects/:projectId/settings',
   sourceControl: '/projects/:projectId/source-control',

@@ -28,8 +28,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [06.2 · Milestones and feature cards](06.2-milestones.md) | Create, edit, order and move game work in Game Build. | 06.1 | Complete | Inherit |
 | [06.3 · Project timeline](06.3-timeline.md) | Record changes with explanations, owners, checks and milestone context at the time of the change. | 06.2 | Complete | Inherit |
 | [06.4 · Project overview and categories](06.4-categories.md) | Show the whole game, its current work and ten permanent disciplines. | 06.3 | Complete | Inherit |
-| [06.5 · Game Files and Unreal structure](06.5-files.md) | Explore the registered game’s relevant content from a separate project page. | 06.4 | Current | Inherit |
-| [06.6 · Decisions and game logic](06.6-decisions.md) | Connect design and engineering decisions to the files, features and revisions they explain. | 06.5 | Planned | Inherit |
+| [06.5 · Game Files and Unreal structure](06.5-files.md) | Explore the registered game’s relevant content from a separate project page. | 06.4 | Complete | Inherit |
+| [06.6 · Decisions and game logic](06.6-decisions.md) | Connect design and engineering decisions to the files, features and revisions they explain. | 06.5 | Current | Inherit |
 | [06.7 · Asset gallery and previews](06.7-previews.md) | Review game assets and their source locations inside the project. | 06.6 | Planned | Inherit |
 | [06.8 · Git and employee contributions](06.8-history.md) | Relate reported work to real staff identities and local repository evidence. | 06.7 | Planned | Inherit |
 | [06.9 · Integration and handoff](06.9-verification.md) | Prove the complete workflow in isolated projects and publish repeatable checks. | 06.8 | Planned | Inherit |

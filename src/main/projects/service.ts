@@ -1,3 +1,5 @@
+import type { FileReply } from '../../shared/game-files'
+import { catalog, checkedGameFile, readGameText } from '../game-build/catalog'
 import type { BuildReply } from '../../shared/game-build'
 import { parseBuildAction, BuildError } from '../game-build/validation'
 import { needsWorkspace, skillFailure, skillRequest, type SkillDialogs } from '../team/skill-actions'
@@ -90,11 +92,34 @@ export class ProjectService {
     return this.selected(id, true, run)
   }
 
+  gameFiles(id: unknown, action: unknown): Promise<FileReply> {
+    return this.withActive<FileReply>(id, async project => {
+      if (action && typeof action === 'object' && 'type' in action) {
+        const count = Object.keys(action).length
+        if (count === 1 && action.type === 'catalog')
+          return { ok: true, type: 'catalog', catalog: await catalog(project) }
+        if (count === 2 && 'path' in action && typeof action.path === 'string') {
+          if (action.type === 'text') {
+            try {
+              return { ok: true, type: 'text', text: await readGameText(project, action.path) }
+            } catch {
+              return { ok: false, error: 'Cannot display this file. Check its location, text format, privacy and 256 KiB size limit.' }
+            }
+          }
+        }
+      }
+      return { ok: false, error: 'Invalid Game Files request.' }
+    }).catch(() => ({ ok: false, error: 'Cannot reach this game folder. Check the connection in Project Settings.' }))
+  }
+
   gameBuild(id: unknown, action: unknown): Promise<BuildReply> {
-    return this.selected<BuildReply>(id, false, async (project) => {
+    const needsRoot = !!action && typeof action === 'object' && 'type' in action && action.type === 'link'
+    return this.selected<BuildReply>(id, needsRoot, async (project) => {
       const request = parseBuildAction(action)
-      if (request.type === 'link')
-        return { ok: false, error: 'Select a file in Game Files.' }
+      if (request.type === 'link') {
+        try { await checkedGameFile(project, request.path) }
+        catch { return { ok: false, error: 'File unavailable. Refresh Game Files and try again.' } }
+      }
       if (request.type === 'revision' && request.value.commit !== null)
         return { ok: false, error: 'Select a verified game commit.' }
       return this.db.gameBuild(project.id, request)

@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 6.5 · Game Files and Unreal structure
+
+- Added the Game Files sidebar page, project guide, searchable tree and feature references. Refresh scans supported files inside the selected workspace. Unlinking never deletes a source file.
+
 ## Phase 6.4 · Project overview and categories
 
 - Added a project-wide overview, category browser and feature filters. Independent revisions remain visible after a feature moves. Use npm run smoke:game after building to exercise these views in a disposable project.

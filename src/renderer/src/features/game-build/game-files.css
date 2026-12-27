@@ -1,0 +1,21 @@
+.gf-link { display:inline-flex; align-items:center; gap:8px; color:var(--primary); font-size:14px; min-width:0; overflow-wrap:anywhere; }
+.gf-link svg,.gf-tree svg { flex:none; }
+a.gf-link:hover { text-decoration:underline; }
+.gf-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:12px; }
+.gf-card { border-radius:9px; background:var(--card); padding:14px 15px; border:1px solid var(--border); display:grid; align-content:start; text-align:left; grid-template-columns:minmax(0,1fr); gap:8px; min-width:0; overflow-wrap:anywhere; }
+.gb-panel .gf-card { background:var(--background); }
+:is(button,a).gf-card { cursor:pointer; }
+:is(button,a).gf-card:hover { border-color:#75835a; background:var(--muted); }
+.gf-tree { font:13px/1.5 Consolas,monospace; }
+.gf-tree details :is(details,button) { margin-left:clamp(5px,1cqw,14px); }
+.gf-tree details { border-left:1px solid var(--border); }
+.gf-tree button,.gf-tree summary { display:flex; align-items:center; padding:6px 8px; gap:7px; border-radius:5px; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
+.gf-tree details[open]>summary svg:first-child { transform:rotate(90deg); }
+.gf-tree summary svg:last-child { color:#efbb75; }
+.gf-tree button svg { color:#9cccfc; }
+.gf-tree :is(button,summary):hover { background:var(--muted); }
+.gf-tree .gf-selected { background:#273318; color:var(--primary); }
+.game-files code { color:#aad6ff; font-size:13px; white-space:pre-wrap; }
+.game-files .gb-tabs button { text-transform:none; }
+.game-files .gb-panel label { min-width:0; }
+@container (max-width:540px) { .gf-tree { padding:8px; } .gf-tree details :is(details,button) {margin-left:4px;} }

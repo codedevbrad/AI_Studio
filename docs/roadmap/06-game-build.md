@@ -33,7 +33,7 @@ The ten categories are Gameplay, Programming, World Design, Level Design, Art & 
 - [x] 06.2 · Milestones and feature cards
 - [x] 06.3 · Project timeline
 - [x] 06.4 · Project overview and categories
-- [ ] 06.5 · Game Files and Unreal structure
+- [x] 06.5 · Game Files and Unreal structure
 - [ ] 06.6 · Decisions and game logic
 - [ ] 06.7 · Asset gallery and previews
 - [ ] 06.8 · Git and employee contributions

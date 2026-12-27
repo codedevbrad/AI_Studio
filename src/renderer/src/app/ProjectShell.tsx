@@ -4,6 +4,7 @@ import {
   Check,
   ChevronDown,
   FolderOpen,
+  FolderTree,
   GitBranch,
   PanelsTopLeft,
   Blocks,
@@ -12,6 +13,7 @@ import {
   Settings2,
   Users,
 } from 'lucide-react'
+import { GameFiles } from '@/features/game-build/GameFiles'
 import { GameBuild } from '@/features/game-build/GameBuild'
 import { projectURL } from '@/features/projects/common'
 import { ProjectDetails } from '@/features/projects/Projects'
@@ -26,6 +28,7 @@ const pages = [
   ['studio', 'Studio', PanelsTopLeft],
   ['team', 'Team', Users],
   ['game-build', 'Game Build', Blocks],
+  ['game-files', 'Game Files', FolderTree],
   ['source-control', 'Source Control', GitBranch],
   ['settings', 'Project Settings', Settings2],
 ] as const
@@ -189,6 +192,7 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
         )}
         {page === 'studio' && <Studio />}
         {page === 'team' && <Team key={id} project={project} />}
+        {page === 'game-files' && <GameFiles project={project} />}
         {page === 'game-build' && <GameBuild project={project} />}
         {page === 'source-control' && <SourceControl project={project} />}
         {page === 'settings' && <ProjectDetails />}

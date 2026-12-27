@@ -43,6 +43,7 @@ app.once('browser-window-created', (_event, window) => {
         'onProjectsChanged',
         'workforce',
         'skills',
+        'gameFiles',
         'gameBuild',
         'team',
         'loft',

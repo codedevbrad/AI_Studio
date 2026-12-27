@@ -6,6 +6,7 @@ import type { Project } from '../../../../shared/projects'
 import { categories, type Category, type Feature } from '../../../../shared/game-build'
 import { BuildProvider, type BuildSession } from './BuildProvider'
 import { Milestones } from './Milestones'
+import { FileLinks } from './GameFiles'
 import { FeatureForm } from './BuildForms'
 import { Revisions, RevisionDetail, FeatureHistory } from './Revisions'
 import { Overview, Categories, Features } from './BuildViews'
@@ -98,6 +99,7 @@ function FeatureDetails({ feature, back, openRevision, ...props }: Props & {
       <small>{feature.category} · {feature.kind}</small>
       <p className="gb-text">{feature.description || 'Add a brief to explain this feature.'}</p>
     </div>
+    <FileLinks {...props} feature={feature} />
     <FeatureHistory {...props} feature={feature} openRevision={openRevision} />
     {editing && <FeatureForm {...props} feature={feature} milestoneId={feature.milestoneId}
       onClose={() => setEditing(false)} />}

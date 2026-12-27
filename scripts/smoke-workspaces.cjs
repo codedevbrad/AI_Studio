@@ -20,7 +20,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
     const loaded = once(window.webContents, 'did-finish-load')
     window.webContents.reload()
     await loaded
-    await until('document.querySelectorAll(".game-pages a").length === 5')
+    await until('document.querySelectorAll(".game-pages a").length === 6')
   }
   const page = (name) => click('.game-pages a[href$="/' + name + '"]')
   const rendered = (selector) => until('!!document.querySelector(' + JSON.stringify(selector) + ')')
