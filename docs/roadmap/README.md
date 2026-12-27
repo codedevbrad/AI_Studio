@@ -44,8 +44,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [07.8 · Reviews and Codex planning](07.8-reviews.md) | Review evidence, request changes and preview proposed task plans. | 07.7 | Complete | Inherit |
 | [07.9 · Integration and handoff](07.9-verification.md) | Prove the task lifecycle and publish repeatable tests before activity tracking. | 07.8 | Complete | Inherit |
 | [08 · Codex activity](08-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 07 | Current | `phase-eight` |
-| [08.1 · Activity database](08.1-storage.md) | Store validated events and their attribution in the selected game. | 03, 05, 07 | Current | Inherit |
-| [08.2 · Codex reporting](08.2-reporting.md) | Give cooperating tools a documented local way to report work. | 08.1 | Planned | Inherit |
+| [08.1 · Activity database](08.1-storage.md) | Store validated events and their attribution in the selected game. | 03, 05, 07 | Complete | Inherit |
+| [08.2 · Codex reporting](08.2-reporting.md) | Give cooperating tools a documented local way to report work. | 08.1 | Current | Inherit |
 | [08.3 · File monitoring](08.3-monitoring.md) | Follow the selected game and import its activity automatically. | 08.2 | Planned | Inherit |
 | [08.4 · Studio feed](08.4-feed.md) | Show recent work beside the animated office. | 08.3 | Planned | Inherit |
 | [08.5 · Activity workspace](08.5-workspace.md) | Browse and investigate a game’s history. | 08.4 | Planned | Inherit |

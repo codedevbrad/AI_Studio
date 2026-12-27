@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 8.1 · Activity database
+
+- Added bounded, per-game SQLite activity history and a read-only desktop connection. Reports and observations have separate validation. Neither changes tasks or approvals.
+
 ## Phase 8 · Plan
 
 - Split [Codex activity](docs/roadmap/08-codex-activity.md) into nine subphases on `phase-eight`. The first batch covers game history, local reporting and automatic monitoring.

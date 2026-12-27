@@ -1,3 +1,4 @@
+import type { ActivityReply } from '../../shared/activity'
 import { exportHandoff, verifyCommit } from '../game-build/handoff'
 import { preview } from '../game-build/preview'
 import type { FileReply } from '../../shared/game-files'
@@ -118,6 +119,19 @@ export class ProjectService {
   // Run in the same queue as selection and relinking, with identity checked at execution.
   withActive<T>(id: unknown, run: (project: Project) => Promise<T>): Promise<T> {
     return this.selected(id, true, run)
+  }
+
+  async activity(id: unknown, before?: unknown): Promise<ActivityReply> {
+    if (before !== undefined && (typeof before !== 'number' || !Number.isSafeInteger(before) || before < 1))
+      return { ok: false, error: 'Invalid activity page.' }
+    try {
+      return await this.selected<ActivityReply>(id, false, async (project) => ({
+        ok: true,
+        page: this.db.activityPage(project.id, before),
+      }))
+    } catch {
+      return { ok: false, error: 'Select this game to read its activity.' }
+    }
   }
 
   gameFiles(id: unknown, action: unknown): Promise<FileReply> {

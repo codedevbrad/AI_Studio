@@ -45,6 +45,7 @@ app.once('browser-window-created', (_event, window) => {
         'skills',
         'gameFiles',
         'gameBuild',
+        'activity',
         'tasks',
         'team',
         'loft',
@@ -146,6 +147,11 @@ app.once('browser-window-created', (_event, window) => {
       await until('!!document.querySelector("[data-project-details]")')
       const id = (await action('refresh')).activeId
       assert.ok(id)
+      const activity = (game, before) =>
+        evaluate('window.studio.activity(' + JSON.stringify(game) + ',' + JSON.stringify(before) + ')')
+      assert.deepEqual(await activity(id), { ok: true, page: { records: [], diagnostics: [] } })
+      assert.equal((await activity('unselected')).ok, false)
+      assert.equal((await activity(id, -1)).ok, false)
       const teamRequest = (game) => evaluate('window.studio.team(' + JSON.stringify(game) + ',{type:"read"})')
       assert.equal((await teamRequest('wrong-game')).ok, false)
       const buildRequest = (game, data) => evaluate('window.studio.gameBuild(' +

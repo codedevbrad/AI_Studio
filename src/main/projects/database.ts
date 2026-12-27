@@ -3,6 +3,16 @@ import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync } from 'node:fs'
 import { dirname, win32 } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import type { ActivityPage } from '../../shared/activity'
+import { activitySchema } from '../activity/schema.ts'
+import {
+  appendActivity,
+  checkActivitySchema,
+  readActivityCursor,
+  readActivityPage,
+  type ActivityCursor,
+  type ActivityInput,
+} from '../activity/store.ts'
 import type { BuildReply } from '../../shared/game-build'
 import { buildSchema } from '../game-build/schema.ts'
 import { applyBuildAction, checkBuildSchema, seedPlanning, upgradePlanning } from '../game-build/store.ts'
@@ -107,6 +117,7 @@ const migrations = [
   workflowSchema,
   addTaskOrder,
   addTaskReviews,
+  activitySchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -188,6 +199,7 @@ function migrate(db: DatabaseSync, file: string) {
     }
     checkBuildSchema(db)
     checkTaskSchema(db)
+    checkActivitySchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
 }
@@ -254,6 +266,7 @@ export class ProjectDatabase {
       if (version >= 8) checkSkillSchema(db)
       if (version >= 12) checkBuildSchema(db, version)
       if (version >= 14) checkTaskSchema(db, version)
+      if (version >= 18) checkActivitySchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -353,6 +366,7 @@ export class ProjectDatabase {
       }
       if (prior && prior.root_key !== pathKey(project.root)) {
         this.db.prepare('DELETE FROM skill_receipts WHERE project_id=?').run(project.id)
+        this.db.prepare('DELETE FROM activity_cursors WHERE project_id=?').run(project.id)
       }
       if (prior && prior.archived !== Number(project.archived)) bumpTeamRevision(this.db)
       if (project.archived) {
@@ -401,6 +415,22 @@ export class ProjectDatabase {
           : 'Unable to access Game Build. Refresh the project and try again.',
       }
     }
+  }
+
+  activityPage(id: string, before?: number): ActivityPage {
+    return readActivityPage(this.db, id, before)
+  }
+
+  activityCursor(id: string): ActivityCursor | null {
+    return readActivityCursor(this.db, id)
+  }
+
+  appendActivity(
+    id: string,
+    rows: ActivityInput[],
+    cursor?: { expected: ActivityCursor | null; next: ActivityCursor },
+  ): number {
+    return transaction(this.db, () => appendActivity(this.db, id, rows, cursor))
   }
 
   tasks(projectId: string, action: unknown): TaskReply {

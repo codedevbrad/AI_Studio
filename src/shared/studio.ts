@@ -1,3 +1,4 @@
+import type { ActivityReply } from './activity'
 import type { TaskAction, TaskReply } from './tasks'
 import type { FileReply, FileRequest } from './game-files'
 import type { BuildAction, BuildReply } from './game-build'
@@ -26,6 +27,7 @@ export interface StudioBridge {
   skills(id: string, action: SkillAction): Promise<SkillReply>
   gameFiles(id: string, action: FileRequest): Promise<FileReply>
   gameBuild(id: string, action: BuildAction): Promise<BuildReply>
+  activity(id: string, before?: number): Promise<ActivityReply>
   tasks(id: string, action: TaskAction): Promise<TaskReply>
   team(id: string, action: TeamAction): Promise<TeamReply>
   loft(id: string, view: LoftView | null): Promise<LoftView | null>
