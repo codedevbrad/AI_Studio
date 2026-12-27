@@ -1,3 +1,4 @@
+import { runTimelineChannel } from '../shared/runs'
 import { runsChannel } from '../shared/runs'
 import { briefChannel } from '../shared/execution-brief'
 import { employeeRuntimeChannel } from '../shared/agent-runtime'
@@ -25,6 +26,7 @@ const bridge: StudioBridge = {
   employeeRuntime: (id, action) => ipcRenderer.invoke(employeeRuntimeChannel, id, action),
   executionBrief: (id, action) => ipcRenderer.invoke(briefChannel, id, action),
   runs: (id, action) => ipcRenderer.invoke(runsChannel, id, action),
+  runTimeline: (id) => ipcRenderer.invoke(runTimelineChannel, id),
   projects: (action) => ipcRenderer.invoke(projectChannel, action),
   onProjectsChanged: (listener) => {
     const update = () => listener()

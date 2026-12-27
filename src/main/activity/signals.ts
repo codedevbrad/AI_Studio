@@ -1,5 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
-import { signalTTL, type Signal } from '../../shared/activity-state.ts'
+import {
+  signalTTL, type DeskSignal, type RehearsalSignal, type Signal,
+} from '../../shared/activity-state.ts'
 import { active, decode, eventQuery, type Stored } from './store.ts'
 
 // Page boundaries in the feed have no bearing on a person's state. Rank
@@ -26,12 +28,41 @@ const recent = `WITH candidates AS (
 ${eventQuery} WHERE project_id=? AND sequence IN
  (SELECT sequence FROM ranked WHERE priority=1 LIMIT ?) `
 
-export function readSignals(db: DatabaseSync, id: string, now = Date.now()): Signal[] {
+// A rehearsal is acknowledged only after approval and assignment of both
+// test identifiers. Keep prompts, tool names and task details off this bridge.
+function rehearsals(db: DatabaseSync, id: string): RehearsalSignal[] {
+  const rows = db.prepare(
+    "SELECT id,employee_id,state,started,json_extract(snapshot,'$.minutes') AS minutes " +
+    "FROM agent_runs WHERE project_id=? AND state IN ('running','waiting','stopping','interrupted') " +
+    "AND approved IS NOT NULL AND started IS NOT NULL " +
+    "AND session_id GLOB 'test-*' AND turn_id GLOB 'step-*' " +
+    "AND json_extract(snapshot,'$.projectId')=project_id " +
+    "AND json_extract(snapshot,'$.employeeId')=employee_id " +
+    "AND json_extract(snapshot,'$.taskId')=task_id LIMIT 201",
+  ).all(id)
+  if (rows.length > 200) throw Error('Too many simultaneous rehearsals.')
+  return rows.map((row) => {
+    const started = Date.parse(String(row.started))
+    const minutes = Number(row.minutes)
+    if (!Number.isFinite(started) || !Number.isInteger(minutes) || minutes < 1 || minutes > 120)
+      throw Error('Invalid rehearsal time limit.')
+    return {
+      source: 'simulation',
+      runId: String(row.id),
+      employeeId: String(row.employee_id),
+      state: row.state as RehearsalSignal['state'],
+      deadline: started + minutes * 60_000,
+    }
+  })
+}
+
+export function readSignals(db: DatabaseSync, id: string, now = Date.now()): DeskSignal[] {
   active(db, id)
+  const runs = rehearsals(db, id)
   const after = new Date(now - signalTTL).toISOString()
   const rows = db.prepare(recent).all(id, after, new Date(now).toISOString(), after, id, limit + 1)
   if (rows.length > limit) throw Error('Too many simultaneous reports.')
-  return rows.map((row) => {
+  const reports = rows.map((row): Signal => {
     const { event, sequence, receivedAt } = decode(row as unknown as Stored)
     const { eventId, source, type, employeeId, timestamp, runId, sessionId, taskId } = event
     if (!employeeId || source === 'filesystem') throw Error('Invalid activity attribution.')
@@ -49,4 +80,5 @@ export function readSignals(db: DatabaseSync, id: string, now = Date.now()): Sig
       ...(event.payload.mode && { mode: event.payload.mode }),
     }
   })
+  return [...runs, ...reports]
 }

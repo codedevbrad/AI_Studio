@@ -60,3 +60,7 @@ Operations will show active work, queues, approvals, history and resources. Dist
 Run `npm run test:orchestration` for focused tests. Run `npm run verify:orchestration` for all checks plus an isolated Electron walkthrough. To repeat just that walkthrough after building, run `npm run smoke:orchestration`. It uses a test clipboard and makes no provider connection.
 
 Use temporary projects and a test provider. A real trial requires separate authorisation. Begin with a small scoped task and record which integration, tool and output checks actually ran. Never mark Blender, Unreal automation, subscription coverage, provider cancellation or an execution limit verified from a model listing alone. Detailed usage and conversation linking belong to Phases 10 and 11.
+
+## Batch 3 · Studio and handoff
+
+In Operations, choose Follow to find the owner. An unseated employee can still be followed. Open the linked rehearsal in the studio feed, the employee’s Runs tab or task details. These views list active and recent simulations for the selected game. Pausing the feed freezes that panel only. An overdue desk, a stop request or an unknown state still needs confirmation. Reports, availability and animation never prove success.

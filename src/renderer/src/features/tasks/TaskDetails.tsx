@@ -1,3 +1,4 @@
+import { RunLinks } from '@/features/operations/RunTimeline'
 import { TaskBrief } from './TaskBrief'
 import { CalendarDays, CheckSquare, Clock3, Coins, History, Square } from 'lucide-react'
 import { TaskActivity } from '@/features/activity/LinkedActivity'
@@ -57,6 +58,7 @@ export function TaskDetails({ task, events }: { task: Task; events: TaskEvent[] 
         </div>
       )}
       {task.assignment && <TaskBrief key={task.id} task={task} />}
+      <RunLinks taskId={task.id} />
       <ReviewHistory task={task} events={events} />
       <TaskActivity taskId={task.id} />
       <details data-task-history={task.id} className="task-history">

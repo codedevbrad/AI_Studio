@@ -1,3 +1,22 @@
+export const runTimelineChannel = 'studio:run-timeline'
+export type RunSummary = Pick<
+  RunRecord,
+  | 'id'
+  | 'projectId'
+  | 'taskId'
+  | 'employeeId'
+  | 'reviewerId'
+  | 'title'
+  | 'owner'
+  | 'number'
+  | 'state'
+  | 'source'
+  | 'updatedAt'
+  | 'startedAt'
+  | 'minutes'
+>
+export type TimelineReply =
+  { ok: true; projectId: string; runs: RunSummary[] } | { ok: false; error: string }
 export const runsChannel = 'studio:runs'
 export const runStates = [
   'proposed',

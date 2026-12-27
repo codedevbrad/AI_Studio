@@ -22,7 +22,7 @@ The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan 
 
 **Phase 8 complete** — [Codex activity](docs/roadmap/08-codex-activity.md) covers all nine subphases. See the [activity guide](docs/activity.md) and [measured results](docs/roadmap/08.9-handoff.md).
 
-**Phase 9 in progress** — [Agent orchestration](docs/roadmap/09-agent-orchestration.md) has nine subphases. Batches 1 and 2 are complete through [9.6 · Workspace and tool control](docs/roadmap/09.6-workspaces.md). Batch 3 is planned. Read the [orchestration guide](docs/orchestration.md).
+**Phase 9 in progress** — [Agent orchestration](docs/roadmap/09-agent-orchestration.md) has nine subphases. Batch 3 is in progress. Start with [9.8 · Delivery and recovery](docs/roadmap/09.8-recovery.md). Read the [orchestration guide](docs/orchestration.md).
 
 | Sequence | Product outcome |
 | --- | --- |

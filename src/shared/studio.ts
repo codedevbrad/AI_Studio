@@ -1,3 +1,4 @@
+import type { TimelineReply } from './runs'
 import type { RunAction, RunReply } from './runs'
 import type { BriefAction, BriefReply } from './execution-brief'
 import type { RuntimeAction, RuntimeReply } from './agent-runtime'
@@ -31,6 +32,7 @@ export interface StudioBridge {
   employeeRuntime(id: string, action: RuntimeAction): Promise<RuntimeReply>
   executionBrief(id: string, action: BriefAction): Promise<BriefReply>
   runs(id: string, action: RunAction): Promise<RunReply>
+  runTimeline(id: string): Promise<TimelineReply>
   projects(action: ProjectAction): Promise<ProjectReply>
   onProjectsChanged(listener: () => void): () => void
   skills(id: string, action: SkillAction): Promise<SkillReply>

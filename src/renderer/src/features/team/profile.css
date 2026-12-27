@@ -243,6 +243,8 @@ dialog.profile-drawer {
 
 .profile-tabs {
   display: flex;
+  overflow-x: auto;
+  white-space: nowrap;
   gap: 16px;
   padding-inline: 22px;
   border-bottom: 1px solid var(--border);

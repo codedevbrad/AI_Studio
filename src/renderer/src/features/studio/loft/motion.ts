@@ -57,6 +57,7 @@ export function deskActivity(
   status: ManualStatus | null,
   state?: EmployeeState,
 ): Activity {
+  if (state?.origin === 'simulation') return state.mode ? reportedPose(state.mode) : 'idle'
   if (preview) return sampleState(id, time)
   if (state?.origin === 'report') return state.mode ? reportedPose(state.mode) : 'idle'
   if (state?.origin === 'idle' || state?.origin === 'unavailable') return 'idle'

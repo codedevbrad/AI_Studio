@@ -1,3 +1,4 @@
+import { runTimelineChannel } from '../../shared/runs'
 import { runsChannel } from '../../shared/runs'
 import { briefChannel } from '../../shared/execution-brief'
 import { employeeRuntimeChannel } from '../../shared/agent-runtime'
@@ -187,6 +188,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
   contents.ipc.handle(runsChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
     return service?.runs(args[0], args[1]) ?? { ok: false, error: 'Open the studio library first.' }
+  })
+  contents.ipc.handle(runTimelineChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
+    return service?.runTimeline(args[0]) ?? { ok: false, error: 'Open the studio library first.' }
   })
   contents.ipc.handle(workforceChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 0)

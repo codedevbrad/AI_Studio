@@ -43,6 +43,7 @@ app.once('browser-window-created', (_event, window) => {
         'employeeRuntime',
         'executionBrief',
         'runs',
+        'runTimeline',
         'projects',
         'onProjectsChanged',
         'workforce',

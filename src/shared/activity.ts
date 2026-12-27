@@ -1,9 +1,9 @@
-import type { ReportMode, Signal } from './activity-state'
+import type { DeskSignal, ReportMode } from './activity-state'
 import { gamePathComponent } from './game-path.ts'
 import { safeText } from './skill-validation.ts'
 
 export const activitySignalsChannel = 'studio:activity-signals'
-export type SignalsReply = { ok: true; signals: Signal[] } | { ok: false; error: string }
+export type SignalsReply = { ok: true; signals: DeskSignal[] } | { ok: false; error: string }
 export const activityReadChannel = 'studio:activity-read'
 export const activityChangedChannel = 'studio:activity-changed'
 export const activityAlertsChannel = 'studio:activity-alerts'

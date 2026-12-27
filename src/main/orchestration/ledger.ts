@@ -1,3 +1,4 @@
+import type { RunSummary } from '../../shared/runs'
 import type { WorkspaceSnapshot } from './workspace'
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
@@ -180,6 +181,21 @@ export class RunLedger {
       sessionId: row.session_id as string | null,
       turnId: row.turn_id as string | null,
     }
+  }
+  // One projection per project. No prompts, paths or activity text cross this bridge.
+  timeline(game: string): RunSummary[] {
+    this.selected(game)
+    return this.db
+      .prepare(
+        `SELECT id,project_id AS projectId,task_id AS taskId,employee_id AS employeeId,
+        json_extract(snapshot,'$.reviewerId') AS reviewerId, json_extract(snapshot,'$.title') AS title,
+        json_extract(snapshot,'$.owner') AS owner, json_extract(snapshot,'$.number') AS number,
+        json_extract(snapshot,'$.minutes') AS minutes,state,'simulation' AS source,updated AS updatedAt,started AS startedAt
+      FROM agent_runs WHERE project_id=? AND (state IN (${current}) OR id IN
+        (SELECT id FROM agent_runs WHERE project_id=? AND state NOT IN (${current}) ORDER BY updated DESC,rowid DESC LIMIT 100))
+      ORDER BY state IN (${reserved}) DESC, updated DESC,rowid DESC`,
+      )
+      .all(game, game) as unknown as RunSummary[]
   }
   list(game: string): RunRecord[] {
     this.selected(game)

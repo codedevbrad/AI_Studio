@@ -3,7 +3,7 @@ import { useLibrary } from '@/features/projects/store'
 import type { TeamSnapshot } from '../../../../shared/team'
 import {
   reconcileEmployee,
-  type Signal,
+  type DeskSignal,
   type EmployeeState,
 } from '../../../../shared/activity-state'
 import { selectedRoot } from './preview-reference'
@@ -12,7 +12,7 @@ import { followSignals } from './follow-signals'
 interface Snapshot {
   project: string
   root: string
-  signals: Signal[] | null
+  signals: DeskSignal[] | null
 }
 
 // One listener for the entire roster, independent of the feed's pause button.
@@ -21,7 +21,13 @@ export function useEmployeeActivity(
   project: string | undefined,
   team?: TeamSnapshot,
 ) {
-  const root = useLibrary((state) => (project ? selectedRoot(state, project) : null))
+  const root = useLibrary((state) => {
+    if (!project || state.activeId !== project) return null
+    const game = state.projects.find((p) => p.id === project)
+    // A plan may rehearse with no files. It has no local report source.
+    if (game?.kind === 'plan' && !game.archived) return 'plan'
+    return selectedRoot(state, project)
+  })
   const [snapshot, setSnapshot] = useState<Snapshot>()
   const [tick, setTick] = useState(0)
   useEffect(() => {
@@ -50,10 +56,13 @@ export function useEmployeeActivity(
     const now = Math.max(tick, Date.now())
     const map = new Map<string, EmployeeState>()
     for (const member of team?.members ?? []) {
+      const connected = root === 'plan'
+        ? current?.some((s) => s.source === 'simulation' && s.employeeId === member.employeeId)
+        : !!current
       const state = reconcileEmployee(
         member.employeeId,
         member.status,
-        !!current,
+        !!connected,
         current ?? [],
         now,
       )

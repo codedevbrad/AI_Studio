@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowUpRight, ChevronDown, Timer } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, LocateFixed, Timer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { projectURL } from '@/features/projects/common'
 import type { RunRecord } from '../../../../shared/runs'
 import { RunScope, taskLabel } from './RunReview'
 
+function activeRun(state: string) {
+  return ['running', 'waiting', 'stopping', 'interrupted'].includes(state)
+}
 const stateLabel = {
   proposed: 'Proposed',
   queued: 'Queued',
@@ -16,7 +19,7 @@ const stateLabel = {
   cancelled: 'Cancelled',
   'timed-out': 'Timed out',
   failed: 'Failed',
-  delivered: 'Delivered',
+  delivered: 'Rehearsal finished',
   declined: 'Declined',
 }
 
@@ -37,6 +40,9 @@ function RunTime({ run }: { run: RunRecord }) {
   return (
     <span className="op-time" title="Elapsed time and run limit">
       <Timer size={13} />
+      {active && seconds >= run.minutes * 60 && run.state !== 'stopping' && (
+        <span className="op-warning">Limit reached · check status</span>
+      )}
       {run.state === 'interrupted'
         ? 'Unknown / '
         : Number.isFinite(seconds) &&
@@ -157,6 +163,16 @@ export function RunRow({
           </span>
         </button>
         <div className="op-controls op-actions">
+          {activeRun(run.state) && (
+            <Link
+              data-run-follow
+              to={projectURL(run.projectId) + '/studio'}
+              state={{ followEmployee: run.employeeId }}
+            >
+              <LocateFixed size={14} />
+              Follow
+            </Link>
+          )}
           <Link
             data-run-task
             to={projectURL(run.projectId) + '/tasks?task=' + encodeURIComponent(run.taskId)}

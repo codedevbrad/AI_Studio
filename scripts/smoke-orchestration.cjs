@@ -204,6 +204,31 @@ module.exports = async ({ evaluate, click, until, snapshot, window, fill, action
   await click('[data-run-pause]')
   await show(row('running'))
   await snapshot('operations')
+  await click('[data-run-follow]')
+  const seat =
+    '[data-origin="simulation"][data-occupant="' + employeeId + '"][data-run-state=running]'
+  await show(seat)
+  await until(
+    'document.querySelector("[data-follow-select]")?.value === ' + JSON.stringify(employeeId),
+  )
+  const key = await evaluate('document.querySelector(' + JSON.stringify(seat) + ').dataset.runId')
+  const related = (where) => '[data-run-links=' + where + '] [data-linked-run="' + key + '"]'
+  await show(related('feed'))
+  await snapshot('run-studio')
+  await page('team')
+  await show(opener)
+  await click(opener)
+  await show('[data-profile-runs]')
+  await click('[data-profile-runs]')
+  await show(related('employee'))
+  await snapshot('employee-runs')
+  await click(related('employee'))
+  await show('[data-run-task]')
+  await click('[data-run-task]')
+  await show(related('task'))
+  await click(related('task'))
+  await show('[data-run-cancel]')
+  console.log('Rehearsal ID matched across Operations, follow, desk, feed, profile and task.')
   await click('[data-run-cancel]')
   await show(row('stopping'))
   await click('[data-run-advance]')

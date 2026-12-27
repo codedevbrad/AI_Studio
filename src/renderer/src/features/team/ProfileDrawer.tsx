@@ -1,3 +1,4 @@
+import { RunLinks } from '@/features/operations/RunTimeline'
 import { ActivityIndicator } from '@/features/activity/ActivityIndicator'
 import type { EmployeeState } from '../../../../shared/activity-state'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -23,7 +24,7 @@ import {
   type TeamSnapshot,
 } from '../../../../shared/team'
 import { CapacitySummary, StatusBadge, statusName } from './StatusBadge'
-import {LinkedActivity} from '@/features/activity/LinkedActivity'
+import { LinkedActivity } from '@/features/activity/LinkedActivity'
 import { ProfileQueue } from './ProfileQueue'
 import { queueSize } from './task-queues'
 import type { Queues } from './useEmployeeQueues'
@@ -150,11 +151,15 @@ function ProfileDetails({
             <Unplug />
             Activity
           </h4>
-          <span className="profile-note" data-observed>Agent runtime · Not connected</span>
+          <span className="profile-note" data-observed>
+            Agent runtime · Not connected
+          </span>
         </div>
         {member ? (
           <>
-            <div role="status"><ActivityIndicator state={activity} /></div>
+            <div role="status">
+              <ActivityIndicator state={activity} />
+            </div>
             <div className="profile-status">
               <label htmlFor="profile-status">Manual status</label>
               <select
@@ -182,7 +187,8 @@ function ProfileDetails({
               </span>
             </div>
             <p className="profile-note text-xs" id="profile-status-note">
-              A manual status overrides reports. Choose Unset to follow recent reports. No agent session starts.
+              Manual status overrides reports. Active rehearsals stay visible until confirmed
+              stopped. Choose Unset to follow reports.
             </p>
             {error && (
               <p className="text-destructive" role="alert">
@@ -271,7 +277,9 @@ export function ProfileDrawer({ close, ...props }: DrawerProps) {
   const employee = team.employees.find((e) => e.id === employeeId && !e.archived)
   const member = employee && team.members.find((m) => m.employeeId === employeeId)
   const count = queueSize(queues.board?.byEmployee.get(employeeId))
-  const [view, setView] = useState<'overview' | 'queue' | 'skills' | 'activity'>(openQueue ? 'queue' : 'overview')
+  const [view, setView] = useState<'overview' | 'queue' | 'skills' | 'activity' | 'runs'>(
+    openQueue ? 'queue' : 'overview',
+  )
   const dialog = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const el = dialog.current!
@@ -337,7 +345,28 @@ export function ProfileDrawer({ close, ...props }: DrawerProps) {
         >
           Skills &amp; agent
         </button>
-        {projectId&& <button type="button" data-profile-activity aria-pressed={view==='activity'} disabled={busy} onClick={()=>setView('activity')}>Activity</button>}
+        {projectId && (
+          <button
+            type="button"
+            data-profile-runs
+            aria-pressed={view === 'runs'}
+            disabled={busy}
+            onClick={() => setView('runs')}
+          >
+            Runs
+          </button>
+        )}
+        {projectId && (
+          <button
+            type="button"
+            data-profile-activity
+            aria-pressed={view === 'activity'}
+            disabled={busy}
+            onClick={() => setView('activity')}
+          >
+            Activity
+          </button>
+        )}
       </div>
       <div
         className="profile-scroll"
@@ -346,8 +375,17 @@ export function ProfileDrawer({ close, ...props }: DrawerProps) {
         role="region"
         aria-label="Profile details"
       >
-        {view==='activity'?<LinkedActivity key={employeeId} employeeId={employeeId}/>:view === 'queue' && employee && member ? (
-          <ProfileQueue name={employee.name} member={member} queues={queues} queueFrom={queueFrom} />
+        {view === 'runs' ? (
+          <RunLinks employeeId={employeeId} />
+        ) : view === 'activity' ? (
+          <LinkedActivity key={employeeId} employeeId={employeeId} />
+        ) : view === 'queue' && employee && member ? (
+          <ProfileQueue
+            name={employee.name}
+            member={member}
+            queues={queues}
+            queueFrom={queueFrom}
+          />
         ) : view === 'skills' ? (
           projectId ? (
             <ProfileSkills projectId={projectId} team={props.team} employeeId={employeeId} />

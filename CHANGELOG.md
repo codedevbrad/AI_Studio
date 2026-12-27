@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 9.7 · Live studio integration
+
+- Linked rehearsal state to Operations, the owner’s desk, the studio feed, task details and employee Runs. Follow an owner across floors or see an unseated status.
+
 ## Phase 9.6 · Workspace and tool control
 
 - Isolated approved rehearsal inputs, reserved overlapping resources in SQLite, and added original-file conflict checks. No game write or tool launch is available.

@@ -1,0 +1,60 @@
+.run-links {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  font-size: 13px;
+  background: #191d21;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  max-height: 310px;
+  overflow: auto;
+  min-width: 0;
+}
+.run-links[data-run-links='feed'] {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  max-height: 44%;
+  flex-shrink: 1;
+}
+.run-links h4,
+.run-links a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.run-links h4 {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.run-links a {
+  justify-content: space-between;
+  padding: 5px 6px;
+  border-radius: 5px;
+  line-height: 1.45;
+}
+.run-links a:is(:hover, :focus-visible) {
+  background: #292f35;
+}
+.run-links span {
+  min-width: 0;
+}
+.run-links svg {
+  flex: none;
+}
+.run-links strong,
+.run-links small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.run-links strong {
+  font-weight: 550;
+}
+.run-links p,
+.run-links small {
+  color: #b6c2ca;
+  font-size: 12px;
+}

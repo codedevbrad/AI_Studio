@@ -211,6 +211,19 @@ it('updates only staff while paused and avoids repainting unchanged or off-floor
   expect(pixi.updated).toEqual([])
   loft.arrange(24, 1, false, seats('attention'))
   expect(pixi.updated).toContain(200)
+  // During a pose preview, rehearsals still refresh the real seat. Neither
+  // the adapter nor the preview may restart animation in reduced motion.
+  loft.arrange(24, 1, true, seats('attention'))
+  pixi.updated.length = 0
+  const rehearsal = (mode: ReportMode) => occupiedDesks(roster, new Map([
+    ['A', { ...person(mode), origin: 'simulation' as const, runId: 'run', sessions: 0 }],
+  ]))
+  loft.arrange(24, 1, true, rehearsal('typing'))
+  loft.arrange(24, 1, true, rehearsal('typing'))
+  loft.arrange(24, 1, true, rehearsal('waiting'))
+  loft.arrange(24, 1, true, rehearsal('attention'))
+  loft.arrange(24, 1, true, seats('attention'))
+  expect(pixi.updated).toEqual([200, 200, 200, 200])
   expect(pixi.created).toBe(created)
   expect(pixi.starts).toBe(0)
   expect(loft.canvas.dataset.playing).toBe('false')
