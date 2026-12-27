@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { ListChecks, Pencil, Plus, RefreshCw } from 'lucide-react'
+import { ListChecks, Pencil, Plus, RefreshCw, UserRoundPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { BuildSnapshot, Feature } from '../../../../shared/game-build'
 import type { Task, TaskSnapshot } from '../../../../shared/tasks'
 import { TaskDetails } from './TaskDetails'
+import { AssignmentEditor, AssignmentSummary } from './AssignmentEditor'
 import { TaskEditor } from './TaskEditor'
 import { taskNumber, type SaveTask } from './TaskDialog'
 import './tasks.css'
@@ -15,7 +16,9 @@ interface Props {
   refresh: () => Promise<void>
 }
 
-type Editor = { type: 'edit'; task: Task | null; version: number }
+type Editor =
+  | { type: 'edit'; task: Task | null; version: number }
+  | { type: 'assign'; task: Task; version: number }
 
 export function FeatureTasks({ build, feature, locked, refresh }: Props) {
   const { projectId, version } = build
@@ -138,8 +141,20 @@ export function FeatureTasks({ build, feature, locked, refresh }: Props) {
               >
                 <Pencil aria-hidden="true" /> Edit
               </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                data-assign-task={task.id}
+                disabled={locked || loading || !task.description.trim()}
+                aria-label={(task.assignment ? 'Reassign ' : 'Assign ') + taskNumber(task.number)}
+                onClick={() => setEditor({ type: 'assign', task, version })}
+              >
+                <UserRoundPlus aria-hidden="true" /> {task.assignment ? 'Reassign' : 'Assign'}
+              </Button>
             </div>
           </div>
+          {!task.description && !locked && <small>Add a brief to assign this task.</small>}
+          {task.assignment && <AssignmentSummary assignment={task.assignment} />}
           <TaskDetails
             task={task}
             events={snapshot?.history.filter((e) => e.taskId === task.id) ?? []}
@@ -148,6 +163,9 @@ export function FeatureTasks({ build, feature, locked, refresh }: Props) {
       ))}
       {editor?.type === 'edit' && !locked && (
         <TaskEditor feature={feature} task={editor.task} save={save} onClose={close} />
+      )}
+      {editor?.type === 'assign' && snapshot && !locked && (
+        <AssignmentEditor snapshot={snapshot} task={editor.task} save={save} onClose={close} />
       )}
     </section>
   )

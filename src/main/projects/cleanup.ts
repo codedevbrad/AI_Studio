@@ -143,7 +143,12 @@ function apply(db: DatabaseSync, scope: Scope, id?: string) {
       db.prepare('DELETE FROM projects WHERE id=?').run(...params)
     }
   }
+  function protectAssignments(filter: string, values: string[]) {
+    if (db.prepare('SELECT 1 FROM tasks WHERE owner_id IS NOT NULL' + filter).get(...values))
+      throw Error('Reassign or unassign affected tasks in Game Build before removing team records.')
+  }
   const removeEmployees = (every: boolean) => {
+    protectAssignments(every ? '' : ' AND (owner_id=? OR reviewer_id=?)', every ? [] : [...params, ...params])
     const filter = every ? '' : ' WHERE employee_id=?'
     const values = every ? [] : params
     db.prepare(
@@ -156,6 +161,8 @@ function apply(db: DatabaseSync, scope: Scope, id?: string) {
   }
   const removeSkills = (every: boolean) => {
     const values = every ? [] : params
+    if (db.prepare('SELECT 1 FROM task_skills' + (every ? '' : ' WHERE skill_id=?')).get(...values))
+      throw Error('Remove selected skills from task assignments before deleting their definitions.')
     const filter = every ? '' : ' WHERE id=?'
     db.prepare(
       "INSERT OR IGNORE INTO settings SELECT 'removed:skill:' || name,'1' FROM skills" + filter,
@@ -189,6 +196,7 @@ function apply(db: DatabaseSync, scope: Scope, id?: string) {
     case 'department':
     case 'departments': {
       const filter = scope === 'department' ? ' WHERE department_id=?' : where
+      protectAssignments(global ? '' : scope === 'department' ? ' AND department_id=?' : ' AND project_id=?', params)
       db.prepare('DELETE FROM department_leads' + filter).run(...params)
       db.prepare('UPDATE memberships SET department_id=NULL' + filter).run(...params)
       db.prepare('DELETE FROM departments' + (scope === 'department' ? ' WHERE id=?' : where)).run(
@@ -197,6 +205,7 @@ function apply(db: DatabaseSync, scope: Scope, id?: string) {
       break
     }
     case 'team':
+      protectAssignments(global ? '' : ' AND project_id=?', params)
       gameDelete('memberships')
       break
     case 'history':

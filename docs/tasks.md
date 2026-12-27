@@ -18,6 +18,15 @@ Select **New task** to start a numbered item. A title alone saves to Backlog. Ad
 
 Batch 1 keeps the existing manual milestone review. The confirmation warns about any open plans. Approval locks their editing until the milestone is reopened. Checklist progress does not change the feature’s status. Full task transitions and progress gates are scheduled for 07.4 and 07.7.
 
+## Assigning a plan
+
+1. Add a brief and click **Assign**. Review the suggested owner, their role, matching workflows, their allocation and the number of other assignments and reviews in this game. The ranking uses the task category and declared team data. A manual availability warning is advisory. Allocations across games are aggregated without listing other games’ tasks.
+2. Choose a different owner if appropriate. Owners need active membership and a department. A separate active reviewer is mandatory. A department lead is preferred, followed by a project lead or another department lead. You can select a reviewer yourself.
+3. Filter by skill to find eligible owners. Tick the skills to include in the plan. A filter alone selects no skills. Changing the owner or filter clears those ticks. Review the skill instructions, employee guidance and game overrides. Selected names and versions stay on the assignment. Enter task-specific instructions separately.
+4. **Assign task** records the plan in SQLite. No execution starts, no credits are spent and the employee’s manual status stays unchanged. **Reassign** requires a reason, including when changing instructions or returning to Planning. **Unassign** clears the current plan and preserves attribution in History.
+
+Reassign or unassign affected tasks before removing a team member, transferring an owner to another department, archiving a profile or permanently deleting referenced skill versions. Archived projects may need to be reopened first. History records the names and skill versions used at the time. Editing a shared profile or skill does not rewrite prior credits.
+
 ## Batch 2 plan
 
 - **07.4** — Backlog → Planning → Assigned → In progress → Internal review → Awaiting approval → Completed. Blocked and waiting conditions retain the underlying state. Require a reason for rejections, revisions, cancellations and reopening. Reject dependency cycles and keep blocked work out of the runnable queue.
@@ -32,4 +41,4 @@ Batch 1 keeps the existing manual milestone review. The confirmation warns about
 
 ## Verification
 
-Use disposable profiles and game folders. Run `npm run test:tasks` for focused tests. After a build, `npm run smoke:game -- --snapshot` exercises the feature editor and saves example screens under `out/`. Run `npm run check` and `npm run smoke` for desktop changes. Each [subphase brief](roadmap/README.md) records its own acceptance evidence.
+Use disposable profiles and game folders. Run `npm run test:tasks` for focused tests. After a build, `npm run smoke:game -- --snapshot` exercises task editing, assignment, reassignment and return to Planning and saves example screens under `out/`. Run `npm run check` and `npm run smoke` for desktop changes. Each [subphase brief](roadmap/README.md) records its own acceptance evidence.

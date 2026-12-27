@@ -258,6 +258,13 @@ function release(
   name: string,
   archive: boolean,
 ) {
+  ensure(
+    !db.prepare('SELECT 1 FROM tasks WHERE project_id=? AND (owner_id=? OR reviewer_id=?)')
+      .get(projectId, employeeId, employeeId),
+    archive
+      ? 'Reassign or unassign this employee’s tasks and reviews across all games before archiving.'
+      : 'Reassign or unassign this employee’s tasks and reviews in Game Build before removal.',
+  )
   const leadership = db
     .prepare(
       `SELECT 'project' AS scope FROM project_leads WHERE project_id=? AND employee_id=?
@@ -709,6 +716,12 @@ function assign(db: DatabaseSync, projectId: string, action: Row) {
   const list = groups(db, projectId)
   const next = action.departmentId === null ? null : department(list, action.departmentId)
   const previous = list.find((d) => d.id === member.departmentId)
+  if (previous?.id !== next?.id) {
+    ensure(
+      !db.prepare('SELECT 1 FROM tasks WHERE project_id=? AND owner_id=?').get(projectId, employeeId),
+      'Reassign or unassign owned tasks in Game Build before changing departments.',
+    )
+  }
   const seen = new Set([employeeId])
   for (let current = managerId; current !== null;) {
     ensure(!seen.has(current), 'Employees cannot report to themselves or form a reporting cycle.')

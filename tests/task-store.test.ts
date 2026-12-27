@@ -7,8 +7,9 @@ import { expect, it, onTestFinished } from 'vitest'
 import { ProjectDatabase } from '../src/main/projects/database'
 import { manageLibrary } from '../src/main/projects/cleanup'
 import type { BuildChange, FeatureInput } from '../src/shared/game-build'
-import type { TaskChange, TaskFields } from '../src/shared/tasks'
-import { fixture } from './team-fixture'
+import { effectiveSkills, type SkillMutation } from '../src/shared/skills'
+import type { Assignment, TaskChange, TaskFields } from '../src/shared/tasks'
+import { fixture, profile } from './team-fixture'
 
 const tables = ['task_history', 'task_checks', 'task_skills', 'tasks']
 const read = { type: 'read' } as const
@@ -55,7 +56,9 @@ function library() {
     }
   }
   function downgrade() {
-    inspect(db => db.exec(tables.map(t => 'DROP TABLE ' + t + ';').join(' ') + ' PRAGMA user_version=13'))
+    inspect((db) =>
+      db.exec(tables.map((t) => 'DROP TABLE ' + t + ';').join(' ') + ' PRAGMA user_version=13'),
+    )
   }
   return { folder, file, open, inspect, downgrade }
 }
@@ -65,7 +68,10 @@ it('upgrades a v13 game with its build intact and no invented work, preserving a
   const old = open()
   const id = await old.createGame('Woodland')
   const result = old.db.gameBuild(id, {
-    type: 'milestone', id: null, value: { title: 'Cabin', description: '' }, version: 0,
+    type: 'milestone',
+    id: null,
+    value: { title: 'Cabin', description: '' },
+    version: 0,
   })
   expect(result.ok).toBe(true)
   const before = old.build()
@@ -74,11 +80,12 @@ it('upgrades a v13 game with its build intact and no invented work, preserving a
   const current = open()
   expect(current.build()).toEqual(before)
   expect(current.snapshot()).toEqual({ projectId: id, version: 1, tasks: [], history: [] })
-  const backups = () => readdirSync(folder).filter(name => name.startsWith('library.sqlite.before-v14-'))
+  const backups = () =>
+    readdirSync(folder).filter((name) => name.startsWith('library.sqlite.before-v14-'))
   expect(backups()).toHaveLength(1)
   const copy = join(folder, 'recovered.sqlite')
   ProjectDatabase.restoreBackup(join(folder, backups()[0]!), copy)
-  inspect(db => {
+  inspect((db) => {
     expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(13)
     expect(db.prepare("SELECT 1 FROM sqlite_schema WHERE name='tasks'").get()).toBeUndefined()
   }, copy)
@@ -97,9 +104,9 @@ it('rolls back an incompatible task migration and rejects damaged task backup sc
   const before = first.build()
   await first.service.close()
   downgrade()
-  inspect(db => db.exec('CREATE TABLE task_history(unrelated TEXT)'))
+  inspect((db) => db.exec('CREATE TABLE task_history(unrelated TEXT)'))
   expect(() => open()).toThrow()
-  inspect(db => {
+  inspect((db) => {
     expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(13)
     expect(db.prepare("SELECT 1 FROM sqlite_schema WHERE name='tasks'").get()).toBeUndefined()
     db.exec('DROP TABLE task_history')
@@ -107,7 +114,7 @@ it('rolls back an incompatible task migration and rejects damaged task backup sc
   const recovered = open()
   expect(recovered.build()).toEqual(before)
   await recovered.service.close()
-  inspect(db => db.exec('ALTER TABLE task_history RENAME COLUMN reason TO unexpected'))
+  inspect((db) => db.exec('ALTER TABLE task_history RENAME COLUMN reason TO unexpected'))
   expect(() => ProjectDatabase.restoreBackup(file, join(folder, 'invalid.sqlite'))).toThrow()
 })
 
@@ -120,7 +127,7 @@ it('isolates task reads and history by active project and cascades cleanup only 
   const original = f.build()
   const taskId = randomUUID()
   const now = new Date().toISOString()
-  inspect(db => {
+  inspect((db) => {
     const insert = db.prepare(`INSERT INTO tasks
       (id,project_id,number,feature_id,title,description,category,priority,status,created_at,updated_at)
       VALUES(?,?,1,?,'Palette','','Art & Assets','Medium','Backlog',?,?)`)
@@ -131,23 +138,46 @@ it('isolates task reads and history by active project and cascades cleanup only 
     expect(() => check.run(b, taskId, 'criteria', 0, 'Wrong game', 1)).toThrow()
     check.run(a, taskId, 'subtasks', 1, 'Compare', 0)
     check.run(a, taskId, 'subtasks', 0, 'Choose colours', 1)
-    db.prepare(`INSERT INTO task_history
+    db.prepare(
+      `INSERT INTO task_history
       (project_id,task_id,at,actor,message,reason,feature_title,milestone_title)
-      VALUES(?,?,?,'Local user','Created','Prepare art','Game Art Direction','Concept & Planning')`)
-      .run(a, taskId, now)
+      VALUES(?,?,?,'Local user','Created','Prepare art','Game Art Direction','Concept & Planning')`,
+    ).run(a, taskId, now)
   })
   expect(f.db.tasks(a, read).ok).toBe(false)
-  for (const input of [null, { type: 'read', projectId: a }, { type: 'read', version: 0 }, { type: 'unknown' }])
+  for (const input of [
+    null,
+    { type: 'read', projectId: a },
+    { type: 'read', version: 0 },
+    { type: 'unknown' },
+  ])
     expect(f.db.tasks(b, input).ok).toBe(false)
   expect(f.snapshot()).toEqual({ projectId: b, version: 0, tasks: [], history: [] })
   f.db.select(a)
   const snapshot = f.snapshot()
-  expect(snapshot.tasks).toEqual([{
-    id: taskId, number: 1, featureId, title: 'Palette', description: '', category: 'Art & Assets',
-    priority: 'Medium', status: 'Backlog', assignment: null, dueDate: null, effortMinutes: null,
-    tokenEstimate: null, subtasks: [{ text: 'Choose colours', done: true }, { text: 'Compare', done: false }],
-    criteria: [], createdAt: now, updatedAt: now,
-  }])
+  expect(snapshot.tasks).toEqual([
+    {
+      id: taskId,
+      number: 1,
+      featureId,
+      title: 'Palette',
+      description: '',
+      category: 'Art & Assets',
+      priority: 'Medium',
+      status: 'Backlog',
+      assignment: null,
+      dueDate: null,
+      effortMinutes: null,
+      tokenEstimate: null,
+      subtasks: [
+        { text: 'Choose colours', done: true },
+        { text: 'Compare', done: false },
+      ],
+      criteria: [],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ])
   expect(snapshot.history).toMatchObject([{ taskId, reason: 'Prepare art' }])
   f.db.update({ ...f.db.get(a), archived: true })
   expect(f.db.tasks(a, read).ok).toBe(false)
@@ -161,7 +191,7 @@ it('isolates task reads and history by active project and cascades cleanup only 
   ProjectDatabase.restoreBackup(file, backup)
   expect(open(backup).snapshot()).toEqual(snapshot)
   manageLibrary(file, ['projects', a, '--apply'])
-  inspect(db => {
+  inspect((db) => {
     for (const table of tables) expect(db.prepare('SELECT 1 FROM ' + table).get()).toBeUndefined()
     expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([])
   })
@@ -172,15 +202,28 @@ it('isolates task reads and history by active project and cascades cleanup only 
 
 function save(featureId: string, fields: Partial<TaskFields> = {}, id: string | null = null) {
   const value: TaskFields = {
-    title: 'Paint the sky', description: '', category: 'Art & Assets', priority: 'Medium',
-    dueDate: null, effortMinutes: null, tokenEstimate: null, subtasks: [], criteria: [], ...fields,
+    title: 'Paint the sky',
+    description: '',
+    category: 'Art & Assets',
+    priority: 'Medium',
+    dueDate: null,
+    effortMinutes: null,
+    tokenEstimate: null,
+    subtasks: [],
+    criteria: [],
+    ...fields,
   }
   return { type: 'save', id, featureId, value, reason: '' } as const
 }
 
 function feature(milestoneId: string | null, id: string | null = null) {
   const value: FeatureInput = {
-    milestoneId, title: 'Sunset', category: 'Art & Assets', kind: 'Asset creation', status: 'Done', description: '',
+    milestoneId,
+    title: 'Sunset',
+    category: 'Art & Assets',
+    kind: 'Asset creation',
+    status: 'Done',
+    description: '',
   }
   return { type: 'feature', id, value } as const
 }
@@ -194,33 +237,57 @@ it('numbers work per game, edits checklists in order and preserves original cont
   const first = f.change(save(parent.id))
   const task = first.tasks[0]!
   expect(task).toMatchObject({
-    number: 1, featureId: parent.id, status: 'Backlog', assignment: null, dueDate: null,
-    effortMinutes: null, tokenEstimate: null, createdAt: task.updatedAt,
+    number: 1,
+    featureId: parent.id,
+    status: 'Backlog',
+    assignment: null,
+    dueDate: null,
+    effortMinutes: null,
+    tokenEstimate: null,
+    createdAt: task.updatedAt,
   })
   expect(first.history[0]).toMatchObject({
-    taskId: task.id, at: task.createdAt, actor: 'Local user', featureTitle: 'Sunset', milestoneTitle: milestone.title,
+    taskId: task.id,
+    at: task.createdAt,
+    actor: 'Local user',
+    featureTitle: 'Sunset',
+    milestoneTitle: milestone.title,
   })
   expect(first.history[0]!.reason).toBeTruthy()
   f.plan(feature(null, parent.id))
   const update: TaskFields = {
-    title: 'Evening sky', priority: 'High', category: 'World Design', description: 'Set the cloud colours.',
-    dueDate: '2028-02-29', effortMinutes: 45, tokenEstimate: 1500,
-    subtasks: [{ text: 'Sketch', done: true }, { text: 'Texture', done: false }],
+    title: 'Evening sky',
+    priority: 'High',
+    category: 'World Design',
+    description: 'Set the cloud colours.',
+    dueDate: '2028-02-29',
+    effortMinutes: 45,
+    tokenEstimate: 1500,
+    subtasks: [
+      { text: 'Sketch', done: true },
+      { text: 'Texture', done: false },
+    ],
     criteria: [{ text: 'Warm highlights', done: false }],
   }
   const next = f.change({ ...save(parent.id, update, task.id), reason: 'Match the new reference.' })
   expect(next.tasks[0]).toEqual({
-    ...task, ...update, updatedAt: next.history[0]!.at, status: 'Planning',
+    ...task,
+    ...update,
+    updatedAt: next.history[0]!.at,
+    status: 'Planning',
   })
   expect(next.history[1]).toEqual(first.history[0])
-  expect(next.history[0]).toMatchObject({ milestoneTitle: null, reason: 'Match the new reference.' })
-  const subtasks = [...update.subtasks].reverse().map(check => ({ ...check, done: true }))
+  expect(next.history[0]).toMatchObject({
+    milestoneTitle: null,
+    reason: 'Match the new reference.',
+  })
+  const subtasks = [...update.subtasks].reverse().map((check) => ({ ...check, done: true }))
   const edited = f.change(save(parent.id, { ...update, subtasks, criteria: [] }, task.id))
   expect(edited.tasks[0]).toMatchObject({ status: 'Planning', subtasks, criteria: [] })
   expect(edited.history[0]!.message).toContain('subtasks')
-  expect(f.build().features.find(c => c.id === parent.id)?.status).toBe('Done')
+  expect(f.build().features.find((c) => c.id === parent.id)?.status).toBe('Done')
   const more = f.change(save(parent.id))
-  expect(more.tasks.map(t => t.number)).toEqual([1, 2])
+  expect(more.tasks.map((t) => t.number)).toEqual([1, 2])
   await f.createGame('Bay')
   expect(f.change(save(f.build().features[0]!.id)).tasks[0]!.number).toBe(1)
   f.db.select(game)
@@ -245,12 +312,14 @@ it('rejects stale requests on both sides of Game Build, protects approved work a
   expect(() => f.change(save(parent.id))).toThrow(/reopen/i)
   f.plan({ type: 'reopen', id })
   const reopened = f.snapshot()
-  inspect(sql => sql.exec(`CREATE TRIGGER refuse_history BEFORE INSERT ON task_history
-    BEGIN SELECT RAISE(ABORT, 'temporary failure'); END;`))
+  inspect((sql) =>
+    sql.exec(`CREATE TRIGGER refuse_history BEFORE INSERT ON task_history
+    BEGIN SELECT RAISE(ABORT, 'temporary failure'); END;`),
+  )
   expect(() => f.change(edit)).toThrow()
   expect(() => f.change(save(parent.id))).toThrow()
   expect(f.snapshot()).toEqual(reopened)
-  inspect(sql => sql.exec('DROP TRIGGER refuse_history'))
+  inspect((sql) => sql.exec('DROP TRIGGER refuse_history'))
   expect(f.change(edit).tasks[0]!.description).toBe('Updated')
 })
 
@@ -266,14 +335,270 @@ it('rejects cross-game and cross-feature edits, forged fields and out-of-range v
   const id = snapshot.tasks[0]!.id
   expect(f.db.tasks(a, { ...save(foreign), version: snapshot.version }).ok).toBe(false)
   for (const bad of [
-    save(foreign), save(first!.id, { title: 'Moved' }, foreignTask),
-    save(second!.id, { title: 'Moved' }, id), { ...action, projectId: b },
+    save(foreign),
+    save(first!.id, { title: 'Moved' }, foreignTask),
+    save(second!.id, { title: 'Moved' }, id),
+    { ...action, projectId: b },
     ...[
-      { title: ' ' }, { title: 'x'.repeat(121) }, { category: 'Unknown' }, { priority: 'Urgent' },
-      { effortMinutes: 0 }, { tokenEstimate: 1.5 }, { dueDate: '2027-02-29' }, { status: 'Completed' },
-      { criteria: [{ text: 'Test', done: 1 }] }, { subtasks: [{ text: '', done: true }] },
+      { title: ' ' },
+      { title: 'x'.repeat(121) },
+      { category: 'Unknown' },
+      { priority: 'Urgent' },
+      { effortMinutes: 0 },
+      { tokenEstimate: 1.5 },
+      { dueDate: '2027-02-29' },
+      { status: 'Completed' },
+      { criteria: [{ text: 'Test', done: 1 }] },
+      { subtasks: [{ text: '', done: true }] },
       { criteria: Array(51).fill({ text: 'X', done: true }) },
-    ].map(patch => ({ ...action, value: { ...action.value, ...patch } })),
-  ]) expect(f.db.tasks(b, { ...bad, version: snapshot.version }).ok).toBe(false)
+    ].map((patch) => ({ ...action, value: { ...action.value, ...patch } })),
+  ])
+    expect(f.db.tasks(b, { ...bad, version: snapshot.version }).ok).toBe(false)
   expect(f.snapshot()).toEqual(snapshot)
+})
+
+async function staffed() {
+  const files = library()
+  const f = files.open()
+  const game = await f.createGame('Night')
+  const team = f.write({ type: 'fillDepartments' })
+  const owner = team.members.find((m) => m.departmentId)!
+  const reviewer = team.members.find((m) => m.employeeId !== owner.employeeId)!
+  const value: Assignment = {
+    ownerId: owner.employeeId,
+    reviewerId: reviewer.employeeId,
+    departmentId: owner.departmentId!,
+    instructions: 'Check the game brief.',
+    skillIds: [],
+  }
+  const skills = () => f.db.skills(game, read)
+  const skill = (action: SkillMutation) =>
+    f.db.skills(game, { ...action, revision: skills().revision })
+  function assign(id: string, value: Assignment | null, reason = '') {
+    return {
+      type: 'assign',
+      id,
+      value,
+      reason,
+      teamRevision: f.read().revision,
+      skillRevision: skills().revision,
+    } as const
+  }
+  return { ...f, ...files, game, value, skills, skill, assign }
+}
+
+it('pins effective skill versions, preserves prior credits and restores assignment snapshots with the game', async () => {
+  const f = await staffed()
+  const { value } = f
+  const featureId = f.build().features[0]!.id
+  const fields = { description: 'Paint a cloudy evening.' }
+  const id = f.change(save(featureId, fields)).tasks[0]!.id
+  const draft = {
+    name: 'sky-check',
+    description: 'Review the sky.',
+    discipline: 'Art',
+    instructions: 'Check the clouds.',
+    tools: [],
+    files: [],
+  }
+  f.skill({ type: 'save', draft, skillId: null })
+  const skillId = f.skills().skills.find((s) => s.versions[0]!.name === draft.name)!.id
+  expect(() => f.change(f.assign(id, { ...value, skillIds: [skillId] }))).toThrow()
+  f.skill({ type: 'assign', skillId, employeeId: value.ownerId, assigned: true })
+  const core = effectiveSkills(f.skills(), value.ownerId).find((entry) => entry.source === 'Core')!
+  const selected = { ...value, skillIds: [skillId, core.skill.id] }
+  const stale = f.assign(id, selected)
+  const second = { ...draft, instructions: 'Check clouds and visibility.' }
+  f.skill({ type: 'save', draft: second, skillId })
+  expect(() => f.change(stale)).toThrow()
+  const team = f.read()
+  const assigned = f.change(f.assign(id, selected))
+  expect(f.read()).toEqual(team)
+  expect(assigned.tasks[0]).toMatchObject({
+    status: 'Assigned',
+    assignment: {
+      ...selected,
+      skills: [
+        { id: skillId, name: draft.name, version: 2 },
+        { id: core.skill.id, name: core.version.name, version: core.version.version },
+      ],
+    },
+  })
+  const snapshot = assigned.tasks[0]!.assignment!
+  expect(assigned.history[0]!.message).toContain(snapshot.ownerName)
+  expect(assigned.history[0]!.message).toContain(snapshot.reviewerName)
+  expect(assigned.history[0]!.message).toContain('sky-check v2')
+  f.skill({ type: 'save', draft: { ...draft, instructions: 'Check contrast.' }, skillId })
+  expect(f.snapshot()).toEqual(assigned)
+  const edited = f.change(save(featureId, { ...fields, priority: 'High' }, id))
+  expect(edited.tasks[0]).toMatchObject({ status: 'Assigned', assignment: snapshot })
+  expect(() => f.change(save(featureId, {}, id))).toThrow()
+  const reviewerId = team.members.find(
+    (m) => m.employeeId !== value.ownerId && m.employeeId !== value.reviewerId,
+  )!.employeeId
+  const replacement = { ...selected, reviewerId }
+  expect(() => f.change(f.assign(id, replacement))).toThrow()
+  expect(() => f.change(f.assign(id, null))).toThrow()
+  const changed = f.change(f.assign(id, replacement, 'Use another reviewer.'))
+  expect(changed.tasks[0]!.assignment!.skills[0]!.version).toBe(3)
+  expect(changed.history[0]!.message).toContain(snapshot.reviewerName)
+  expect(changed.history[0]!.message).toContain('sky-check v2')
+  expect(changed.history[0]!.message).toContain('sky-check v3')
+  expect(changed.history.at(-2)).toEqual(assigned.history[0])
+  await f.service.close()
+  const reopened = f.open()
+  expect(reopened.snapshot()).toEqual(changed)
+  const back = reopened.change({
+    type: 'assign',
+    id,
+    value: null,
+    reason: 'Revise the plan.',
+    teamRevision: reopened.read().revision,
+    skillRevision: reopened.db.skills(f.game, read).revision,
+  })
+  expect(back.tasks[0]).toMatchObject({ assignment: null, status: 'Planning' })
+  expect(back.history[0]!.reason).toBe('Revise the plan.')
+  expect(back.history[1]).toEqual(changed.history[0])
+})
+
+it('rejects missing briefs, invalid assignments and stale teams, and blocks unassignment until reopened', async () => {
+  const f = await staffed()
+  const { value } = f
+  const milestoneId = f.build().milestones[1]!.id
+  const parent = f.plan(feature(milestoneId)).features.at(-1)!
+  const id = f.change(save(parent.id)).tasks[0]!.id
+  expect(() => f.change(f.assign(id, value))).toThrow()
+  f.change(save(parent.id, { description: 'Set the colours.' }, id))
+  const stale = f.assign(id, value)
+  const directory = f.write({ type: 'create', join: false, profile })
+  const nonMember = directory.employees.find(
+    (e) => !directory.members.some((m) => m.employeeId === e.id),
+  )!
+  expect(() => f.change(stale)).toThrow()
+  const others = directory.departments.find((d) => d.id !== value.departmentId)!
+  const before = f.snapshot()
+  for (const invalid of [
+    { reviewerId: value.ownerId },
+    { reviewerId: nonMember.id },
+    { ownerId: nonMember.id },
+    { departmentId: others.id },
+    { ownerId: randomUUID() },
+    { reviewerId: randomUUID() },
+    { skillIds: ['unknown'] },
+  ])
+    expect(() => f.change(f.assign(id, { ...value, ...invalid }))).toThrow()
+  expect(f.snapshot()).toEqual(before)
+  f.write({ type: 'recruit', employeeId: nonMember.id })
+  f.change(f.assign(id, { ...value, reviewerId: nonMember.id }))
+  f.plan({ type: 'approve', id: milestoneId })
+  const unassign = f.assign(id, null, 'Review the design.')
+  expect(() => f.change(unassign)).toThrow(/reopen/i)
+  f.plan({ type: 'reopen', id: milestoneId })
+  expect(f.change(unassign).tasks[0]!.assignment).toBeNull()
+  f.change(f.assign(id, value))
+  f.db.remove(f.game)
+  f.inspect((sql) => {
+    for (const table of tables) expect(sql.prepare('SELECT 1 FROM ' + table).get()).toBeUndefined()
+    expect(sql.prepare('PRAGMA foreign_key_check').all()).toEqual([])
+  })
+})
+
+it('rejects a foreign task, forged roles and duplicate skill references, then rolls back a failed reassignment', async () => {
+  const f = await staffed()
+  const { game, value } = f
+  await f.createGame('Unrelated')
+  const foreign = f.change(save(f.build().features[0]!.id, { description: 'Another game.' }))
+    .tasks[0]!
+  f.db.select(game)
+  const id = f.change(save(f.build().features[0]!.id, { description: 'Review the art.' })).tasks[0]!
+    .id
+  const key = effectiveSkills(f.skills(), value.ownerId)[0]!.skill.id
+  const assign = f.assign(id, { ...value, skillIds: [key] })
+  const before = f.snapshot()
+  for (const patch of [
+    { id: foreign.id },
+    { teamRevision: assign.teamRevision - 1 },
+    { value: { ...value, ownerName: 'Other' } },
+    { value: { ...value, skillIds: [key, key] } },
+    { value: { ...value, instructions: 'a'.repeat(4001) } },
+  ])
+    expect(f.db.tasks(game, { ...assign, ...patch, version: before.version }).ok).toBe(false)
+  expect(f.snapshot()).toEqual(before)
+  const assigned = f.change(assign)
+  expect(() => f.change({ ...assign, reason: 'No changes' })).toThrow()
+  f.inspect((db) =>
+    db.exec(`CREATE TRIGGER refuse_event BEFORE INSERT ON task_history
+    BEGIN SELECT RAISE(ABORT, 'temporary failure'); END;`),
+  )
+  expect(() =>
+    f.change(f.assign(id, { ...value, instructions: 'Recheck' }, 'Revised plan.')),
+  ).toThrow()
+  expect(f.snapshot()).toEqual(assigned)
+  f.inspect((db) => {
+    expect(db.prepare('SELECT skill_id FROM task_skills').all()).toEqual([{ skill_id: key }])
+    expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([])
+  })
+})
+
+it('keeps ownership, reviewer membership and skill references intact through staffing changes and cleanup', async () => {
+  const f = await staffed()
+  const { ownerId, reviewerId, departmentId } = f.value
+  const task = f.change(save(f.build().features[0]!.id, { description: 'Test the controls.' }))
+    .tasks[0]!
+  const skillId = f.skills().skills.find((s) => !s.archived)!.id
+  f.skill({
+    type: 'override',
+    skillId,
+    employeeId: ownerId,
+    instructions: 'Use the selected game only.',
+  })
+  const assignment = { ...f.value, skillIds: [skillId] }
+  const before = f.snapshot()
+  for (const patch of [
+    { skillIds: [skillId, skillId] },
+    { instructions: 'x'.repeat(4001) },
+    { ownerName: 'Forged' },
+    { skillIds: Array(21).fill(skillId) },
+  ])
+    expect(() => f.change(f.assign(task.id, { ...assignment, ...patch }))).toThrow()
+  expect(f.snapshot()).toEqual(before)
+  const assigned = f.change(f.assign(task.id, assignment))
+  const owner = f.read().members.find((m) => m.employeeId === ownerId)!
+  expect(() =>
+    f.write({
+      type: 'assign',
+      employeeId: ownerId,
+      managerId: null,
+      departmentId: null,
+      role: owner.role,
+      allocation: owner.allocation,
+    }),
+  ).toThrow(/owned tasks/i)
+  for (const employeeId of [ownerId, reviewerId]) {
+    expect(() => f.write({ type: 'remove', employeeId })).toThrow(/tasks and reviews/i)
+    expect(() => f.write({ type: 'archive', employeeId })).toThrow(/tasks and reviews/i)
+  }
+  const another = await f.createGame('Harbour')
+  f.write({ type: 'fillDepartments' })
+  const otherTeam = f.read()
+  expect(() => f.write({ type: 'archive', employeeId: reviewerId })).toThrow(/across all games/i)
+  expect(f.read()).toEqual(otherTeam)
+  f.db.select(f.game)
+  expect(f.snapshot()).toEqual(assigned)
+  for (const args of [
+    ['team', f.game],
+    ['departments', 'all'],
+    ['department', departmentId],
+    ['employees', reviewerId],
+    ['employees', 'all'],
+    ['skills', skillId],
+    ['skills', 'all'],
+  ])
+    expect(() => manageLibrary(f.file, args)).toThrow(/task/i)
+  expect(manageLibrary(f.file, ['team', another])).toMatch(/Preview only/i)
+  f.change(f.assign(task.id, null, 'Replan before transferring staff.'))
+  f.write({ type: 'remove', employeeId: ownerId })
+  f.write({ type: 'archive', employeeId: reviewerId })
+  expect(f.snapshot().history[1]).toEqual(assigned.history[0])
+  expect(manageLibrary(f.file, ['skills', skillId])).toMatch(/Preview only/i)
 })

@@ -35,6 +35,7 @@ module.exports = async function checkTasks({
   await fill('task-title', 'Tune the hearing radius')
   await click('[data-save-task]')
   await rendered('[data-task-status="Backlog"]')
+  await rendered('[data-assign-task]:disabled')
   const [task] = (await read()).tasks
   assert.equal(task.featureId, feature.id)
   assert.equal(task.number, 1)
@@ -78,6 +79,18 @@ module.exports = async function checkTasks({
   await fits('Feature tasks')
   await evaluate('document.querySelector("[data-feature-tasks]").scrollIntoView({block:"center"})')
   await snapshot('feature-tasks')
+  await require('./smoke-assignment.cjs')({
+    task,
+    read,
+    rendered,
+    until,
+    click,
+    evaluate,
+    fill,
+    choose,
+    fits,
+    snapshot,
+  })
   console.log(
     'Task editor passed: keyboard, backlog, brief, dates, estimates, ordering and history',
   )

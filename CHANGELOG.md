@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 7.3 · Employee assignments and skills
+
+- Assign feature tasks to active owners and separate reviewers. Review skill versions, project guidance and workload warnings. Preserve assignment credits and protect active plans during employee, team and skill changes. See [the task guide](docs/tasks.md).
+
 ## Phase 7.2 · Task creation and editing
 
 - Plan feature work with numbered tasks, priority, dates, optional estimates, subtasks, acceptance criteria and an event history. Manual milestone review warns before locking open plans.

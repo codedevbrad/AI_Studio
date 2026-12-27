@@ -1,5 +1,11 @@
 import { categories } from '../../shared/game-build.ts'
-import { priorities, type TaskAction, type TaskCheck, type TaskFields } from '../../shared/tasks.ts'
+import {
+  priorities,
+  type Assignment,
+  type TaskAction,
+  type TaskCheck,
+  type TaskFields,
+} from '../../shared/tasks.ts'
 
 export class TaskError extends Error {}
 
@@ -34,9 +40,21 @@ function text(value: unknown, label: string, limit: number, required = false, mu
 function id(value: unknown) {
   ensureTask(
     typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value),
-    'Choose a valid task or feature.',
+    'Choose a valid record.',
   )
   return value
+}
+
+// Factory profession skills use stable names. Other skill records use UUIDs.
+// Assignment resolution still checks membership in the owner's effective skills.
+function skillId(value: unknown) {
+  if (
+    typeof value === 'string' &&
+    value.length <= 69 &&
+    /^core-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+  )
+    return value
+  return id(value)
 }
 
 function version(value: unknown) {
@@ -108,8 +126,32 @@ function details(value: unknown): TaskFields {
   }
 }
 
+function assignment(value: unknown): Assignment | null {
+  if (value === null) return null
+  fields(value, 'ownerId', 'reviewerId', 'departmentId', 'skillIds', 'instructions')
+  const ownerId = id(value.ownerId)
+  const reviewerId = id(value.reviewerId)
+  ensureTask(ownerId !== reviewerId, 'Choose a different reviewer from the owner.')
+  ensureTask(
+    Array.isArray(value.skillIds) && value.skillIds.length <= 20,
+    'Select up to 20 task skills.',
+  )
+  const skillIds = Array.from(value.skillIds, skillId)
+  ensureTask(new Set(skillIds).size === skillIds.length, 'Select each skill only once.')
+  return {
+    ownerId,
+    reviewerId,
+    departmentId: id(value.departmentId),
+    skillIds,
+    instructions: text(value.instructions, 'task instructions', 4000, false, true),
+  }
+}
+
 function record(action: unknown): asserts action is Fields {
-  ensureTask(action && typeof action === 'object' && !Array.isArray(action), 'Invalid task request.')
+  ensureTask(
+    action && typeof action === 'object' && !Array.isArray(action),
+    'Invalid task request.',
+  )
 }
 
 export function parseTaskAction(action: unknown): TaskAction {
@@ -126,6 +168,17 @@ export function parseTaskAction(action: unknown): TaskAction {
         id: action.id === null ? null : id(action.id),
         featureId: id(action.featureId),
         value: details(action.value),
+        reason: text(action.reason, 'reason', 500),
+      }
+    case 'assign':
+      fields(action, 'type', 'id', 'version', 'value', 'reason', 'teamRevision', 'skillRevision')
+      return {
+        type: 'assign',
+        version: version(action.version),
+        id: id(action.id),
+        teamRevision: version(action.teamRevision),
+        skillRevision: version(action.skillRevision),
+        value: assignment(action.value),
         reason: text(action.reason, 'reason', 500),
       }
     default:

@@ -36,8 +36,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [07 · Tasks and assignments](07-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05, 06 | Current | `phase-seven` |
 | [07.1 · SQLite task storage](07.1-storage.md) | Persist task records and history against existing projects and features. | 03, 05, 06 | Complete | Inherit |
 | [07.2 · Task creation and editing](07.2-editor.md) | Plan work from a Game Build feature, including independent work. | 07.1 | Complete | Inherit |
-| [07.3 · Employee assignments and skills](07.3-assignments.md) | Choose an owner and reviewer with visible skill matches and workload warnings. | 07.2 | Current | Inherit |
-| [07.4 · Dependencies and workflow](07.4-workflow.md) | Enforce task transitions, dependencies, blockers and reasons. | 07.3 | Planned | Inherit |
+| [07.3 · Employee assignments and skills](07.3-assignments.md) | Choose an owner and reviewer with visible skill matches and workload warnings. | 07.2 | Complete | Inherit |
+| [07.4 · Dependencies and workflow](07.4-workflow.md) | Enforce task transitions, dependencies, blockers and reasons. | 07.3 | Current | Inherit |
 | [07.5 · Task workspace and Kanban](07.5-board.md) | Open Tasks from the game sidebar and organise work in overview, board and list views. | 07.4 | Planned | Inherit |
 | [07.6 · Employee queues and office](07.6-queues.md) | Show assignments, reviews and capacity from Team and the animated office. | 07.5 | Planned | Inherit |
 | [07.7 · Feature and milestone progress](07.7-progress.md) | Summarise tasks on features and milestones while preserving independent work. | 07.6 | Planned | Inherit |
