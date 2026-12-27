@@ -19,3 +19,7 @@ a.gf-link:hover { text-decoration:underline; }
 .game-files .gb-tabs button { text-transform:none; }
 .game-files .gb-panel label { min-width:0; }
 @container (max-width:540px) { .gf-tree { padding:8px; } .gf-tree details :is(details,button) {margin-left:4px;} }
+.gf-source { background:var(--background); padding:14px; line-height:1.6; font-size:13px; border-radius:8px; color:#cfe1ed; overflow-wrap:anywhere; white-space:pre-wrap; max-height:55vh; overflow:auto; }
+.gb-decision-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:12px; }
+.gb-decision-grid button { height:100%; align-content:start; }
+.gb-decision-grid button .gb-text { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }

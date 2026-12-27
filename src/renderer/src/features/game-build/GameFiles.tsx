@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, FileText, Folder, Link2, RefreshCw } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { projectURL } from '@/features/projects/common'
 import type { Project } from '../../../../shared/projects'
 import type { GameCatalog, GameFile } from '../../../../shared/game-files'
 import type { Feature } from '../../../../shared/game-build'
 import { BuildProvider, type BuildSession } from './BuildProvider'
+import { Decisions, Explanation, logicFiles, recordURL } from './Knowledge'
 import { FileTree } from './FileTree'
 import './build-pages.css'
 import './game-files.css'
 
 const sections = [
   ['guide', 'Project guide'],
+  ['logic', 'Game logic'],
+  ['decisions', 'Decisions'],
   ['tree', 'File tree'],
 ] as const
 
@@ -38,6 +41,7 @@ type Open = (path: string) => void
 
 function FilesPage(props: Props) {
   const { project, build } = props
+  const go = useNavigate()
   const [params, navigate] = useSearchParams()
   const [catalog, setCatalog] = useState<GameCatalog>()
   const [problem, setProblem] = useState('')
@@ -106,6 +110,12 @@ function FilesPage(props: Props) {
             <p className="gb-text">Check the original location, refresh the list or unlink it from the feature.</p>
           </div>}
       </div> :
+     tab === 'decisions' ? <Decisions build={build} open={n => go(recordURL(project.id,n))} /> :
+     tab === 'logic' ? <div className="gb-stack">
+       <h2>Game logic</h2>
+       <p className="gb-text">Code and likely Blueprint or AI packages, identified by filename. Recorded decisions explain intent. Test behaviour in Unreal.</p>
+       {catalog && <FileRows files={logicFiles(files)} open={open} />}
+     </div> :
      tab === 'tree' ? catalog && <FileTree files={files} open={open} locate={params.get('locate') ?? ''} /> :
        <Guide {...props} catalog={catalog} open={open} show={tab => navigate({tab})} />}
   </section>
@@ -146,6 +156,14 @@ function Guide({ project, build, catalog, open, show }: Props & {
         </div>)}
       </div>
       <small>Showing supported project files under the game root. Generated outputs, external mappings and hidden files are excluded.</small>
+    </div>
+    <div className="gf-grid">
+      <button className="gf-card" onClick={() => show('logic')}>
+        <strong>Game logic</strong><small>Source files, Blueprint names and recorded design intent</small>
+      </button>
+      <button className="gf-card" onClick={() => show('decisions')}>
+        <strong>Decisions</strong><small>{build.revisions.length} recorded reasons and verification notes</small>
+      </button>
     </div>
     <h3>Specifications &amp; notes</h3>
     {catalog && <FileRows files={notes} open={open} />}
@@ -195,6 +213,7 @@ function FileDetail({build, file, save, defaultFeature}: Props & {
         }}>Link file</Button>
       </div>}
     </section>
+    <Explanation build={build} file={file} />
   </>
 }
 

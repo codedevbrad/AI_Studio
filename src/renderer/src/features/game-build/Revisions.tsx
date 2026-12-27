@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, GitCommitHorizontal, Plus } from 'lucide-react'
+import { Link } from 'react-router'
+import { projectURL } from '@/features/projects/common'
 import { Button } from '@/components/ui/button'
 import {
   workTypes,
@@ -69,6 +71,11 @@ export function RevisionDetail({ build, record, back, openFeature }: {
       <p className="gb-text">{record.reason}</p>
       <h3>Verification</h3>
       <p className="gb-text">{record.verification || 'No check recorded'}</p>
+      {!!record.paths.length && <h3>Affected files</h3>}
+      {record.paths.map(path => <Link key={path} className="gf-link" data-revision-file
+        to={projectURL(build.projectId) + '/game-files?' + new URLSearchParams({file:path, tab:'tree'})}>
+        {path}
+      </Link>)}
       {record.commit && <small><GitCommitHorizontal className="inline" /> {record.commit}</small>}
     </div>
   </div>

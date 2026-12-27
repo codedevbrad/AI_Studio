@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 6.6 · Decisions and game logic
+
+- Read game specifications, inspect gameplay code and follow decisions from revisions to their affected files. Game logic identifies likely Blueprint packages by filename and leaves inspection to Unreal.
+
 ## Phase 6.5 · Game Files and Unreal structure
 
 - Added the Game Files sidebar page, project guide, searchable tree and feature references. Refresh scans supported files inside the selected workspace. Unlinking never deletes a source file.
