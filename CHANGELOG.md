@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 6.4 · Project overview and categories
+
+- Added a project-wide overview, category browser and feature filters. Independent revisions remain visible after a feature moves. Use npm run smoke:game after building to exercise these views in a disposable project.
+
 ## Phase 6.3 · Project timeline
 
 - Record immutable revisions with a decision, work type and verification notes from a feature. Browse the project timeline, including changes outside milestones.

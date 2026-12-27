@@ -65,6 +65,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await page('game-build')
   await rendered('[data-game-build] h1')
   await until('document.title === "Moon · Game Build · AI Studio"')
+  await click('[data-build-tab="milestones"]')
   assert.equal(await evaluate('document.querySelectorAll("[data-foundation]").length'), 2)
   assert.equal(await evaluate('document.querySelectorAll("[data-game-build] dd").length'), 0)
   await click('.build-milestone > summary')
@@ -137,6 +138,9 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await until('document.title === "Hollow Keep · Game Build · AI Studio"')
   await click('.rail-toggle')
   await rendered('[data-collapsed=false]')
+  await rendered('[data-build-overview]')
+  await fits('Build overview')
+  await click('[data-build-tab="milestones"]')
   await fits('Game Build')
   assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".build-card strong"), el => el.textContent)'),
     ['Game Art Direction','Core Gameplay Ideas'])
@@ -162,6 +166,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await require('./smoke-build.cjs')({ game, page, click, rendered, until, evaluate, fill, fits, reload, snapshot })
   await page('settings')
   await rendered('.game-content [data-project-details]')
+  if (process.argv.includes('--game-only')) return
   await require('./smoke-team.cjs')({window, action, click, until, snapshot, evaluate, fill, page, rendered, fits, switchGame, reload, game, other})
   await page('studio')
   await rendered('.game-content .office canvas')
@@ -200,6 +205,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await switchGame('Moon')
   await rendered('[data-game-build] h1')
   await until('document.title === "Moon · Game Build · AI Studio"')
+  await click('[data-build-tab="milestones"]')
   assert.equal(await evaluate('document.querySelectorAll("[data-foundation]").length'), 2)
   assert.equal(await evaluate('document.querySelectorAll("[data-game-build] dd").length'), 0)
   await rendered('[data-collapsed=false]')

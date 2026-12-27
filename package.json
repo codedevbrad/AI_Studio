@@ -31,6 +31,7 @@
     "recover:library": "node scripts/recover.mjs",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "smoke:game": "electron scripts/smoke.cjs --game-only",
     "smoke": "electron-vite preview --entry scripts/smoke.cjs",
     "smoke:dev": "electron-vite dev --entry scripts/smoke.cjs",
     "verify": "npm run check && electron scripts/smoke.cjs"

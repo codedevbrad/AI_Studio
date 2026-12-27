@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Pencil } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import type { Project } from '../../../../shared/projects'
-import type { Feature } from '../../../../shared/game-build'
+import { categories, type Category, type Feature } from '../../../../shared/game-build'
 import { BuildProvider, type BuildSession } from './BuildProvider'
 import { Milestones } from './Milestones'
 import { FeatureForm } from './BuildForms'
 import { Revisions, RevisionDetail, FeatureHistory } from './Revisions'
+import { Overview, Categories, Features } from './BuildViews'
 import './build-pages.css'
 
 export function GameBuild({ project }: { project: Project }) {
@@ -21,12 +22,25 @@ type Props = BuildSession & { project: Project }
 function BuildPages(props: Props) {
   const { project, build } = props
   const [params, navigate] = useSearchParams()
-  const tab = params.get('tab') ?? 'milestones'
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { heading.current?.closest('.game-content')?.scrollTo(0, 0) }, [params])
+  const tab = params.get('tab') ?? 'overview'
   const revision = build.revisions.find(r => r.number === Number(params.get('revision')))
   const openRevision = (number: number) => navigate({ ...Object.fromEntries(params), revision: String(number) })
   const selected = params.get('milestone') ?? build.milestones[0]?.id ?? null
   const feature = build.features.find(f => f.id === params.get('feature'))
-  const openFeature = (id: string) => navigate({ tab, feature: id, milestone: selected ?? '' })
+  const openFeature = (id: string) => {
+    const next = new URLSearchParams(params)
+    next.set('feature', id)
+    next.delete('revision')
+    navigate(next)
+  }
+  const openMilestone = (id: string | null) => navigate({tab: 'milestones', milestone: id ?? ''})
+  const view = {
+    build, openFeature, openRevision, openMilestone,
+    category: categories.find(c => c === params.get('category')),
+    show: (tab: string, category?: Category) => navigate(category ? {tab, category} : {tab}),
+  }
   function back() {
     const next = new URLSearchParams(params)
     next.delete(revision ? 'revision' : 'feature')
@@ -35,22 +49,32 @@ function BuildPages(props: Props) {
   return (
     <section className="project-page game-build" data-game-build aria-labelledby="build-heading">
       <div className="build-header">
-        <h1 id="build-heading">Game Build</h1>
+        <h1 ref={heading} id="build-heading">Game Build</h1>
         <span>{project.name}</span>
       </div>
       <nav className="gb-tabs" aria-label="Game Build views">
-        {['milestones', 'timeline'].map(t => <button key={t} data-build-tab={t}
+        {['overview', 'milestones', 'features', 'timeline', 'categories'].map(t => <button key={t} data-build-tab={t}
           aria-pressed={tab === t} onClick={() => navigate({tab: t})}>{t}</button>)}
       </nav>
       {revision ? <RevisionDetail record={revision} build={build} back={back} openFeature={openFeature} /> :
        feature ? <FeatureDetails key={feature.id} {...props} feature={feature} back={back} openRevision={openRevision} /> :
+       tab === 'overview' ? <Overview {...view} /> :
+       tab === 'features' ? <Features key={view.category ?? ''} {...view} /> :
+       tab === 'categories' ? <Categories {...view} /> :
        tab === 'timeline' ? <div className="gb-stack">
          <h2>Project timeline</h2>
          <small>Every reported change, newest first · {build.revisions.length} revisions</small>
          <Revisions records={build.revisions} openRevision={openRevision} />
        </div> :
-        <Milestones {...props} selected={selected || null}
-          onSelect={id => navigate({ milestone: id ?? '' })} openFeature={openFeature} />}
+        <>
+          <Milestones {...props} selected={selected || null}
+            onSelect={openMilestone} openFeature={openFeature} />
+          {!selected && build.revisions.some(r => !r.milestoneTitle) &&
+            <div className="gb-stack">
+              <h3>Revisions outside milestones</h3>
+              <Revisions records={build.revisions.filter(r => !r.milestoneTitle)} openRevision={openRevision} />
+            </div>}
+        </>}
     </section>
   )
 }

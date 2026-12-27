@@ -1,3 +1,4 @@
+import { categories, statuses, workTypes } from '../../shared/game-build.ts'
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import type {
@@ -55,6 +56,8 @@ function snapshot(db: DatabaseSync, projectId: string, version: number): BuildSn
       features[1].milestoneId === milestones[0].id,
     'This Game Build is missing its planning cards.',
   )
+  ensureBuild(features.every(f => categories.includes(f.category) && statuses.includes(f.status)
+    && workTypes.includes(f.kind)), 'Check your backup. A Game Build entry has an unsupported category, status or type.')
   const paths = new Map<number, string[]>()
   for (const row of db.prepare(queries.paths).iterate(projectId)) {
     const number = Number(row.number)
@@ -209,6 +212,7 @@ function report(db: DatabaseSync, game: string, value: RevisionInput) {
   const { featureId, title, kind, independent, reason, verification, employeeId, commit, paths } =
     value
   const card = feature(db, game, featureId)
+  const outside = independent || card.milestone_id === null
   let employeeName: string | null = null
   if (employeeId !== null) {
     const member = db
@@ -238,10 +242,10 @@ function report(db: DatabaseSync, game: string, value: RevisionInput) {
     new Date().toISOString(),
     featureId,
     String(card.title),
-    independent ? null : (card.milestone ?? null),
+    outside ? null : (card.milestone ?? null),
     title,
     kind,
-    Number(independent),
+    Number(outside),
     reason,
     verification,
     employeeId,

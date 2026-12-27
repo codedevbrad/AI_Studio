@@ -106,6 +106,15 @@ app.once('browser-window-created', (_event, window) => {
         assert.equal(reply.ok, true, reply.error)
         return reply.library
       }
+      if (process.argv.includes('--game-only')) {
+        await require('./smoke-projects.cjs')(profile, action)
+        await require('./smoke-workspaces.cjs')({
+          profile, window, action, until, click, snapshot, evaluate, fill,
+        })
+        console.log('Game project smoke passed')
+        window.close()
+        return
+      }
       assert.equal((await action('refresh')).projects.length, 0)
       assert.equal(await evaluate('(async()=> (await window.studio.workforce()).employees.length)()'), 16)
       await click('a[href="/projects/new"]')
