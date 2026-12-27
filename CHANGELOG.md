@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 9.3 · Execution briefs
+
+- Added execution brief previews for assigned tasks with exact skill versions, edited scope checks and a guarded manual clipboard action.
+
 ## Phase 9.2 · Employee runtime profiles
 
 - Added studio-wide employee runtime preferences to Skills & agent with versioned saves, reset and effective manual restrictions.

@@ -1,3 +1,4 @@
+import { TaskBrief } from './TaskBrief'
 import { CalendarDays, CheckSquare, Clock3, Coins, History, Square } from 'lucide-react'
 import { TaskActivity } from '@/features/activity/LinkedActivity'
 import { ReviewHistory } from './TaskReviews'
@@ -55,6 +56,7 @@ export function TaskDetails({ task, events }: { task: Task; events: TaskEvent[] 
           <Checks title="Acceptance criteria" checks={task.criteria} />
         </div>
       )}
+      {task.assignment && <TaskBrief key={task.id} task={task} />}
       <ReviewHistory task={task} events={events} />
       <TaskActivity taskId={task.id} />
       <details data-task-history={task.id} className="task-history">

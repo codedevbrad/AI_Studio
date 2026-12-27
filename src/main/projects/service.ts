@@ -1,3 +1,5 @@
+import type { BriefReply } from '../../shared/execution-brief'
+import { prepareHandoff } from '../orchestration/brief'
 import type { RuntimeReply } from '../../shared/agent-runtime'
 import { RuntimeError } from '../orchestration/runtime'
 import { ProviderController } from '../orchestration/provider'
@@ -266,6 +268,16 @@ export class ProjectService {
       ok: false,
       error: 'Cannot reach this game folder. Check the connection in Project Settings.',
     }))
+  }
+
+  async executionBrief(id: unknown, action: unknown, copy: (text: string) => void): Promise<BriefReply> {
+    try {
+      return await this.selected<BriefReply>(id, false, async (game) =>
+        prepareHandoff(this.db, game.id, action, copy),
+      )
+    } catch {
+      return { ok: false, error: 'Check the selected game and its current assignment, then refresh the brief.' }
+    }
   }
 
   async employeeRuntime(id: unknown, action: unknown): Promise<RuntimeReply> {

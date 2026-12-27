@@ -24,6 +24,15 @@ Choose an active member of the selected game. Preferences follow that employee a
 
 A blank model uses the provider default. Request a supported model ID, reasoning effort, 1–120 minutes, tools, read-only or isolated staging, and approval before each run or action. None of these preferences grant access. Reset defaults restores the read-only, 20-minute profile. Reload saved values after a conflicting edit.
 
+### Tasks → Assigned task → Execution brief
+
+1. Open an Assigned or In progress task. Expand Execution brief in its details. You can also reach the same panel from the feature. The game overview, milestone or independent feature, assignment, reviewer, acceptance criteria and exact pinned skill instructions come from the selected library. Game overrides apply to that employee only.
+2. Select any relevant file names already linked to the feature. Enter proposed outputs as game-relative paths, one per line. Use forward slashes. Each list accepts up to 32 paths. Contents and existence are never checked here. A planning record can supply a brief without a workspace.
+3. Refresh after editing scope. Review the exact text, including tool requests and any unverified capabilities. Disabled mode, holds, unmet dependencies, locked milestones, invalid references or missing skill versions prevent copying. Missing requested tools and unknown estimates are visible for manual review.
+4. Choose Copy brief to recheck the context and copy only the displayed text. If a revision changes, refresh and review again. These selections are temporary. Copying has no effect on assignments, progress, permission to run, costs or approval. Share the brief only with an intended recipient.
+
+Instructions are quoted reference material. The preview excludes supporting script bodies and rejects unsafe fields and briefs exceeding 64 KiB. Review for sensitive details yourself before sharing.
+
 ## Batch 2 · Controlled execution
 
 Keep a distinct run ID, external session and turn IDs, approval scope, instruction snapshot, cancellation state and terminal result. Reserve resources before dispatch. A scheduler can admit one approved assignment, a batch or an approved dependency graph. Default to one execution per employee and two studio-wide until measured limits are known. Approve additions separately. Preserve independent game repositories, use isolated staging for writes and serialise shared assets. Fail closed if the required restrictions cannot be enforced.
@@ -33,5 +42,7 @@ Keep a distinct run ID, external session and turn IDs, approval scope, instructi
 Operations will show active work, queues, approvals, history and resources. Distinguish verified provider events from attributed reports, manual status and demonstrations. Show unknown state explicitly. Reconcile interruptions before releasing reservations or offering a retry. Link delivered files and checks to the existing review workflow. Keep final acceptance, Git publishing, milestone approval and manual Unreal testing separate.
 
 ## Verification
+
+Run `npm run test:orchestration` for focused tests. Run `npm run verify:orchestration` for all checks plus an isolated Electron walkthrough. To repeat just that walkthrough after building, run `npm run smoke:orchestration`. It uses a test clipboard and makes no provider connection.
 
 Use temporary projects and a test provider. A real trial requires separate authorisation. Begin with a small scoped task and record which integration, tool and output checks actually ran. Never mark Blender, Unreal automation, subscription coverage, provider cancellation or an execution limit verified from a model listing alone. Detailed usage and conversation linking belong to Phases 10 and 11.

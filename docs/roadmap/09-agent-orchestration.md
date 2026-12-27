@@ -14,6 +14,10 @@
 
 All nine share `phase-nine`. See the [orchestration guide](../orchestration.md) and the [Phase 8 handoff](08.9-handoff.md).
 
+## Batch 1 handoff
+
+9.1–9.3 are complete. Settings, employee preferences and reviewable task briefs are ready for manual use. Automatic dispatch remains off. Next is [9.4 · Agent runs and persistence](09.4-runs.md). The phase exit checks remain open until execution and recovery are verified.
+
 ## Deliverables
 
 1. Verify supported provider interfaces, access, costs, cancellation and concurrency. Record available capabilities. Support manual handover when execution is unavailable. Keep credentials out of renderer state and project files.

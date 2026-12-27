@@ -466,6 +466,25 @@ export class ProjectDatabase {
     return transaction(this.db, () => appendActivity(this.db, id, rows, cursor))
   }
 
+  // All records for one preview (or copy recheck) come from a single SQLite snapshot.
+  briefContext(projectId: string, taskId: string) {
+    return transaction(this.db, () => {
+      const read = { type: 'read' }
+      const tasks = applyTaskAction(this.db, projectId, read)
+      const task = tasks.tasks.find((item) => item.id === taskId)
+      if (!task?.assignment) return null
+      const employeeId = task.assignment.ownerId
+      return {
+        project: this.get(projectId),
+        tasks,
+        build: applyBuildAction(this.db, projectId, read),
+        team: applyTeamAction(this.db, projectId, read),
+        skills: applySkillAction(this.db, projectId, read),
+        runtime: applyRuntimeAction(this.db, projectId, { type: 'read', employeeId }),
+      }
+    })
+  }
+
   employeeRuntime(projectId: string, action: unknown) {
     return transaction(this.db, () => applyRuntimeAction(this.db, projectId, action))
   }

@@ -1,3 +1,4 @@
+import { briefChannel } from '../../shared/execution-brief'
 import { employeeRuntimeChannel } from '../../shared/agent-runtime'
 import { providerChannel } from '../../shared/orchestration'
 import { ActivityAlerts } from '../activity/alerts'
@@ -12,7 +13,7 @@ import { workspaceChannel, repositoryChannel } from '../../shared/projects'
 import { teamChannel, workforceChannel } from '../../shared/team'
 import { loftChannel } from '../../shared/loft'
 import { join } from 'node:path'
-import { app, Notification, dialog, nativeImage, type BrowserWindow } from 'electron'
+import { app, clipboard, Notification, dialog, nativeImage, type BrowserWindow } from 'electron'
 import { changedChannel, projectChannel, type ProjectReply } from '../../shared/projects'
 import { checkRequest } from '../policy'
 import { ProjectDatabase } from './database'
@@ -174,6 +175,13 @@ export function registerProjects(window: BrowserWindow, page: string) {
   contents.ipc.handle(employeeRuntimeChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
     return service?.employeeRuntime(args[0], args[1]) ?? { ok: false, error: 'Open the studio library first.' }
+  })
+  contents.ipc.handle(briefChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.executionBrief(args[0], args[1], (text) => {
+      if (contents.isDestroyed() || contents.getURL() !== page) throw new Error('Studio closed')
+      clipboard.writeText(text)
+    }) ?? { ok: false, error: 'Open the studio library first.' }
   })
   contents.ipc.handle(workforceChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 0)

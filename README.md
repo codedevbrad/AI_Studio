@@ -12,6 +12,8 @@ Open **Game Build** for milestones, features, categories and revision history. S
 
 For the [Phase 7 walkthrough](docs/tasks.md#verification), run `npm run verify:tasks`. It includes the complete desktop checks, a second Electron launch with saved review history and a 200-task board.
 
+Use **Settings → Agent handoff** to enable manual copying. Set preferences on an employee’s **Skills & agent** tab. Open an assigned task and expand **Execution brief** to review the instructions and pin which file names to include. [Agent orchestration](docs/orchestration.md) covers restrictions, refresh and verification. Automatic runs are off.
+
 Selected games record [local activity](docs/activity.md). In a managed game's task details, use **Copy reporting context** to share the task and assignment IDs. Open **Studio → Feed** for recent reports and observed file changes. Pause updates, inspect an event or mark the game read. Open **Activity** for searchable history, attention filters and per-game desktop alerts.
 
 In Studio, [follow an employee](docs/activity.md#following-a-desk) across desks and floors. Open **Team** to see [employee activity](docs/activity.md#employee-activity). Open an employee’s **Activity** tab or a task’s **Reported activity** to inspect linked reports. [Attach evidence](docs/activity.md#delivery-and-review) when moving work into internal review. Run `npm run verify:activity` to exercise the workflow using disposable games.
@@ -41,6 +43,8 @@ Use **Check again** to repeat the query. Close the window to stop development. T
 | --- | --- |
 | `npm run typecheck` | Check strict TypeScript for desktop code and renderer separately |
 | `npm run lint` | Enforce import boundaries and catch React hook mistakes |
+| `npm run test:orchestration` | Test provider diagnostics, employee preferences and scoped task handoffs |
+| `npm run verify:orchestration` | Run full verification and the desktop handoff walkthrough with a test clipboard |
 | `npm run test:activity` | Test activity storage, reporting, watcher and recovery with disposable games |
 | `npm run verify:activity` | Full verification, the activity walkthrough and the three-game scale test |
 | `npm run smoke:activity-scale` | After building, measure desk latency and verify recovery over two Electron launches |

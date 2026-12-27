@@ -92,4 +92,104 @@ module.exports = async ({ evaluate, click, until, snapshot, window, fill, action
   assert.equal((await call('employeeRuntime', readProfile)).profile.custom, false)
   await click('[aria-label="Close profile"]')
   console.log('Employee runtime preferences passed with isolated SQLite storage.')
+
+  const { build } = await call('gameBuild')
+  const { snapshot: library } = await call('skills')
+  const feature = build.features[0]
+  const skill = library.skills.find((s) => s.coreEmployees?.includes(employeeId))
+  const change = async (data) => {
+    const reply = await call('tasks', {
+      reason: '',
+      version: (await call('tasks')).snapshot.version,
+      ...data,
+    })
+    assert.equal(reply.ok, true, reply.error)
+    return reply.snapshot
+  }
+  const task = (
+    await change({
+      type: 'save',
+      id: null,
+      featureId: feature.id,
+      value: {
+        title: 'Review the forest palette',
+        description: 'Compare the forest at dawn and dusk.',
+        priority: 'Medium',
+        category: feature.category,
+        dueDate: null,
+        tokenEstimate: null,
+        effortMinutes: 15,
+        criteria: [{ text: 'Keep the trail visible', done: false }],
+        subtasks: [],
+      },
+    })
+  ).tasks[0]
+  const before = await change({
+    type: 'assign',
+    id: task.id,
+    teamRevision: team.revision,
+    skillRevision: library.revision,
+    value: {
+      ownerId: employeeId,
+      reviewerId: reviewer.employeeId,
+      departmentId: owner.departmentId,
+      skillIds: [skill.id],
+      instructions: 'Use the approved concept.',
+    },
+  })
+  await page('tasks')
+  await show('[data-tasks-view="list"]')
+  await click('[data-tasks-view="list"]')
+  const link = '[data-open-task="' + task.id + '"]'
+  await show(link)
+  await click(link)
+  await show('[data-brief-toggle]')
+  await click('[data-brief-toggle]')
+  await show('[data-brief-copy]:enabled')
+  const text = () => evaluate('document.querySelector("[data-brief-text]").textContent')
+  assert.ok((await text()).includes(skill.versions[0].name))
+  const edit = async (path) =>
+    evaluate(
+      `(()=>{const field=document.querySelector('[data-brief-output]');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(field,${JSON.stringify(path)});field.dispatchEvent(new Event("input",{bubbles:true}))})()`,
+    )
+  await edit('Documentation/Palette.md')
+  await show('[data-brief-copy]:disabled')
+  await click('[data-brief-refresh]')
+  await show('[data-brief-copy]:enabled')
+  assert.ok((await text()).includes('Documentation/Palette.md'))
+  await evaluate('document.querySelector("[data-task-brief]").scrollIntoView({block:"start"})')
+  await snapshot('execution-brief')
+  // Replace the OS clipboard before any copy attempt and restore the method on exit.
+  const { clipboard } = require('electron')
+  const original = clipboard.writeText
+  const copied = []
+  const stub = (text) => copied.push(text)
+  try {
+    clipboard.writeText = stub
+    assert.equal(clipboard.writeText, stub)
+    const reset = await call('employeeRuntime', { type: 'reset', employeeId, revision: 2 })
+    assert.equal(reset.ok, true)
+    await click('[data-brief-copy]')
+    await show('[data-task-brief] [role=alert]')
+    assert.deepEqual(copied, [])
+    await click('[data-brief-refresh]')
+    await show('[data-brief-copy]:enabled')
+    const reviewed = await text()
+    await click('[data-brief-copy]')
+    await until(
+      'document.querySelector("[data-task-brief] [role=status]")?.textContent.includes("Copied")',
+    )
+    assert.deepEqual(copied, [reviewed])
+    await evaluate("window.studio.provider({type:'set',mode:'disabled'})")
+    await click('[data-brief-refresh]')
+    await show('[data-brief-blockers]')
+    await show('[data-brief-copy]:disabled')
+    assert.deepEqual(copied, [reviewed])
+  } finally {
+    clipboard.writeText = original
+  }
+  assert.deepEqual((await call('tasks')).snapshot, before)
+  console.log(
+    'Execution brief passed with a test clipboard, pinned skill, reviewed output, stale revision and disabled mode.',
+  )
 }

@@ -41,6 +41,7 @@ app.once('browser-window-created', (_event, window) => {
       assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
         'provider',
         'employeeRuntime',
+        'executionBrief',
         'projects',
         'onProjectsChanged',
         'workforce',

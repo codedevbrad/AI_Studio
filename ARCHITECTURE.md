@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Orchestration · 9.3
+
+The main process reads the selected task, Game Build, current team, owner preferences and skill library in one SQLite transaction. The preview contains quoted reference text and safe path names. The renderer submits IDs, proposed paths and a revision fingerprint. On copy, main rebuilds the brief, checks blockers and verifies the same revision before writing its own text to the clipboard. No native file, provider or approval operation is attached to this action.
+
 ## Orchestration · 9.2
 
 SQLite migration 19 adds employee_runtime. Each revision belongs to a studio identity. Membership, selection, validation and compare-and-save run in one transaction. Reset retains the revision. Delete cascades with the employee. Requests are capability preferences, never permissions.
