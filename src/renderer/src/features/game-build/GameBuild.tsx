@@ -12,12 +12,18 @@ import { FeatureForm } from './BuildForms'
 import { Revisions, RevisionDetail, FeatureHistory } from './Revisions'
 import { Overview, Categories, Features } from './BuildViews'
 import { buildSummary } from './build-views'
+import { FeatureTasks } from '../tasks/FeatureTasks'
+import { FeatureProgress, ProgressProvider } from './TaskProgress'
 import './build-pages.css'
 
 export function GameBuild({ project }: { project: Project }) {
   return (
     <BuildProvider key={project.id} id={project.id}>
-      {(session) => <BuildPages project={project} {...session} />}
+      {(session) => (
+        <ProgressProvider build={session.build} refresh={session.refresh}>
+          <BuildPages project={project} {...session} />
+        </ProgressProvider>
+      )}
     </BuildProvider>
   )
 }
@@ -75,12 +81,7 @@ function BuildPages(props: Props) {
       </div>
       <nav className="gb-tabs" aria-label="Game Build views">
         {['overview', 'milestones', 'features', 'timeline', 'categories'].map((t) => (
-          <button
-            key={t}
-            data-build-tab={t}
-            aria-pressed={tab === t}
-            onClick={() => view.show(t)}
-          >
+          <button key={t} data-build-tab={t} aria-pressed={tab === t} onClick={() => view.show(t)}>
             {t}
           </button>
         ))}
@@ -170,15 +171,25 @@ function FeatureDetails({
           {feature.category} · {feature.kind}
         </small>
         <p className="gb-text">{feature.description || 'No feature brief yet.'}</p>
+        <FeatureProgress feature={feature} detail />
         {milestone?.approvedAt && (
           <div className="gb-between">
-            <small>This milestone is approved. Reopen it to edit features or file links.</small>
+            <small>
+              This milestone is approved. Reopen it to edit features, tasks or file links.
+            </small>
             <Button size="sm" variant="outline" onClick={() => openMilestone(milestone.id)}>
               View milestone
             </Button>
           </div>
         )}
       </div>
+      <FeatureTasks
+        key={feature.id}
+        build={props.build}
+        feature={feature}
+        locked={!!milestone?.approvedAt}
+        refresh={props.refresh}
+      />
       <FileLinks {...props} feature={feature} />
       <FeatureHistory {...props} feature={feature} openRevision={openRevision} />
       {editing && !milestone?.approvedAt && (

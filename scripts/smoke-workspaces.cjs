@@ -20,7 +20,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
     const loaded = once(window.webContents, 'did-finish-load')
     window.webContents.reload()
     await loaded
-    await until('document.querySelectorAll(".game-pages a").length === 6')
+    await until('document.querySelectorAll(".game-pages a").length === 7')
   }
   const page = (name) => click('.game-pages a[href$="/' + name + '"]')
   const rendered = (selector) => until('!!document.querySelector(' + JSON.stringify(selector) + ')')
@@ -62,6 +62,9 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   }
   await reload()
   await rendered('.office canvas')
+  await page('tasks')
+  await rendered('[data-tasks-empty]')
+  await fits('Empty task workspace')
   await page('game-build')
   await rendered('[data-game-build] h1')
   await until('document.title === "Moon · Game Build · AI Studio"')

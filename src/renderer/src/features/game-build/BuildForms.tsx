@@ -10,6 +10,7 @@ import {
   type FeatureInput,
   type Milestone,
 } from '../../../../shared/game-build'
+import { useTaskProgress } from './TaskProgress'
 import './editors.css'
 
 export interface FormActions {
@@ -186,6 +187,8 @@ export function FeatureForm({
     status: feature?.status ?? statuses[0],
   }))
   const pinned = !!feature?.foundation
+  const counts = useTaskProgress()?.features.get(feature?.id ?? '')
+  const preventDone = !!feature && feature.status !== 'Done' && !counts?.ready
   return (
     <BuildDialog
       {...actions}
@@ -230,7 +233,9 @@ export function FeatureForm({
             onChange={(e) => setValue({ ...value, status: statuses[e.target.selectedIndex]! })}
           >
             {statuses.map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s} disabled={s === 'Done' && preventDone}>
+                {s}
+              </option>
             ))}
           </select>
         </label>
@@ -261,6 +266,15 @@ export function FeatureForm({
           </select>
         </label>
       </div>
+      {preventDone && (
+        <p className="text-sm text-amber-200" data-progress-blocked>
+          {!counts
+            ? 'Verify task progress before marking this feature Done.'
+            : counts.atRisk
+              ? 'Resolve unmet prerequisites before marking this feature Done.'
+              : 'Finish the required tasks before marking this feature Done.'}
+        </p>
+      )}
       {pinned && (
         <p className="text-sm text-muted-foreground">
           This foundation stays pinned to Concept &amp; Planning.

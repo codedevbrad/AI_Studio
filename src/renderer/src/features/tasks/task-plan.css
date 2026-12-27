@@ -1,0 +1,78 @@
+dialog.task-plan {
+  width: min(750px, 94vw);
+  overflow-wrap: anywhere;
+}
+.task-plan .task-heading small {
+  color: var(--primary);
+  font:
+    600 12px/1.5 Consolas,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.task-plan h2 {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.task-plan #task-plan-prompt,
+.task-plan #task-plan-json {
+  font:
+    13px/1.5 Consolas,
+    monospace;
+}
+.task-plan #task-plan-prompt {
+  color: #c4ccd3;
+}
+.task-plan .task-footer small {
+  color: var(--muted-foreground);
+}
+.task-plan-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 16px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.task-plan-entry:has(input:checked) {
+  border-color: #617541;
+}
+.task-plan-entry label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.task-plan-entry input {
+  margin-top: 2px;
+}
+.task-plan-entry dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  padding-top: 9px;
+}
+.task-plan-entry dt {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.task-plan-entry dd {
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.task-plan-entry ol {
+  padding-left: 22px;
+  list-style-type: decimal;
+  margin-top: 5px;
+  color: #d0d6da;
+}
+.task-plan-entry li + li {
+  margin-top: 4px;
+}

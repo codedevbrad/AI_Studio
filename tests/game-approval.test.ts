@@ -52,6 +52,52 @@ async function reviewFixture() {
   return { db, game, stage, service, original, read, request, ready, confirm }
 }
 
+it('checks required work before prompting, ignoring open plans in other milestones', async () => {
+  const { game, service, stage, ready, read, request, confirm } = await reviewFixture()
+  const { features } = ready()
+  const featureIds = [features.find((f) => f.milestoneId === stage.id)!.id, features[0]!.id]
+  for (const featureId of featureIds) {
+    const result = await service.tasks(game, {
+      type: 'save',
+      id: null,
+      version: read().version,
+      featureId,
+      reason: '',
+      value: {
+        title: 'Playtest checklist',
+        description: '',
+        category: 'Gameplay',
+        priority: 'Medium',
+        effortMinutes: null,
+        tokenEstimate: null,
+        dueDate: null,
+        subtasks: [],
+        criteria: [],
+      },
+    })
+    expect(result.ok).toBe(true)
+  }
+  const before = read()
+  expect(await service.gameBuild(game, request('approve'))).toMatchObject({
+    ok: false,
+    error: expect.stringMatching(/required tasks/),
+  })
+  expect(confirm).not.toHaveBeenCalled()
+  expect(read()).toEqual(before)
+  const snapshot = await service.tasks(game, { type: 'read' })
+  if (!snapshot.ok) throw new Error(snapshot.error)
+  const cancel = await service.tasks(game, {
+    type: 'transition',
+    id: snapshot.snapshot.tasks[0]!.id,
+    to: 'Cancelled',
+    reason: 'Removed from scope',
+    version: before.version,
+  })
+  expect(cancel.ok).toBe(true)
+  await service.gameBuild(game, request('approve'))
+  expect(confirm).toHaveBeenCalledWith('North', stage.title, 'approve', 1, 0)
+})
+
 it('offers 48 optional cards with stable unique keys, valid categories and useful briefs', async () => {
   const { read } = await reviewFixture()
   const { milestones, features } = read()
@@ -104,13 +150,13 @@ it('requires a native decision for approval and reopening and keeps cancellation
   expect((await service.gameBuild(game, request('approve', before.version - 1))).ok).toBe(false)
   expect(confirm).not.toHaveBeenCalled()
   expect(checked(await service.gameBuild(game, request('approve')))).toEqual(before)
-  expect(confirm).toHaveBeenCalledWith('North', 'Playable Prototype', 'approve', 1)
+  expect(confirm).toHaveBeenCalledWith('North', 'Playable Prototype', 'approve', 1, 0)
   expect(read()).toEqual(before)
   confirm.mockResolvedValueOnce(true)
   const approved = checked(await service.gameBuild(game, request('approve')))
   expect(approved.milestones[1]?.approvedAt).toBeTruthy()
   expect(checked(await service.gameBuild(game, request('reopen')))).toEqual(approved)
-  expect(confirm).toHaveBeenLastCalledWith('North', 'Playable Prototype', 'reopen', 1)
+  expect(confirm).toHaveBeenLastCalledWith('North', 'Playable Prototype', 'reopen', 1, 0)
   confirm.mockResolvedValueOnce(true)
   expect(
     checked(await service.gameBuild(game, request('reopen'))).milestones[1]?.approvedAt,

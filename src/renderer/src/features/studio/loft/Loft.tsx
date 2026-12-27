@@ -3,6 +3,8 @@ import { StatusBadge, statusName } from '../../team/StatusBadge'
 import { manualPose } from './motion'
 import { ProfileDrawer } from '../../team/ProfileDrawer'
 import { useTeam } from '../../team/useTeam'
+import { useEmployeeQueues } from '../../team/useEmployeeQueues'
+import { queueSize } from '../../team/task-queues'
 import { SeatingDialog } from './SeatingDialog'
 import { groupLabels, occupiedDesks } from './occupancy'
 import { requiredDesks, rowSize } from '../../../../../shared/seating'
@@ -61,7 +63,8 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
   const location = useLocation()
   const navigate = useNavigate()
   const { projectId } = useParams()
-  const [profile, setProfile] = useState<string>()
+  const [profile, setProfile] = useState<{ employeeId: string; queue: boolean }>()
+  const queues = useEmployeeQueues(project)
   const pendingFocus = useRef<number | null>(null)
   const seatingButton = useRef<HTMLButtonElement>(null)
   const { team, run, refresh, busy, error: rosterError } = useTeam(project)
@@ -87,21 +90,28 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
   }
 
   // The route is keyed by game. Read the saved view and this game's roster
-  // before applying a one-time request from the Team page.
-  const locate = useEffectEvent((employeeId: string) => {
+  // before applying a one-time request from Team or returning from a task.
+  const locate = useEffectEvent((employeeId: string, queue = false) => {
     const member = team?.members.find(m => m.employeeId === employeeId)
     if (!member || !team?.employees.some(e => e.id === employeeId && !e.archived)) return
     if (member.desk === null) {
+      if (queue) {
+        setProfile({ employeeId, queue })
+        return
+      }
+      setProfile(undefined)
       seatingButton.current?.focus({ preventScroll: true })
       setSeating({ employeeId })
     } else if (occupants?.get(member.desk)?.employee.id === employeeId) {
       focusDesk(member.desk)
+      if (queue) setProfile({ employeeId, queue })
     }
   })
   useEffect(() => {
-    const employeeId = location.state?.locate
+    const queue = location.state?.queueEmployee
+    const employeeId = queue ?? location.state?.locate
     if (!project || projectId !== project || !ready || !team || typeof employeeId !== 'string') return
-    locate(employeeId)
+    locate(employeeId, typeof queue === 'string')
     void navigate(location.pathname, { replace: true, state: null })
   }, [project, projectId, ready, team, location, navigate])
 
@@ -182,7 +192,10 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
       {profile && team && (
         <ProfileDrawer
           team={team}
-          employeeId={profile}
+          employeeId={profile.employeeId}
+          openQueue={profile.queue}
+          queueFrom="studio"
+          queues={queues}
           busy={busy}
           error={rosterError}
           run={run}
@@ -190,7 +203,14 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
             pendingFocus.current = selectedId
             setProfile(undefined)
           }}
-          locate={() => focusDesk(selectedId)}
+          locate={() => {
+            const desk = team.members.find((m) => m.employeeId === profile.employeeId)?.desk
+            if (desk != null) focusDesk(desk)
+            else {
+              setProfile(undefined)
+              setSeating({ employeeId: profile.employeeId })
+            }
+          }}
         />
       )}
       {seating && team && <SeatingDialog team={team} busy={busy} error={rosterError} run={run}
@@ -227,12 +247,14 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
             const cy = .5+(.636-v.y)*v.zoom
             if (cx<0 || cx>1 || cy<0 || cy>1) return null
             const occupant = occupants?.get(id)
+            const count = queueSize(occupant && queues.board?.byEmployee.get(occupant.employee.id))
             const activity = !occupant ? '' : demo ? 'Simulated preview' :
               occupant.status ? 'Manual · ' + statusName(occupant.status) : 'Unknown · Idle pose'
             const name = (occupant?.department ?? available[team]) + ' · Desk ' + (id+1) +
               (occupants ? ' · ' + (occupant?.employee.name ?? 'Vacant') : '') +
-              (activity ? ' · ' + activity : '')
+              (activity ? ' · ' + activity : '') + (count ? ' · Queue ' + count : '')
             return <button key={id} className="loft-seat" data-seat={id} data-occupant={occupant?.employee.id} title={name}
+              data-queue-count={occupant && queues.board ? count : undefined}
               data-worker-status={occupant ? occupant.status ?? 'unknown' : undefined}
               data-worker-pose={occupant ? demo ? 'preview' : manualPose(occupant.status) : undefined}
               aria-label={name} aria-pressed={v.desk === index}
@@ -240,8 +262,9 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
               aria-haspopup={occupant ? 'dialog' : undefined}
               onClick={() => {
                 update(focus(v,team,index))
-                if (occupant) setProfile(occupant.employee.id)
+                if (occupant) setProfile({ employeeId: occupant.employee.id, queue: false })
               }}>
+              {count > 0 && <b className="loft-queue" aria-hidden="true">{count > 99 ? '99+' : count}</b>}
               <span>{occupant ? occupant.employee.name : occupants ? 'Vacant · '+(id+1) : v.zoom>2 ? 'Desk '+(id+1) : id+1}</span>
             </button>
           })}

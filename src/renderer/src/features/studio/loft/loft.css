@@ -32,6 +32,11 @@
 .office button:disabled { opacity:.45; cursor:default; }
 .office svg { width:16px; height:16px; }
 .loft-seat { position:absolute; transform:translate(-50%,-50%); border-radius:7px; }
+.loft-queue {
+  position:absolute; top:0; right:0; min-width:18px; padding:0 4px; line-height:16px;
+  background:#17151f; border:1px solid #b9a7f4; color:#e4daff; border-radius:6px;
+  font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; pointer-events:none;
+}
 .loft-seat span {
   position:absolute; bottom:100%; font-size:11px; padding:2px 6px; border-radius:4px;
   background:#16141ce8; color:var(--primary); font-weight:650; white-space:nowrap;

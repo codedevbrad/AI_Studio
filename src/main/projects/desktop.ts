@@ -1,4 +1,5 @@
 import { filesChannel } from '../../shared/game-files'
+import { taskChannel } from '../../shared/tasks'
 import { buildChannel } from '../../shared/game-build'
 import { skillsChannel } from '../../shared/skills'
 import { repository } from '../repositories/service'
@@ -24,7 +25,29 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
   }
   return {
     folder: (title) => choose(title),
-    async confirmMilestone(game, milestone, action, count) {
+    async confirmTask(game, task, submission, review, note) {
+      const result = await dialog.showMessageBox(window, {
+        title: 'Technical approval',
+        type: 'question',
+        message: 'Complete task #' + task.number + ' “' + task.title + '” in ' + game + '?',
+        detail: [
+          review.review!.policy +
+            ' review · ' +
+            review.review!.ownerName +
+            ' → ' +
+            review.review!.reviewerName,
+          'Evidence\n' + submission.reason,
+          'Reviewer findings\n' + review.reason,
+          'Your approval note\n' + note,
+          'This closes the assignment. Unreal playtesting remains a separate decision.',
+        ].join('\n\n'),
+        buttons: ['Cancel', 'Approve task'],
+        defaultId: 0,
+        cancelId: 0,
+      })
+      return result.response === 1
+    },
+    async confirmMilestone(game, milestone, action, count, taskCount) {
       const approving = action === 'approve'
       const button = approving ? 'Approve milestone' : 'Reopen milestone'
       const { response } = await dialog.showMessageBox(window, {
@@ -32,8 +55,11 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
         title: button,
         message: (approving ? 'Approve' : 'Reopen') + ' “' + milestone + '” for ' + game + '?',
         detail: approving
-          ? count + (count === 1 ? ' card is' : ' cards are') +
-            ' done. Approval marks the milestone complete and locks its scope until you reopen it.'
+          ? count +
+            (count === 1 ? ' card is' : ' cards are') +
+            ' done. ' +
+            (taskCount ? 'All required tasks are complete (' + taskCount + '). ' : '') +
+            'Approval locks the milestone until you reopen it. Unreal playtesting is separate.'
           : 'This removes the current approval and allows edits. You can approve the milestone again after review.',
         buttons: ['Cancel', button],
         defaultId: 0,
@@ -46,7 +72,9 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
         type: 'question',
         title: 'Export Game Build',
         message: 'Write a new Markdown handoff for ' + name + '?',
-        detail: 'Includes milestone briefs, feature notes, employee credits, decisions, checks, file references and Git hashes. No existing file will change.\n\n' + join(root,'Documentation'),
+        detail:
+          'Includes milestone briefs, feature notes, employee credits, decisions, checks, file references and Git hashes. No existing file will change.\n\n' +
+          join(root, 'Documentation'),
         buttons: ['Cancel', 'Write handoff'],
         defaultId: 0,
         cancelId: 0,
@@ -138,6 +166,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
   contents.ipc.handle(buildChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
     return service?.gameBuild(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
+  })
+  contents.ipc.handle(taskChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.tasks(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
   })
   contents.ipc.handle(teamChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)

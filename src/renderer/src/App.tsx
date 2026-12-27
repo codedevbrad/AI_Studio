@@ -16,6 +16,7 @@ export function App() {
           <Route path={routes.projectStudio} element={<ProjectShell page="studio" />} />
           <Route path={routes.team} element={<ProjectShell page="team" />} />
           <Route path={routes.gameFiles} element={<ProjectShell page="game-files" />} />
+          <Route path={routes.tasks} element={<ProjectShell page="tasks" />} />
           <Route path={routes.gameBuild} element={<ProjectShell page="game-build" />} />
           <Route path={routes.sourceControl} element={<ProjectShell page="source-control" />} />
           <Route path={routes.projectSettings} element={<ProjectShell page="settings" />} />

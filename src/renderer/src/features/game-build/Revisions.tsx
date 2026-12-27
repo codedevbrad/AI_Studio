@@ -180,7 +180,7 @@ function RevisionForm({
   save,
   close,
   error,
-}: BuildSession & {
+}: Pick<BuildSession, 'build' | 'save' | 'error'> & {
   feature: Feature
   close: () => void
 }) {

@@ -3,6 +3,11 @@ import { preview } from '../game-build/preview'
 import type { FileReply } from '../../shared/game-files'
 import { catalog, checkedGameFile, readGameText } from '../game-build/catalog'
 import { readyForApproval } from '../../shared/milestone-plan'
+import { taskProgress } from '../../shared/task-progress'
+import type { TaskReply, Task, TaskEvent } from '../../shared/tasks'
+import { transitionError } from '../../shared/task-workflow'
+import { latestReview } from '../../shared/task-review'
+import { parseTaskAction, TaskError } from '../tasks/validation'
 import type { BuildReply } from '../../shared/game-build'
 import { parseBuildAction, BuildError } from '../game-build/validation'
 import {
@@ -34,11 +39,19 @@ import { isPreference, parseAction } from './validation'
 import { ProjectMonitor } from './monitor'
 
 export interface ProjectDialogs extends SkillDialogs {
+  confirmTask?(
+    game: string,
+    task: Task,
+    submission: TaskEvent,
+    review: TaskEvent,
+    note: string,
+  ): Promise<boolean>
   confirmMilestone?(
     game: string,
     milestone: string,
     action: 'approve' | 'reopen',
     count: number,
+    taskCount: number,
   ): Promise<boolean>
   confirmGameHandoff?(name: string, root: string): Promise<boolean>
   folder(title: string): Promise<string | null>
@@ -169,6 +182,57 @@ export class ProjectService {
     }))
   }
 
+  async tasks(id: unknown, action: unknown): Promise<TaskReply> {
+    try {
+      const request = parseTaskAction(action)
+      return await this.selected<TaskReply>(id, false, async (project) => {
+        if (
+          (request.type === 'transition' || request.type === 'move') &&
+          request.to === 'Completed'
+        ) {
+          const current = this.db.tasks(project.id, { type: 'read' })
+          if (!current.ok) return current
+          const { version, tasks, history } = current.snapshot
+          const task = tasks.find((t) => t.id === request.id)
+          if (!task || version !== request.version || task.locked)
+            return { ok: false, error: 'Refresh this game and choose an editable task.' }
+          // Moving inside the completed column only changes board order.
+          if (task.status !== 'Completed') {
+            const error = transitionError(task, tasks, request.to, request.reason)
+            if (error) return { ok: false, error }
+            const review = latestReview(history, task.id)
+            const submission = history.find(
+              (e) => e.taskId === task.id && e.review?.kind === 'Submitted',
+            )
+            if (!submission || review?.review?.kind !== 'Review passed')
+              return {
+                ok: false,
+                error: 'Return the task for changes and submit delivery evidence before approval.',
+              }
+            if (!this.dialogs.confirmTask)
+              return { ok: false, error: 'Technical approval requires desktop confirmation.' }
+            if (
+              !(await this.dialogs.confirmTask(
+                project.name,
+                task,
+                submission,
+                review,
+                request.reason,
+              ))
+            )
+              return { ok: false, error: 'Approval cancelled. The task remains open.' }
+          }
+        }
+        return this.db.tasks(project.id, request)
+      })
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof TaskError ? error.message : 'Reopen the selected game and retry.',
+      }
+    }
+  }
+
   gameBuild(id: unknown, action: unknown): Promise<BuildReply> {
     let request
     try {
@@ -197,11 +261,25 @@ export class ProjectService {
           return { ok: false, error: 'This milestone is already open.' }
         if (!this.dialogs.confirmMilestone)
           return { ok: false, error: 'Milestone confirmation is unavailable.' }
+        const scope = new Set(
+          features.filter((f) => f.milestoneId === milestone.id).map((f) => f.id),
+        )
+        const tasks = this.db.tasks(project.id, { type: 'read' })
+        if (!tasks.ok || tasks.snapshot.version !== version)
+          return { ok: false, error: 'Refresh this game before reviewing its tasks.' }
+        const progress = taskProgress(tasks.snapshot.tasks, scope)
+        if (request.type === 'approve' && !progress.ready)
+          return {
+            ok: false,
+            error:
+              'Complete the remaining required tasks and their prerequisites before approving this milestone.',
+          }
         const confirmed = await this.dialogs.confirmMilestone(
           project.name,
           milestone.title,
           request.type,
-          features.filter((f) => f.milestoneId === milestone.id).length,
+          scope.size,
+          progress.total,
         )
         if (!confirmed) return current
       }

@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
+  CircleAlert,
   ChevronDown,
   CircleDashed,
   CircleCheck,
@@ -25,6 +26,7 @@ import type { BuildChange, BuildSnapshot, Feature, Milestone } from '../../../..
 import { FeatureForm, MilestoneForm, type FormActions } from './BuildForms'
 import { MilestoneReview, Suggestions } from './MilestoneReview'
 import { milestoneProgress } from './build-views'
+import { FeatureProgress, ProgressSummary, useTaskProgress } from './TaskProgress'
 import './game-build.css'
 
 type Props = Omit<FormActions, 'onClose'> & {
@@ -39,6 +41,8 @@ type Editor =
   { type: 'milestone'; milestone: Milestone | null } | { type: 'feature'; feature: Feature | null }
 
 const milestoneStates = {
+  checking: { icon: CircleDashed, label: 'Unverified' },
+  blocked: { icon: CircleAlert, label: 'Needs work' },
   planned: { icon: CircleDashed, label: 'Planned' },
   active: { icon: CircleDot, label: 'Active' },
   ready: { icon: ClipboardCheck, label: 'Ready' },
@@ -54,9 +58,13 @@ export function MilestoneStrip({
   selectedId: string | null
   onSelect: (id: string) => void
 }) {
+  const progress = useTaskProgress()
   return (
     <div className="milestone-strip" role="group" aria-label="Milestones">
-      {milestoneProgress(build).map(({ milestone, total, done, state }, index) => {
+      {milestoneProgress(build).map(({ milestone, total, done, state: featureState }, index) => {
+        const counts = progress?.milestones.get(milestone.id)
+        const state =
+          featureState !== 'ready' || counts?.ready ? featureState : counts ? 'blocked' : 'checking'
         const active = milestone.id === selectedId
         const { icon: Icon, label } = milestoneStates[state]
         return (
@@ -76,11 +84,26 @@ export function MilestoneStrip({
             </span>
             <b>{milestone.title}</b>
             <span className="flex items-center gap-2 text-xs text-muted-foreground">
-              <progress value={done} max={total || 1} aria-label={milestone.title + ' progress'} />
+              <progress
+                value={done}
+                max={total || 1}
+                aria-label={milestone.title + ' features done'}
+              />
               <span className="shrink-0">
-                {total ? done + '/' + total + ' done' : 'No features'}
+                {total ? done + '/' + total + ' features' : 'No features'}
               </span>
             </span>
+            {counts && counts.total > 0 && (
+              <span
+                className={
+                  counts.atRisk || state === 'blocked'
+                    ? 'build-task-warning text-xs'
+                    : 'text-xs text-muted-foreground'
+                }
+              >
+                {counts.completed}/{counts.total} tasks completed{counts.atRisk > 0 && ' · At risk'}
+              </span>
+            )}
           </button>
         )
       })}
@@ -278,6 +301,7 @@ export function Milestones({
             </div>
           </div>
         )}
+        <ProgressSummary features={features} group={selected} />
         {milestone && (
           <MilestoneReview milestone={milestone} features={features} run={run} pending={pending} />
         )}
@@ -305,6 +329,7 @@ export function Milestones({
                       <span className="build-feature-status" data-status={feature.status}>
                         {feature.status}
                       </span>
+                      <FeatureProgress feature={feature} />
                     </span>
                   </summary>
                   <ProjectBrief project={project} fields={fields} />
@@ -334,6 +359,7 @@ export function Milestones({
                     <span className="text-xs text-muted-foreground">
                       {feature.kind} · {feature.category}
                     </span>
+                    <FeatureProgress feature={feature} />
                   </span>
                   <span className="build-feature-status" data-status={feature.status}>
                     {feature.status}

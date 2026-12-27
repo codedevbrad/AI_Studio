@@ -55,6 +55,9 @@ module.exports = async ({
   await until('document.querySelector("[data-feature-details] h2")?.textContent==="Zombie hearing"')
   await fits('Feature editor')
   await snapshot('feature-details')
+  await require('./smoke-tasks.cjs')({
+    window, game, feature, rendered, until, click, evaluate, fill, choose, snapshot, fits,
+  })
   await reload()
   await rendered('[data-game-build] h1')
   await click('[data-build-tab="milestones"]')
@@ -63,6 +66,8 @@ module.exports = async ({
   assert.equal(restored.features.length, initial.features.length + 1)
   await click('[data-milestone="' + milestone.id + '"]')
   await click(inspect)
+  await rendered('[data-task-status="Planning"]')
+  await rendered('[data-task-checked="true"]')
   await click('[data-new-revision]')
   await fill('revision-title', 'Adjust door attenuation')
   assert.equal(await evaluate("document.querySelector('[data-save-revision]').disabled"), true)
@@ -187,6 +192,9 @@ module.exports = async ({
   console.log(
     'Game handoff passed: project employee, verified history, cancellation and new Markdown',
   )
+  await require('./smoke-board.cjs')({
+    window, game, page, click, rendered, until, evaluate, fill, fits, reload, snapshot, choose,
+  })
   if (process.argv.includes('--game-only')) {
     await require('./smoke-game-scale.cjs')({
       game,

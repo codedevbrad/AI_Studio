@@ -1,5 +1,27 @@
 # AI Studio architecture
 
+## Phase 7 · Tasks and assignments
+
+Migration 14 adds the [task tables](src/main/tasks/schema.ts). Tasks belong to one Game Build feature in one registered project. Ordered checks, pinned skill versions and historical events are separate rows. Removing the registration cascades to its tasks. The backup and restore checks include the task schema.
+
+The typed `tasks` bridge accepts the selected project ID and a structured action. Main validates the request, queues it with project changes and rechecks the active registration in SQLite. Tasks share Game Build’s version so an older edit cannot bypass a feature move or approval. Task history keeps the feature and milestone names at the time of each event. No operation requires an open Unreal project.
+
+[Assignment suggestions](src/shared/task-matching.ts) use the selected game’s roster, skills and task load. The main process resolves employee names, membership and skill versions again inside the transaction. Revision checks cover Game Build, the team and skills. Active assignments constrain employee removal and department changes. Current employee and project instructions stay in the Skills Library. Task-specific instructions belong to the assignment. Planning never issues agent commands.
+
+Migration 15 adds same-game dependency edges and holds. The renderer and SQLite writer share [workflow rules](src/shared/task-workflow.ts). Recursive queries prevent cycles and append downstream risk events without editing dependent stages. Closed work releases active membership and skill references. Earlier credits remain in the event log.
+
+Migration 16 gives each game and stage a stable card order. Moves reference the next card ID in the full column. The server checks the game version and approved scope, resolves the anchor and commits the stage, order and history together. The Tasks route stores only the page name in workspace preferences. Filtering and the current detail selection are local to the view.
+
+Team and Studio use [employee queues](src/renderer/src/features/team/task-queues.ts) derived from the selected game’s task snapshot. SQLite supplies the current milestone lock with the task. A queue link carries only the selected task, source page and employee ID. Returning to a profile checks current membership. No task state is copied into employee records or animation controls.
+
+[Scope progress](src/shared/task-progress.ts) reads the whole game graph, counting tasks for the selected feature IDs. The desktop confirmation checks this before prompting. SQLite rechecks scope, completion and prerequisite chains in the write transaction. Earlier events and approvals stay intact.
+
+Migration 17 adds optional structured review data to task history. The workflow validates the latest recorded decision and stores the policy, assigned names and local actor. A transition or board move to Completed requires a trusted desktop confirmation. SQLite checks scope and version again before committing. Review entries from earlier versions retain their original text without inferred evidence.
+
+The [plan parser](src/shared/task-plan.ts) expands compact JSON in memory. The existing task bridge accepts only a bounded list of new task fields for one feature. Both ends use [the same field checks](src/shared/task-fields.ts). The main process uses one version increment and transaction for the selected entries. A failure rolls back the entire selection. No model session, remote API or filesystem access is required.
+
+The [restart test](scripts/smoke-task-restart.cjs) opens a temporary profile in two separate Electron processes. The [scale test](scripts/smoke-task-scale.cjs) uses the existing desktop bridge and an isolated library. Both run the built app. Neither exposes a test command to the renderer. Phase 8 can correlate a report with a project and task ID. Only the task workflow changes a stage or records a review decision.
+
 ## Phase 6 · Game Build
 
 SQLite migration 12 adds project-owned milestones, features, revisions and references. The renderer sends typed commands via `gameBuild` and receives fresh snapshots. The existing project queue checks the selected ID at execution. SQL mutations check a project-specific version in a transaction. Migration 13 adds template keys, accepted suggestion keys and milestone approval timestamps. Registration creates the [default plan](src/shared/milestone-plan.ts) in the project insert transaction. The upgrade fills missing and untouched starter plans once, preserving both original card IDs and leaving edited plans alone. Planning and disconnected games need no disk access for planning edits. Removing a registration removes its local records, leaving the game folder alone.
@@ -125,9 +147,9 @@ The [project service](src/main/projects/service.ts) serializes requests. [SQLite
 | Phase | Authority | Invariant |
 | --- | --- | --- |
 | 03 | Main-owned SQLite database under Electron user data | Project IDs scope records. Version migrations and back up before upgrades. |
-| 04–06 | Project, staffing and task records | Camera, selection and animation reflect state. Employee profiles and executing agents have separate identities. |
-| 07 | Validated project event exchange and observed filesystem events | Ingest once by event ID. Mark each source. Detach watchers on project switch. |
-| 08–09 | Supported provider run records and usage observations | Treat missing capabilities as unavailable. Estimates, allowance units, token counts and charges stay distinct. |
-| 10–11 | Asset revisions, build output and technical director decisions | Bind reviews to revisions. Track build outcome separately from manual playtest results. |
+| 04–07 | Project, staffing and task records | Camera, selection and animation reflect state. Employee profiles and executing agents have separate identities. |
+| 08 | Validated project event exchange and observed filesystem events | Ingest once by event ID. Mark each source. Detach watchers on project switch. |
+| 09–10 | Supported provider run records and usage observations | Treat missing capabilities as unavailable. Estimates, allowance units, token counts and charges stay distinct. |
+| 11 | Selected conversations and links to game records | Respect project boundaries. Discussion alone cannot approve work. |
 
 The [runtime probe](src/main/runtime.ts) still uses an isolated in-memory query. Game records live in the persistent studio database. See [the roadmap](docs/roadmap/README.md) for gates before enabling each capability.

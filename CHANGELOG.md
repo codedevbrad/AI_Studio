@@ -1,5 +1,41 @@
 # Change history
 
+## Phase 7.9 · Integration and handoff
+
+- Completed Phase 7 with repeatable checks for a full Electron restart, SQLite backup recovery, revision credits and a 200-task board. Run `npm run verify:tasks` for the [integrated checks](docs/tasks.md#verification).
+
+## Phase 7.8 · Reviews and Codex planning
+
+- Added a Reviews queue, delivery evidence, feedback and desktop confirmation of completed work. Preview a pasted Codex plan and save selected tasks in one transaction.
+
+## Phase 7.7 · Feature and milestone progress
+
+- Show separate counts for completed features and required tasks. Block new completion and approval decisions while required work or its prerequisites remain open.
+
+## Phase 7.6 · Employee queues and office
+
+- Linked the employee queue to the office and Team. Show separate assignment and review lists, estimated effort and capacity warnings. Restore the same employee when returning from Tasks.
+
+## Phase 7.5 · Task workspace and Kanban
+
+- Added a project Tasks page with Overview, Board and List views. Move cards with drag and drop or keyboard controls, filter work across features and resume saved column order.
+
+## Phase 7.4 · Dependencies and workflow
+
+- Added project-local prerequisites, holds, manual review stages, rejection and reopening with history and downstream risk warnings. SQLite migration 15 preserves existing plans.
+
+## Phase 7.3 · Employee assignments and skills
+
+- Assign feature tasks to active owners and separate reviewers. Review skill versions, project guidance and workload warnings. Preserve assignment credits and protect active plans during employee, team and skill changes. See [the task guide](docs/tasks.md).
+
+## Phase 7.2 · Task creation and editing
+
+- Plan feature work with numbered tasks, priority, dates, optional estimates, subtasks, acceptance criteria and an event history. Manual milestone review warns before locking open plans.
+
+## Phase 7.1 · SQLite task storage
+
+- Added version 14 migration and backup checks, project-owned tasks and a selected-game desktop read. Existing libraries begin with no assigned work.
+
 ## Dev Roadmap update
 
 - Removed the planned Assets and reviews and Unreal playtesting phases. Scheduled [Codex Conversations](docs/roadmap/11-codex-conversations.md) for Phase 11 and moved Windows release to Phase 12. Existing app features are unchanged.

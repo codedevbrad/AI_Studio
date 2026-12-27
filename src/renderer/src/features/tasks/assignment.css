@@ -1,0 +1,78 @@
+.task-meta [data-task-status='Assigned'] {
+  color: var(--primary);
+  background: #2a351c;
+}
+.task-assignment,
+.task-match,
+.task-skill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  background: var(--background);
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.task-assignment small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.task-assignment small svg {
+  color: var(--primary);
+  flex: none;
+}
+.task-assignment li {
+  background: var(--muted);
+  border-radius: 5px;
+  font-size: 12px;
+  padding: 4px 7px;
+}
+.task-assignment summary,
+.task-skills summary {
+  color: #add7fc;
+  font-size: 13px;
+  width: fit-content;
+}
+.task-assignment summary:hover,
+.task-skills summary:hover {
+  text-decoration: underline;
+}
+.task-assignment details[open] summary,
+.task-skills details[open] summary {
+  margin-bottom: 7px;
+}
+.task-match {
+  border-color: #465d31;
+  background: #21291b;
+}
+.task-match strong {
+  color: var(--primary);
+}
+.task-skills {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  padding-block: 14px;
+  border-block: 1px solid var(--border);
+}
+.task-skill {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.task-skill:has(input:checked) {
+  border-color: #718d3f;
+}
+.task-skill label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--foreground);
+}
+.task-skill label small {
+  margin-left: auto;
+}

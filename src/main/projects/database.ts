@@ -7,6 +7,10 @@ import type { BuildReply } from '../../shared/game-build'
 import { buildSchema } from '../game-build/schema.ts'
 import { applyBuildAction, checkBuildSchema, seedPlanning, upgradePlanning } from '../game-build/store.ts'
 import { BuildError } from '../game-build/validation.ts'
+import type { TaskReply } from '../../shared/tasks'
+import { addTaskOrder, addTaskReviews, taskSchema, workflowSchema } from '../tasks/schema.ts'
+import { applyTaskAction, checkTaskSchema } from '../tasks/store.ts'
+import { TaskError } from '../tasks/validation.ts'
 import type { StaffingPlan } from '../../shared/staffing'
 import type { TeamReply } from '../../shared/team'
 import type { SkillSnapshot } from '../../shared/skills'
@@ -99,6 +103,10 @@ const migrations = [
               ELSE 'done' END;`,
   buildSchema,
   upgradePlanning,
+  taskSchema,
+  workflowSchema,
+  addTaskOrder,
+  addTaskReviews,
 ]
 
 export const libraryVersion = migrations.length
@@ -179,6 +187,7 @@ function migrate(db: DatabaseSync, file: string) {
       else step(db, version)
     }
     checkBuildSchema(db)
+    checkTaskSchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
 }
@@ -244,6 +253,7 @@ export class ProjectDatabase {
       if (version >= 4) checkTeamSchema(db, version)
       if (version >= 8) checkSkillSchema(db)
       if (version >= 12) checkBuildSchema(db, version)
+      if (version >= 14) checkTaskSchema(db, version)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -389,6 +399,20 @@ export class ProjectDatabase {
         error: error instanceof BuildError
           ? error.message
           : 'Unable to access Game Build. Refresh the project and try again.',
+      }
+    }
+  }
+
+  tasks(projectId: string, action: unknown): TaskReply {
+    try {
+      const snapshot = transaction(this.db, () => applyTaskAction(this.db, projectId, action))
+      return { ok: true, snapshot }
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof TaskError
+          ? error.message
+          : 'Unable to access tasks. Refresh the project and try again.',
       }
     }
   }
