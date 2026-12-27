@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
-import type { Task, TaskChange } from '../../shared/tasks'
+import type { Task, TaskChange, TaskReview } from '../../shared/tasks'
 import {
   dependencyError,
   holdError,
@@ -7,7 +7,7 @@ import {
   transitionError,
   unmetDependencies,
 } from '../../shared/task-workflow.ts'
-import { context, credit, log } from './records.ts'
+import { context, credit, log, reviewFor } from './records.ts'
 import { ensureTask, TaskError } from './validation.ts'
 
 type WorkflowAction = Extract<TaskChange, { type: 'dependencies' | 'hold' | 'transition' | 'move' }>
@@ -99,6 +99,7 @@ function transition(
   const { id, to } = action
   const error = transitionError(current, tasks, to, action.reason)
   if (error) throw new TaskError(error)
+  const review = reviewFor(db, game, current, to, action.reason)
   const reason = action.reason || 'Advanced task #' + current.number + ' to ' + to + '.'
   let message = 'Moved from ' + current.status + ' to ' + to + '.'
   if (isClosed({ ...current, status: to })) {
@@ -117,7 +118,7 @@ function transition(
       flagDependents(db, game, current, at, 'was reopened.', reason)
     }
   }
-  return { message, reason }
+  return review ? { message, reason, review } : { message, reason }
 }
 
 function move(
@@ -162,7 +163,7 @@ export function applyWorkflow(
   ensureTask(current, 'Choose a task in the current game.')
   const feature = context(db, game, current.featureId)
   const at = new Date().toISOString()
-  let event: { message: string; reason: string }
+  let event: { message: string; reason: string; review?: TaskReview }
   switch (action.type) {
     case 'dependencies':
       event = setDependencies(db, game, tasks, current, action, at)
@@ -178,5 +179,5 @@ export function applyWorkflow(
       break
   }
   db.prepare('UPDATE tasks SET updated_at=? WHERE project_id=? AND id=?').run(at, game, action.id)
-  log(db, game, action.id, at, feature, event.message, event.reason)
+  log(db, game, action.id, at, feature, event.message, event.reason, event.review)
 }

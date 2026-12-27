@@ -25,6 +25,28 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
   }
   return {
     folder: (title) => choose(title),
+    async confirmTask(game, task, submission, review, note) {
+      const result = await dialog.showMessageBox(window, {
+        title: 'Technical approval',
+        type: 'question',
+        message: 'Complete task #' + task.number + ' “' + task.title + '” in ' + game + '?',
+        detail: [
+          review.review!.policy +
+            ' review · ' +
+            review.review!.ownerName +
+            ' → ' +
+            review.review!.reviewerName,
+          'Evidence\n' + submission.reason,
+          'Reviewer findings\n' + review.reason,
+          'Your approval note\n' + note,
+          'This closes the assignment. Unreal playtesting remains a separate decision.',
+        ].join('\n\n'),
+        buttons: ['Cancel', 'Approve task'],
+        defaultId: 0,
+        cancelId: 0,
+      })
+      return result.response === 1
+    },
     async confirmMilestone(game, milestone, action, count, taskCount) {
       const approving = action === 'approve'
       const button = approving ? 'Approve milestone' : 'Reopen milestone'

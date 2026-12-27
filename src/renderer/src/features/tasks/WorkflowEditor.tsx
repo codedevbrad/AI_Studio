@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AlertTriangle, ArrowRight, Link2, PauseCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { HoldKind, Task, TaskStatus, TaskChange } from '../../../../shared/tasks'
+import type { HoldKind, Task, TaskStatus, TaskChange, TaskEvent } from '../../../../shared/tasks'
 import type { Feature } from '../../../../shared/game-build'
 import {
   canEditTask,
@@ -14,6 +14,7 @@ import {
   unmetDependencies,
 } from '../../../../shared/task-workflow'
 import { TaskDialog, taskNumber, type SaveTask } from './TaskDialog'
+import { ReviewNote } from './TaskReviews'
 import './workflow.css'
 
 type Operation = 'transition' | 'hold' | 'dependencies'
@@ -117,6 +118,7 @@ export function WorkflowEditor({
   task,
   tasks,
   features,
+  history,
   operation,
   save,
   onClose,
@@ -124,6 +126,7 @@ export function WorkflowEditor({
   task: Task
   tasks: Task[]
   features: Feature[]
+  history: TaskEvent[]
   operation: Operation
   save: SaveTask
   onClose: () => void
@@ -188,7 +191,10 @@ export function WorkflowEditor({
               data-initial-focus
               id="workflow-to"
               value={to}
-              onChange={(e) => setTo(e.target.value as TaskStatus)}
+              onChange={(e) => {
+                setTo(e.target.value as TaskStatus)
+                setReason('')
+              }}
             >
               {transitions(task).map((status) => (
                 <option key={status} value={status}>
@@ -275,17 +281,29 @@ export function WorkflowEditor({
           </div>
         </>
       )}
-      <label>
-        Reason {required ? '(required)' : '(optional)'}
-        <input
-          type="text"
+      {operation === 'transition' ? (
+        <ReviewNote
+          history={history}
           id="workflow-reason"
-          required={required}
-          maxLength={500}
+          task={task}
+          to={to}
           value={reason}
-          onChange={(e) => setReason(e.target.value)}
+          change={setReason}
+          required={required}
         />
-      </label>
+      ) : (
+        <label>
+          Reason {required ? '(required)' : '(optional)'}
+          <input
+            type="text"
+            id="workflow-reason"
+            required={required}
+            maxLength={500}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+        </label>
+      )}
       {problem && (
         <p data-workflow-error role="status" className="text-sm text-amber-200">
           {problem}

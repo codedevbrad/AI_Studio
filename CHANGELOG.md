@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 7.8 · Reviews and Codex planning
+
+- Added a Reviews queue, delivery evidence, feedback and desktop confirmation of completed work. Preview a pasted Codex plan and save selected tasks in one transaction.
+
 ## Phase 7.7 · Feature and milestone progress
 
 - Show separate counts for completed features and required tasks. Block new completion and approval decisions while required work or its prerequisites remain open.

@@ -8,6 +8,8 @@ import {
   ListChecks,
   Plus,
   RefreshCw,
+  ClipboardList,
+  ClipboardCheck,
 } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -15,7 +17,9 @@ import { projectURL } from '@/features/projects/common'
 import { BuildProvider, type BuildSession } from '@/features/game-build/BuildProvider'
 import { lockedFeature } from '@/features/game-build/build-views'
 import type { Project } from '../../../../shared/projects'
-import type { TaskSnapshot } from '../../../../shared/tasks'
+import { reviewItems, TaskReviews } from './TaskReviews'
+import { TaskPlanDialog } from './TaskPlanDialog'
+import type { TaskFields, TaskSnapshot } from '../../../../shared/tasks'
 import { needsReason, transitionError, transitions } from '../../../../shared/task-workflow'
 import { FeatureTasks } from './FeatureTasks'
 import { Filters } from './TaskFilters'
@@ -30,6 +34,7 @@ const views = [
   ['overview', 'Overview', LayoutDashboard],
   ['board', 'Board', Columns3],
   ['list', 'List', List],
+  ['reviews', 'Reviews', ClipboardCheck],
 ] as const
 
 export function TasksPage({ project }: { project: Project }) {
@@ -44,6 +49,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
   const { projectId, version } = build
   const [params, setParams] = useSearchParams()
   const taskId = params.get('task')
+  const [plan, setPlan] = useState<BuildSession['build']>()
   const [view, setView] = useState<(typeof views)[number][0]>('overview')
   const [filters, setFilters] = useState(emptyFilters)
   const [snapshot, setSnapshot] = useState<TaskSnapshot>()
@@ -58,7 +64,8 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
   const focus = useRef<string | null>(null)
   const current = snapshot?.projectId === projectId && snapshot.version === version
   const items = useMemo(() => taskItems(build, snapshot?.tasks ?? []), [build, snapshot])
-  const visible = filteredTasks(items, filters)
+  const scoped = view === 'reviews' && snapshot ? reviewItems(items, snapshot.history) : items
+  const visible = filteredTasks(scoped, filters)
   const disabled = !current || pending || loading
   const canCreate = build.features.some((feature) => !lockedFeature(build, feature))
 
@@ -115,6 +122,32 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
     await refresh()
     setSnapshot(undefined)
     setRetry((n) => n + 1)
+  }
+
+  async function acceptPlan(featureId: string, entries: TaskFields[]) {
+    if (!plan || disabled || version !== plan.version)
+      return 'Refresh the project before accepting a plan.'
+    const result = await window.studio.tasks(projectId, {
+      type: 'plan',
+      featureId,
+      entries,
+      version: plan.version,
+    })
+    if (!result.ok) return result.error
+    if (result.snapshot.projectId !== projectId) throw new Error('Wrong project')
+    setSnapshot(result.snapshot)
+    await refresh()
+    setFilters({ ...emptyFilters, feature: featureId })
+    setView('list')
+    setNotice(
+      'Added ' +
+        entries.length +
+        (entries.length === 1 ? ' task' : ' tasks') +
+        ' to ' +
+        build.features.find((f) => f.id === featureId)?.title +
+        '.',
+    )
+    return null
   }
 
   async function commit(move: Move, reason: string) {
@@ -180,7 +213,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
           <span>{project.name}</span>
         </div>
         {!taskId && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
               variant="outline"
@@ -194,6 +227,19 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
             </Button>
             <Button
               size="sm"
+              variant="outline"
+              data-tasks-plan
+              disabled={disabled || !canCreate}
+              onClick={() => {
+                setNotice('')
+                setError('')
+                setPlan(build)
+              }}
+            >
+              <ClipboardList aria-hidden="true" /> Codex plan
+            </Button>
+            <Button
+              size="sm"
               data-tasks-new
               disabled={disabled || !canCreate}
               onClick={() => open('new')}
@@ -203,6 +249,14 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
           </div>
         )}
       </div>
+      {plan && (
+        <TaskPlanDialog
+          build={build}
+          initialFeatureId={filters.feature}
+          onClose={() => setPlan(undefined)}
+          onAccept={acceptPlan}
+        />
+      )}
       {readError && (
         <div className="gb-between">
           <p className="text-destructive" role="alert">
@@ -260,7 +314,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
                 filters={filters}
                 onChange={setFilters}
                 build={build}
-                items={items}
+                items={scoped}
                 shown={visible.length}
               />
             )}
@@ -274,7 +328,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
                 {error || notice}
               </p>
             )}
-            {!visible.length ? (
+            {!visible.length && !(view === 'reviews' && !scoped.length) ? (
               <div className="panel tasks-blank" data-tasks-empty>
                 <ListChecks aria-hidden="true" size={30} />
                 <h2>{items.length ? 'No matching tasks' : 'No tasks yet'}</h2>
@@ -291,6 +345,8 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
                   </Link>
                 )}
               </div>
+            ) : view === 'reviews' ? (
+              <TaskReviews items={visible} history={snapshot.history} open={open} />
             ) : view === 'overview' ? (
               <TasksOverview
                 items={visible}
@@ -315,6 +371,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
                 initial={dialog}
                 items={items}
                 tasks={snapshot.tasks}
+                history={snapshot.history}
                 error={error}
                 pending={disabled}
                 save={(change, reason) => void commit(change, reason)}

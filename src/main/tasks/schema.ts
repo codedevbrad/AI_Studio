@@ -161,3 +161,13 @@ export function addTaskOrder(db: DatabaseSync) {
     END;
   `)
 }
+
+// Migration 17. Existing audit text cannot establish a review decision.
+// Keep it intact and leave the structured evidence absent until a new review.
+export function addTaskReviews(db: DatabaseSync) {
+  const present = db.prepare("SELECT 1 FROM pragma_table_info('task_history') WHERE name='review'").get()
+  if (!present) {
+    db.exec(`ALTER TABLE task_history ADD COLUMN review TEXT
+      CHECK(review IS NULL OR (length(review)<=2048 AND json_valid(review) AND json_type(review)='object'))`)
+  }
+}

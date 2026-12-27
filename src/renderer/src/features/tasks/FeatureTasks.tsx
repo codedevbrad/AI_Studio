@@ -218,6 +218,7 @@ export function FeatureTasks({
           task={editor.task}
           tasks={snapshot.tasks}
           features={build.features}
+          history={snapshot.history}
           operation={editor.operation}
           save={save}
           onClose={close}

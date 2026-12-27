@@ -41,8 +41,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [07.5 · Task workspace and Kanban](07.5-board.md) | Open Tasks from the game sidebar and organise work in overview, board and list views. | 07.4 | Complete | Inherit |
 | [07.6 · Employee queues and office](07.6-queues.md) | Show assignments, reviews and capacity from Team and the animated office. | 07.5 | Complete | Inherit |
 | [07.7 · Feature and milestone progress](07.7-progress.md) | Summarise tasks on features and milestones while preserving independent work. | 07.6 | Complete | Inherit |
-| [07.8 · Reviews and Codex planning](07.8-reviews.md) | Review evidence, request changes and preview proposed task plans. | 07.7 | Current | Inherit |
-| [07.9 · Integration and handoff](07.9-verification.md) | Prove the task lifecycle and publish repeatable tests before activity tracking. | 07.8 | Planned | Inherit |
+| [07.8 · Reviews and Codex planning](07.8-reviews.md) | Review evidence, request changes and preview proposed task plans. | 07.7 | Complete | Inherit |
+| [07.9 · Integration and handoff](07.9-verification.md) | Prove the task lifecycle and publish repeatable tests before activity tracking. | 07.8 | Current | Inherit |
 | [08 · Codex activity](08-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 07 | Planned | `phase-eight` |
 | [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Planned | `phase-nine` |
 | [10 · Usage](10-usage.md) | Measured usage, labelled estimates and budgets | 08, 09 | Planned | `phase-ten` |

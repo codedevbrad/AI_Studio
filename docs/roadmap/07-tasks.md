@@ -42,7 +42,7 @@ See [Tasks and assignments](../tasks.md). Batch 1 covers 07.1–07.3, batch 2 co
 - [x] 07.5 · Task workspace and Kanban
 - [x] 07.6 · Employee queues and office
 - [x] 07.7 · Feature and milestone progress
-- [ ] 07.8 · Reviews and Codex planning
+- [x] 07.8 · Reviews and Codex planning
 - [ ] 07.9 · Integration and handoff
 
 - [ ] Exercise a task through assignment, review, revision and approval. Restore board order and audit history on restart.

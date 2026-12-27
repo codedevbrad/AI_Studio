@@ -17,7 +17,7 @@ import {
 } from '../../shared/tasks.ts'
 import { applySkillAction } from '../team/skills.ts'
 import { applyTeamAction } from '../team/store.ts'
-import { context, credit, log } from './records.ts'
+import { context, credit, log, readReview } from './records.ts'
 import { ensureTask, parseTaskAction } from './validation.ts'
 import { applyWorkflow } from './workflow.ts'
 
@@ -40,16 +40,26 @@ const queries = {
     WHERE s.singleton=1 AND p.archived=0 AND p.id=?`,
   checks: `SELECT task_id,kind,text,done,position FROM task_checks WHERE project_id=?`,
   skills: `SELECT task_id,skill_id,name,version,position FROM task_skills WHERE project_id=?`,
-  history: `SELECT task_id AS taskId,at,actor,message,reason,feature_title AS featureTitle,
-    milestone_title AS milestoneTitle FROM task_history WHERE project_id=? ORDER BY id DESC`,
+}
+
+function historyQuery(withReviews: boolean) {
+  return `SELECT task_id AS taskId,at,actor,message,reason,feature_title AS featureTitle,
+    milestone_title AS milestoneTitle${withReviews ? ',review' : ''}
+    FROM task_history WHERE project_id=? ORDER BY id DESC`
 }
 
 const dependencies = 'SELECT task_id,prerequisite_id,position FROM task_dependencies WHERE project_id=?'
 const holds = 'SELECT task_id,kind,reason FROM task_holds WHERE project_id=?'
 
-export function checkTaskSchema(db: DatabaseSync, version = 16) {
+export function checkTaskSchema(db: DatabaseSync, version = 17) {
   for (const query of Object.values(queries)) db.prepare(query)
   db.prepare(taskQuery(version >= 16))
+  db.prepare(historyQuery(version >= 17))
+  if (version >= 17) {
+    for (const row of db.prepare('SELECT review FROM task_history WHERE review IS NOT NULL').iterate()) {
+      readReview(row.review)
+    }
+  }
   if (version >= 16) {
     const damaged = db.prepare(`SELECT 1 FROM tasks GROUP BY project_id,status
       HAVING min(position)<>0 OR max(position)<>count(*)-1 OR count(DISTINCT position)<>count(*)
@@ -148,7 +158,11 @@ function readTasks(db: DatabaseSync, projectId: string, id?: string) {
 }
 
 function snapshot(db: DatabaseSync, projectId: string, version: number): TaskSnapshot {
-  const history = db.prepare(queries.history).all(projectId) as unknown as TaskEvent[]
+  type EventRow = Omit<TaskEvent, 'review'> & { review: string | null }
+  const rows = db.prepare(historyQuery(true)).all(projectId) as unknown as EventRow[]
+  const history = rows.map(({ review, ...event }) =>
+    review === null ? event : { ...event, review: readReview(review) },
+  )
   const tasks = readTasks(db, projectId)
   const slots = new Map<string, Set<number>>()
   for (const task of tasks) {
@@ -347,7 +361,17 @@ export function applyTaskAction(db: DatabaseSync, projectId: string, input: unkn
     .run(projectId, action.version)
   ensureTask(updated.changes, 'Game Build changed. Refresh before saving the task.')
   if (action.type === 'save') save(db, projectId, action)
-  else if (action.type === 'assign') assign(db, projectId, action)
+  else if (action.type === 'plan') {
+    for (const value of action.entries) {
+      save(db, projectId, {
+        type: 'save',
+        id: null,
+        featureId: action.featureId,
+        value,
+        reason: 'Accepted a proposed Codex task plan.',
+      })
+    }
+  } else if (action.type === 'assign') assign(db, projectId, action)
   else applyWorkflow(db, projectId, readTasks(db, projectId), action)
   return snapshot(db, projectId, action.version + 1)
 }

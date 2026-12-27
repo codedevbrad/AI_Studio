@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { ReviewNote } from './TaskReviews'
 import { Button } from '@/components/ui/button'
-import type { Task, TaskStatus } from '../../../../shared/tasks'
+import type { Task, TaskEvent, TaskStatus } from '../../../../shared/tasks'
 import { needsReason, transitionError, transitions } from '../../../../shared/task-workflow'
 import { laneItems, unchanged, type Move, type TaskItem } from './task-board'
 
@@ -8,13 +9,23 @@ interface Props {
   initial: Move
   items: TaskItem[]
   tasks: Task[]
+  history: TaskEvent[]
   pending: boolean
   error: string
   close: () => void
   save: (move: Move, reason: string) => void
 }
 
-export function TaskMoveDialog({ initial, items, tasks, pending, error, close, save }: Props) {
+export function TaskMoveDialog({
+  initial,
+  items,
+  tasks,
+  history,
+  pending,
+  error,
+  close,
+  save,
+}: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [to, setTo] = useState(initial.to)
   const [beforeId, setBeforeId] = useState(initial.beforeId)
@@ -65,6 +76,7 @@ export function TaskMoveDialog({ initial, items, tasks, pending, error, close, s
                 onChange={(e) => {
                   setTo(e.target.value as TaskStatus)
                   setBeforeId(null)
+                  setReason('')
                 }}
               >
                 {[task.status, ...transitions(task)].map((stage) => (
@@ -97,17 +109,15 @@ export function TaskMoveDialog({ initial, items, tasks, pending, error, close, s
               <p>Confirm that you approve this task as complete.</p>
             )}
             {changing && (
-              <label>
-                {required ? 'Reason for change' : 'Reason for change (optional)'}
-                <textarea
-                  id="tasks-move-reason"
-                  rows={2}
-                  maxLength={500}
-                  required={required}
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-              </label>
+              <ReviewNote
+                id="tasks-move-reason"
+                history={history}
+                task={task}
+                to={to}
+                value={reason}
+                change={setReason}
+                required={required}
+              />
             )}
             {problem && (
               <p role="status" className="text-amber-200">

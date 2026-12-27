@@ -1,4 +1,5 @@
 import type { Task, TaskStatus, HoldKind } from './tasks'
+import { reviewError, reviewKind } from './task-review.ts'
 
 // This policy is used for UI hints and rechecked against the project's current
 // SQLite snapshot before every mutation, including a move from the board.
@@ -34,6 +35,10 @@ export function transitions(task: Task): TaskStatus[] {
 }
 
 export function needsReason(task: Task, to: TaskStatus) {
+  return !!reviewKind(task, to) || isReturnOrClosure(task, to)
+}
+
+function isReturnOrClosure(task: Task, to: TaskStatus) {
   return (
     isClosed(task) ||
     to === 'Cancelled' ||
@@ -109,7 +114,8 @@ export function transitionError(
       '. Open the task to see the available actions.'
     )
   }
-  if (needsReason(task, to)) return reason.trim() ? null : 'Explain the reason for this change.'
+  if (isReturnOrClosure(task, to))
+    return reason.trim() ? null : 'Explain the reason for this change.'
   if (!task.assignment || !task.description.trim())
     return 'Add a brief and assign an owner and reviewer first.'
   if (task.hold)
@@ -118,5 +124,5 @@ export function transitionError(
     return 'Complete all prerequisites before moving forward.'
   if (to !== 'In progress' && [...task.subtasks, ...task.criteria].some((entry) => !entry.done))
     return 'Finish the subtasks and acceptance criteria before review.'
-  return null
+  return reviewError(task, to, reason)
 }

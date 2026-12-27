@@ -1,4 +1,5 @@
 import { CalendarDays, CheckSquare, Clock3, Coins, History, Square } from 'lucide-react'
+import { ReviewHistory } from './TaskReviews'
 import type { Task, TaskCheck, TaskEvent } from '../../../../shared/tasks'
 
 function Checks({ title, checks }: { title: string; checks: TaskCheck[] }) {
@@ -53,6 +54,7 @@ export function TaskDetails({ task, events }: { task: Task; events: TaskEvent[] 
           <Checks title="Acceptance criteria" checks={task.criteria} />
         </div>
       )}
+      <ReviewHistory task={task} events={events} />
       <details data-task-history={task.id} className="task-history">
         <summary>
           <History size={15} aria-hidden="true" />

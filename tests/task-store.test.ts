@@ -415,9 +415,9 @@ async function workflow() {
     f.change({ type: 'dependencies', id, dependencies, reason: '' })
   const finish = (id: string) => {
     transition(id, 'In progress')
-    transition(id, 'Internal review')
-    transition(id, 'Awaiting approval')
-    return transition(id, 'Completed')
+    transition(id, 'Internal review', 'Attached test results.')
+    transition(id, 'Awaiting approval', 'Reviewed the test run.')
+    return transition(id, 'Completed', 'Accepted the results.')
   }
   return { ...f, add, current, transition, hold, depend, finish, featureId }
 }
@@ -444,6 +444,106 @@ it('upgrades v14 assignments without changing saved work and restores old and cu
   await upgraded.service.close()
   f.inspect(db => db.exec('ALTER TABLE task_dependencies RENAME COLUMN position TO invalid'))
   expect(() => ProjectDatabase.restoreBackup(f.file, join(f.folder, 'bad.sqlite'))).toThrow()
+})
+
+it('upgrades and restores v16 pending reviews without inferring approval from earlier notes', async () => {
+  const f = await workflow()
+  const submitted = f.add('Water')
+  const passed = f.add('Sky')
+  for (const id of [submitted, passed]) {
+    f.transition(id, 'In progress')
+    f.transition(id, 'Internal review', 'Attached captures.')
+  }
+  f.transition(passed, 'Awaiting approval', 'Compared captures.')
+  const before = f.snapshot()
+  const legacy = { ...before, history: before.history.map(event => {
+    const copy = { ...event }
+    delete copy.review
+    return copy
+  }) }
+  await f.service.close()
+  f.inspect(db => db.exec('ALTER TABLE task_history DROP COLUMN review; PRAGMA user_version=16'))
+  const upgraded = f.open()
+  expect(upgraded.snapshot()).toEqual(legacy)
+  const backups = readdirSync(f.folder).filter(name => name.startsWith('library.sqlite.before-v17-'))
+  expect(backups).toHaveLength(1)
+  const copy = join(f.folder, 'v16-copy.sqlite')
+  ProjectDatabase.restoreBackup(join(f.folder, backups[0]!), copy)
+  f.inspect(db => {
+    expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(16)
+    expect(db.prepare("SELECT 1 FROM pragma_table_info('task_history') WHERE name='review'").get()).toBeUndefined()
+  }, copy)
+  expect(f.open(copy).snapshot()).toEqual(legacy)
+  const transition = (id: string, to: TaskStatus, reason: string) =>
+    upgraded.change({ type: 'transition', id, to, reason })
+  expect(() => transition(submitted, 'Awaiting approval', 'Compared.')).toThrow(/evidence/i)
+  expect(() => upgraded.change(move(passed, 'Completed', null, 'Approved.'))).toThrow(/evidence/i)
+  expect(upgraded.snapshot()).toEqual(legacy)
+  transition(passed, 'In progress', 'Request current evidence.')
+  transition(passed, 'Internal review', 'Shared a capture.')
+  transition(passed, 'Awaiting approval', 'Compared with the approved palette.')
+  const done = transition(passed, 'Completed', 'Meets the brief.')
+  expect(done.history[0]?.review?.kind).toBe('Approved')
+  expect(done.history.slice(4)).toEqual(legacy.history)
+  await upgraded.service.close()
+  const current = join(f.folder, 'v17-copy.sqlite')
+  ProjectDatabase.restoreBackup(f.file, current)
+  expect(f.open(current).snapshot()).toEqual(done)
+  f.inspect(db => db.exec("UPDATE task_history SET review='{}' WHERE review IS NOT NULL"))
+  expect(() => ProjectDatabase.restoreBackup(f.file, join(f.folder, 'bad.sqlite'))).toThrow(/review/i)
+})
+
+it('requires matching review evidence on board moves and rolls back failed sign-off', async () => {
+  const f = await workflow()
+  const criteria = [{ text: 'Matches the reference', done: true }]
+  const id = f.add('Night sky', { priority: 'Critical', criteria })
+  const anchor = f.add('Stars', { priority: 'High' })
+  const submit = (taskId: string, reason: string) =>
+    f.change(move(taskId, 'Internal review', null, reason))
+  for (const task of [id, anchor]) f.transition(task, 'In progress')
+  expect(() => submit(id, 'Attached captures.')).toThrow(/subtask/i)
+  expect(() => submit(anchor, 'Attached captures.')).toThrow(/acceptance/i)
+  f.change(save(f.featureId, {
+    title: 'Stars', description: 'Inspect the stars.', priority: 'High', criteria,
+  }, anchor))
+  expect(submit(anchor, 'Attached star map.').history[0]?.review?.policy).toBe('Significant')
+  f.change(save(f.featureId, {
+    title: 'Night sky', description: 'Check the sky.', priority: 'Critical', criteria,
+    subtasks: [{ text: 'Record the night sky', done: true }],
+  }, id))
+  expect(() => submit(id, '')).toThrow()
+  const submitted = submit(id, 'Recorded the scene.').history[0]!
+  expect(submitted.review).toMatchObject({ kind: 'Submitted', policy: 'Critical' })
+  const reordered = f.change(move(id, 'Internal review', anchor))
+  expect(reordered.history[0]).not.toHaveProperty('review')
+  const pass = (reason: string) => f.change(move(id, 'Awaiting approval', null, reason))
+  expect(() => pass('')).toThrow()
+  const replace = (value: unknown) => f.inspect(db => {
+    db.prepare('UPDATE task_history SET review=? WHERE task_id=? AND review IS NOT NULL')
+      .run(JSON.stringify(value), id)
+  })
+  for (const field of [
+    { reviewerName: 'Different reviewer' }, { ownerName: 'Different owner' },
+    { policy: 'Routine' }, { kind: 'Rejected' },
+  ]) {
+    replace({ ...submitted.review, ...field })
+    expect(() => pass('Checked.')).toThrow(/evidence/i)
+  }
+  replace(submitted.review)
+  const passed = pass('Checked the capture.')
+  expect(passed.history[0]?.review?.kind).toBe('Review passed')
+  const approve = (reason: string) => f.change(move(id, 'Completed', null, reason))
+  expect(() => approve('')).toThrow()
+  f.inspect(db => db.exec(`CREATE TRIGGER refuse_signoff BEFORE INSERT ON task_history
+    WHEN json_extract(NEW.review,'$.kind')='Approved' BEGIN SELECT RAISE(ABORT,'interrupted'); END;`))
+  expect(() => approve('Looks good.')).toThrow()
+  expect(f.snapshot()).toEqual(passed)
+  f.inspect(db => db.exec('DROP TRIGGER refuse_signoff'))
+  expect(approve('Looks good.').history[0]).toMatchObject({
+    taskId: id, actor: 'Local user', reason: 'Looks good.',
+    review: { ...submitted.review, kind: 'Approved' },
+  })
+  expect(f.current(id).assignment).toBeNull()
 })
 
 it('checks holds and reviews on every write, preserves progress and releases terminal assignments with credit', async () => {
@@ -474,9 +574,9 @@ it('checks holds and reviews on every write, preserves progress and releases ter
   expect(() => move('In progress')).toThrow()
   f.hold(id, null)
   move('In progress')
-  expect(() => move('Internal review')).toThrow()
+  expect(() => move('Internal review', 'Compared fog colours.')).toThrow()
   f.change(save(f.featureId, { ...updated, criteria: [{ text: 'Visible in fog', done: true }] }, id))
-  move('Internal review')
+  move('Internal review', 'Compared fog colours.')
   for (const stage of ['Internal review', 'Awaiting approval'] as const) {
     const before = f.snapshot()
     expect(f.current(id).status).toBe(stage)
@@ -485,10 +585,19 @@ it('checks holds and reviews on every write, preserves progress and releases ter
     expect(() => move('In progress')).toThrow()
     expect(f.snapshot()).toEqual(before)
     move('In progress', 'Change the colour balance.')
-    move('Internal review')
-    move('Awaiting approval')
+    move('Internal review', 'Balanced warm and cool colours.')
+    move('Awaiting approval', 'Checked against the reference.')
   }
-  const completed = move('Completed')
+  const completed = move('Completed', 'Approved for the next build.')
+  expect(completed.history.flatMap(event => event.review ? [event.review.kind] : [])).toEqual([
+    'Approved', 'Review passed', 'Submitted', 'Rejected',
+    'Review passed', 'Submitted', 'Changes requested', 'Submitted',
+  ])
+  expect(completed.history[0]).toMatchObject({
+    actor: 'Local user',
+    reason: 'Approved for the next build.',
+    review: { policy: 'Routine', ownerName: assigned.ownerName, reviewerName: assigned.reviewerName },
+  })
   expect(f.current(id)).toMatchObject({ status: 'Completed', assignment: null, hold: null })
   const message = completed.history[0]!.message
   expect(message).toContain(assigned.ownerName)
@@ -586,7 +695,7 @@ it('rejects cycles, duplicates, foreign dependencies and stale commands and roll
   f.transition(b, 'In progress')
   f.depend(b, c)
   expect(f.snapshot().history[1]).toMatchObject({ taskId: a, message: expect.stringContaining('risk') })
-  expect(() => f.transition(b, 'Internal review')).toThrow()
+  expect(() => f.transition(b, 'Internal review', 'Checked the route.')).toThrow()
   f.hold(b, 'Blocked', 'Check the route.')
   const preview = manageLibrary(f.file, ['projects', f.game])
   expect(preview).toContain('task_dependencies: 2 -> 0')
@@ -655,11 +764,11 @@ it('blocks new Done and approval decisions after a transitive prerequisite reope
   f.finish(first)
   f.finish(middle)
   f.transition(last, 'In progress')
-  f.transition(last, 'Internal review')
-  f.transition(last, 'Awaiting approval')
+  f.transition(last, 'Internal review', 'Rendered with the integrated asset.')
+  f.transition(last, 'Awaiting approval', 'Compared against the source asset.')
   const approval = { type: 'approve', id: stage.id } as const
   expect(() => f.plan(approval)).toThrow(/tasks/i)
-  f.transition(last, 'Completed')
+  f.transition(last, 'Completed', 'Approved the integration.')
   const approvedAt = f.plan(approval).milestones[1]!.approvedAt
   expect(approvedAt).toBeTruthy()
   f.transition(first, 'Planning', 'Update source mesh.')

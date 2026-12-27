@@ -18,7 +18,7 @@
 
 The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan and manual approvals.
 
-**Phase 7 current** — [Tasks and assignments](docs/roadmap/07-tasks.md) connect work to existing features. [The workflow](docs/tasks.md) is complete through 07.7. Next is [07.8 · Reviews and Codex planning](docs/roadmap/07.8-reviews.md).
+**Phase 7 current** — [Tasks and assignments](docs/roadmap/07-tasks.md) connect work to existing features. [The workflow](docs/tasks.md) is complete through 07.8. Next is [07.9 · Integration and handoff](docs/roadmap/07.9-verification.md).
 
 | Sequence | Product outcome |
 | --- | --- |

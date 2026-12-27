@@ -70,8 +70,10 @@ module.exports = async function boardSmoke({
         tokenEstimate: null,
         dueDate: null,
         description: brief ? 'Check in the prototype level.' : '',
-        subtasks: [],
-        criteria: [],
+        subtasks: priority === 'Critical' ? [{ text: 'Check each input prompt', done: true }] : [],
+        criteria: ['High', 'Critical'].includes(priority)
+          ? [{ text: 'Match the layout brief', done: true }]
+          : [],
       },
     })
     return state.tasks.at(-1).id
@@ -89,14 +91,26 @@ module.exports = async function boardSmoke({
   const review = await add('Validate controller prompts', 'UI & UX', 'Critical', 15, 2)
   await assign(review, reviewer, member)
   await step(review, 'In progress')
-  await step(review, 'Internal review')
+  await change({
+    type: 'transition',
+    id: review,
+    to: 'Internal review',
+    reason: 'Checked controller prompts across both menu layouts.',
+  })
   const held = await add('Check material variations', 'Art & Assets', 'Low', 25, 0)
   await assign(held)
   await change({ type: 'hold', id: held, hold: 'Waiting', reason: 'Reference requested.' })
   const closed = await add('Set the camera height', 'Programming', 'High', 30, 1)
   await assign(closed)
-  for (const to of ['In progress', 'Internal review', 'Awaiting approval', 'Completed'])
-    await step(closed, to)
+  const { dialog } = require('electron')
+  const prompt = dialog.showMessageBox
+  try {
+    dialog.showMessageBox = async () => ({ response: 1 })
+    for (const to of ['In progress', 'Internal review', 'Awaiting approval', 'Completed'])
+      await step(closed, to)
+  } finally {
+    dialog.showMessageBox = prompt
+  }
   await page('tasks')
   const view = async (v) => {
     await rendered('[data-tasks-view="' + v + '"]')
@@ -183,6 +197,9 @@ module.exports = async function boardSmoke({
   await key('[data-tasks-confirm-move]')
   await rendered(lane('In progress') + ' ' + card(assigned))
   await drag(assigned, lane('Internal review'))
+  await rendered('[data-tasks-confirm-move]:disabled')
+  await fill('tasks-move-reason', 'Blockout ready. Checked ladder and door positions.')
+  await click('[data-tasks-confirm-move]')
   await rendered(lane('Internal review') + ' ' + card(assigned))
   await click('[data-open-task="' + assigned + '"]')
   await rendered('[data-task-row="' + assigned + '"]')
@@ -217,6 +234,21 @@ module.exports = async function boardSmoke({
     fits,
     window,
   })
+  await require('./smoke-reviews.cjs')({
+    api,
+    click,
+    rendered,
+    until,
+    fill,
+    choose,
+    evaluate,
+    fits,
+    snapshot,
+    view,
+    assigned,
+    featureId: first.featureId,
+  })
+  state = (await api('tasks')).snapshot
   // Release members and close outstanding M01 work before the scale fixture approves it.
   const planning = new Set(
     build.features.filter((f) => f.milestoneId === build.milestones[0].id).map((f) => f.id),

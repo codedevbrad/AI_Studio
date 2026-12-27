@@ -69,6 +69,39 @@ Open **Game Build → Milestones**. The feature count tracks cards marked Done. 
 
 Finish required tasks before setting a card to Done. A completed task with a reopened or cancelled prerequisite stays in the completed count and raises a warning until you resolve that dependency. Adding a follow-up to a Done card preserves the card status and blocks milestone approval. A card without required tasks can still be completed manually. Reopen approved scope before editing it.
 
+## 07.8 · Reviews and Codex planning
+
+### Review a delivery
+
+Open **Tasks → Reviews** and filter by feature, milestone or employee. Open a task to see the evidence, assigned owner and reviewer, and previous decisions. Choose **Change stage** or use **Move** on the board. The person using the desktop records each decision. A reviewer assignment by itself supplies no findings.
+
+| Task priority | Review policy | Required before submission |
+| --- | --- | --- |
+| Low or Medium | Routine | Record what changed and how you checked it |
+| High | Significant | Also complete at least one acceptance criterion |
+| Critical | Critical | Also complete at least one subtask, such as a verification step |
+
+Finish every listed checklist item. In the evidence note include the change, file or revision, check and outcome. Each note can contain up to 500 characters. Keep secrets out of these records.
+
+1. Submit the work for internal review. Pass it with the assigned reviewer’s findings or request changes with a reason. For work already in review when upgrading, return it to In progress and submit fresh evidence.
+2. To change the owner or reviewer, return the task from In progress to Assigned and choose **Reassign**. The review history retains the earlier names. A new submission starts another round.
+3. At Awaiting approval, reject the delivery with feedback or enter a technical approval note. Confirm the task, evidence and findings in the desktop prompt. Cancel leaves the task unchanged. Technical approval completes the task and releases the assignment. Feature completion, milestone approval and manual Unreal testing remain separate.
+
+### Preview a Codex plan
+
+Open **Tasks → Codex plan**. Select an editable Game Build feature. Review and copy the prompt into your Codex chat. Paste the JSON array from its reply and choose **Preview tasks**. You can also try this small example.
+
+```json
+[
+  {"title":"Block out the door frame","description":"Fit a reusable doorway to the wall grid.","category":"Art & Assets","criteria":["The opening matches the grid"]},
+  {"title":"Test the hinge clearance","priority":"High","effortMinutes":30}
+]
+```
+
+Select the entries to keep. Cancel discards the preview without saving. Accept creates all selected tasks at once, with unchecked lists and no assignments. A title starts a Backlog task. A description puts it in Planning. Review and assign skills, people and dependencies afterwards. Open **List** to see the new tasks filtered by feature.
+
+Use 1–25 distinct titles per plan and at most 64 KiB of pasted JSON. The prompt lists allowed fields. The app rejects proposed IDs, completion flags, status changes and staffing instructions as fields. A stale game or locked milestone prevents saving. This is a manual exchange with Codex. Nothing is sent automatically.
+
 ## Verification
 
 Use disposable profiles and game folders. Run `npm run test:tasks` for focused tests. After a build, `npm run smoke:game -- --snapshot` exercises task editing, assignment, the board and employee queues. It saves example screens under `out/`. Run `npm run check` and `npm run smoke` for desktop changes. Each [subphase brief](roadmap/README.md) records its own acceptance evidence.

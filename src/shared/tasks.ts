@@ -62,7 +62,14 @@ export interface Task extends TaskFields {
   createdAt: string
   updatedAt: string
 }
+export interface TaskReview {
+  kind: 'Submitted' | 'Changes requested' | 'Review passed' | 'Rejected' | 'Approved'
+  policy: 'Routine' | 'Significant' | 'Critical'
+  ownerName: string
+  reviewerName: string
+}
 export interface TaskEvent {
+  review?: TaskReview
   taskId: string
   at: string
   actor: string
@@ -78,6 +85,7 @@ export interface TaskSnapshot {
   history: TaskEvent[]
 }
 export type TaskChange =
+  | { type: 'plan'; featureId: string; entries: TaskFields[] }
   | { type: 'move'; id: string; to: TaskStatus; beforeId: string | null; reason: string }
   | { type: 'transition'; id: string; to: TaskStatus; reason: string }
   | { type: 'dependencies'; id: string; dependencies: string[]; reason: string }
