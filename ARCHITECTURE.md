@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Orchestration · 9.8
+
+Migration 22 adds immutable run evidence to the studio database. Run completion records its checks and outcome in the transaction that releases reservations. Desktop startup interrupts unresolved in-process simulations without dispatching work. Recovery verifies the simulation identity, workspace and held resources before closing the attempt. Submission links are scoped to the active task, owner and reviewer. Restored evidence is checked against the original scope.
+
 ## Orchestration · 9.7
 
 A single project-scoped timeline reads open and 100 recent rehearsal summaries. It carries no prompts or workspace paths. A separate desk projection admits only started, approved simulation sessions. A manual override remains visible alongside a run. Unknown, overdue and stop-pending sessions keep their reservations.

@@ -17,7 +17,7 @@ import {
 } from '../../shared/tasks.ts'
 import { applySkillAction } from '../team/skills.ts'
 import { applyTeamAction } from '../team/store.ts'
-import { checkDeliveryReports, context, credit, log, readReview } from './records.ts'
+import { checkDeliveryReports, checkRehearsal, context, credit, log, readReview } from './records.ts'
 import { ensureTask, parseTaskAction } from './validation.ts'
 import { applyWorkflow } from './workflow.ts'
 
@@ -62,6 +62,10 @@ export function checkTaskSchema(db: DatabaseSync, version = 18) {
       if (review.reportIds) {
         ensureTask(version >= 18, 'This backup cannot contain delivery report links.')
         checkDeliveryReports(db, String(row.project_id), String(row.task_id), review.reportIds)
+      }
+      if (review.rehearsalRunId) {
+        ensureTask(version >= 22, 'This backup cannot contain rehearsal links.')
+        checkRehearsal(db, String(row.project_id), String(row.task_id), review.rehearsalRunId)
       }
     }
   }

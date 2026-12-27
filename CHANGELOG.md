@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 9.8 · Delivery and recovery
+
+- Preserved partial deliveries and prior attempts, protected interrupted sessions until reconciliation, and added optional rehearsal links to independent task review.
+
 ## Phase 9.7 · Live studio integration
 
 - Linked rehearsal state to Operations, the owner’s desk, the studio feed, task details and employee Runs. Follow an owner across floors or see an unseated status.

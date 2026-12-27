@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RunAction, RunSnapshot } from '../../../../shared/runs'
 
-export function useRuns(projectId: string) {
+export function useRuns(projectId: string, focusId: string | null) {
   const [data, setData] = useState<RunSnapshot | null>(null)
   const [error, setError] = useState('')
   const [pending, setPending] = useState<RunAction['type'] | null>(null)
@@ -46,12 +46,12 @@ export function useRuns(projectId: string) {
   useEffect(() => {
     setData(null)
     setError('')
-    void send({ type: 'read' })
+    void send({ type: 'read', ...(focusId && { focusId }) })
     return () => {
       generation.current = null
       busy.current = false
     }
-  }, [send])
+  }, [send, focusId])
 
   useEffect(() => {
     if (
@@ -64,7 +64,7 @@ export function useRuns(projectId: string) {
       return
     // A read never advances the simulation. Recheck on return to a hidden window.
     const refresh = () => {
-      if (!document.hidden) void send({ type: 'read' }, true)
+      if (!document.hidden) void send({ type: 'read', ...(focusId && { focusId }) }, true)
     }
     const timer = window.setTimeout(refresh, 5000)
     document.addEventListener('visibilitychange', refresh)
@@ -72,6 +72,6 @@ export function useRuns(projectId: string) {
       window.clearTimeout(timer)
       document.removeEventListener('visibilitychange', refresh)
     }
-  }, [snapshot, send, error, pending])
+  }, [snapshot, send, error, pending, focusId])
   return { snapshot, pending, send, error }
 }

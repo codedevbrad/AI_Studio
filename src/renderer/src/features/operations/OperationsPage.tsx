@@ -36,9 +36,9 @@ function groupOf({ state }: RunRecord) {
 const maxBatch = 16
 
 export function OperationsPage({ id }: { id: string }) {
-  const { snapshot, send, pending, error } = useRuns(id)
   const [params, setParams] = useSearchParams()
   const focusId = params.get('run')
+  const { snapshot, send, pending, error } = useRuns(id, focusId)
   const [picked, setPicked] = useState<string[]>([])
   const [review, setReview] = useState<RunRecord[]>([])
   const [recentLimit, setRecentLimit] = useState(10)
@@ -80,7 +80,7 @@ export function OperationsPage({ id }: { id: string }) {
             aria-label="Refresh operations"
             title="Refresh operations"
             disabled={!!pending}
-            onClick={() => void send({ type: 'read' })}
+            onClick={() => void send({ type: 'read', ...(focusId && { focusId }) })}
           >
             <RefreshCw />
           </Button>
@@ -213,6 +213,7 @@ export function OperationsPage({ id }: { id: string }) {
                         )
                       }
                       onApprove={() => setReview([run])}
+                      onReconcile={() => void send({ type: 'reconcile', id: run.id })}
                       onStop={() =>
                         void send({
                           type: run.state === 'proposed' ? 'decline' : 'cancel',

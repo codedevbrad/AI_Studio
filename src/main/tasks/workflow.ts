@@ -7,7 +7,7 @@ import {
   transitionError,
   unmetDependencies,
 } from '../../shared/task-workflow.ts'
-import { checkDeliveryReports, context, credit, log, reviewFor } from './records.ts'
+import { checkDeliveryReports, checkRehearsal, context, credit, log, reviewFor } from './records.ts'
 import { ensureTask, TaskError } from './validation.ts'
 
 type WorkflowAction = Extract<TaskChange, { type: 'dependencies' | 'hold' | 'transition' | 'move' }>
@@ -162,10 +162,11 @@ export function applyWorkflow(
   const current = tasks.find(task => task.id === action.id)
   ensureTask(current, 'Choose a task in the current game.')
   const feature = context(db, game, current.featureId)
-  const reportIds = action.type === 'transition' || action.type === 'move' ? action.reportIds : undefined
-  if (reportIds) {
-    ensureTask(current.status === 'In progress', 'Attach reports only to a new submission.')
-    checkDeliveryReports(db, game, current.id, reportIds)
+  const { reportIds, rehearsalRunId } = action.type === 'transition' || action.type === 'move' ? action : {}
+  if (reportIds || rehearsalRunId) {
+    ensureTask(current.status === 'In progress' && current.assignment, 'Attach evidence only to a new submission.')
+    if (reportIds) checkDeliveryReports(db, game, current.id, reportIds)
+    if (rehearsalRunId) checkRehearsal(db, game, current.id, rehearsalRunId, current.assignment)
   }
   const at = new Date().toISOString()
   let event: { message: string; reason: string; review?: TaskReview }
@@ -183,9 +184,10 @@ export function applyWorkflow(
       event = transition(db, game, tasks, current, action, at)
       break
   }
-  if (reportIds) {
-    ensureTask(event.review?.kind === 'Submitted', 'Attach reports only to a new submission.')
-    event.review.reportIds = reportIds
+  if (reportIds || rehearsalRunId) {
+    ensureTask(event.review?.kind === 'Submitted', 'Attach evidence only to a new submission.')
+    if (reportIds) event.review.reportIds = reportIds
+    if (rehearsalRunId) event.review.rehearsalRunId = rehearsalRunId
   }
   db.prepare('UPDATE tasks SET updated_at=? WHERE project_id=? AND id=?').run(at, game, action.id)
   log(db, game, action.id, at, feature, event.message, event.reason, event.review)

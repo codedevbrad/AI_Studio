@@ -14,7 +14,7 @@ export type RunSummary = Pick<
   | 'updatedAt'
   | 'startedAt'
   | 'minutes'
->
+> & { hasDelivery: number }
 export type TimelineReply =
   { ok: true; projectId: string; runs: RunSummary[] } | { ok: false; error: string }
 export const runsChannel = 'studio:runs'
@@ -33,7 +33,17 @@ export const runStates = [
 ] as const
 export type RunState = (typeof runStates)[number]
 export type RunEvent = { sequence: number; state: RunState; at: string; message: string }
+export interface RunDelivery {
+  artifacts: string[]
+  conflicts: string[]
+  checks: string[]
+  missing: string[]
+  at: string
+  partial: boolean
+}
 export interface RunRecord {
+  previousId?: string
+  delivery?: RunDelivery
   id: string
   projectId: string
   taskId: string
@@ -72,9 +82,9 @@ export type RunProposal = {
 }
 export type RunAction =
   | RunProposal
-  | { type: 'read' }
+  | { type: 'read'; focusId?: string }
   | { type: 'approve'; ids: string[] }
-  | { type: 'decline' | 'cancel'; id: string }
+  | { type: 'decline' | 'cancel' | 'reconcile'; id: string }
   | { type: 'pause'; paused: boolean }
   | { type: 'advance' }
 export interface RunSnapshot {

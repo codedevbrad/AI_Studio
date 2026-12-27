@@ -53,14 +53,20 @@ Requested tools are reservations only. There is no executable, Git publish, Unre
 
 ## Batch 3 · Monitoring and review
 
-Operations will show active work, queues, approvals, history and resources. Distinguish verified provider events from attributed reports, manual status and demonstrations. Show unknown state explicitly. Reconcile interruptions before releasing reservations or offering a retry. Link delivered files and checks to the existing review workflow. Keep final acceptance, Git publishing, milestone approval and manual Unreal testing separate.
+In Operations, choose Follow to find the owner. An unseated employee can still be followed. Open the linked rehearsal in the studio feed, the employee’s Runs tab or task details. These views list active and recent simulations for the selected game. Pausing the feed freezes that panel only. An overdue desk, a stop request or an unknown state still needs confirmation. Reports, availability and animation never prove success.
+
+### Interrupted or incomplete runs
+
+On restart, Studio marks a running, waiting or stop-pending simulation as interrupted. Queued work keeps its approval. Nothing starts on launch. Select the original game and choose **Reconcile** in Operations. Studio checks the test session, file and tool reservations and staging manifest. It keeps the slot held if ownership is uncertain or the workspace cannot be inspected. Restore access to the original game and staging area before retrying. A reconciled interruption ends as failed and retains any verified partial files. A confirmed stop, timeout, missing output or external edit cannot produce a successful delivery.
+
+Open a rehearsal to see staged paths, conflicts, observed checks and remaining checks. To retry, return to the task, refresh the brief, propose a new rehearsal and approve it. The previous attempt remains linked. Each attempt has its own staging directory. Studio never copies staged output into the game.
+
+### Task submission
+
+Submit a task for internal review with actual delivery evidence. Optionally attach one finished rehearsal with a matching game, task, owner and reviewer. It remains labelled as a simulation. Requested changes preserve previous submissions. The reviewer must record findings before the technical director can approve the task. Feature completion, milestone sign-off and manual Unreal testing remain separate.
 
 ## Verification
 
 Run `npm run test:orchestration` for focused tests. Run `npm run verify:orchestration` for all checks plus an isolated Electron walkthrough. To repeat just that walkthrough after building, run `npm run smoke:orchestration`. It uses a test clipboard and makes no provider connection.
 
 Use temporary projects and a test provider. A real trial requires separate authorisation. Begin with a small scoped task and record which integration, tool and output checks actually ran. Never mark Blender, Unreal automation, subscription coverage, provider cancellation or an execution limit verified from a model listing alone. Detailed usage and conversation linking belong to Phases 10 and 11.
-
-## Batch 3 · Studio and handoff
-
-In Operations, choose Follow to find the owner. An unseated employee can still be followed. Open the linked rehearsal in the studio feed, the employee’s Runs tab or task details. These views list active and recent simulations for the selected game. Pausing the feed freezes that panel only. An overdue desk, a stop request or an unknown state still needs confirmation. Reports, availability and animation never prove success.

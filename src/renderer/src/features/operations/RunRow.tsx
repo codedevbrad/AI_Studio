@@ -1,3 +1,4 @@
+import { RunDelivery } from './RunDelivery'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowUpRight, ChevronDown, LocateFixed, Timer } from 'lucide-react'
@@ -58,6 +59,15 @@ function RunDetails({ run }: { run: RunRecord }) {
       <div className="min-w-0">
         <h4>Rehearsal scope</h4>
         <RunScope run={run} />
+        {run.previousId && (
+          <Link
+            className="text-primary hover:underline"
+            data-run-previous
+            to={'?run=' + run.previousId}
+          >
+            Previous attempt · {run.previousId.slice(0, 8)}
+          </Link>
+        )}
         <p className="mt-3">
           Run <code>{run.id}</code>
         </p>
@@ -83,6 +93,7 @@ function RunDetails({ run }: { run: RunRecord }) {
           ))}
         </ol>
       </div>
+      <RunDelivery run={run} />
     </div>
   )
 }
@@ -97,6 +108,7 @@ interface RowProps {
   onToggle: () => void
   onSelect: () => void
   onApprove: () => void
+  onReconcile: () => void
   onStop: () => void
 }
 
@@ -110,6 +122,7 @@ export function RunRow({
   onToggle,
   onSelect,
   onApprove,
+  onReconcile,
   onStop,
 }: RowProps) {
   const button = useRef<HTMLButtonElement>(null)
@@ -123,7 +136,7 @@ export function RunRow({
   const warning =
     blocked ||
     (run.state === 'interrupted' &&
-      'Interrupted. The slot stays reserved until the run is reconciled.')
+      'Reconcile to verify the local session, preserve partial work and close this attempt as failed. Until then the slot stays reserved.')
   return (
     <li data-run-id={run.id} data-state={run.state} data-source={run.source} className="op-row">
       <div className="op-summary">
@@ -182,6 +195,17 @@ export function RunRow({
           {proposed && (
             <Button size="sm" data-run-approve disabled={disabled || !!blocked} onClick={onApprove}>
               Review
+            </Button>
+          )}
+          {run.state === 'interrupted' && (
+            <Button
+              data-run-reconcile
+              size="sm"
+              variant="outline"
+              disabled={disabled}
+              onClick={onReconcile}
+            >
+              Reconcile
             </Button>
           )}
           {(proposed || canCancel) && (

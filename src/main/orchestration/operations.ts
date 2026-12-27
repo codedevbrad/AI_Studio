@@ -1,5 +1,6 @@
 import { dirname } from 'node:path'
-import { resources, stageWorkspace, verifyWorkspace } from './workspace'
+import { closeRehearsal, incomplete } from './recovery'
+import { resources, stageWorkspace } from './workspace'
 import type { ProjectDatabase } from '../projects/database'
 import type { RunAction, RunRecord, RunSnapshot } from '../../shared/runs'
 import { requireRun } from './ledger'
@@ -20,6 +21,8 @@ export function runAction(value: unknown): RunAction {
     fields.every((k) => Object.hasOwn(value, k))
   switch (action.type) {
     case 'read':
+      requireRun(shape() || (shape('focusId') && id(action.focusId)))
+      break
     case 'advance':
       requireRun(shape())
       break
@@ -34,6 +37,7 @@ export function runAction(value: unknown): RunAction {
         'Select up to 16 different proposals.',
       )
       break
+    case 'reconcile':
     case 'cancel':
     case 'decline':
       requireRun(shape('id') && id(action.id))
@@ -170,23 +174,20 @@ async function apply(db: ProjectDatabase, game: string, action: RunAction) {
       ledger.move(game, run.id, run.startedAt ? 'stopping' : 'cancelled')
       break
     }
+    case 'reconcile': {
+      const run = ledger.get(game, action.id)
+      requireRun(run.state === 'interrupted', 'Only interrupted rehearsals can be reconciled.')
+      await closeRehearsal(db, run, 'failed')
+      break
+    }
     case 'advance': {
       for (const run of ledger.list(game)) {
         if (!['running', 'waiting', 'stopping'].includes(run.state)) continue
-        let next = simulationStep(run)
-        if (next === 'delivered') {
-          try {
-            const result = await verifyWorkspace(
-              dirname(db.file),
-              db.get(game),
-              ledger.workspace(game, run.id),
-            )
-            if (result.conflicts.length) next = 'failed'
-          } catch {
-            next = 'failed'
-          }
-        }
-        ledger.move(game, run.id, next, next === 'failed' ? 'conflict' : undefined)
+        const next = simulationStep(run)
+        if (next === 'running') ledger.move(game, run.id, next)
+        else if (next === 'cancelled' || next === 'delivered' || next === 'timed-out')
+          await closeRehearsal(db, run, next)
+        else requireRun(false, 'Unknown test adapter result.')
       }
       break
     }
@@ -200,8 +201,14 @@ export async function operations(
   const action = runAction(input)
   await apply(db, game, action)
   const planned = plan(db, game)
+  if (action.type === 'read') {
+    const { focusId } = action
+    if (focusId && !planned.snapshot.runs.some((run) => run.id === focusId))
+      planned.snapshot.runs.push(db.runs.get(game, focusId))
+    return planned.snapshot
+  }
   if (
-    action.type === 'read' ||
+    action.type === 'reconcile' ||
     action.type === 'propose' ||
     action.type === 'decline' ||
     !planned.starts.length
@@ -233,7 +240,8 @@ export async function operations(
         if (context.runtime.preferences.approval === 'per-action') db.runs.move(game, id, 'waiting')
       })
     } catch {
-      if (db.runs.get(game, id).state === 'queued') db.runs.move(game, id, 'failed', 'staging')
+      if (db.runs.get(game, id).state === 'queued')
+        db.runs.finish(current, 'failed', incomplete(), 'staging')
     }
   }
   return plan(db, game).snapshot

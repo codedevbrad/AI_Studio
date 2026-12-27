@@ -1,4 +1,5 @@
-import type { RunSummary } from '../../shared/runs'
+import { readDelivery } from './evidence.ts'
+import type { RunDelivery, RunSummary } from '../../shared/runs'
 import type { WorkspaceSnapshot } from './workspace'
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
@@ -6,7 +7,10 @@ import { runStates, type RunRecord, type RunState, type RunEvent } from '../../s
 
 type Mutable =
   'events' | 'state' | 'startedAt' | 'approvedAt' | 'updatedAt' | 'sessionId' | 'turnId' | 'reason'
-export type Snapshot = Omit<RunRecord, Mutable | 'id' | 'createdAt' | 'source'> & { brief: string }
+export type Snapshot = Omit<
+  RunRecord,
+  Mutable | 'id' | 'createdAt' | 'source' | 'delivery' | 'previousId'
+> & { brief: string }
 const reserved = "'running','waiting','interrupted','stopping'"
 const current = "'proposed','queued'," + reserved
 export const runSchema = `
@@ -139,6 +143,41 @@ export class RunLedger {
         id,
       )
   }
+  // An in-process simulation cannot survive the previous app owner. Keep
+  // reservations until reconciliation proves this is that exact local run.
+  interruptSessions() {
+    this.atomic(() => {
+      const rows = this.db
+        .prepare("SELECT id FROM agent_runs WHERE state IN ('running','waiting','stopping')")
+        .all()
+      if (!rows.length) return
+      const at = new Date().toISOString()
+      const mark = this.db.prepare("UPDATE agent_runs SET state='interrupted',updated=? WHERE id=?")
+      for (const row of rows) {
+        mark.run(at, row.id!)
+        this.append(String(row.id), 'interrupted', at)
+      }
+    })
+  }
+  finish(
+    run: RunRecord,
+    state: 'failed' | 'cancelled' | 'delivered' | 'timed-out',
+    delivery: RunDelivery,
+    issue?: 'staging' | 'conflict',
+  ) {
+    this.atomic(() => {
+      const current = this.get(run.projectId, run.id)
+      requireRun(
+        current.state === run.state &&
+          current.sessionId === run.sessionId &&
+          current.turnId === run.turnId,
+      )
+      this.move(run.projectId, run.id, state, issue)
+      const value = JSON.stringify(delivery)
+      readDelivery(value, { ...run, state })
+      this.db.prepare('INSERT INTO run_deliveries(run_id,evidence) VALUES(?,?)').run(run.id, value)
+    })
+  }
   private selected(game: string) {
     requireRun(
       this.db
@@ -163,12 +202,22 @@ export class RunLedger {
     )
     // No prompts, free-form provider data or native paths on the list bridge.
     const { brief, ...snapshot } = stored
+    const saved = this.db.prepare('SELECT evidence FROM run_deliveries WHERE run_id=?').get(id)
+    const previous = this.db
+      .prepare(
+        'SELECT id FROM agent_runs WHERE project_id=? AND task_id=? AND rowid < (SELECT rowid FROM agent_runs WHERE id=?) ORDER BY rowid DESC LIMIT 1',
+      )
+      .get(game, stored.taskId, id)
     requireRun(typeof brief === 'string' && brief.length <= 65536)
     const events = this.db
       .prepare('SELECT sequence,state,at,message FROM run_events WHERE run_id=? ORDER BY sequence')
       .all(id) as unknown as RunEvent[]
     return {
       ...snapshot,
+      ...(saved && {
+        delivery: readDelivery(saved.evidence, { ...stored, state: row.state as RunState }),
+      }),
+      ...(previous && { previousId: String(previous.id) }),
       id,
       events,
       source: 'simulation',
@@ -190,7 +239,8 @@ export class RunLedger {
         `SELECT id,project_id AS projectId,task_id AS taskId,employee_id AS employeeId,
         json_extract(snapshot,'$.reviewerId') AS reviewerId, json_extract(snapshot,'$.title') AS title,
         json_extract(snapshot,'$.owner') AS owner, json_extract(snapshot,'$.number') AS number,
-        json_extract(snapshot,'$.minutes') AS minutes,state,'simulation' AS source,updated AS updatedAt,started AS startedAt
+        json_extract(snapshot,'$.minutes') AS minutes,state,'simulation' AS source,updated AS updatedAt,started AS startedAt,
+        EXISTS(SELECT 1 FROM run_deliveries d WHERE d.run_id=agent_runs.id AND json_type(d.evidence,'$.partial')='false') AS hasDelivery
       FROM agent_runs WHERE project_id=? AND (state IN (${current}) OR id IN
         (SELECT id FROM agent_runs WHERE project_id=? AND state NOT IN (${current}) ORDER BY updated DESC,rowid DESC LIMIT 100))
       ORDER BY state IN (${reserved}) DESC, updated DESC,rowid DESC`,

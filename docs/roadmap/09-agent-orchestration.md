@@ -16,7 +16,7 @@ All nine share `phase-nine`. See the [orchestration guide](../orchestration.md) 
 
 ## Batch 3 progress
 
-9.1–9.7 are complete. Review a task brief, propose a rehearsal and approve it in Operations. Scheduling, scoped staging and reservations are available with the local test adapter only. Real provider dispatch stays off. Follow a run to the studio and inspect it from the feed, a profile or task. Delivery and recovery are next.
+9.1–9.8 are complete. Review a task brief, propose a rehearsal and approve it in Operations. Scheduling, scoped staging and reservations are available with the local test adapter only. Real provider dispatch stays off. Follow a run to the studio and inspect it from the feed, a profile or task. Interrupted attempts require reconciliation. Review retained partial evidence and earlier attempts in Operations. Scale verification and the provider readiness handoff are next.
 
 ## Deliverables
 

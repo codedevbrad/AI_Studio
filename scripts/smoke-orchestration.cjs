@@ -233,6 +233,35 @@ module.exports = async ({ evaluate, click, until, snapshot, window, fill, action
   await show(row('stopping'))
   await click('[data-run-advance]')
   await show(row('cancelled'))
+  await show('[data-run-delivery][data-partial=true]')
+  await click('[data-delivery-task]')
+  await show('[data-brief-toggle]')
+  await click('[data-brief-toggle]')
+  await show('[data-propose-run]:enabled')
+  await click('[data-propose-run]')
+  await show(row('proposed'))
+  await click('[data-run-approve]')
+  await show('[data-run-confirm]')
+  await click('[data-run-confirm]')
+  await show(row('running'))
+  await click('[data-run-advance]')
+  await show(row('delivered'))
+  const delivered = row('delivered')
+  if (
+    await evaluate(
+      '!document.querySelector(' + JSON.stringify(delivered + ' [data-run-details]') + ')',
+    )
+  )
+    await click(delivered + ' [data-run-toggle]')
+  await show(delivered + ' [data-run-delivery][data-partial=false]')
+  await show('[data-evidence="missing"]')
+  await evaluate('document.querySelector("[data-run-delivery]").scrollIntoView({block:"center"})')
+  await snapshot('rehearsal-delivery')
+  await click('[data-run-previous]')
+  await show(row('cancelled') + ' [data-run-delivery][data-partial=true]')
+  console.log(
+    'Delivery passed with partial output, fresh approval, unverified checks and previous attempt.',
+  )
   console.log('Operations passed: proposal, approval, queue pause, start and stop acknowledgement.')
   assert.deepEqual((await call('tasks')).snapshot, before)
   console.log(

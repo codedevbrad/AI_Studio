@@ -114,6 +114,8 @@ export class ProjectService {
     private readonly onActivity: (id: string) => void = () => {},
     private alerts?: ActivityAlerts,
   ) {
+    // Only the desktop session owns simulations. Read-only tooling must not interrupt runs.
+    db.runs.interruptSessions()
     this.activityMonitor = monitorActivity(
       db,
       (id, run) => this.withActive(id, run),

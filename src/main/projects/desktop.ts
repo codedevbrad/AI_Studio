@@ -44,6 +44,7 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
             review.review!.ownerName +
             ' → ' +
             review.review!.reviewerName,
+          ...(submission.review?.rehearsalRunId?['A local simulation is linked for context only. Verify the delivery independently.']:[]),
           'Evidence\n' + submission.reason,
           'Reviewer findings\n' + review.reason,
           'Your approval note\n' + note,

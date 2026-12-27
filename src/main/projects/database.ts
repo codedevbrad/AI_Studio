@@ -1,3 +1,4 @@
+import { checkDeliverySchema, deliverySchema } from '../orchestration/evidence.ts'
 import { RunLedger, checkRunSchema, runSchema, workspaceSchema, checkWorkspaceSchema } from '../orchestration/ledger.ts'
 import { applyRuntimeAction, runtimeSchema, checkRuntimeSchema } from '../orchestration/runtime.ts'
 import { parseOverview } from '../../shared/overview.ts'
@@ -125,6 +126,7 @@ const migrations = [
   runtimeSchema,
   runSchema,
   workspaceSchema,
+  deliverySchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -205,11 +207,12 @@ function migrate(db: DatabaseSync, file: string) {
       else step(db, version)
     }
     checkBuildSchema(db)
-    checkTaskSchema(db)
+    checkTaskSchema(db,migrations.length)
     checkActivitySchema(db)
     checkRuntimeSchema(db)
     checkRunSchema(db)
     checkWorkspaceSchema(db)
+    checkDeliverySchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
 }
@@ -282,6 +285,7 @@ export class ProjectDatabase {
       if (version >= 19) checkRuntimeSchema(db)
       if (version >= 20) checkRunSchema(db)
       if (version >= 21) checkWorkspaceSchema(db)
+      if (version >= 22) checkDeliverySchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
