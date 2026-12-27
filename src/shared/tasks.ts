@@ -29,11 +29,25 @@ export interface Assignment {
   skillIds: string[]
   instructions: string
 }
+export const taskStatuses = [
+  'Backlog',
+  'Planning',
+  'Assigned',
+  'In progress',
+  'Internal review',
+  'Awaiting approval',
+  'Completed',
+  'Cancelled',
+] as const
+export type TaskStatus = (typeof taskStatuses)[number]
+export type HoldKind = 'Blocked' | 'Waiting'
 export interface Task extends TaskFields {
   id: string
   number: number
   featureId: string
-  status: 'Backlog' | 'Planning' | 'Assigned'
+  status: TaskStatus
+  dependencies: string[]
+  hold: { kind: HoldKind; reason: string } | null
   assignment:
     | (Assignment & {
         ownerName: string
@@ -61,6 +75,9 @@ export interface TaskSnapshot {
   history: TaskEvent[]
 }
 export type TaskChange =
+  | { type: 'transition'; id: string; to: TaskStatus; reason: string }
+  | { type: 'dependencies'; id: string; dependencies: string[]; reason: string }
+  | { type: 'hold'; id: string; hold: HoldKind | null; reason: string }
   | { type: 'save'; id: string | null; featureId: string; value: TaskFields; reason: string }
   | {
       type: 'assign'

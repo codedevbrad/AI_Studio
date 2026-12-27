@@ -8,10 +8,10 @@ import { ProjectDatabase } from '../src/main/projects/database'
 import { manageLibrary } from '../src/main/projects/cleanup'
 import type { BuildChange, FeatureInput } from '../src/shared/game-build'
 import { effectiveSkills, type SkillMutation } from '../src/shared/skills'
-import type { Assignment, TaskChange, TaskFields } from '../src/shared/tasks'
+import type { Assignment, HoldKind, TaskChange, TaskFields, TaskStatus } from '../src/shared/tasks'
 import { fixture, profile } from './team-fixture'
 
-const tables = ['task_history', 'task_checks', 'task_skills', 'tasks']
+const tables = ['task_holds', 'task_dependencies', 'task_history', 'task_checks', 'task_skills', 'tasks']
 const read = { type: 'read' } as const
 
 function library() {
@@ -166,6 +166,8 @@ it('isolates task reads and history by active project and cascades cleanup only 
       priority: 'Medium',
       status: 'Backlog',
       assignment: null,
+      dependencies: [],
+      hold: null,
       dueDate: null,
       effortMinutes: null,
       tokenEstimate: null,
@@ -386,6 +388,224 @@ async function staffed() {
   }
   return { ...f, ...files, game, value, skills, skill, assign }
 }
+
+async function workflow() {
+  const f = await staffed()
+  const featureId = f.build().features[0]!.id
+  const skill = effectiveSkills(f.skills(), f.value.ownerId)[0]!
+  const assignment = { ...f.value, skillIds: [skill.skill.id] }
+  const add = (title: string, fields: Partial<TaskFields> = {}, parent = featureId) => {
+    const task = f.change(save(parent, { title, description: 'Check the build.', ...fields })).tasks.at(-1)!
+    f.change(f.assign(task.id, assignment))
+    return task.id
+  }
+  const current = (id: string) => f.snapshot().tasks.find(task => task.id === id)!
+  const transition = (id: string, to: TaskStatus, reason = '') =>
+    f.change({ type: 'transition', id, to, reason })
+  const hold = (id: string, hold: HoldKind | null, reason = '') =>
+    f.change({ type: 'hold', id, hold, reason })
+  const depend = (id: string, ...dependencies: string[]) =>
+    f.change({ type: 'dependencies', id, dependencies, reason: '' })
+  const finish = (id: string) => {
+    transition(id, 'In progress')
+    transition(id, 'Internal review')
+    transition(id, 'Awaiting approval')
+    return transition(id, 'Completed')
+  }
+  return { ...f, add, current, transition, hold, depend, finish, featureId }
+}
+
+it('upgrades v14 assignments without changing saved work and restores old and current backups', async () => {
+  const f = await workflow()
+  f.add('Clouds', { subtasks: [{ text: 'Draw', done: false }] })
+  const before = f.snapshot()
+  const build = f.build()
+  await f.service.close()
+  f.inspect(db => db.exec('DROP TABLE task_dependencies; DROP TABLE task_holds; PRAGMA user_version=14'))
+  const upgraded = f.open()
+  expect(upgraded.snapshot()).toEqual(before)
+  expect(upgraded.build()).toEqual(build)
+  const backups = readdirSync(f.folder).filter(name => name.startsWith('library.sqlite.before-v15-'))
+  expect(backups).toHaveLength(1)
+  const copy = join(f.folder, 'v14-copy.sqlite')
+  ProjectDatabase.restoreBackup(join(f.folder, backups[0]!), copy)
+  f.inspect(db => {
+    expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(14)
+    expect(db.prepare("SELECT 1 FROM sqlite_schema WHERE name='task_dependencies'").get()).toBeUndefined()
+  }, copy)
+  expect(f.open(copy).snapshot()).toEqual(before)
+  await upgraded.service.close()
+  f.inspect(db => db.exec('ALTER TABLE task_dependencies RENAME COLUMN position TO invalid'))
+  expect(() => ProjectDatabase.restoreBackup(f.file, join(f.folder, 'bad.sqlite'))).toThrow()
+})
+
+it('checks holds and reviews on every write, preserves progress and releases terminal assignments with credit', async () => {
+  const f = await workflow()
+  const fields = {
+    title: 'Dawn', description: 'Review the colours.',
+    subtasks: [{ text: 'Choose colours', done: false }],
+    criteria: [{ text: 'Visible in fog', done: false }],
+  }
+  const id = f.add(fields.title, fields)
+  const assigned = f.current(id).assignment!
+  const move = (to: TaskStatus, reason = '') => f.transition(id, to, reason)
+  expect(() => move('Completed')).toThrow()
+  expect(() => f.hold(id, 'Waiting')).toThrow()
+  f.hold(id, 'Waiting', 'Awaiting concept art.')
+  expect(() => move('In progress')).toThrow()
+  f.hold(id, null)
+  move('In progress')
+  f.hold(id, 'Blocked', 'Art pack missing.')
+  const updated = { ...fields, subtasks: [{ text: 'Choose colours', done: true }] }
+  f.change(save(f.featureId, updated, id))
+  expect(f.current(id)).toMatchObject({
+    status: 'In progress', hold: { kind: 'Blocked', reason: 'Art pack missing.' }, assignment: assigned,
+  })
+  expect(() => f.change(f.assign(id, null, 'Skip stop.'))).toThrow()
+  expect(() => move('Assigned')).toThrow()
+  move('Assigned', 'Pause until art arrives.')
+  expect(() => move('In progress')).toThrow()
+  f.hold(id, null)
+  move('In progress')
+  expect(() => move('Internal review')).toThrow()
+  f.change(save(f.featureId, { ...updated, criteria: [{ text: 'Visible in fog', done: true }] }, id))
+  move('Internal review')
+  for (const stage of ['Internal review', 'Awaiting approval'] as const) {
+    const before = f.snapshot()
+    expect(f.current(id).status).toBe(stage)
+    expect(() => f.change(save(f.featureId, fields, id))).toThrow()
+    expect(() => f.change(f.assign(id, null, 'Skip review.'))).toThrow()
+    expect(() => move('In progress')).toThrow()
+    expect(f.snapshot()).toEqual(before)
+    move('In progress', 'Change the colour balance.')
+    move('Internal review')
+    move('Awaiting approval')
+  }
+  const completed = move('Completed')
+  expect(f.current(id)).toMatchObject({ status: 'Completed', assignment: null, hold: null })
+  const message = completed.history[0]!.message
+  expect(message).toContain(assigned.ownerName)
+  expect(message).toContain(assigned.reviewerName)
+  expect(message).toContain(assigned.skills[0]!.name + ' v' + assigned.skills[0]!.version)
+  expect(() => move('Planning')).toThrow()
+  expect(() => f.change(save(f.featureId, fields, id))).toThrow()
+  expect(() => f.change(f.assign(id, f.value))).toThrow()
+  expect(() => f.hold(id, 'Blocked', 'Too late')).toThrow()
+  expect(f.snapshot()).toEqual(completed)
+  f.inspect(db => expect(db.prepare('SELECT 1 FROM task_skills').get()).toBeUndefined())
+  move('Planning', 'Check after the weather change.')
+  expect(f.current(id).assignment).toBeNull()
+  expect(() => move('In progress')).toThrow()
+  f.write({ type: 'remove', employeeId: assigned.ownerId })
+  expect(f.snapshot().history[1]).toEqual(completed.history[0])
+})
+
+it('keeps parallel tasks independent and records one downstream risk per affected task without changing their state', async () => {
+  const f = await workflow()
+  const root = f.add('Foundation')
+  const left = f.add('Left branch')
+  const right = f.add('Right branch')
+  const end = f.add('Assembly')
+  const parallel = f.add('Separate task')
+  f.depend(left, root)
+  f.depend(right, root)
+  f.depend(end, right, left)
+  expect(() => f.transition(end, 'In progress')).toThrow()
+  expect(() => f.transition(left, 'In progress')).toThrow()
+  f.transition(parallel, 'In progress')
+  f.finish(root)
+  f.finish(left)
+  f.finish(right)
+  f.finish(end)
+  const before = f.snapshot()
+  const after = f.transition(root, 'Planning', 'Revisit the foundation.')
+  const events = after.history.slice(0, after.history.length - before.history.length)
+  expect(events).toHaveLength(4)
+  expect(events[0]!.taskId).toBe(root)
+  expect(events.slice(1).map(event => event.taskId).sort()).toEqual([left, right, end].sort())
+  expect(events.slice(1).every(event => event.message.includes('risk'))).toBe(true)
+  expect(after.tasks.slice(1)).toEqual(before.tasks.slice(1))
+  expect(f.current(parallel).status).toBe('In progress')
+  expect(f.current(end).dependencies).toEqual([right, left])
+  await f.service.close()
+  const copy = join(f.folder, 'workflow-backup.sqlite')
+  ProjectDatabase.restoreBackup(f.file, copy)
+  expect(f.open(copy).snapshot()).toEqual(after)
+  expect(f.open().snapshot()).toEqual(after)
+})
+
+it('rejects cycles, duplicates, foreign dependencies and stale commands and rolls back a failed terminal event', async () => {
+  const f = await workflow()
+  const a = f.add('A')
+  const b = f.add('B')
+  const c = f.add('C')
+  await f.createGame('Elsewhere')
+  const foreign = f.change(save(f.build().features[0]!.id)).tasks[0]!.id
+  f.db.select(f.game)
+  f.depend(a, b)
+  const before = f.depend(b, c)
+  for (const ids of [[a], [c], [foreign], [randomUUID()], [b, b]])
+    expect(() => f.depend(c, ...ids)).toThrow()
+  for (const action of [
+    { type: 'transition', id: c, to: 'In progress', reason: '' },
+    { type: 'hold', id: c, hold: 'Waiting', reason: 'Wait.' },
+    { type: 'dependencies', id: b, dependencies: [], reason: '' },
+  ]) {
+    expect(f.db.tasks(f.game, { ...action, version: before.version - 1 }).ok).toBe(false)
+    expect(f.db.tasks(f.game, { ...action, id: foreign, version: before.version }).ok).toBe(false)
+  }
+  f.inspect(db => {
+    const insert = db.prepare('INSERT INTO task_dependencies VALUES(?,?,?,0)')
+    for (const id of [c, foreign, a]) expect(() => insert.run(f.game, c, id)).toThrow()
+  })
+  expect(f.snapshot()).toEqual(before)
+  f.hold(c, 'Waiting', 'Missing review notes.')
+  expect(() => f.transition(c, 'Cancelled')).toThrow()
+  const waiting = f.snapshot()
+  f.inspect(db => db.exec(`CREATE TRIGGER refuse_terminal BEFORE INSERT ON task_history
+    WHEN NEW.message LIKE '%to Cancelled%' BEGIN SELECT RAISE(ABORT,'interrupted'); END;`))
+  expect(() => f.transition(c, 'Cancelled', 'Changed scope.')).toThrow()
+  expect(f.snapshot()).toEqual(waiting)
+  f.inspect(db => db.exec('DROP TRIGGER refuse_terminal'))
+  const credit = f.current(c).assignment!
+  const cancelled = f.transition(c, 'Cancelled', 'Changed scope.')
+  expect(cancelled.history[0]!.message).toContain(credit.reviewerName)
+  expect(f.current(c)).toMatchObject({ status: 'Cancelled', assignment: null, hold: null })
+  expect(() => f.transition(b, 'In progress')).toThrow()
+  f.transition(c, 'Planning', 'Back in scope.')
+  f.depend(b)
+  f.transition(b, 'In progress')
+  f.depend(b, c)
+  expect(f.snapshot().history[1]).toMatchObject({ taskId: a, message: expect.stringContaining('risk') })
+  expect(() => f.transition(b, 'Internal review')).toThrow()
+  f.hold(b, 'Blocked', 'Check the route.')
+  const preview = manageLibrary(f.file, ['projects', f.game])
+  expect(preview).toContain('task_dependencies: 2 -> 0')
+  expect(preview).toContain('task_holds: 1 -> 0')
+  f.db.remove(f.game)
+  f.inspect(db => {
+    for (const table of ['task_holds', 'task_dependencies'])
+      expect(db.prepare('SELECT 1 FROM ' + table).get()).toBeUndefined()
+    expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([])
+  })
+})
+
+it('blocks workflow writes under approved milestones and allows them after reopening', async () => {
+  const f = await workflow()
+  const milestone = f.build().milestones[1]!
+  const parent = f.plan(feature(milestone.id)).features.at(-1)!
+  const id = f.add('Review', {}, parent.id)
+  const other = f.add('Prerequisite')
+  f.plan({ type: 'approve', id: milestone.id })
+  const locked = f.snapshot()
+  expect(() => f.hold(id, 'Waiting', 'Not yet')).toThrow(/reopen/i)
+  expect(() => f.transition(id, 'In progress')).toThrow(/reopen/i)
+  expect(() => f.depend(id, other)).toThrow(/reopen/i)
+  expect(f.snapshot()).toEqual(locked)
+  f.plan({ type: 'reopen', id: milestone.id })
+  f.transition(id, 'In progress')
+  expect(f.current(id).status).toBe('In progress')
+})
 
 it('pins effective skill versions, preserves prior credits and restores assignment snapshots with the game', async () => {
   const f = await staffed()

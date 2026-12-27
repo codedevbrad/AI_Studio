@@ -3,6 +3,7 @@ import { preview } from '../game-build/preview'
 import type { FileReply } from '../../shared/game-files'
 import { catalog, checkedGameFile, readGameText } from '../game-build/catalog'
 import { readyForApproval } from '../../shared/milestone-plan'
+import { isClosed } from '../../shared/task-workflow'
 import type { TaskReply } from '../../shared/tasks'
 import { parseTaskAction, TaskError } from '../tasks/validation'
 import type { BuildReply } from '../../shared/game-build'
@@ -223,7 +224,7 @@ export class ProjectService {
           milestone.title,
           request.type,
           scope.size,
-          tasks.snapshot.tasks.filter((t) => scope.has(t.featureId)).length,
+          tasks.snapshot.tasks.filter((t) => scope.has(t.featureId) && !isClosed(t)).length,
         )
         if (!confirmed) return current
       }

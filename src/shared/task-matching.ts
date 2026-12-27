@@ -1,5 +1,6 @@
 import type { Category } from './game-build'
 import { effectiveSkills, type SkillSnapshot } from './skills.ts'
+import { isClosed } from './task-workflow.ts'
 import type { Task } from './tasks'
 import type { Department, Membership, TeamSnapshot } from './team'
 
@@ -64,7 +65,7 @@ function workload(task: Task, tasks: Task[]) {
     return count
   }
   for (const item of tasks) {
-    if (item.id === task.id || !item.assignment || item.status !== 'Assigned') continue
+    if (item.id === task.id || !item.assignment || isClosed(item)) continue
     const owner = forMember(item.assignment.ownerId)
     owner.assigned++
     owner.effortMinutes += item.effortMinutes ?? 0

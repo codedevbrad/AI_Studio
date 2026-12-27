@@ -12,6 +12,7 @@ interface DialogProps {
   children: ReactNode
   onSubmit: () => Promise<string | null>
   onClose: () => void
+  workflow?: boolean
   assignment?: boolean
 }
 
@@ -23,6 +24,7 @@ export function TaskDialog({
   children,
   onSubmit,
   onClose,
+  workflow = false,
   assignment = false,
 }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -54,7 +56,8 @@ export function TaskDialog({
     <dialog
       ref={dialog}
       className="panel task-dialog"
-      data-task-editor={!assignment || undefined}
+      data-task-editor={(!assignment && !workflow) || undefined}
+      data-workflow-editor={workflow || undefined}
       data-assignment-editor={assignment || undefined}
       aria-labelledby="task-heading"
       onCancel={(event) => {
@@ -90,7 +93,8 @@ export function TaskDialog({
             <Button
               type="submit"
               disabled={pending || disabled}
-              data-save-task={!assignment || undefined}
+              data-save-task={(!assignment && !workflow) || undefined}
+              data-save-workflow={workflow || undefined}
               data-save-assignment={assignment || undefined}
             >
               {pending ? 'Saving…' : submit}

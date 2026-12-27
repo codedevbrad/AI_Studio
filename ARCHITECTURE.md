@@ -8,6 +8,8 @@ The typed `tasks` bridge accepts the selected project ID and a structured action
 
 [Assignment suggestions](src/shared/task-matching.ts) use the selected game’s roster, skills and task load. The main process resolves employee names, membership and skill versions again inside the transaction. Revision checks cover Game Build, the team and skills. Active assignments constrain employee removal and department changes. Current employee and project instructions stay in the Skills Library. Task-specific instructions belong to the assignment. Planning never issues agent commands.
 
+Migration 15 adds same-game dependency edges and holds. The renderer and SQLite writer share [workflow rules](src/shared/task-workflow.ts). Recursive queries prevent cycles and append downstream risk events without editing dependent stages. Closed work releases active membership and skill references. Earlier credits remain in the event log.
+
 ## Phase 6 · Game Build
 
 SQLite migration 12 adds project-owned milestones, features, revisions and references. The renderer sends typed commands via `gameBuild` and receives fresh snapshots. The existing project queue checks the selected ID at execution. SQL mutations check a project-specific version in a transaction. Migration 13 adds template keys, accepted suggestion keys and milestone approval timestamps. Registration creates the [default plan](src/shared/milestone-plan.ts) in the project insert transaction. The upgrade fills missing and untouched starter plans once, preserving both original card IDs and leaving edited plans alone. Planning and disconnected games need no disk access for planning edits. Removing a registration removes its local records, leaving the game folder alone.

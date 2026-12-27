@@ -91,6 +91,19 @@ module.exports = async function checkTasks({
     fits,
     snapshot,
   })
+  await require('./smoke-workflow.cjs')({
+    task,
+    read,
+    rendered,
+    until,
+    click,
+    evaluate,
+    fill,
+    choose,
+    fits,
+    snapshot,
+    window,
+  })
   console.log(
     'Task editor passed: keyboard, backlog, brief, dates, estimates, ordering and history',
   )

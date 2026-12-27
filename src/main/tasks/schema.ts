@@ -83,3 +83,48 @@ export const taskSchema = `
   CREATE INDEX IF NOT EXISTS task_events ON task_history(project_id,id);
   CREATE INDEX IF NOT EXISTS task_events_by_task ON task_history(project_id,task_id);
 `
+
+// Migration 15. A hold is independent of the workflow status. Edges point
+// from a task to a prerequisite and both ends must belong to this game.
+export const workflowSchema = `
+  CREATE TABLE IF NOT EXISTS task_holds (
+    project_id TEXT NOT NULL,
+    task_id TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK(kind IN ('Blocked','Waiting')),
+    reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 1 AND 500),
+    PRIMARY KEY(project_id,task_id),
+    FOREIGN KEY(project_id,task_id) REFERENCES tasks(project_id,id) ON DELETE CASCADE
+  ) STRICT;
+
+  CREATE TABLE IF NOT EXISTS task_dependencies (
+    project_id TEXT NOT NULL,
+    task_id TEXT NOT NULL,
+    prerequisite_id TEXT NOT NULL CHECK(prerequisite_id<>task_id),
+    position INTEGER NOT NULL CHECK(position BETWEEN 0 AND 99),
+    PRIMARY KEY(project_id,task_id,prerequisite_id),
+    UNIQUE(project_id,task_id,position),
+    FOREIGN KEY(project_id,task_id) REFERENCES tasks(project_id,id) ON DELETE CASCADE,
+    FOREIGN KEY(project_id,prerequisite_id) REFERENCES tasks(project_id,id) ON DELETE CASCADE
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS task_dependents ON task_dependencies(project_id,prerequisite_id);
+
+  -- Edges are replaced as a set. Protect the graph even if an edge is
+  -- written outside the normal main-process workflow.
+  CREATE TRIGGER IF NOT EXISTS task_dependency_cycle BEFORE INSERT ON task_dependencies
+  BEGIN
+    SELECT RAISE(ABORT, 'Circular task dependency') WHERE EXISTS (
+      WITH RECURSIVE upstream(id) AS (
+        SELECT NEW.prerequisite_id
+        UNION
+        SELECT d.prerequisite_id FROM task_dependencies d
+          JOIN upstream u ON u.id=d.task_id WHERE d.project_id=NEW.project_id
+      )
+      SELECT 1 FROM upstream WHERE id=NEW.task_id
+    );
+  END;
+  CREATE TRIGGER IF NOT EXISTS task_dependency_endpoints
+    BEFORE UPDATE OF project_id,task_id,prerequisite_id ON task_dependencies
+  BEGIN
+    SELECT RAISE(ABORT, 'Replace the dependency instead of changing its endpoints');
+  END;
+`

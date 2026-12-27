@@ -4,8 +4,10 @@ import { isDeepStrictEqual } from 'node:util'
 import { categories } from '../../shared/game-build.ts'
 import { effectiveSkills, type SkillSnapshot } from '../../shared/skills.ts'
 import type { TeamSnapshot } from '../../shared/team'
+import { canAssignTask, canEditTask, isClosed } from '../../shared/task-workflow.ts'
 import {
   priorities,
+  taskStatuses,
   type Assignment,
   type Task,
   type TaskChange,
@@ -15,7 +17,9 @@ import {
 } from '../../shared/tasks.ts'
 import { applySkillAction } from '../team/skills.ts'
 import { applyTeamAction } from '../team/store.ts'
+import { context, credit, log } from './records.ts'
 import { ensureTask, parseTaskAction } from './validation.ts'
+import { applyWorkflow } from './workflow.ts'
 
 const queries = {
   selected: `SELECT b.version FROM selection s JOIN projects p ON p.id=s.project_id
@@ -32,11 +36,18 @@ const queries = {
     milestone_title AS milestoneTitle FROM task_history WHERE project_id=? ORDER BY id DESC`,
 }
 
-export function checkTaskSchema(db: DatabaseSync) {
+const dependencies = 'SELECT task_id,prerequisite_id,position FROM task_dependencies WHERE project_id=?'
+const holds = 'SELECT task_id,kind,reason FROM task_holds WHERE project_id=?'
+
+export function checkTaskSchema(db: DatabaseSync, version = 15) {
   for (const query of Object.values(queries)) db.prepare(query)
+  if (version >= 15) {
+    db.prepare(dependencies)
+    db.prepare(holds)
+  }
 }
 
-type TaskRow = Omit<Task, 'assignment' | 'subtasks' | 'criteria'> & {
+type TaskRow = Omit<Task, 'assignment' | 'subtasks' | 'criteria' | 'hold' | 'dependencies'> & {
   ownerId: string | null
   ownerName: string | null
   reviewerId: string | null
@@ -68,8 +79,9 @@ function readTasks(db: DatabaseSync, projectId: string, id?: string) {
       ...fields
     } = row
     ensureTask(categories.includes(row.category) && priorities.includes(row.priority), invalid)
+    ensureTask(taskStatuses.includes(row.status), invalid)
     let assignment: Task['assignment'] = null
-    if (row.status === 'Assigned') {
+    if (['Assigned', 'In progress', 'Internal review', 'Awaiting approval'].includes(row.status)) {
       ensureTask(
         ownerId && ownerName && reviewerId && reviewerName && departmentId && departmentName,
         invalid,
@@ -86,9 +98,20 @@ function readTasks(db: DatabaseSync, projectId: string, id?: string) {
         skillIds: [],
       }
     } else {
-      ensureTask((row.status === 'Planning' || row.status === 'Backlog') && !ownerId, invalid)
+      ensureTask(!ownerId, invalid)
     }
-    tasks.set(row.id, { ...fields, assignment, criteria: [], subtasks: [] })
+    tasks.set(row.id, { ...fields, assignment, criteria: [], subtasks: [], dependencies: [], hold: null })
+  }
+  const edges = db.prepare(dependencies + related + ' ORDER BY task_id,position')
+  for (const row of edges.iterate(...params)) {
+    const task = tasks.get(String(row.task_id))
+    ensureTask(task && (id || tasks.has(String(row.prerequisite_id))), invalid)
+    task.dependencies.push(String(row.prerequisite_id))
+  }
+  for (const row of db.prepare(holds + related).iterate(...params)) {
+    const task = tasks.get(String(row.task_id))
+    ensureTask(task && !isClosed(task) && (row.kind === 'Blocked' || row.kind === 'Waiting'), invalid)
+    task.hold = { kind: row.kind, reason: String(row.reason) }
   }
   const checks = db.prepare(queries.checks + related + ' ORDER BY task_id,kind,position')
   for (const row of checks.iterate(...params)) {
@@ -118,38 +141,6 @@ function task(db: DatabaseSync, game: string, id: string) {
   return current
 }
 
-function context(db: DatabaseSync, game: string, featureId: string) {
-  const row = db
-    .prepare(
-      `SELECT f.title,m.title AS milestone,m.approved_at FROM build_features f
-    LEFT JOIN build_milestones m ON m.project_id=f.project_id AND m.id=f.milestone_id
-    WHERE f.project_id=? AND f.id=?`,
-    )
-    .get(game, featureId)
-  ensureTask(row, 'Choose a feature in the current game.')
-  ensureTask(row.approved_at === null, 'Reopen the approved milestone before changing its tasks.')
-  return {
-    title: String(row.title),
-    milestone: row.milestone === null ? null : String(row.milestone),
-  }
-}
-
-function log(
-  db: DatabaseSync,
-  game: string,
-  id: string,
-  at: string,
-  feature: ReturnType<typeof context>,
-  message: string,
-  reason: string,
-) {
-  db.prepare(
-    `INSERT INTO task_history
-    (project_id,task_id,at,actor,message,reason,feature_title,milestone_title)
-    VALUES(?,?,?,'Local user',?,?,?,?)`,
-  ).run(game, id, at, message, reason, feature.title, feature.milestone)
-}
-
 const labels: Record<keyof TaskFields, string> = {
   title: 'title',
   description: 'brief',
@@ -171,11 +162,12 @@ function save(db: DatabaseSync, game: string, action: Extract<TaskChange, { type
     'Edit the task from its original feature.',
   )
   const brief = value.description.trim()
+  ensureTask(!current || canEditTask(current), 'Return this task to an editable stage before changing it.')
   ensureTask(
     !current?.assignment || brief,
     'Return the task to planning before removing its brief.',
   )
-  const status = current?.assignment ? 'Assigned' : brief ? 'Planning' : 'Backlog'
+  const status = current?.assignment ? current.status : brief ? 'Planning' : 'Backlog'
   const id = current?.id ?? randomUUID()
   const at = new Date().toISOString()
   const fields = [
@@ -265,23 +257,12 @@ function resolveAssignment(
   }
 }
 
-function credit(value: Assigned) {
-  const skills = value.skills.map((skill) => skill.name + ' v' + skill.version)
-  return (
-    value.ownerName +
-    ' (' +
-    value.departmentName +
-    '), reviewer ' +
-    value.reviewerName +
-    (skills.length ? ', skills ' + skills.join(', ') : ', no selected skills')
-  )
-}
-
 function assign(db: DatabaseSync, game: string, action: Extract<TaskChange, { type: 'assign' }>) {
   const { id, value, reason } = action
   const current = task(db, game, id)
   const feature = context(db, game, current.featureId)
   const prior = current.assignment
+  ensureTask(canAssignTask(current), 'Assign a task from Planning or Assigned.')
   ensureTask(prior || value, 'This task has no assignment.')
   ensureTask(!prior || reason.trim(), 'Give a reason for changing the assignment.')
   ensureTask(!value || current.description.trim(), 'Add a task brief before assigning work.')
@@ -340,6 +321,7 @@ export function applyTaskAction(db: DatabaseSync, projectId: string, input: unkn
     .run(projectId, action.version)
   ensureTask(updated.changes, 'Game Build changed. Refresh before saving the task.')
   if (action.type === 'save') save(db, projectId, action)
-  else assign(db, projectId, action)
+  else if (action.type === 'assign') assign(db, projectId, action)
+  else applyWorkflow(db, projectId, readTasks(db, projectId), action)
   return snapshot(db, projectId, action.version + 1)
 }

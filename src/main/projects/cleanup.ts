@@ -63,6 +63,8 @@ const counts = [
   'task_checks',
   'task_skills',
   'task_history',
+  'task_holds',
+  'task_dependencies',
   'project_setup_operations',
   'project_preferences',
   'employees',

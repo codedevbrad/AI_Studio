@@ -74,6 +74,8 @@ const task: Task = {
   title: 'Foley pass',
   category: 'Audio',
   status: 'Planning',
+  dependencies: [],
+  hold: null,
   assignment: null,
   featureId: 'f',
   description: '',

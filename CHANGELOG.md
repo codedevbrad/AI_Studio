@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 7.4 · Dependencies and workflow
+
+- Added project-local prerequisites, holds, manual review stages, rejection and reopening with history and downstream risk warnings. SQLite migration 15 preserves existing plans.
+
 ## Phase 7.3 · Employee assignments and skills
 
 - Assign feature tasks to active owners and separate reviewers. Review skill versions, project guidance and workload warnings. Preserve assignment credits and protect active plans during employee, team and skill changes. See [the task guide](docs/tasks.md).

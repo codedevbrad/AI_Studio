@@ -8,7 +8,7 @@ import { buildSchema } from '../game-build/schema.ts'
 import { applyBuildAction, checkBuildSchema, seedPlanning, upgradePlanning } from '../game-build/store.ts'
 import { BuildError } from '../game-build/validation.ts'
 import type { TaskReply } from '../../shared/tasks'
-import { taskSchema } from '../tasks/schema.ts'
+import { taskSchema, workflowSchema } from '../tasks/schema.ts'
 import { applyTaskAction, checkTaskSchema } from '../tasks/store.ts'
 import { TaskError } from '../tasks/validation.ts'
 import type { StaffingPlan } from '../../shared/staffing'
@@ -104,6 +104,7 @@ const migrations = [
   buildSchema,
   upgradePlanning,
   taskSchema,
+  workflowSchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -250,7 +251,7 @@ export class ProjectDatabase {
       if (version >= 4) checkTeamSchema(db, version)
       if (version >= 8) checkSkillSchema(db)
       if (version >= 12) checkBuildSchema(db, version)
-      if (version >= 14) checkTaskSchema(db)
+      if (version >= 14) checkTaskSchema(db, version)
       snapshot(db, destination)
     } finally {
       db.close()

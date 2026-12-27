@@ -1,6 +1,7 @@
 import { categories } from '../../shared/game-build.ts'
 import {
   priorities,
+  taskStatuses,
   type Assignment,
   type TaskAction,
   type TaskCheck,
@@ -147,6 +148,12 @@ function assignment(value: unknown): Assignment | null {
   }
 }
 
+function status(value: unknown) {
+  const match = taskStatuses.find((item) => item === value)
+  ensureTask(match, 'Choose a valid task stage.')
+  return match
+}
+
 function record(action: unknown): asserts action is Fields {
   ensureTask(
     action && typeof action === 'object' && !Array.isArray(action),
@@ -160,6 +167,41 @@ export function parseTaskAction(action: unknown): TaskAction {
     case 'read':
       fields(action, 'type')
       return { type: 'read' }
+    case 'transition':
+      fields(action, 'type', 'id', 'version', 'to', 'reason')
+      return {
+        type: 'transition',
+        id: id(action.id),
+        version: version(action.version),
+        to: status(action.to),
+        reason: text(action.reason, 'reason', 500),
+      }
+    case 'hold':
+      fields(action, 'type', 'id', 'version', 'hold', 'reason')
+      ensureTask(
+        action.hold === null || action.hold === 'Blocked' || action.hold === 'Waiting',
+        'Choose a valid hold.',
+      )
+      return {
+        type: 'hold',
+        id: id(action.id),
+        version: version(action.version),
+        hold: action.hold,
+        reason: text(action.reason, 'reason', 500),
+      }
+    case 'dependencies':
+      fields(action, 'type', 'id', 'version', 'dependencies', 'reason')
+      ensureTask(
+        Array.isArray(action.dependencies) && action.dependencies.length <= 100,
+        'Choose up to 100 prerequisites.',
+      )
+      return {
+        type: 'dependencies',
+        id: id(action.id),
+        version: version(action.version),
+        dependencies: Array.from(action.dependencies, id),
+        reason: text(action.reason, 'reason', 500),
+      }
     case 'save':
       fields(action, 'type', 'id', 'version', 'featureId', 'value', 'reason')
       return {

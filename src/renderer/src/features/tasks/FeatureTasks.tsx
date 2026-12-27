@@ -3,6 +3,8 @@ import { ListChecks, Pencil, Plus, RefreshCw, UserRoundPlus } from 'lucide-react
 import { Button } from '@/components/ui/button'
 import type { BuildSnapshot, Feature } from '../../../../shared/game-build'
 import type { Task, TaskSnapshot } from '../../../../shared/tasks'
+import { canAssignTask, canEditTask } from '../../../../shared/task-workflow'
+import { WorkflowEditor, WorkflowSummary } from './WorkflowEditor'
 import { TaskDetails } from './TaskDetails'
 import { AssignmentEditor, AssignmentSummary } from './AssignmentEditor'
 import { TaskEditor } from './TaskEditor'
@@ -19,6 +21,12 @@ interface Props {
 type Editor =
   | { type: 'edit'; task: Task | null; version: number }
   | { type: 'assign'; task: Task; version: number }
+  | {
+      type: 'workflow'
+      operation: 'transition' | 'dependencies' | 'hold'
+      task: Task
+      version: number
+    }
 
 export function FeatureTasks({ build, feature, locked, refresh }: Props) {
   const { projectId, version } = build
@@ -135,7 +143,7 @@ export function FeatureTasks({ build, feature, locked, refresh }: Props) {
                 size="sm"
                 variant="outline"
                 data-edit-task={task.id}
-                disabled={locked || loading}
+                disabled={locked || loading || !canEditTask(task)}
                 aria-label={'Edit ' + taskNumber(task.number)}
                 onClick={() => setEditor({ type: 'edit', task, version })}
               >
@@ -145,7 +153,7 @@ export function FeatureTasks({ build, feature, locked, refresh }: Props) {
                 size="sm"
                 variant="outline"
                 data-assign-task={task.id}
-                disabled={locked || loading || !task.description.trim()}
+                disabled={locked || loading || !canAssignTask(task) || !task.description.trim()}
                 aria-label={(task.assignment ? 'Reassign ' : 'Assign ') + taskNumber(task.number)}
                 onClick={() => setEditor({ type: 'assign', task, version })}
               >
@@ -153,7 +161,13 @@ export function FeatureTasks({ build, feature, locked, refresh }: Props) {
               </Button>
             </div>
           </div>
-          {!task.description && !locked && <small>Add a brief to assign this task.</small>}
+          <WorkflowSummary
+            task={task}
+            tasks={snapshot!.tasks}
+            locked={locked || loading}
+            onOpen={(operation) => setEditor({ type: 'workflow', task, operation, version })}
+          />
+          {task.status === 'Backlog' && !locked && <small>Add a brief to assign this task.</small>}
           {task.assignment && <AssignmentSummary assignment={task.assignment} />}
           <TaskDetails
             task={task}
@@ -161,6 +175,16 @@ export function FeatureTasks({ build, feature, locked, refresh }: Props) {
           />
         </article>
       ))}
+      {editor?.type === 'workflow' && snapshot && !locked && (
+        <WorkflowEditor
+          task={editor.task}
+          tasks={snapshot.tasks}
+          features={build.features}
+          operation={editor.operation}
+          save={save}
+          onClose={close}
+        />
+      )}
       {editor?.type === 'edit' && !locked && (
         <TaskEditor feature={feature} task={editor.task} save={save} onClose={close} />
       )}

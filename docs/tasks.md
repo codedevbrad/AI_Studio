@@ -16,7 +16,7 @@ All writes must validate the selected game, current data and feature scope in th
 
 Select **New task** to start a numbered item. A title alone saves to Backlog. Add a brief to enter Planning. The category starts from the feature and can be changed. Use the arrows beside a checklist row to reorder it, then save. **History** shows the actor, reason and original context. Dates use calendar days. Estimates are whole minutes and tokens.
 
-Batch 1 keeps the existing manual milestone review. The confirmation warns about any open plans. Approval locks their editing until the milestone is reopened. Checklist progress does not change the feature’s status. Full task transitions and progress gates are scheduled for 07.4 and 07.7.
+Milestone review is still manual. The confirmation warns about any open plans. Approval locks their editing until the milestone is reopened. Checklist progress does not change the feature’s status. Automatic progress gates are scheduled for 07.7.
 
 ## Assigning a plan
 
@@ -27,7 +27,15 @@ Batch 1 keeps the existing manual milestone review. The confirmation warns about
 
 Reassign or unassign affected tasks before removing a team member, transferring an owner to another department, archiving a profile or permanently deleting referenced skill versions. Archived projects may need to be reopened first. History records the names and skill versions used at the time. Editing a shared profile or skill does not rewrite prior credits.
 
-## Batch 2 plan
+## 07.4 · Changing stages
+
+Open **Prerequisites** to find work by task number, title or feature, including independent work. A cancelled prerequisite still needs replacing, removing or reopening. Work with no dependency between tasks can proceed in parallel. A new unmet dependency or a reopened prerequisite warns affected downstream tasks without changing their stage.
+
+**Put on hold** marks work Blocked or Waiting and records a reason. Release the hold and finish all upstream tasks before starting or advancing. **Change stage** starts assigned work. Finish any listed subtasks and acceptance criteria before submitting for internal review. A reviewer can request changes and the technical director can reject delivery. Both actions return the task to In progress and require a reason. Return work to Assigned before changing ownership.
+
+Approval here records only a local manual decision. Completing or cancelling closes the assignment and keeps its credits in History. A reason is required to cancel or reopen. Reopening returns to Planning, or Backlog when no brief exists. Assign the work again to resume. The app never treats a stage change as evidence of a playtest or a running model.
+
+## Batch 2 scope
 
 - **07.4** — Backlog → Planning → Assigned → In progress → Internal review → Awaiting approval → Completed. Blocked and waiting conditions retain the underlying state. Require a reason for rejections, revisions, cancellations and reopening. Reject dependency cycles and keep blocked work out of the runnable queue.
 - **07.5** — Add the Tasks sidebar page, overview, Kanban and list. Preserve order across restarts and apply the same rules to drag-and-drop, keyboard controls and programmatic requests.

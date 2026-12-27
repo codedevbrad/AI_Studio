@@ -1,0 +1,61 @@
+.workflow-summary {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+}
+.workflow-warning {
+  display: flex;
+  gap: 7px;
+  font-size: 13px;
+  align-items: flex-start;
+  color: #ffca84;
+  overflow-wrap: anywhere;
+}
+.workflow-warning svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.workflow-links {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+.workflow-options {
+  display: grid;
+  gap: 5px;
+  max-height: 37vh;
+  overflow: auto;
+  padding: 3px;
+}
+.workflow-options label {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.workflow-options label:has(:checked) {
+  background: #21291b;
+  border-color: #718d3f;
+}
+.workflow-options small {
+  display: block;
+}
+.task-meta [data-task-status='Completed'] {
+  color: var(--primary);
+  background: #2a351c;
+}
+.task-meta [data-task-status='In progress'] {
+  color: #a9cfff;
+  background: #243854;
+}
+.task-meta [data-task-status='Internal review'],
+.task-meta [data-task-status='Awaiting approval'] {
+  color: #dac1fe;
+  background: #382d49;
+}
