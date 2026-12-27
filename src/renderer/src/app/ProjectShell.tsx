@@ -81,7 +81,7 @@ export function ProjectShell({ page }: { page: Page }) {
 
 function Workspace({ project, page }: { project: ProjectView; page: Page }) {
   const { id, name, status, engine } = project
-  const { pathname } = useLocation()
+  const { pathname,search } = useLocation()
   const base = projectURL(id)
   const path = pathname.slice(base.length + 1)
   const { projects, run, busy, error } = useLibrary()
@@ -198,7 +198,7 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
         )}
         {page === 'studio' && <Studio />}
         {page === 'team' && <Team key={id} project={project} />}
-        {page === 'activity' && <ActivityPage key={id} id={id} />}
+        {page === 'activity' && <ActivityPage key={id+search} id={id} />}
         {page === 'tasks' && <TasksPage key={id} project={project} />}
         {page === 'game-files' && <GameFiles project={project} />}
         {page === 'game-build' && <GameBuild project={project} />}

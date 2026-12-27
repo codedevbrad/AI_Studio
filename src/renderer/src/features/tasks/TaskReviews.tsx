@@ -2,6 +2,7 @@ import { ClipboardCheck, ChevronRight } from 'lucide-react'
 import { latestReview, noteLabels, reviewKind, reviewPolicy } from '../../../../shared/task-review'
 import type { Task, TaskEvent, TaskStatus } from '../../../../shared/tasks'
 import type { TaskItem } from './task-board'
+import { DeliveryLinks, DeliveryReports } from './DeliveryReports'
 import './reviews.css'
 
 const hints = {
@@ -19,6 +20,8 @@ export function ReviewNote({
   value,
   change,
   required,
+  reportIds,
+  setReportIds,
 }: {
   task: Task
   history: TaskEvent[]
@@ -27,9 +30,15 @@ export function ReviewNote({
   value: string
   change: (value: string) => void
   required: boolean
+  reportIds: string[]
+  setReportIds: (ids: string[]) => void
 }) {
   const kind = reviewKind(task, to)
   const prior = kind && latestReview(history, task.id)
+  const submission =
+    prior && prior.review?.kind === 'Review passed'
+      ? history.find((e) => e.taskId === task.id && e.review?.kind === 'Submitted')
+      : prior
   return (
     <>
       {prior && prior.review?.kind !== 'Approved' && (
@@ -38,6 +47,9 @@ export function ReviewNote({
             {prior.review!.kind} · {prior.review!.reviewerName}
           </strong>
           <p className="whitespace-pre-wrap">{prior.reason}</p>
+          {submission?.review?.reportIds && (
+            <DeliveryLinks links={false} taskId={task.id} ids={submission.review.reportIds} />
+          )}
         </div>
       )}
       <label>
@@ -57,6 +69,9 @@ export function ReviewNote({
           onChange={(e) => change(e.target.value)}
         />
       </label>
+      {kind === 'Submitted' && (
+        <DeliveryReports taskId={task.id} selected={reportIds} change={setReportIds} />
+      )}
     </>
   )
 }
@@ -93,6 +108,7 @@ export function ReviewHistory({ task, events }: { task: Task; events: TaskEvent[
         <div key={i} data-review-kind={review!.kind}>
           <strong>{review!.kind}</strong> · {review!.policy}
           <p>{reason}</p>
+          {review!.reportIds && <DeliveryLinks taskId={task.id} ids={review!.reportIds} />}
           <small>
             {review!.ownerName} → {review!.reviewerName} · Recorded by {actor} ·{' '}
             <time dateTime={at}>{new Date(at).toLocaleString()}</time>

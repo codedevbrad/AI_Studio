@@ -1,0 +1,39 @@
+.activity-previews,
+.activity-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+.activity-preview [data-activity-preview] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  height: auto;
+  min-height: 36px;
+  padding: 8px 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.activity-preview [aria-expanded='true'] {
+  color: var(--primary);
+}
+.activity-preview [aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.activity-preview [data-activity-preview-view] {
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--background);
+  font-size: 13px;
+}
+.activity-preview :is(audio, img, canvas) {
+  min-width: 0;
+  max-width: 100%;
+}
+.activity-preview img {
+  max-height: min(36dvh, 380px);
+}
+.activity-preview [role='alert'] {
+  color: var(--destructive);
+}

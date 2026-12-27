@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 8.6 · Task and delivery evidence
+
+- Added task and employee report history, links to related work, versioned skills and safe previews. Attach reports explicitly when submitting a task for internal review.
+
 ## Phase 8.5 · Activity workspace
 
 - Added a game Activity page with date and assignment filters, stable history pages, counts for items needing attention and optional private desktop alerts.

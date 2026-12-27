@@ -1,4 +1,5 @@
 import { CalendarDays, CheckSquare, Clock3, Coins, History, Square } from 'lucide-react'
+import { TaskActivity } from '@/features/activity/LinkedActivity'
 import { ReviewHistory } from './TaskReviews'
 import type { Task, TaskCheck, TaskEvent } from '../../../../shared/tasks'
 
@@ -55,6 +56,7 @@ export function TaskDetails({ task, events }: { task: Task; events: TaskEvent[] 
         </div>
       )}
       <ReviewHistory task={task} events={events} />
+      <TaskActivity taskId={task.id} />
       <details data-task-history={task.id} className="task-history">
         <summary>
           <History size={15} aria-hidden="true" />

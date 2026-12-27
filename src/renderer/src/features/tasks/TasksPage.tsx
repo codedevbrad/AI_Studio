@@ -150,7 +150,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
     return null
   }
 
-  async function commit(move: Move, reason: string) {
+  async function commit(move: Move, reason: string, reportIds: string[] = []) {
     if (disabled || move.item.locked || !snapshot) return
     setError('')
     setNotice('')
@@ -166,6 +166,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
         id: task.id,
         to: move.to,
         beforeId: move.beforeId,
+        ...(reportIds.length ? { reportIds } : {}),
         reason: changed ? reason : '',
         version,
       })
@@ -374,7 +375,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
                 history={snapshot.history}
                 error={error}
                 pending={disabled}
-                save={(change, reason) => void commit(change, reason)}
+                save={(change, reason, ids) => void commit(change, reason, ids)}
                 close={() => {
                   setDialog(undefined)
                   setError('')

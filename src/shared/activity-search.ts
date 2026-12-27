@@ -42,7 +42,15 @@ export interface ActivityOption {
   label: string
 }
 
+export interface ActivityReferences {
+  task: string | null
+  feature: string | null
+  milestone: string | null
+  skills: { id: string; version: number; name: string | null }[]
+}
+
 export interface ActivitySearchResult {
+  references?: ActivityReferences
   records: ActivityRecord[]
   counts: Record<ActivityGroup, number>
   options: {

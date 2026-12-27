@@ -1,9 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite'
-import type { ActivityEvent } from '../../shared/activity'
+import type { ActivityEvent, ActivityRecord } from '../../shared/activity'
 import {
   activityAttentionTypes,
   activityPageSize,
   parseActivitySearch,
+  type ActivityReferences,
   type ActivityGroup,
   type ActivityOption,
   type ActivitySearchQuery,
@@ -135,6 +136,39 @@ function label(value: unknown) {
   return null
 }
 
+// Resolve links from the stored attribution only. Never accept arbitrary IDs
+// from a report as a request for names or instructions in another game.
+function references(db: DatabaseSync, row: ActivityRecord): ActivityReferences {
+  const { event, featureId, milestoneId } = row
+  const project = event.projectId
+  const task =
+    event.taskId &&
+    db.prepare('SELECT title FROM tasks WHERE project_id=? AND id=?').get(project, event.taskId)
+  const feature =
+    featureId &&
+    db
+      .prepare('SELECT title FROM build_features WHERE project_id=? AND id=?')
+      .get(project, featureId)
+  const milestone =
+    milestoneId &&
+    db
+      .prepare('SELECT title FROM build_milestones WHERE project_id=? AND id=?')
+      .get(project, milestoneId)
+  const skills = event.payload.skills ?? []
+  const version = db.prepare(
+    "SELECT json_extract(draft,'$.name') AS name FROM skill_versions WHERE skill_id=? AND version=?",
+  )
+  return {
+    task: label(task && task.title),
+    feature: label(feature && feature.title),
+    milestone: label(milestone && milestone.title),
+    skills: skills.map((skill) => ({
+      ...skill,
+      name: label(version.get(skill.id, skill.version)?.name),
+    })),
+  }
+}
+
 // Choose at most 500 recent IDs per menu, always retaining a selected older
 // value. Use the last saved attribution if its current link no longer exists.
 function options(db: DatabaseSync, project: string, asOf: number, query: ActivitySearchQuery) {
@@ -236,6 +270,7 @@ export function searchActivity(
     })
     return {
       records,
+      ...(query.eventId && records[0] ? { references: references(db, records[0]) } : {}),
       counts: { ...counts },
       options: options(db, project, asOf, query),
       asOf,

@@ -21,6 +21,7 @@ import {
   type TeamSnapshot,
 } from '../../../../shared/team'
 import { CapacitySummary, StatusBadge, statusName } from './StatusBadge'
+import {LinkedActivity} from '@/features/activity/LinkedActivity'
 import { ProfileQueue } from './ProfileQueue'
 import { queueSize } from './task-queues'
 import type { Queues } from './useEmployeeQueues'
@@ -265,7 +266,7 @@ export function ProfileDrawer({ close, ...props }: DrawerProps) {
   const employee = team.employees.find((e) => e.id === employeeId && !e.archived)
   const member = employee && team.members.find((m) => m.employeeId === employeeId)
   const count = queueSize(queues.board?.byEmployee.get(employeeId))
-  const [view, setView] = useState<'overview' | 'queue' | 'skills'>(openQueue ? 'queue' : 'overview')
+  const [view, setView] = useState<'overview' | 'queue' | 'skills' | 'activity'>(openQueue ? 'queue' : 'overview')
   const dialog = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const el = dialog.current!
@@ -331,6 +332,7 @@ export function ProfileDrawer({ close, ...props }: DrawerProps) {
         >
           Skills &amp; agent
         </button>
+        {projectId&& <button type="button" data-profile-activity aria-pressed={view==='activity'} disabled={busy} onClick={()=>setView('activity')}>Activity</button>}
       </div>
       <div
         className="profile-scroll"
@@ -339,7 +341,7 @@ export function ProfileDrawer({ close, ...props }: DrawerProps) {
         role="region"
         aria-label="Profile details"
       >
-        {view === 'queue' && employee && member ? (
+        {view==='activity'?<LinkedActivity key={employeeId} employeeId={employeeId}/>:view === 'queue' && employee && member ? (
           <ProfileQueue name={employee.name} member={member} queues={queues} queueFrom={queueFrom} />
         ) : view === 'skills' ? (
           projectId ? (

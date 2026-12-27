@@ -20,11 +20,18 @@ The numbers above the timeline apply to all matching events. **Attention** inclu
 
 **Desktop alerts** are off by default. Enabling them applies only to the selected game on this computer. While Studio is running, a newly imported attention report can trigger a silent, generic notice at most once per 30 seconds per game. Windows may suppress notifications. No names, paths or report content are included.
 
+## Delivery and review
+
+1. Use **Team → employee profile → Activity** or **Tasks → task → Reported activity** to see the five latest linked reports. **All activity** opens the complete filtered history. Choose a report to see its original attribution and reported skill versions. Related links lead to the task, feature and milestone where those records still exist.
+2. Open a referenced PNG, JPEG, WAV or GLB only when needed. Game Files checks the selected root and the file before showing it. A preview uses the **current local file**. Keep versioned assets in the game repository if you need exact historical media. Missing or unsupported files leave the written report intact.
+3. When a task is **In progress**, use **Change stage** or the board to submit it for **Internal review**. Enter the delivery note, then optionally select up to eight reports from this task. **View** opens one without leaving the draft. Escape returns to the pending submission. **Refresh** reloads available reports.
+4. Reopen **Delivery and review** to inspect attached reports. Reassignment and later submissions preserve earlier evidence. Reported tests, skill use or completion never replace an independent review, human confirmation or Unreal playtest.
+
 ## Delivery plan
 
 The first batch adds local history, a reporting command and monitoring. SQLite owns the history. Managed games use `.ai-studio/local/activity.jsonl` for transport because existing workspace templates already exclude that directory from Git. This avoids changing existing game instructions and publication checks. Imports can be observed without writing support files into them. A project without a local root has no file activity.
 
-The second batch adds the Studio feed, Activity workspace and evidence links. The last batch connects reconciled activity to employees and animation and verifies the whole workflow. Execution belongs to Phase 9, usage to Phase 10 and conversation access to Phase 11.
+The second batch includes the Studio feed, Activity workspace and task evidence links. The last batch connects reconciled activity to employees and animation and verifies the whole workflow. Execution belongs to Phase 9, usage to Phase 10 and conversation access to Phase 11.
 
 ## Local history
 
@@ -77,7 +84,7 @@ A missing or mismatched workspace suspends monitoring. Restore the original fold
 
 - `npm run test:activity` checks validation, migrations, attribution, cursor recovery, writer safety, Chokidar and project switching.
 - `npm run verify:activity` runs the full checks and opens a separate temporary desktop profile. It reports work with the actual local command, repeats the same event, adds a source file and checks SQLite history through the desktop bridge. It switches games, writes a bad line followed by a failure report and verifies the first game catches up in isolation.
-- `npm run smoke:activity` repeats just the activity walkthrough after `npm run build`. No real game, provider, remote repository, user clipboard or Unreal session is needed.
+- `npm run smoke:activity` repeats just the activity walkthrough after `npm run build`. The walkthrough checks group navigation and unread state, searches more than 100 events, tests narrow screens and takes a task report through preview and submission. No real game, provider, remote repository, user clipboard or Unreal session is needed.
 
 ## Privacy
 

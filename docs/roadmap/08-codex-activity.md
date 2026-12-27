@@ -30,4 +30,4 @@ All nine share `phase-eight`. Follow the [activity guide](../activity.md) for au
 
 ## Verification
 
-The first batch is complete. Run `npm run verify:activity` for the automated checks and [Electron walkthrough](../activity.md#verification). The next open work is [8.4 · Studio feed](08.4-feed.md).
+The storage, monitoring, feed, search and delivery batches through 8.6 are complete. Run `npm run verify:activity` for the automated checks and [Electron walkthrough](../activity.md#verification). The next open work is [8.7 · Employee activity](08.7-state.md).

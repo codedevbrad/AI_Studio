@@ -4,6 +4,9 @@ import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { ActivityRecord } from '../../../../shared/activity'
 import { eventLabels, sourceLabels } from './feed'
+import { ActivityPreviews } from './ActivityPreviews'
+import { ReportLinks } from './ReportLinks'
+import './linked.css'
 import './details.css'
 
 function RecordTime({ value }: { value: string }) {
@@ -14,7 +17,7 @@ function RecordTime({ value }: { value: string }) {
   )
 }
 
-export function ActivityDetails({ record }: { record: ActivityRecord }) {
+export function ActivityDetails({ record, links }: { record: ActivityRecord; links: boolean }) {
   const { event, receivedAt, employeeName, taskTitle } = record
   const { payload, source } = event
   const observed = source === 'filesystem'
@@ -67,18 +70,7 @@ export function ActivityDetails({ record }: { record: ActivityRecord }) {
         <dt>Event ID</dt>
         <dd>{event.eventId}</dd>
       </dl>
-      {payload.skills && (
-        <section>
-          <h4>Reported skills</h4>
-          <ul>
-            {payload.skills.map((s) => (
-              <li key={s.id}>
-                {s.id} v{s.version}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <ReportLinks record={record} links={links} />
       {payload.files && (
         <section>
           <h4>Files</h4>
@@ -89,16 +81,7 @@ export function ActivityDetails({ record }: { record: ActivityRecord }) {
           </ul>
         </section>
       )}
-      {payload.previews && (
-        <section>
-          <h4>Preview references</h4>
-          <ul>
-            {payload.previews.map((path) => (
-              <li key={path}>{path}</li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <ActivityPreviews record={record} />
       <small>
         {observed
           ? 'Studio observed this file change. Authorship is unknown.'
@@ -111,7 +94,9 @@ export function ActivityDetails({ record }: { record: ActivityRecord }) {
 export function ActivityDialog({
   records,
   onClose,
+  links = true,
 }: {
+  links?: boolean
   records: ActivityRecord[]
   onClose: () => void
 }) {
@@ -129,7 +114,18 @@ export function ActivityDialog({
       data-activity-details={current.event.eventId}
       ref={dialog}
       aria-label="Activity details"
+      onKeyDown={(e) => {
+        e.stopPropagation()
+        // Handle Escape once, before Chromium sends a close request to the
+        // stack of open dialogs. The underlying submission is still a draft.
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          if (!e.repeat) onClose()
+        }
+      }}
+      onClick={(e) => e.stopPropagation()}
       onCancel={(e) => {
+        e.stopPropagation()
         e.preventDefault()
         onClose()
       }}
@@ -166,7 +162,7 @@ export function ActivityDialog({
         </div>
       )}
       <div key={current.sequence} className="activity-detail-scroll" tabIndex={0}>
-        <ActivityDetails record={current} />
+        <ActivityDetails record={current} links={links} />
       </div>
     </dialog>,
     document.body,

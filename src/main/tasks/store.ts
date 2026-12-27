@@ -17,7 +17,7 @@ import {
 } from '../../shared/tasks.ts'
 import { applySkillAction } from '../team/skills.ts'
 import { applyTeamAction } from '../team/store.ts'
-import { context, credit, log, readReview } from './records.ts'
+import { checkDeliveryReports, context, credit, log, readReview } from './records.ts'
 import { ensureTask, parseTaskAction } from './validation.ts'
 import { applyWorkflow } from './workflow.ts'
 
@@ -51,13 +51,18 @@ function historyQuery(withReviews: boolean) {
 const dependencies = 'SELECT task_id,prerequisite_id,position FROM task_dependencies WHERE project_id=?'
 const holds = 'SELECT task_id,kind,reason FROM task_holds WHERE project_id=?'
 
-export function checkTaskSchema(db: DatabaseSync, version = 17) {
+export function checkTaskSchema(db: DatabaseSync, version = 18) {
   for (const query of Object.values(queries)) db.prepare(query)
   db.prepare(taskQuery(version >= 16))
   db.prepare(historyQuery(version >= 17))
   if (version >= 17) {
-    for (const row of db.prepare('SELECT review FROM task_history WHERE review IS NOT NULL').iterate()) {
-      readReview(row.review)
+    const reviews = db.prepare('SELECT project_id,task_id,review FROM task_history WHERE review IS NOT NULL')
+    for (const row of reviews.iterate()) {
+      const review = readReview(row.review)
+      if (review.reportIds) {
+        ensureTask(version >= 18, 'This backup cannot contain delivery report links.')
+        checkDeliveryReports(db, String(row.project_id), String(row.task_id), review.reportIds)
+      }
     }
   }
   if (version >= 16) {
