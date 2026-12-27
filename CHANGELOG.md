@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 6.7 · Asset gallery and previews
+
+- Browse project assets, preview PNG, JPEG and WAV files, and orbit static GLB geometry. Blender sources use a matching sibling GLB export.
+
 ## Phase 6.6 · Decisions and game logic
 
 - Read game specifications, inspect gameplay code and follow decisions from revisions to their affected files. Game logic identifies likely Blueprint packages by filename and leaves inspection to Unreal.

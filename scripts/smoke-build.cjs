@@ -91,5 +91,6 @@ module.exports = async ({ game, page, click, rendered, until, evaluate, fill, fi
   await rendered('#build-filter-status')
   assert.equal(await evaluate('document.querySelector("#build-filter-status").value'), 'In progress')
   await require('./smoke-game-files.cjs')({game, feature, page, click, rendered, until, evaluate, fill, fits, reload, snapshot, choose})
+  await require('./smoke-previews.cjs')({ game, page, until, rendered, click, evaluate, fits, snapshot })
   console.log('Game Build passed: milestone, typed feature, edit, SQLite reload')
 }

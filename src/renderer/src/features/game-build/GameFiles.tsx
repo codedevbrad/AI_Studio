@@ -7,6 +7,7 @@ import type { Project } from '../../../../shared/projects'
 import type { GameCatalog, GameFile } from '../../../../shared/game-files'
 import type { Feature } from '../../../../shared/game-build'
 import { BuildProvider, type BuildSession } from './BuildProvider'
+import { AssetGallery, PreviewPanel } from './AssetGallery'
 import { Decisions, Explanation, logicFiles, recordURL } from './Knowledge'
 import { FileTree } from './FileTree'
 import './build-pages.css'
@@ -14,6 +15,7 @@ import './game-files.css'
 
 const sections = [
   ['guide', 'Project guide'],
+  ['assets', 'Assets'],
   ['logic', 'Game logic'],
   ['decisions', 'Decisions'],
   ['tree', 'File tree'],
@@ -103,13 +105,14 @@ function FilesPage(props: Props) {
             Locate in tree
           </Button>}
         </div>
-        {selected ? <FileDetail {...props} key={path} file={selected} defaultFeature={from?.id ?? ''} /> :
+        {selected ? <FileDetail {...props} key={path} file={selected} files={files} defaultFeature={from?.id ?? ''} /> :
           catalog && <div className="gb-panel gb-stack" data-missing-file>
             <h2>File missing or outside the current inventory</h2>
             <code>{path}</code>
             <p className="gb-text">Check the original location, refresh the list or unlink it from the feature.</p>
           </div>}
       </div> :
+     tab === 'assets' ? catalog && <AssetGallery files={files} open={open} /> :
      tab === 'decisions' ? <Decisions build={build} open={n => go(recordURL(project.id,n))} /> :
      tab === 'logic' ? <div className="gb-stack">
        <h2>Game logic</h2>
@@ -182,7 +185,8 @@ export function FileRows({files, open}: { files: GameFile[]; open: Open }) {
   </div>
 }
 
-function FileDetail({build, file, save, defaultFeature}: Props & {
+function FileDetail({build, file, files, save, defaultFeature}: Props & {
+  files: GameFile[]
   file: GameFile; defaultFeature: string
 }) {
   const [id, setId] = useState(defaultFeature)
@@ -195,6 +199,7 @@ function FileDetail({build, file, save, defaultFeature}: Props & {
       <h2>{file.path.split('/').at(-1)}</h2>
       <code>{file.path}</code>
     </div>
+    <PreviewPanel id={build.projectId} file={file} files={files} />
     <section className="gb-panel gb-stack">
       <h3>Linked features</h3>
       {linked.map(f => <Link key={f.id} data-linked-feature={f.id} to={featureURL(build.projectId,f.id)} className="gf-link">

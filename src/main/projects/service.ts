@@ -1,3 +1,4 @@
+import { preview } from '../game-build/preview'
 import type { FileReply } from '../../shared/game-files'
 import { catalog, checkedGameFile, readGameText } from '../game-build/catalog'
 import type { BuildReply } from '../../shared/game-build'
@@ -99,6 +100,10 @@ export class ProjectService {
         if (count === 1 && action.type === 'catalog')
           return { ok: true, type: 'catalog', catalog: await catalog(project) }
         if (count === 2 && 'path' in action && typeof action.path === 'string') {
+          if (action.type === 'preview') {
+            try { return { ok: true, type: 'preview', preview: await preview(project, action.path) } }
+            catch { return { ok: false, error: 'Preview unavailable. Check file access, format and size. GLB must be static, embedded and at most 30,000 triangles.' } }
+          }
           if (action.type === 'text') {
             try {
               return { ok: true, type: 'text', text: await readGameText(project, action.path) }

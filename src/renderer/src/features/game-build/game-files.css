@@ -1,3 +1,7 @@
+.gf-gallery { display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr)); }
+.gf-gallery .gf-card { align-content:start; }
+.gf-icon { display:grid; place-items:center; padding:15px; border-radius:6px; background:radial-gradient(#333c41,#202428); }
+.gf-icon .bv-icon { width:52px; height:52px; border-radius:8px; }
 .gf-link { display:inline-flex; align-items:center; gap:8px; color:var(--primary); font-size:14px; min-width:0; overflow-wrap:anywhere; }
 .gf-link svg,.gf-tree svg { flex:none; }
 a.gf-link:hover { text-decoration:underline; }

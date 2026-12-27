@@ -1,3 +1,5 @@
+import type { GamePreview } from './game-preview'
+
 export interface GameFile {
   /** Forward-slash path relative to the selected game's root. */
   path: string
@@ -13,8 +15,9 @@ export interface GameCatalog {
 }
 
 export const filesChannel = 'studio:game-files'
-export type FileRequest = { type: 'catalog' } | { type: 'text'; path: string }
+export type FileRequest = { type: 'catalog' } | { type: 'text' | 'preview'; path: string }
 export type FileReply =
+  | { ok: true; type: 'preview'; preview: GamePreview }
   | { ok: true; type: 'catalog'; catalog: GameCatalog }
   | { ok: true; type: 'text'; text: string }
   | { ok: false; error: string }
