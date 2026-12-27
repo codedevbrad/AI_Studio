@@ -1,3 +1,4 @@
+import { RunLedger, checkRunSchema, runSchema } from '../orchestration/ledger.ts'
 import { applyRuntimeAction, runtimeSchema, checkRuntimeSchema } from '../orchestration/runtime.ts'
 import { parseOverview } from '../../shared/overview.ts'
 import { randomUUID } from 'node:crypto'
@@ -122,6 +123,7 @@ const migrations = [
   addTaskReviews,
   activitySchema,
   runtimeSchema,
+  runSchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -205,6 +207,7 @@ function migrate(db: DatabaseSync, file: string) {
     checkTaskSchema(db)
     checkActivitySchema(db)
     checkRuntimeSchema(db)
+    checkRunSchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
 }
@@ -212,12 +215,14 @@ function migrate(db: DatabaseSync, file: string) {
 export class ProjectDatabase {
   private readonly db: DatabaseSync
 
+  readonly runs: RunLedger
   readonly file: string
 
   constructor(file: string) {
     this.file = file
     if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true })
     this.db = new DatabaseSync(file, { enableForeignKeyConstraints: true, timeout: 3000 })
+    this.runs = new RunLedger(this.db)
     try {
       migrate(this.db, file)
       transaction(this.db, () => {
@@ -273,6 +278,7 @@ export class ProjectDatabase {
       if (version >= 14) checkTaskSchema(db, version)
       if (version >= 18) checkActivitySchema(db)
       if (version >= 19) checkRuntimeSchema(db)
+      if (version >= 20) checkRunSchema(db)
       snapshot(db, destination)
     } finally {
       db.close()

@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 9.4 · Agent runs and persistence
+
+- Added rehearsal proposals, versioned scope, approval and ordered SQLite run history.
+
 ## Phase 9.3 · Execution briefs
 
 - Added execution brief previews for assigned tasks with exact skill versions, edited scope checks and a guarded manual clipboard action.

@@ -65,6 +65,8 @@ const counts = [
   'task_history',
   'task_holds',
   'task_dependencies',
+  'agent_runs',
+  'run_events',
   'activity_events',
   'activity_cursors',
   'activity_diagnostics',

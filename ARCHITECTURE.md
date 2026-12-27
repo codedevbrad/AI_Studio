@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Orchestration · 9.4
+
+Migration 20 keeps an immutable brief and assignment snapshot per attempt. A partial unique index enforces one open attempt per task and one reservation per employee. Only the simulated adapter can acknowledge execution. Its session and step IDs stay separate from real provider identifiers. A timeout, stop request and interrupted session have distinct states.
+
 ## Orchestration · 9.3
 
 The main process reads the selected task, Game Build, current team, owner preferences and skill library in one SQLite transaction. The preview contains quoted reference text and safe path names. The renderer submits IDs, proposed paths and a revision fingerprint. On copy, main rebuilds the brief, checks blockers and verifies the same revision before writing its own text to the clipboard. No native file, provider or approval operation is attached to this action.
