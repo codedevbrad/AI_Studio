@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 8 · Plan
+
+- Split [Codex activity](docs/roadmap/08-codex-activity.md) into nine subphases on `phase-eight`. The first batch covers game history, local reporting and automatic monitoring.
+
 ## Phase 7.9 · Integration and handoff
 
 - Completed Phase 7 with repeatable checks for a full Electron restart, SQLite backup recovery, revision credits and a 200-task board. Run `npm run verify:tasks` for the [integrated checks](docs/tasks.md#verification).

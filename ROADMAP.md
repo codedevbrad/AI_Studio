@@ -18,7 +18,9 @@
 
 The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan and manual approvals.
 
-**Phase 7 complete** — [Tasks and assignments](docs/roadmap/07-tasks.md) covers all nine subphases. Follow [the walkthrough](docs/tasks.md) to exercise planning, assignments, review and approval. Next is [Phase 8 · Codex activity](docs/roadmap/08-codex-activity.md).
+**Phase 7 complete** — [Tasks and assignments](docs/roadmap/07-tasks.md) covers all nine subphases. Follow [the walkthrough](docs/tasks.md) to exercise planning, assignments, review and approval.
+
+**Phase 8 in progress** — [Codex activity](docs/roadmap/08-codex-activity.md) has nine subphases. Start with [8.1 · Activity database](docs/roadmap/08.1-storage.md). See the [activity guide](docs/activity.md).
 
 | Sequence | Product outcome |
 | --- | --- |

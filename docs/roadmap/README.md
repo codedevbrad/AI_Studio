@@ -44,6 +44,15 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [07.8 · Reviews and Codex planning](07.8-reviews.md) | Review evidence, request changes and preview proposed task plans. | 07.7 | Complete | Inherit |
 | [07.9 · Integration and handoff](07.9-verification.md) | Prove the task lifecycle and publish repeatable tests before activity tracking. | 07.8 | Complete | Inherit |
 | [08 · Codex activity](08-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 07 | Current | `phase-eight` |
+| [08.1 · Activity database](08.1-storage.md) | Store validated events and their attribution in the selected game. | 03, 05, 07 | Current | Inherit |
+| [08.2 · Codex reporting](08.2-reporting.md) | Give cooperating tools a documented local way to report work. | 08.1 | Planned | Inherit |
+| [08.3 · File monitoring](08.3-monitoring.md) | Follow the selected game and import its activity automatically. | 08.2 | Planned | Inherit |
+| [08.4 · Studio feed](08.4-feed.md) | Show recent work beside the animated office. | 08.3 | Planned | Inherit |
+| [08.5 · Activity workspace](08.5-workspace.md) | Browse and investigate a game’s history. | 08.4 | Planned | Inherit |
+| [08.6 · Task and delivery evidence](08.6-delivery.md) | Connect reported evidence to the existing review workflow. | 08.5 | Planned | Inherit |
+| [08.7 · Employee activity](08.7-state.md) | Reconcile reported sessions with availability and manual status. | 08.6 | Planned | Inherit |
+| [08.8 · Animated office activity](08.8-office.md) | Reflect supported employee activity at the right desk. | 08.7 | Planned | Inherit |
+| [08.9 · Integration and handoff](08.9-handoff.md) | Verify the complete reporting and office workflow at scale. | 08.8 | Planned | Inherit |
 | [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Planned | `phase-nine` |
 | [10 · Usage](10-usage.md) | Measured usage, labelled estimates and budgets | 08, 09 | Planned | `phase-ten` |
 | [11 · Codex Conversations](11-codex-conversations.md) | Search selected chats and link discussions to games, features and tasks | 03, 06, 07 | Planned | `phase-eleven` |
@@ -51,7 +60,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 
 ## How to use these plans
 
-The Dev Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. Inherit follows the numbered parent, so 05.1–05.9 use `phase-five`, 06.1–06.9 use `phase-six` and 07.1–07.9 use `phase-seven`. Phase 04.5 keeps `phase-four-five`. GitHub links depend on the local remote-tracking refs for AI Studio.
+The Dev Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. Inherit follows the numbered parent, so 05.1–05.9 use `phase-five`, 06.1–06.9 use `phase-six`, 07.1–07.9 use `phase-seven` and 08.1–08.9 use `phase-eight`. Phase 04.5 keeps `phase-four-five`. GitHub links depend on the local remote-tracking refs for AI Studio.
 
 1. Open the active phase. Check its prerequisites against the repository and choose the next deliverable.
 2. Work in small, testable increments. Keep features whose prerequisites are missing out of the active UI.
