@@ -1,3 +1,4 @@
+import { ProviderController } from '../orchestration/provider'
 import type { ActivitySearchReply } from '../../shared/activity-search'
 import { ActivityAlerts } from '../activity/alerts'
 import { monitorActivity } from '../activity/record'
@@ -88,6 +89,12 @@ export class ProjectService {
   private monitor: ProjectMonitor
   private activityMonitor: ActivityMonitor
   private warning: string | null = null
+  private readonly providers = new ProviderController()
+
+  provider(action: unknown) {
+    return this.providers.request(this.db, action)
+  }
+
   private monitoring = ''
   private closed = false
   private pending = Promise.resolve()
@@ -453,6 +460,7 @@ export class ProjectService {
 
   async close() {
     this.closed = true
+    this.providers.close()
     const stopping = this.activityMonitor.close()
     await this.pending
     try {

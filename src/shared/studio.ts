@@ -1,3 +1,4 @@
+import type { ProviderAction, ProviderReply } from './orchestration'
 import type { ActivitySearchReply, ActivitySearchQuery } from './activity-search'
 import type { ActivityReply, SignalsReply } from './activity'
 import type { TaskAction, TaskReply } from './tasks'
@@ -23,6 +24,7 @@ export interface RuntimeInfo {
 
 export interface StudioBridge {
   workforce(): Promise<WorkforceSnapshot | null>
+  provider(action: ProviderAction): Promise<ProviderReply>
   projects(action: ProjectAction): Promise<ProjectReply>
   onProjectsChanged(listener: () => void): () => void
   skills(id: string, action: SkillAction): Promise<SkillReply>

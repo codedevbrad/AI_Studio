@@ -54,8 +54,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [08.8 · Animated office activity](08.8-office.md) | Reflect supported employee activity at the right desk. | 08.7 | Complete | Inherit |
 | [08.9 · Integration and handoff](08.9-handoff.md) | Verify the complete reporting and office workflow at scale. | 08.8 | Complete | Inherit |
 | [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Current | `phase-nine` |
-| [09.1 · Provider foundation](09.1-providers.md) | Inspect Codex access and choose a safe handoff mode. | 08.9 | Current | Inherit |
-| [09.2 · Employee runtime profiles](09.2-runtime.md) | Give employees reusable execution preferences and tool requirements. | 09.1 | Planned | Inherit |
+| [09.1 · Provider foundation](09.1-providers.md) | Inspect Codex access and choose a safe handoff mode. | 08.9 | Complete | Inherit |
+| [09.2 · Employee runtime profiles](09.2-runtime.md) | Give employees reusable execution preferences and tool requirements. | 09.1 | Current | Inherit |
 | [09.3 · Execution briefs](09.3-briefs.md) | Inspect a scoped task handoff with pinned skills before any execution. | 09.2 | Planned | Inherit |
 | [09.4 · Agent runs and persistence](09.4-runs.md) | Track each authorised execution separately from the assignment. | 09.3 | Planned | Inherit |
 | [09.5 · Scheduler and delegation](09.5-scheduler.md) | Coordinate approved single tasks, batches and swarms across departments. | 09.4 | Planned | Inherit |

@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Orchestration · 9.1
+
+The window owns a ProviderController. Only the mode persists in SQLite. A check starts the Windows packaged Codex executable from a recognised installation, outside game folders with a reduced environment. Fixed messages read sign-in type and model IDs over bounded stdio. The bridge exposes no provider command, prompt, raw account information or model-turn API.
+
 ## Phase 8 · Game activity
 
 Migration 18 adds [activity events, diagnostics and import positions](src/main/activity/schema.ts) in the project library. The [store](src/main/activity/store.ts) checks the selected game inside a transaction. A saved event includes a bounded, versioned payload and a snapshot of the linked task, employee and Game Build IDs. Replaying the same event is safe. Conflicts preserve the original. Replacing a game root resets its import position. The typed `activity` bridge can only read a recent page for the selected game.

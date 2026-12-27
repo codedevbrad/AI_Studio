@@ -39,6 +39,7 @@ app.once('browser-window-created', (_event, window) => {
       assert.equal(contents.getURL(), server ? new URL(server).href : 'studio://app/index.html')
       assert.equal(await evaluate("typeof require + '/' + typeof process"), 'undefined/undefined')
       assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
+        'provider',
         'projects',
         'onProjectsChanged',
         'workforce',
@@ -114,6 +115,11 @@ app.once('browser-window-created', (_event, window) => {
         )
         assert.equal(reply.ok, true, reply.error)
         return reply.library
+      }
+      if (process.argv.includes('--orchestration-only')) {
+        await require('./smoke-orchestration.cjs')({ profile, action, evaluate, until, click, snapshot, window, fill })
+        window.close()
+        return
       }
       if (process.argv.includes('--activity-only')) {
         await require('./smoke-activity.cjs')({ profile, action, evaluate, until, click, snapshot, window })

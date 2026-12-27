@@ -12,6 +12,12 @@ The technical director approves scope, provider use, spending, delivery and play
 2. Configure the employee through Skills & agent. Reuse their preferences across games. Game-specific instructions and task-specific constraints remain local to their original scope. Model, reasoning, tool and time requests require capability checks before dispatch.
 3. Prepare a brief from the selected game and assignment. Include the owner, reviewer, feature and optional milestone, acceptance checks, pinned skill versions, explicit overrides and relevant file references. Review before manually sharing. Missing evidence or estimates stay unknown.
 
+### Settings → Agent handoff
+
+Disabled is the initial mode. Choose Manual handoff to allow reviewed copying without a provider. Check connection explicitly to inspect the Windows Codex desktop installation. AI Studio accepts the packaged executable in its WindowsApps installation on C, discovered from the process path or a readable install directory. Other installs and inaccessible folders can report unavailable. Sign in separately through Codex. The check uses a ten-second protocol timeout. Cancel check stops this diagnostic only.
+
+A successful check shows the sign-in type and up to 20 visible model identifiers from supported families. Custom variants can be omitted. Codex can then be saved as a preference. Only the preference survives restart. Recheck before relying on that listing. No check starts a task, verifies subscription coverage or grants permission to run.
+
 ## Batch 2 · Controlled execution
 
 Keep a distinct run ID, external session and turn IDs, approval scope, instruction snapshot, cancellation state and terminal result. Reserve resources before dispatch. A scheduler can admit one approved assignment, a batch or an approved dependency graph. Default to one execution per employee and two studio-wide until measured limits are known. Approve additions separately. Preserve independent game repositories, use isolated staging for writes and serialise shared assets. Fail closed if the required restrictions cannot be enforced.

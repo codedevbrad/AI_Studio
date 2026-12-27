@@ -1,3 +1,4 @@
+import { providerChannel } from '../shared/orchestration'
 import { activitySearchChannel } from '../shared/activity-search'
 import { activitySignalsChannel, activityAlertsChannel, activityChannel, activityChangedChannel, activityReadChannel } from '../shared/activity'
 import { filesChannel } from '../shared/game-files'
@@ -17,6 +18,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { runtimeChannel, type StudioBridge } from '../shared/studio'
 
 const bridge: StudioBridge = {
+  provider: (action) => ipcRenderer.invoke(providerChannel, action),
   projects: (action) => ipcRenderer.invoke(projectChannel, action),
   onProjectsChanged: (listener) => {
     const update = () => listener()

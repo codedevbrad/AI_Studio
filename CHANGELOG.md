@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 9.1 · Provider foundation
+
+- Added Settings → Agent handoff, a disabled default, manual mode and a cancellable Codex metadata check.
+
 ## Phase 9 · Plan
 
 - Added nine orchestration briefs and linked the prerequisites, delivery batches and exit checks in Dev Roadmap.

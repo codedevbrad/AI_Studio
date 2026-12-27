@@ -1,3 +1,4 @@
+import { AgentProviders } from './AgentProviders'
 import { Storage } from './Storage'
 import { defaults, usePreferences } from '@/app/preferences'
 import { Button } from '@/components/ui/button'
@@ -35,6 +36,7 @@ export function Settings() {
           </label>
         ))}
       </section>
+      <AgentProviders />
       <Storage/>
       <Runtime />
     </div>

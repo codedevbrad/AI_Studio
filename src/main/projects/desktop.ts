@@ -1,3 +1,4 @@
+import { providerChannel } from '../../shared/orchestration'
 import { ActivityAlerts } from '../activity/alerts'
 import { activitySearchChannel } from '../../shared/activity-search'
 import { activitySignalsChannel, activityAlertsChannel, activityChannel, activityChangedChannel, activityReadChannel } from '../../shared/activity'
@@ -165,6 +166,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
       return service.request(args[0])
     },
   )
+  contents.ipc.handle(providerChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
+    return service?.provider(args[0]) ?? { ok: false, error: 'Open the studio library first.' }
+  })
   contents.ipc.handle(workforceChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 0)
     return service?.workforce() ?? null
