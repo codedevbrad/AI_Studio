@@ -37,9 +37,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [08 · Codex activity](08-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 07 | Planned | `phase-eight` |
 | [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Planned | `phase-nine` |
 | [10 · Usage](10-usage.md) | Measured usage, labelled estimates and budgets | 08, 09 | Planned | `phase-ten` |
-| [11 · Assets and reviews](11-assets-reviews.md) | Safe previews, version history and review decisions | 03, 07, 08 | Planned | `phase-eleven` |
-| [12 · Unreal and playtesting](12-unreal-playtesting.md) | Build evidence, change summaries and manual playtest handover | 03, 07, 08, 11 | Planned | `phase-twelve` |
-| [13 · Windows release](13-windows-release.md) | Tested desktop distribution and recovery instructions | 01–12 | Planned | `phase-thirteen` |
+| [11 · Codex Conversations](11-codex-conversations.md) | Search selected chats and link discussions to games, features and tasks | 03, 06, 07 | Planned | `phase-eleven` |
+| [12 · Windows release](12-windows-release.md) | Tested desktop distribution and recovery instructions | 01–11 | Planned | `phase-twelve` |
 
 ## How to use these plans
 
