@@ -1,12 +1,29 @@
 export const buildChannel = 'studio:game-build'
-export const categories = ['Gameplay', 'Programming', 'World Design', 'Level Design', 'Art & Assets', 'Artificial Intelligence', 'Audio', 'UI & UX', 'Optimisation', 'Testing & Bugs'] as const
+export const categories = [
+  'Gameplay',
+  'Programming',
+  'World Design',
+  'Level Design',
+  'Art & Assets',
+  'Artificial Intelligence',
+  'Audio',
+  'UI & UX',
+  'Optimisation',
+  'Testing & Bugs',
+] as const
 export const workTypes = ['Major feature', 'Minor change', 'Asset creation', 'Fix'] as const
 export const statuses = ['Planned', 'In progress', 'In review', 'Done'] as const
-export type Category = typeof categories[number]
-export type WorkType = typeof workTypes[number]
-export type BuildStatus = typeof statuses[number]
-export interface MilestoneInput { title: string; description: string }
-export interface Milestone extends MilestoneInput { id: string; foundation: boolean }
+export type Category = (typeof categories)[number]
+export type WorkType = (typeof workTypes)[number]
+export type BuildStatus = (typeof statuses)[number]
+export interface MilestoneInput {
+  title: string
+  description: string
+}
+export interface Milestone extends MilestoneInput {
+  id: string
+  foundation: boolean
+}
 export interface FeatureInput extends MilestoneInput {
   milestoneId: string | null
   category: Category
@@ -35,7 +52,10 @@ export interface BuildRevision extends RevisionInput {
   featureTitle: string
   employeeName: string | null
 }
-export interface BuildLink { featureId: string; path: string }
+export interface BuildLink {
+  featureId: string
+  path: string
+}
 export interface BuildSnapshot {
   projectId: string
   version: number

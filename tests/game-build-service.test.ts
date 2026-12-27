@@ -13,7 +13,9 @@ it('rechecks selection in the project queue and serializes competing build edits
   const before = await service.gameBuild(a, { type: 'read' })
   if (!before.ok) throw new Error(before.error)
   const action = {
-    type: 'milestone', version: before.build.version, id: null,
+    type: 'milestone',
+    version: before.build.version,
+    id: null,
     value: { title: 'First playable', description: 'Reach the bridge' },
   }
   const first = service.gameBuild(a, action)

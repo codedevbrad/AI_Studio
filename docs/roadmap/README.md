@@ -23,7 +23,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [05.7 · Capacity and status](05.7-capacity.md) | Show planned workload across games and distinguish it from observed agent activity. | 05.3, 05.6 | Complete | Inherit |
 | [05.8 · Integration and verification](05.8-verification.md) | Verify the complete staffing workflow in Electron and document repeatable acceptance checks. | 05.1–05.7 | Complete | Inherit |
 | [05.9 · Skills Library and agent identities](05.9-skills.md) | Give employees reusable expertise across games and apply each game’s instructions only within its own workspace. | 05.1, 05.2, 05.3, 05.6 | Complete | Inherit |
-| [06 · Game Build](06-game-build.md) | Game Build, project history and Game Files | 03, 04.5, 05 | Current | `phase-six` |
+| [06 · Game Build](06-game-build.md) | Game Build, project history and Game Files | 03, 04.5, 05 | Complete | `phase-six` |
 | [06.1 · SQLite storage](06.1-storage.md) | Persist each game’s milestones, features and stable identities in the studio database. | 03, 04.5, 05 | Complete | Inherit |
 | [06.2 · Milestones and feature cards](06.2-milestones.md) | Create, edit, order and move game work in Game Build. | 06.1 | Complete | Inherit |
 | [06.3 · Project timeline](06.3-timeline.md) | Record changes with explanations, owners, checks and milestone context at the time of the change. | 06.2 | Complete | Inherit |
@@ -32,8 +32,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [06.6 · Decisions and game logic](06.6-decisions.md) | Connect design and engineering decisions to the files, features and revisions they explain. | 06.5 | Complete | Inherit |
 | [06.7 · Asset gallery and previews](06.7-previews.md) | Review game assets and their source locations inside the project. | 06.6 | Complete | Inherit |
 | [06.8 · Git and employee contributions](06.8-history.md) | Relate reported work to real staff identities and local repository evidence. | 06.7 | Complete | Inherit |
-| [06.9 · Integration and handoff](06.9-verification.md) | Prove the complete workflow in isolated projects and publish repeatable checks. | 06.8 | Current | Inherit |
-| [07 · Tasks and assignments](07-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05, 06 | Planned | `phase-seven` |
+| [06.9 · Integration and handoff](06.9-verification.md) | Prove the complete workflow in isolated projects and publish repeatable checks. | 06.8 | Complete | Inherit |
+| [07 · Tasks and assignments](07-tasks.md) | Work queues, dependencies, approvals and milestones | 03, 05, 06 | Current | `phase-seven` |
 | [08 · Codex activity](08-codex-activity.md) | Traceable project events and an activity feed | 03, 05, 07 | Planned | `phase-eight` |
 | [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Planned | `phase-nine` |
 | [10 · Usage](10-usage.md) | Measured usage, labelled estimates and budgets | 08, 09 | Planned | `phase-ten` |

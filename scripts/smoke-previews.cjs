@@ -35,8 +35,20 @@ module.exports = async ({ game, page, until, rendered, click, evaluate, fits, sn
   const dir = join(game.root, 'Assets', 'Preview')
   mkdirSync(dir)
   const write = (name, data) => writeFileSync(join(dir, name), data, { flag: 'wx' })
-  write('Leaf.png', Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'))
-  write('Silence.wav', Buffer.from('524946462600000057415645666d74201000000001000100401f0000401f00000100080064617461020000008080', 'hex'))
+  write(
+    'Leaf.png',
+    Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+      'base64',
+    ),
+  )
+  write(
+    'Silence.wav',
+    Buffer.from(
+      '524946462600000057415645666d74201000000001000100401f0000401f00000100080064617461020000008080',
+      'hex',
+    ),
+  )
   write('Cabin.blend', 'Source file fixture only')
   write('Cabin.glb', model())
   write('Invalid.glb', 'invalid')
@@ -57,7 +69,9 @@ module.exports = async ({ game, page, until, rendered, click, evaluate, fits, sn
   }
   const close = () => click('[data-close-file]')
   await open('Leaf.png')
-  await until('document.querySelector(\'[data-game-files] img[alt="Game asset preview"]\')?.naturalWidth === 1')
+  await until(
+    'document.querySelector(\'[data-game-files] img[alt="Game asset preview"]\')?.naturalWidth === 1',
+  )
   await close()
   await open('Silence.wav')
   await until('document.querySelector("[data-game-files] audio")?.readyState >= 1')
@@ -66,7 +80,10 @@ module.exports = async ({ game, page, until, rendered, click, evaluate, fits, sn
   await open('Cabin.blend')
   const canvas = 'document.querySelector("[data-game-files] figure canvas")'
   // Keep pixel data inside the renderer. Rotation and zoom change the footprint.
-  const picture = '((c) => { if (!c) return 0; const pixels = c.getContext("2d").getImageData(0,0,c.width,c.height).data; let count = 0; for (let i=3; i<pixels.length; i+=4) if(pixels[i]) count++; return count })(' + canvas + ')'
+  const picture =
+    '((c) => { if (!c) return 0; const pixels = c.getContext("2d").getImageData(0,0,c.width,c.height).data; let count = 0; for (let i=3; i<pixels.length; i+=4) if(pixels[i]) count++; return count })(' +
+    canvas +
+    ')'
   await until(picture + ' > 0')
   const initial = await evaluate(picture)
   await click('[data-game-files] button[aria-label="Rotate left"]')
@@ -74,7 +91,9 @@ module.exports = async ({ game, page, until, rendered, click, evaluate, fits, sn
   const rotated = await evaluate(picture)
   await click('[data-game-files] button[aria-label="Zoom in"]')
   await until(picture + ' !== ' + JSON.stringify(rotated))
-  await evaluate('Array.from(document.querySelectorAll("[data-game-files] figure button")).find(b => b.textContent === "Fit model").click()')
+  await evaluate(
+    'Array.from(document.querySelectorAll("[data-game-files] figure button")).find(b => b.textContent === "Fit model").click()',
+  )
   await until(picture + ' === ' + JSON.stringify(initial))
   await fits('Static GLB preview')
   await snapshot('game-files-model')
@@ -85,5 +104,7 @@ module.exports = async ({ game, page, until, rendered, click, evaluate, fits, sn
     assert.equal(await evaluate(canvas + ' === null'), true)
     await close()
   }
-  console.log('Preview smoke passed: PNG, WAV, companion GLB, camera controls and unsupported files')
+  console.log(
+    'Preview smoke passed: PNG, WAV, companion GLB, camera controls and unsupported files',
+  )
 }

@@ -10,9 +10,20 @@ async function fixture() {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'studio-view-')))
   onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 3 }))
   const game: Project = {
-    id: 'fixture', name: 'Preview', kind: 'workspace', archived: false, root,
-    descriptor: null, paths: {}, artwork: null, description: '', engine: null,
-    gitIssue: null, createdAt: '', updatedAt: '', lastOpenedAt: null,
+    id: 'fixture',
+    name: 'Preview',
+    kind: 'workspace',
+    archived: false,
+    root,
+    descriptor: null,
+    paths: {},
+    artwork: null,
+    description: '',
+    engine: null,
+    gitIssue: null,
+    createdAt: '',
+    updatedAt: '',
+    lastOpenedAt: null,
   }
   return async (file: string, bytes: Buffer) => {
     await writeFile(join(root, file), bytes)
@@ -25,7 +36,8 @@ function triangle(overrides: Record<string, unknown> = {}) {
     asset: { version: '2.0' },
     buffers: [{ byteLength: 39 }],
     bufferViews: [
-      { buffer: 0, byteLength: 36 }, { buffer: 0, byteOffset: 36, byteLength: 3 },
+      { buffer: 0, byteLength: 36 },
+      { buffer: 0, byteOffset: 36, byteLength: 3 },
     ],
     accessors: [
       { bufferView: 0, type: 'VEC3', componentType: 5126, count: 3 },
@@ -33,7 +45,10 @@ function triangle(overrides: Record<string, unknown> = {}) {
     ],
     materials: [{ pbrMetallicRoughness: { baseColorFactor: [1, 0, 0, 1] } }],
     meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1, material: 0 }] }],
-    nodes: [{ children: [1], translation: [1, 0, 0] }, { mesh: 0, scale: [2, 2, 2] }],
+    nodes: [
+      { children: [1], translation: [1, 0, 0] },
+      { mesh: 0, scale: [2, 2, 2] },
+    ],
     scenes: [{ nodes: [0] }],
     ...overrides,
   }
@@ -74,7 +89,9 @@ it('rejects hostile meshes, invalid indices, bad positions, cycles and external 
   const infinite = triangle()
   infinite.writeFloatLE(Infinity, infinite.length - 40)
   for (const data of [
-    invalidIndex, infinite, triangle().subarray(0, 4),
+    invalidIndex,
+    infinite,
+    triangle().subarray(0, 4),
     triangle({ scenes: [{ nodes: [99] }] }),
     triangle({ nodes: [{ children: [0] }] }),
     triangle({ nodes: [{ mesh: 0, translation: [Number.MAX_VALUE, 0, 0] }] }),
@@ -88,16 +105,26 @@ it('rejects hostile meshes, invalid indices, bad positions, cycles and external 
     triangle({ buffers: [{ byteLength: 39, uri: 'file:///private' }] }),
     triangle({ images: [{ uri: 'https://example.invalid/texture.png' }] }),
     triangle({ extensionsRequired: ['KHR_draco_mesh_compression'] }),
-  ]) await expect(send('Invalid.glb', data)).rejects.toThrow('static GLB')
+  ])
+    await expect(send('Invalid.glb', data)).rejects.toThrow('static GLB')
 })
 
 it('accepts raster images and short PCM audio without interpreting executable formats', async () => {
   const send = await fixture()
-  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+    'base64',
+  )
   expect((await send('Pixel.png', png)).kind).toBe('image')
-  const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAABAAEDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD8qqKKKAP/2Q==', 'base64')
+  const jpeg = Buffer.from(
+    '/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAABAAEDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD8qqKKKAP/2Q==',
+    'base64',
+  )
   expect((await send('Pixel.jpg', jpeg)).mime).toBe('image/jpeg')
-  const wave = Buffer.from('524946462600000057415645666d74201000000001000100401f0000401f00000100080064617461020000008080', 'hex')
+  const wave = Buffer.from(
+    '524946462600000057415645666d74201000000001000100401f0000401f00000100080064617461020000008080',
+    'hex',
+  )
   expect((await send('Sound.wav', wave)).kind).toBe('audio')
   wave.writeUInt32LE(0xffffffff, 40)
   await expect(send('Sound.wav', wave)).rejects.toThrow()

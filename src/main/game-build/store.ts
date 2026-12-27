@@ -56,8 +56,15 @@ function snapshot(db: DatabaseSync, projectId: string, version: number): BuildSn
       features[1].milestoneId === milestones[0].id,
     'This Game Build is missing its planning cards.',
   )
-  ensureBuild(features.every(f => categories.includes(f.category) && statuses.includes(f.status)
-    && workTypes.includes(f.kind)), 'Check your backup. A Game Build entry has an unsupported category, status or type.')
+  ensureBuild(
+    features.every(
+      (f) =>
+        categories.includes(f.category) &&
+        statuses.includes(f.status) &&
+        workTypes.includes(f.kind),
+    ),
+    'Check your backup. A Game Build entry has an unsupported category, status or type.',
+  )
   const paths = new Map<number, string[]>()
   for (const row of db.prepare(queries.paths).iterate(projectId)) {
     const number = Number(row.number)

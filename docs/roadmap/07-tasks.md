@@ -6,6 +6,10 @@
 
 **Depends on** — Phase 03 project persistence, Phase 05 employee identities and Phase 06 Game Build cards.
 
+## Handoff from Phase 6
+
+Use the existing project and feature IDs in the [Game Build contract](../../src/shared/game-build.ts). A feature may have no milestone. Keep task state, intended assignment and approval separate from immutable revision credits. Preserve the original milestone context when work moves. Read [the game workflow](../game-build.md) before extending it.
+
 ## Deliverables
 
 1. Link tasks to feature cards, milestones and permanent categories. Add subtasks, dependencies, priorities, due dates, estimated effort, optional token estimates, acceptance criteria and completion evidence.

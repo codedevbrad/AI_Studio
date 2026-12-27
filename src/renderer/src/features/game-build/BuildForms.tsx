@@ -19,7 +19,13 @@ export interface FormActions {
 }
 
 function BuildDialog({
-  title, action, children, save, onClose, error, afterSave,
+  title,
+  action,
+  children,
+  save,
+  onClose,
+  error,
+  afterSave,
 }: FormActions & {
   title: string
   action: Extract<BuildChange, { type: 'milestone' | 'feature' }>
@@ -60,8 +66,15 @@ function BuildDialog({
         if (!pending) onClose()
       }}
     >
-      <h2 id="build-editor-title" className="mb-4 text-xl font-semibold">{title}</h2>
-      <form onSubmit={(event) => { event.preventDefault(); void submit() }}>
+      <h2 id="build-editor-title" className="mb-4 text-xl font-semibold">
+        {title}
+      </h2>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          void submit()
+        }}
+      >
         <fieldset disabled={pending} className="grid min-w-0 gap-4">
           {children}
           {failed && (
@@ -70,7 +83,9 @@ function BuildDialog({
             </p>
           )}
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
             <Button data-save-build type="submit" disabled={!action.value.title.trim()}>
               {pending ? 'Saving…' : action.id ? 'Save changes' : 'Create ' + action.type}
             </Button>
@@ -82,7 +97,11 @@ function BuildDialog({
 }
 
 function BriefFields({
-  title, description, pinned, onTitle, onDescription,
+  title,
+  description,
+  pinned,
+  onTitle,
+  onDescription,
 }: {
   title: string
   description: string
@@ -95,15 +114,22 @@ function BriefFields({
       <label>
         Title
         <input
-          id="build-title" required maxLength={120} readOnly={pinned}
-          value={title} onChange={(e) => onTitle(e.target.value)}
+          id="build-title"
+          required
+          maxLength={120}
+          readOnly={pinned}
+          value={title}
+          onChange={(e) => onTitle(e.target.value)}
         />
       </label>
       <label>
         Description
         <textarea
-          id="build-description" rows={4} maxLength={4000}
-          value={description} onChange={(e) => onDescription(e.target.value)}
+          id="build-description"
+          rows={4}
+          maxLength={4000}
+          value={description}
+          onChange={(e) => onDescription(e.target.value)}
         />
       </label>
     </>
@@ -111,7 +137,9 @@ function BriefFields({
 }
 
 export function MilestoneForm({
-  milestone, onSaved, ...actions
+  milestone,
+  onSaved,
+  ...actions
 }: FormActions & { milestone: Milestone | null; onSaved: () => void }) {
   const [title, setTitle] = useState(milestone?.title ?? '')
   const [description, setDescription] = useState(milestone?.description ?? '')
@@ -120,21 +148,29 @@ export function MilestoneForm({
       {...actions}
       title={milestone ? 'Edit milestone' : 'New milestone'}
       action={{
-        type: 'milestone', id: milestone?.id ?? null,
+        type: 'milestone',
+        id: milestone?.id ?? null,
         value: { title: title.trim(), description: description.trim() },
       }}
       afterSave={onSaved}
     >
       <BriefFields
-        title={title} description={description} pinned={!!milestone?.foundation}
-        onTitle={setTitle} onDescription={setDescription}
+        title={title}
+        description={description}
+        pinned={!!milestone?.foundation}
+        onTitle={setTitle}
+        onDescription={setDescription}
       />
     </BuildDialog>
   )
 }
 
 export function FeatureForm({
-  feature, milestoneId, build, onSaved, ...actions
+  feature,
+  milestoneId,
+  build,
+  onSaved,
+  ...actions
 }: FormActions & {
   feature: Feature | null
   milestoneId: string | null
@@ -155,13 +191,16 @@ export function FeatureForm({
       {...actions}
       title={feature ? 'Edit feature' : 'New feature'}
       action={{
-        type: 'feature', id: feature?.id ?? null,
+        type: 'feature',
+        id: feature?.id ?? null,
         value: { ...value, title: value.title.trim(), description: value.description.trim() },
       }}
       afterSave={() => onSaved?.(value.milestoneId)}
     >
       <BriefFields
-        title={value.title} description={value.description} pinned={pinned}
+        title={value.title}
+        description={value.description}
+        pinned={pinned}
         onTitle={(title) => setValue({ ...value, title })}
         onDescription={(description) => setValue({ ...value, description })}
       />
@@ -169,43 +208,62 @@ export function FeatureForm({
         <label>
           Milestone
           <select
-            id="build-milestone" value={value.milestoneId ?? ''} disabled={pinned}
+            id="build-milestone"
+            value={value.milestoneId ?? ''}
+            disabled={pinned}
             onChange={(e) => setValue({ ...value, milestoneId: e.target.value || null })}
           >
-            {build.milestones.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
+            {build.milestones.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.title}
+              </option>
+            ))}
             <option value="">Independent work</option>
           </select>
         </label>
         <label>
           Status
           <select
-            id="build-status" value={value.status}
+            id="build-status"
+            value={value.status}
             onChange={(e) => setValue({ ...value, status: statuses[e.target.selectedIndex]! })}
           >
-            {statuses.map((s) => <option key={s}>{s}</option>)}
+            {statuses.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
           </select>
         </label>
         <label>
           Category
           <select
-            id="build-category" value={value.category} disabled={pinned}
+            id="build-category"
+            value={value.category}
+            disabled={pinned}
             onChange={(e) => setValue({ ...value, category: categories[e.target.selectedIndex]! })}
           >
-            {categories.map((c) => <option key={c}>{c}</option>)}
+            {categories.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
           </select>
         </label>
         <label>
           Work type
           <select
-            id="build-kind" value={value.kind} disabled={pinned}
+            id="build-kind"
+            value={value.kind}
+            disabled={pinned}
             onChange={(e) => setValue({ ...value, kind: workTypes[e.target.selectedIndex]! })}
           >
-            {workTypes.map((t) => <option key={t}>{t}</option>)}
+            {workTypes.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
           </select>
         </label>
       </div>
       {pinned && (
-        <p className="text-sm text-muted-foreground">This foundation stays pinned to Concept &amp; Planning.</p>
+        <p className="text-sm text-muted-foreground">
+          This foundation stays pinned to Concept &amp; Planning.
+        </p>
       )}
     </BuildDialog>
   )

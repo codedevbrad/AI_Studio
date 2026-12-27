@@ -163,7 +163,7 @@ module.exports = async ({ profile, window, action, until, click, snapshot, evalu
   await click('.build-brief a')
   await rendered('.game-content [data-project-details]')
   console.log('Game Build passed: starter cards, game overview, keyboard, sidebar and reload')
-  await require('./smoke-build.cjs')({ game, page, click, rendered, until, evaluate, fill, fits, reload, snapshot })
+  await require('./smoke-build.cjs')({ window, game, page, click, rendered, until, evaluate, fill, fits, reload, snapshot })
   await page('settings')
   await rendered('.game-content [data-project-details]')
   if (process.argv.includes('--game-only')) return

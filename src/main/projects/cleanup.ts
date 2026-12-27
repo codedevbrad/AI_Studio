@@ -10,7 +10,7 @@ import { seedSkills } from '../team/skills.ts'
 const scopes = {
   projects: 'Remove Studio records and all dependent project data, including export tracking.',
   employees:
-    'Remove employees globally, including memberships, identities, assignments and their history entries.',
+    'Remove employees globally, including memberships, identities, assignments and staffing history. Keep recorded Game Build credits.',
   departments:
     'Remove departments in the chosen game. Keep employees and seats, clear department links and leads.',
   team: 'Remove project memberships, leads, seats, reporting and overrides. Keep the directory and history.',

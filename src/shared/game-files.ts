@@ -14,8 +14,16 @@ export interface GameCatalog {
   truncated: boolean
 }
 
+// Windows link identity follows the case-folded key stored by SQLite.
+export function sameGameFile(left: string, right: string) {
+  return left.toLowerCase() === right.toLowerCase()
+}
+
 export const filesChannel = 'studio:game-files'
-export type FileRequest = { type: 'export'; version: number } | { type: 'catalog' } | { type: 'text' | 'preview'; path: string }
+export type FileRequest =
+  | { type: 'export'; version: number }
+  | { type: 'catalog' }
+  | { type: 'text' | 'preview'; path: string }
 export type FileReply =
   | { ok: true; type: 'export'; path: string | null }
   | { ok: true; type: 'preview'; preview: GamePreview }

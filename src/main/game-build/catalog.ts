@@ -6,14 +6,22 @@ import type { Project } from '../../shared/projects'
 import { safeText } from '../../shared/skill-validation'
 
 const maxFiles = 5000
+const metadataBatch = 8
 const maxDepth = 20
 const maxPath = 512
 const maxText = 256 * 1024
 const maxPreview = 32 * 1024 * 1024
 const unavailable = 'This file is unavailable. Refresh Game Files and check the game folder.'
-const generated = /^(node_modules|binaries|builds|saved|intermediate|deriveddatacache|reports|__pycache__|dist|out)$/i
+const generated =
+  /^(node_modules|binaries|builds|saved|intermediate|deriveddatacache|reports|__pycache__|dist|out)$/i
 const reserved = /^(?:con|prn|aux|nul|conin\$|conout\$|com[1-9¹²³]|lpt[1-9¹²³]) *(?:\.|$)/i
-const privateName = /(?:^|[_. -])(?:secrets?|credentials?|passwords?|tokens?|private[-_]?keys?|api[-_]?keys?|keystore|auth|crypto|encryption|env)(?:[_. -]|$)|Default(?:Crypto|Encryption)\.ini$|(?:gh[pousr]_|github_pat_|sk-)[\w-]{12,}/i
+const privateName =
+  /(?:^|[_. -])(?:(?:client[-_]?)?secrets?|credentials?|passwords?|(?:access|refresh|session)?tokens?|(?:private|api|access|signing|encryption|secret)[-_]?keys?|keystore|auth|crypto|encryption|env)(?:[_. -]|$)|Default(?:Crypto|Encryption)\.ini$|(?:gh[pousr]_|github_pat_|sk-)[\w-]{12,}|AKIA[A-Z0-9]{16}/i
+
+// Configuration and source files may use quoted JSON keys, Unreal INI keys
+// or provider-prefixed names. Match the sensitive suffix in all three cases.
+const privateSetting =
+  /(?:password|passphrase|secret|token|credentials?|authorization|private[_-]?exponent|(?:api|private|signing|access|encryption|secret|shared)[_-]?key(?:[_-]?id)?)["']?\s*[:=]\s*\S/i
 
 // Use the same narrow rules for discovery and subsequent reads. This also
 // rejects Windows streams, device paths, 8.3 aliases and navigation segments.
@@ -24,7 +32,7 @@ function component(name: string) {
     name.trim() === name &&
     !name.startsWith('.') &&
     !name.endsWith('.') &&
-    !/[<>:"/\\|?*~\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(name) &&
+    !/[<>:"/\\|?*~\p{Cc}\p{Cs}\u202a-\u202e\u2066-\u2069]/u.test(name) &&
     !reserved.test(name) &&
     !generated.test(name) &&
     !privateName.test(name)
@@ -41,10 +49,14 @@ async function ordinaryDirectory(path: string) {
 async function gameRoot(project: Project) {
   const root = project.root
   if (
-    !root || project.archived || project.kind === 'plan' ||
-    !isAbsolute(root) || parse(root).root === root ||
+    !root ||
+    project.archived ||
+    project.kind === 'plan' ||
+    !isAbsolute(root) ||
+    parse(root).root === root ||
     (process.platform === 'win32' && !/^[a-z]:\\/i.test(root))
-  ) throw new Error(unavailable)
+  )
+    throw new Error(unavailable)
   await ordinaryDirectory(root)
   return root
 }
@@ -56,9 +68,19 @@ async function metadata(path: string) {
   return info
 }
 
-function sameFile(a: Awaited<ReturnType<typeof metadata>>, b: Awaited<ReturnType<typeof metadata>>) {
-  return b.isFile() && b.nlink === 1n && a.dev === b.dev && a.ino === b.ino &&
-    a.size === b.size && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs
+function sameFile(
+  a: Awaited<ReturnType<typeof metadata>>,
+  b: Awaited<ReturnType<typeof metadata>>,
+) {
+  return (
+    b.isFile() &&
+    b.nlink === 1n &&
+    a.dev === b.dev &&
+    a.ino === b.ino &&
+    a.size === b.size &&
+    a.mtimeNs === b.mtimeNs &&
+    a.ctimeNs === b.ctimeNs
+  )
 }
 
 async function boundedRead(path: string, limit: number) {
@@ -113,9 +135,27 @@ function classify(path: string) {
 // returned files, even when a folder contains only unrecognised extensions.
 export async function catalog(project: Project): Promise<GameCatalog> {
   if (!project.root || project.kind === 'plan') return { files: [], truncated: false }
-  const root = await gameRoot(project).catch(() => { throw new Error(unavailable) })
+  const root = await gameRoot(project).catch(() => {
+    throw new Error(unavailable)
+  })
   const result: GameCatalog = { files: [], truncated: false }
   const folders = ['']
+  // Keep directory handles serial, but overlap a small batch of independent
+  // lstat/realpath pairs. Never schedule more than the remaining file budget.
+  const batch: Omit<GameFile, 'size'>[] = []
+  async function collect() {
+    await Promise.all(
+      batch.map(async (file) => {
+        try {
+          const { size } = await metadata(join(root, file.path))
+          result.files.push({ ...file, size: Number(size) })
+        } catch {
+          result.truncated = true
+        }
+      }),
+    )
+    batch.length = 0
+  }
   let visited = 0
   for (const folder of folders) {
     const dir = join(root, folder)
@@ -136,12 +176,9 @@ export async function catalog(project: Project): Promise<GameCatalog> {
         if (!entry.isFile()) continue
         const format = classify(entry.name)
         if (!format) continue
-        try {
-          const { size } = await metadata(join(root, path))
-          result.files.push({ path, size: Number(size), kind: format.kind, text: format.text })
-        } catch {
-          result.truncated = true
-        }
+        batch.push({ path, kind: format.kind, text: format.text })
+        if (batch.length >= metadataBatch || result.files.length + batch.length >= maxFiles)
+          await collect()
       }
     } catch {
       if (!folder) throw new Error(unavailable)
@@ -152,6 +189,7 @@ export async function catalog(project: Project): Promise<GameCatalog> {
       break
     }
   }
+  if (batch.length) await collect()
   result.files.sort((a, b) => a.path.localeCompare(b.path))
   return result
 }
@@ -177,14 +215,20 @@ export async function checkedGameFile(project: Project, path: string): Promise<s
   }
 }
 
-export async function readGameBytes(project: Project, path: string, limit: number): Promise<Buffer> {
+export async function readGameBytes(
+  project: Project,
+  path: string,
+  limit: number,
+): Promise<Buffer> {
   try {
     const absolute = await checkedGameFile(project, path)
     const type = classify(path)!
     if (
-      !Number.isSafeInteger(limit) || limit < 1 ||
+      !Number.isSafeInteger(limit) ||
+      limit < 1 ||
       !(type.kind === 'image' || type.kind === 'audio' || type.ext === '.glb')
-    ) throw new Error(unavailable)
+    )
+      throw new Error(unavailable)
     return await boundedRead(absolute, Math.min(limit, maxPreview))
   } catch {
     throw new Error('Preview unavailable. Check the file type, size and location.')
@@ -195,12 +239,15 @@ export async function readGameText(project: Project, path: string): Promise<stri
   try {
     const absolute = await checkedGameFile(project, path)
     if (!classify(path)?.text) throw new Error(unavailable)
-    const contents = new TextDecoder('utf-8', { fatal: true }).decode(await boundedRead(absolute, maxText))
+    const contents = new TextDecoder('utf-8', { fatal: true }).decode(
+      await boundedRead(absolute, maxText),
+    )
     safeText(contents, maxText, false)
-    if (/["'](?:password|secret|token|api[_-]?key)["']\s*:\s*\S+/i.test(contents))
-      throw new Error(unavailable)
+    if (privateSetting.test(contents)) throw new Error(unavailable)
     return contents
   } catch {
-    throw new Error('Cannot display this file. Check for sensitive data or invalid UTF-8 and the 256 KiB limit.')
+    throw new Error(
+      'Cannot display this file. Check for sensitive data or invalid UTF-8 and the 256 KiB limit.',
+    )
   }
 }

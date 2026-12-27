@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 6.9 · Integration and handoff
+
+- Verified the complete Game Build and Game Files workflow in development and production. Added a [repeatable test guide](docs/game-build.md) and a populated project test that covers all ten disciplines.
+
 ## Phase 6.8 · Git and employee contributions
 
 - Credit a current project employee, associate a verified recent game commit and export a readable game-local handoff after confirmation. SQLite retains the original attribution.

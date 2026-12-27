@@ -191,8 +191,8 @@ it('reports invalid restored categories instead of breaking the overview', async
   const f = open()
   const game = await f.createGame('Damaged')
   f.snapshot()
-  inspect(sql => sql.exec("UPDATE build_features SET category='Invalid'"))
-  expect(f.db.gameBuild(game, read)).toMatchObject({ok:false})
+  inspect((sql) => sql.exec("UPDATE build_features SET category='Invalid'"))
+  expect(f.db.gameBuild(game, read)).toMatchObject({ ok: false })
 })
 
 it('orders milestones and siblings, preserves card IDs on transfer and protects the pinned slots', async () => {
@@ -210,7 +210,10 @@ it('orders milestones and siblings, preserves card IDs on transfer and protects 
   const c = f.change(card('Save', null)).features.at(-1)!.id
   const reordered = f.change({ type: 'move', target: 'feature', id: a, direction: 1 })
   expect(reordered.features.slice(2).map((v) => v.id)).toEqual([b, a, c])
-  expect(f.change(report(c)).revisions[0]).toMatchObject({ independent: true, milestoneTitle: null })
+  expect(f.change(report(c)).revisions[0]).toMatchObject({
+    independent: true,
+    milestoneTitle: null,
+  })
   const moved = f.change(card('Leap', null, a))
   expect(moved.features.slice(2).map((v) => v.id)).toEqual([b, c, a])
   const pinned = f.change(card('Leap', planning, a))

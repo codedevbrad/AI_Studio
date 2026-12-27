@@ -52,15 +52,27 @@ function transform(node: ObjectData, parent: number[]) {
     const [tx, ty, tz] = vector(node.translation, [0, 0, 0]) as Point
     check(Math.abs(Math.hypot(x, y, z, w) - 1) < 0.001)
     matrix = [
-      (1 - 2*y*y - 2*z*z)*sx, (2*x*y + 2*z*w)*sx, (2*x*z - 2*y*w)*sx, 0,
-      (2*x*y - 2*z*w)*sy, (1 - 2*x*x - 2*z*z)*sy, (2*y*z + 2*x*w)*sy, 0,
-      (2*x*z + 2*y*w)*sz, (2*y*z - 2*x*w)*sz, (1 - 2*x*x - 2*y*y)*sz, 0,
-      tx, ty, tz, 1,
+      (1 - 2 * y * y - 2 * z * z) * sx,
+      (2 * x * y + 2 * z * w) * sx,
+      (2 * x * z - 2 * y * w) * sx,
+      0,
+      (2 * x * y - 2 * z * w) * sy,
+      (1 - 2 * x * x - 2 * z * z) * sy,
+      (2 * y * z + 2 * x * w) * sy,
+      0,
+      (2 * x * z + 2 * y * w) * sz,
+      (2 * y * z - 2 * x * w) * sz,
+      (1 - 2 * x * x - 2 * y * y) * sz,
+      0,
+      tx,
+      ty,
+      tz,
+      1,
     ]
   }
   return identity.map((_, i) => {
     let sum = 0
-    for (let k = 0; k < 4; k++) sum += parent[(i % 4) + k*4]! * matrix[i - (i % 4) + k]!
+    for (let k = 0; k < 4; k++) sum += parent[(i % 4) + k * 4]! * matrix[i - (i % 4) + k]!
     check(Number.isFinite(sum) && Math.abs(sum) < 1e9)
     return sum
   })
@@ -69,7 +81,9 @@ function transform(node: ObjectData, parent: number[]) {
 function section(bytes: Uint8Array) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const uint = (offset: number) => view.getUint32(offset, true)
-  check(view.byteLength >= 32 && uint(0) === 0x46546c67 && uint(4) === 2 && uint(8) === view.byteLength)
+  check(
+    view.byteLength >= 32 && uint(0) === 0x46546c67 && uint(4) === 2 && uint(8) === view.byteLength,
+  )
   const length = uint(12)
   const start = 20 + length
   check(length % 4 === 0 && length <= 1024 * 1024 && uint(16) === 0x4e4f534a)
@@ -77,10 +91,12 @@ function section(bytes: Uint8Array) {
   const binLength = uint(start)
   check(binLength % 4 === 0 && start + 8 + binLength === view.byteLength)
   const json = new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(20, start))
-  const gltf = object(JSON.parse(json, (key, value: unknown) => {
-    check(key !== 'uri')
-    return value
-  }))
+  const gltf = object(
+    JSON.parse(json, (key, value: unknown) => {
+      check(key !== 'uri')
+      return value
+    }),
+  )
   check(object(gltf.asset).version === '2.0' && !list(gltf.extensionsRequired ?? []).length)
   check(list(gltf.buffers).length === 1)
   const used = integer(item(gltf.buffers, 0).byteLength)
@@ -96,8 +112,10 @@ function accessor(gltf: ObjectData, data: DataView, index: unknown, positions: b
   else check(input.type === 'SCALAR' && [5121, 5123, 5125].includes(type))
   const block = item(gltf.bufferViews, input.bufferView)
   check(block.buffer === 0)
-  const start = integer(block.byteOffset ?? 0), length = integer(block.byteLength)
-  const offset = integer(input.byteOffset ?? 0), count = integer(input.count)
+  const start = integer(block.byteOffset ?? 0),
+    length = integer(block.byteLength)
+  const offset = integer(input.byteOffset ?? 0),
+    count = integer(input.count)
   const component = type === 5121 ? 1 : type === 5123 ? 2 : 4
   const size = positions ? 12 : component
   const stride = integer(block.byteStride ?? size)
@@ -124,25 +142,31 @@ export function readStaticMesh(bytes: Uint8Array): StaticTriangle[] {
       const material = item(gltf.materials, input.material)
       const pbr = object(material.pbrMetallicRoughness ?? {})
       const values = vector(pbr.baseColorFactor, [1, 1, 1, 1])
-      check(values.every(n => n >= 0 && n <= 1))
-      colour = values.slice(0, 3).map(n => Math.round(255 * n ** (1 / 2.2))) as Point
+      check(values.every((n) => n >= 0 && n <= 1))
+      colour = values.slice(0, 3).map((n) => Math.round(255 * n ** (1 / 2.2))) as Point
     }
     const points: Point[] = []
     for (let i = 0; i < position.count; i++) {
       const p = position.base + i * position.stride
-      const x = data.getFloat32(p, true), y = data.getFloat32(p + 4, true), z = data.getFloat32(p + 8, true)
-      const point = [0, 1, 2].map(j =>
-        matrix[j]! * x + matrix[j + 4]! * y + matrix[j + 8]! * z + matrix[j + 12]!,
+      const x = data.getFloat32(p, true),
+        y = data.getFloat32(p + 4, true),
+        z = data.getFloat32(p + 8, true)
+      const point = [0, 1, 2].map(
+        (j) => matrix[j]! * x + matrix[j + 4]! * y + matrix[j + 8]! * z + matrix[j + 12]!,
       ) as Point
-      check(point.every(v => Number.isFinite(v) && Math.abs(v) < 1e9))
+      check(point.every((v) => Number.isFinite(v) && Math.abs(v) < 1e9))
       points.push(point)
     }
     function vertex(i: number): Point {
       let id = i
       if (indices) {
         const p = indices.base + i * indices.stride
-        id = indices.type === 5121 ? data.getUint8(p)
-          : indices.type === 5123 ? data.getUint16(p, true) : data.getUint32(p, true)
+        id =
+          indices.type === 5121
+            ? data.getUint8(p)
+            : indices.type === 5123
+              ? data.getUint16(p, true)
+              : data.getUint32(p, true)
       }
       check(id < points.length)
       return points[id]!

@@ -1,31 +1,56 @@
 import { expect, it } from 'vitest'
-import { categories, type BuildRevision, type BuildSnapshot, type Feature } from '../src/shared/game-build'
 import {
-  allFeatures, buildSummary, categoryGroups, filterFeatures,
+  categories,
+  type BuildRevision,
+  type BuildSnapshot,
+  type Feature,
+} from '../src/shared/game-build'
+import {
+  allFeatures,
+  buildSummary,
+  categoryGroups,
+  filterFeatures,
 } from '../src/renderer/src/features/game-build/build-views'
 
 function feature(id: string, partial: Partial<Feature> = {}): Feature {
   return {
-    id, title: id, description: '', kind: 'Major feature', status: 'Planned',
-    milestoneId: 'playable', category: 'Gameplay', foundation: null, ...partial,
+    id,
+    title: id,
+    description: '',
+    kind: 'Major feature',
+    status: 'Planned',
+    milestoneId: 'playable',
+    category: 'Gameplay',
+    foundation: null,
+    ...partial,
   }
 }
 
 function example(): BuildSnapshot {
   return {
-    projectId: 'test-game', version: 1,
+    projectId: 'test-game',
+    version: 1,
     milestones: ['concept', 'future', 'playable'].map((id) => ({
-      id, title: id, description: '', foundation: id === 'concept',
+      id,
+      title: id,
+      description: '',
+      foundation: id === 'concept',
     })),
     features: [
-      feature('art', { milestoneId: 'concept', foundation: 'art', category: 'Art & Assets', status: 'Done' }),
+      feature('art', {
+        milestoneId: 'concept',
+        foundation: 'art',
+        category: 'Art & Assets',
+        status: 'Done',
+      }),
       feature('ideas', { milestoneId: 'concept', foundation: 'gameplay', status: 'Done' }),
       feature('hearing', { category: 'Artificial Intelligence', status: 'In progress' }),
       feature('movement', { status: 'In review' }),
       feature('vaulting'),
       feature('clipping', { kind: 'Fix', milestoneId: null, status: 'Done' }),
     ],
-    links: [], revisions: [],
+    links: [],
+    revisions: [],
   }
 }
 
@@ -42,10 +67,20 @@ it('counts only populated, complete milestones and highlights work underway over
 it('keeps historical independent changes separate from current feature placement', () => {
   const build = example()
   build.revisions = Array.from({ length: 8 }, (_, index): BuildRevision => ({
-    featureId: 'movement', number: index + 1, featureTitle: 'Movement', title: 'Adjust speed',
-    independent: index === 0, milestoneTitle: index === 0 ? null : 'playable', kind: 'Minor change',
-    createdAt: '2026-01-01T00:00:00Z', reason: '', verification: '', employeeName: null,
-    employeeId: null, commit: null, paths: [],
+    featureId: 'movement',
+    number: index + 1,
+    featureTitle: 'Movement',
+    title: 'Adjust speed',
+    independent: index === 0,
+    milestoneTitle: index === 0 ? null : 'playable',
+    kind: 'Minor change',
+    createdAt: '2026-01-01T00:00:00Z',
+    reason: '',
+    verification: '',
+    employeeName: null,
+    employeeId: null,
+    commit: null,
+    paths: [],
   }))
   const summary = buildSummary(build)
   expect(summary.recent.map((r) => r.number)).toEqual([8, 7, 6, 5, 4, 3])
@@ -68,9 +103,13 @@ it('shows all ten permanent categories with one reference per feature and no syn
 it('combines all filters and preserves feature identity, scope and ordering', () => {
   const { features } = example()
   expect(filterFeatures(features, allFeatures)).toEqual(features)
-  expect(filterFeatures(features, { ...allFeatures, milestone: 'independent' })).toEqual([features[5]])
+  expect(filterFeatures(features, { ...allFeatures, milestone: 'independent' })).toEqual([
+    features[5],
+  ])
   const independentFix = { category: 'Gameplay', status: 'Done', milestone: 'independent' } as const
   expect(filterFeatures(features, independentFix)[0]).toBe(features[5])
-  expect(filterFeatures(features, { ...independentFix, milestone: 'concept' })).toEqual([features[1]])
+  expect(filterFeatures(features, { ...independentFix, milestone: 'concept' })).toEqual([
+    features[1],
+  ])
   expect(filterFeatures(features, { ...independentFix, milestone: 'playable' })).toHaveLength(0)
 })

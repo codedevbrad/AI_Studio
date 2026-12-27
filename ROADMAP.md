@@ -14,7 +14,9 @@
 
 **Phase 5 complete** — All nine [team management subphases](docs/roadmap/05-team.md) are complete. Locate employees in the office, manage allocations and manual statuses, assign [shared skills](docs/skills-library.md) and review game-specific handoffs. See [how to test the workflow](docs/team-review.md).
 
-**Phase 6 current** — [Game Build and Game Files](docs/roadmap/06-game-build.md) cover project-wide milestones, feature revisions, categories, assets, logic and decisions. Work through [the nine subphases](docs/roadmap/README.md) on `phase-six`. [Tasks and assignments](docs/roadmap/07-tasks.md) follow in Phase 7.
+**Phase 6 complete** — [Game Build and Game Files](docs/roadmap/06-game-build.md) cover project-wide milestones, feature revisions, categories, assets, logic and decisions. See the [workflow and test guide](docs/game-build.md).
+
+**Phase 7 current** — [Tasks and assignments](docs/roadmap/07-tasks.md) will connect queued work to existing features.
 
 | Sequence | Product outcome |
 | --- | --- |

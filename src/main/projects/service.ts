@@ -4,7 +4,12 @@ import type { FileReply } from '../../shared/game-files'
 import { catalog, checkedGameFile, readGameText } from '../game-build/catalog'
 import type { BuildReply } from '../../shared/game-build'
 import { parseBuildAction, BuildError } from '../game-build/validation'
-import { needsWorkspace, skillFailure, skillRequest, type SkillDialogs } from '../team/skill-actions'
+import {
+  needsWorkspace,
+  skillFailure,
+  skillRequest,
+  type SkillDialogs,
+} from '../team/skill-actions'
 import type { SkillReply } from '../../shared/skills'
 import type { TeamReply } from '../../shared/team'
 import { roundDesks } from '../../shared/seating'
@@ -96,55 +101,92 @@ export class ProjectService {
   }
 
   gameFiles(id: unknown, action: unknown): Promise<FileReply> {
-    return this.withActive<FileReply>(id, async project => {
+    return this.withActive<FileReply>(id, async (project) => {
       if (action && typeof action === 'object' && 'type' in action) {
         const count = Object.keys(action).length
-        if (count === 2 && action.type === 'export' && 'version' in action &&
-            typeof action.version === 'number' && Number.isSafeInteger(action.version)) {
-          const result = this.db.gameBuild(project.id, {type:'read'})
+        if (
+          count === 2 &&
+          action.type === 'export' &&
+          'version' in action &&
+          typeof action.version === 'number' &&
+          Number.isSafeInteger(action.version)
+        ) {
+          const result = this.db.gameBuild(project.id, { type: 'read' })
           if (!result.ok || result.build.version !== action.version || !project.root)
-            return {ok:false, error:'Open a connected game and refresh its records before exporting.'}
-          if (!await this.dialogs.confirmGameHandoff?.(project.name, project.root))
-            return {ok:true, type:'export', path:null}
-          try { return {ok:true, type:'export', path: await exportHandoff(project, result.build)} }
-          catch (err) {
-            return {ok:false, error:err instanceof BuildError ? err.message : 'Unable to write this handoff.'}
+            return {
+              ok: false,
+              error: 'Open a connected game and refresh its records before exporting.',
+            }
+          if (!(await this.dialogs.confirmGameHandoff?.(project.name, project.root)))
+            return { ok: true, type: 'export', path: null }
+          try {
+            return { ok: true, type: 'export', path: await exportHandoff(project, result.build) }
+          } catch (err) {
+            return {
+              ok: false,
+              error: err instanceof BuildError ? err.message : 'Unable to write this handoff.',
+            }
           }
         }
         if (count === 1 && action.type === 'catalog')
           return { ok: true, type: 'catalog', catalog: await catalog(project) }
         if (count === 2 && 'path' in action && typeof action.path === 'string') {
           if (action.type === 'preview') {
-            try { return { ok: true, type: 'preview', preview: await preview(project, action.path) } }
-            catch { return { ok: false, error: 'Preview unavailable. Check file access, format and size. GLB must be static, embedded and at most 30,000 triangles.' } }
+            try {
+              return { ok: true, type: 'preview', preview: await preview(project, action.path) }
+            } catch {
+              return {
+                ok: false,
+                error:
+                  'Preview unavailable. Check file access, format and size. GLB must be static, embedded and at most 30,000 triangles.',
+              }
+            }
           }
           if (action.type === 'text') {
             try {
               return { ok: true, type: 'text', text: await readGameText(project, action.path) }
             } catch {
-              return { ok: false, error: 'Cannot display this file. Check its location, text format, privacy and 256 KiB size limit.' }
+              return {
+                ok: false,
+                error:
+                  'Cannot display this file. Check its location, text format, privacy and 256 KiB size limit.',
+              }
             }
           }
         }
       }
       return { ok: false, error: 'Invalid Game Files request.' }
-    }).catch(() => ({ ok: false, error: 'Cannot reach this game folder. Check the connection in Project Settings.' }))
+    }).catch(() => ({
+      ok: false,
+      error: 'Cannot reach this game folder. Check the connection in Project Settings.',
+    }))
   }
 
   gameBuild(id: unknown, action: unknown): Promise<BuildReply> {
     let request
-    try { request = parseBuildAction(action) }
-    catch (error) {
-      return Promise.resolve({ ok:false, error:error instanceof BuildError ? error.message : 'Invalid Game Build request.' })
+    try {
+      request = parseBuildAction(action)
+    } catch (error) {
+      return Promise.resolve({
+        ok: false,
+        error: error instanceof BuildError ? error.message : 'Invalid Game Build request.',
+      })
     }
-    const needsRoot = request.type === 'link' || (request.type === 'revision' && !!request.value.commit)
+    const needsRoot =
+      request.type === 'link' || (request.type === 'revision' && !!request.value.commit)
     return this.selected<BuildReply>(id, needsRoot, async (project) => {
       if (request.type === 'link') {
-        try { await checkedGameFile(project, request.path) }
-        catch { return { ok: false, error: 'File unavailable. Refresh Game Files and try again.' } }
+        try {
+          await checkedGameFile(project, request.path)
+        } catch {
+          return { ok: false, error: 'File unavailable. Refresh Game Files and try again.' }
+        }
       }
-      if (request.type === 'revision' && request.value.commit &&
-          !(await verifyCommit(project, request.value.commit)))
+      if (
+        request.type === 'revision' &&
+        request.value.commit &&
+        !(await verifyCommit(project, request.value.commit))
+      )
         return { ok: false, error: 'Choose a recent commit from this game’s current branch.' }
       return this.db.gameBuild(project.id, request)
     }).catch((error) => ({

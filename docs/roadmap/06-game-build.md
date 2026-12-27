@@ -37,7 +37,7 @@ The ten categories are Gameplay, Programming, World Design, Level Design, Art & 
 - [x] 06.6 · Decisions and game logic
 - [x] 06.7 · Asset gallery and previews
 - [x] 06.8 · Git and employee contributions
-- [ ] 06.9 · Integration and handoff
+- [x] 06.9 · Integration and handoff
 
 ## Verification
 

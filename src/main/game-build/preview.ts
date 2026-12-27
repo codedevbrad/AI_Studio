@@ -16,17 +16,22 @@ function dimensions(width: number, height: number) {
 function png(data: Buffer) {
   if (
     data.toString('hex', 0, 8) !== '89504e470d0a1a0a' ||
-    data.readUInt32BE(8) !== 13 || data.toString('latin1', 12, 16) !== 'IHDR' ||
+    data.readUInt32BE(8) !== 13 ||
+    data.toString('latin1', 12, 16) !== 'IHDR' ||
     !dimensions(data.readUInt32BE(16), data.readUInt32BE(20))
-  ) return false
+  )
+    return false
   let pixels = false
   for (let offset = 8, count = 0; offset + 12 <= data.length && count < 512; count++) {
     const end = offset + 8 + data.readUInt32BE(offset)
     const type = data.toString('latin1', offset + 4, offset + 8)
     if (
-      end + 4 > data.length || (offset !== 8 && type === 'IHDR') || type === 'acTL' ||
+      end + 4 > data.length ||
+      (offset !== 8 && type === 'IHDR') ||
+      type === 'acTL' ||
       crc32(data.subarray(offset + 4, end)) !== data.readUInt32BE(end)
-    ) return false
+    )
+      return false
     if (type === 'IDAT' && end > offset + 8) pixels = true
     if (type === 'IEND') return pixels && end === offset + 8 && end + 4 === data.length
     offset = end + 4
@@ -35,8 +40,7 @@ function png(data: Buffer) {
 }
 
 function jpeg(data: Buffer) {
-  if (data.readUInt16BE(0) !== 0xffd8 || data.readUInt16BE(data.length - 2) !== 0xffd9)
-    return false
+  if (data.readUInt16BE(0) !== 0xffd8 || data.readUInt16BE(data.length - 2) !== 0xffd9) return false
   let frame = false
   let offset = 2
   for (let count = 0; offset + 4 < data.length && count < 512; count++) {
@@ -46,7 +50,11 @@ function jpeg(data: Buffer) {
     const size = data.readUInt16BE(offset)
     if (size < 2 || offset + size > data.length - 2) return false
     if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
-      if (frame || size < 8 || !dimensions(data.readUInt16BE(offset + 5), data.readUInt16BE(offset + 3)))
+      if (
+        frame ||
+        size < 8 ||
+        !dimensions(data.readUInt16BE(offset + 5), data.readUInt16BE(offset + 3))
+      )
         return false
       frame = true
     }
@@ -61,7 +69,8 @@ function wave(data: Buffer) {
     data.toString('latin1', 0, 4) !== 'RIFF' ||
     data.readUInt32LE(4) + 8 !== data.length ||
     data.toString('latin1', 8, 12) !== 'WAVE'
-  ) return false
+  )
+    return false
   let frameBytes = 0
   let payload = 0
   let offset = 12
@@ -76,15 +85,18 @@ function wave(data: Buffer) {
       const channels = data.readUInt16LE(offset + 2)
       const rate = data.readUInt32LE(offset + 4)
       const bits = data.readUInt16LE(offset + 14)
+      if (!(format === 1 && [8, 16, 24, 32].includes(bits)) && !(format === 3 && bits === 32))
+        return false
+      frameBytes = (channels * bits) / 8
       if (
-        !(format === 1 && [8, 16, 24, 32].includes(bits)) && !(format === 3 && bits === 32)
-      ) return false
-      frameBytes = channels * bits / 8
-      if (
-        channels < 1 || channels > 2 || rate < 8000 || rate > 192000 ||
+        channels < 1 ||
+        channels > 2 ||
+        rate < 8000 ||
+        rate > 192000 ||
         frameBytes !== data.readUInt16LE(offset + 12) ||
         frameBytes * rate !== data.readUInt32LE(offset + 8)
-      ) return false
+      )
+        return false
     }
     if (chunk === 'data') {
       if (payload || !frameBytes || !size || size % frameBytes !== 0) return false

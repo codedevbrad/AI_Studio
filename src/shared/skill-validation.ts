@@ -6,6 +6,10 @@ export function requireSkill(ok: unknown, message: string): asserts ok {
   if (!ok) throw new SkillError(message)
 }
 
+// Stop at the first separator. Otherwise each additional colon makes the
+// matcher scan the remaining URL again when a long input contains no '@'.
+const credentialUrl = /https?:\/\/[^/:\s]*:[^/\s]*@/i
+
 export function safeText(value: unknown, limit: number, required = true): asserts value is string {
   requireSkill(
     typeof value === 'string' && value.length <= limit && (!required || value.trim()),
@@ -13,9 +17,8 @@ export function safeText(value: unknown, limit: number, required = true): assert
   )
   requireSkill(!/[\p{Cc}]/u.test(value.replace(/[\r\n\t]/g, '')), 'Remove control characters.')
   requireSkill(
-    !/(?:-----BEGIN [A-Z ]*PRIVATE KEY|\b(?:gh[pousr]_|github_pat_|sk-)[\w-]{12,}|\bAKIA[A-Z0-9]{16}|(?:password|secret|token|api[_-]?key)\s*[:=]\s*\S+|https?:\/\/[^/\s]*:[^/\s]*@|authorization:\s*bearer\s+\S+)/i.test(
-      value,
-    ),
+    !credentialUrl.test(value) &&
+      !/(?:-----BEGIN [A-Z ]*PRIVATE KEY|\b(?:gh[pousr]_|github_pat_|sk-)[\w-]{12,}|\bAKIA[A-Z0-9]{16}|(?:password|secret|token|api[_-]?key)\s*[:=]\s*\S+|authorization:\s*bearer\s+\S+)/i.test(value),
     'Remove possible credentials before continuing.',
   )
 }

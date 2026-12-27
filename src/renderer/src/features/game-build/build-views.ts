@@ -1,4 +1,10 @@
-import { categories, type BuildSnapshot, type BuildStatus, type Category, type Feature } from '../../../../shared/game-build'
+import {
+  categories,
+  type BuildSnapshot,
+  type BuildStatus,
+  type Category,
+  type Feature,
+} from '../../../../shared/game-build'
 
 export interface FeatureFilters {
   category: Category | 'all'
@@ -9,17 +15,22 @@ export interface FeatureFilters {
 export const allFeatures: FeatureFilters = { category: 'all', status: 'all', milestone: 'all' }
 
 export function filterFeatures(features: Feature[], filters: FeatureFilters) {
-  return features.filter((feature) =>
-    (filters.category === 'all' || filters.category === feature.category) &&
-    (filters.status === 'all' || filters.status === feature.status) &&
-    (filters.milestone === 'all' || filters.milestone === (feature.milestoneId ?? 'independent')),
+  return features.filter(
+    (feature) =>
+      (filters.category === 'all' || filters.category === feature.category) &&
+      (filters.status === 'all' || filters.status === feature.status) &&
+      (filters.milestone === 'all' || filters.milestone === (feature.milestoneId ?? 'independent')),
   )
 }
 
 export function categoryGroups(features: Feature[]) {
   return categories.map((category) => {
     const members = features.filter((feature) => feature.category === category)
-    return { category, members, done: members.filter((feature) => feature.status === 'Done').length }
+    return {
+      category,
+      members,
+      done: members.filter((feature) => feature.status === 'Done').length,
+    }
   })
 }
 
@@ -28,11 +39,14 @@ export function buildSummary({ features, milestones, revisions }: BuildSnapshot)
   const review = features.filter((feature) => feature.status === 'In review')
   const active = new Set([...progress, ...review].map((feature) => feature.milestoneId))
   const populated = new Set(features.map((feature) => feature.milestoneId))
-  const unfinished = new Set(features.filter((feature) => feature.status !== 'Done').map((f) => f.milestoneId))
+  const unfinished = new Set(
+    features.filter((feature) => feature.status !== 'Done').map((f) => f.milestoneId),
+  )
   // An empty milestone has no evidence of completion.
   const complete = milestones.filter(({ id }) => populated.has(id) && !unfinished.has(id))
-  const focus = milestones.find(({ id }) => active.has(id))
-    ?? milestones.find(({ id }) => unfinished.has(id) || !populated.has(id))
+  const focus =
+    milestones.find(({ id }) => active.has(id)) ??
+    milestones.find(({ id }) => unfinished.has(id) || !populated.has(id))
   return {
     progress,
     review,
