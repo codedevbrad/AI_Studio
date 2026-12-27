@@ -1,9 +1,94 @@
+import type { ReportMode } from '../../../../../shared/activity-state'
 import type { Appearance } from '../../../../../shared/appearance'
 import { brush, type Context } from './pixels'
 import { pose, type Activity } from './motion'
 
 const ink = '#1b1425'
 const rim = '#ffc175'
+
+// 11 × 8 silhouettes read at room scale without colour or motion. Draw
+// above the monitor in room coordinates so left-facing desks never mirror them.
+const signals: Record<ReportMode, { colour: string; icon: string[] }> = {
+  typing: {
+    colour: '#c2ed82',
+    icon: [
+      '...........',
+      '###########',
+      '#.........#',
+      '#.#.#.#.#.#',
+      '#.........#',
+      '#..#####..#',
+      '###########',
+      '...........',
+    ],
+  },
+  modelling: {
+    colour: '#8ce7e4',
+    icon: [
+      '....###....',
+      '..##...##..',
+      '##.......##',
+      '#.##...##.#',
+      '#...###...#',
+      '#....#....#',
+      '.##..#..##.',
+      '...#####...',
+    ],
+  },
+  testing: {
+    colour: '#d3b2ff',
+    icon: [
+      '...........',
+      '..#######..',
+      '.#.......#.',
+      '#..#....#.#',
+      '#.###..#..#',
+      '#..#...#..#',
+      '#..#####..#',
+      '.##.....##.',
+    ],
+  },
+  waiting: {
+    colour: '#ffd281',
+    icon: [
+      '.#########.',
+      '..#.....#..',
+      '..##...##..',
+      '....###....',
+      '....###....',
+      '..##...##..',
+      '..#.###.#..',
+      '.#########.',
+    ],
+  },
+  attention: {
+    colour: '#ff8e7d',
+    icon: [
+      '....###....',
+      '....###....',
+      '....###....',
+      '....###....',
+      '.....#.....',
+      '...........',
+      '....###....',
+      '....###....',
+    ],
+  },
+}
+
+export function reportBadge(c: Context, deskX: number, mode: ReportMode) {
+  const { box, tile } = brush(c)
+  const { colour, icon } = signals[mode]
+  const left = deskX - 26
+  tile(ink, left, 505, 32, 25, 4)
+  tile(colour, left + 2, 507, 28, 20, 3)
+  tile('#251b30', left + 3, 508, 26, 18)
+  for (const [row, line] of icon.entries()) {
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '#') box(colour, left + 5 + i * 2, 509 + row * 2, 2, 2)
+    }
+  }
+}
 const palettes = [
   ['#452637','#874253','#b45956','#e88963','#ffbc7a'],
   ['#142431','#253b3a','#405548','#65805a','#bec779'],
@@ -306,6 +391,31 @@ export function worker(c: Context, id: number, time: number, state: Activity, lo
   const y = 248 + wrist
   const elbow = 31 + lean + Math.round(reach/3)
   if (activity === 'mouse') tile(ink,hand-3,y,12,6)
+  if (activity === 'modelling') {
+    tile(ink, 35, 244, 35, 14)
+    tile('#405069', 37, 246, 31, 10)
+    stroke('#8ce7e4', 46, 253, hand + 6, y + 8, 2)
+    // The nib follows the wrist. Draw the fingers over the shaft.
+    stroke(ink, hand - 4, y - 18, hand + 6, y + 8, 5)
+    stroke('#baa6c2', hand - 4, y - 18, hand + 5, y + 5, 2)
+    box('#8ce7e4', hand - 5, y - 18, 4, 3)
+  }
+  if (activity === 'testing') {
+    const pressed = Math.floor(time * 5 + id) % 3 === 0
+    tile(ink, hand - 4, y - 7, 27, 12, 3)
+    tile(ink, hand + 14, y, 10, 10, 3)
+    tile('#6d5c78', hand - 2, y - 5, 23, 8)
+    box('#392e48', hand + 2, y - 3, 7, 2)
+    box('#392e48', hand + 4, y - 5, 2, 6)
+    box(pressed ? '#fff5be' : '#f994a6', hand + 14, y - 1, 3, 3)
+    box('#bcda91', hand + 17, y - 4, 3, 3)
+    tile(look?.skin ?? rim, hand + 17, y + 3, 7, 6)
+  }
+  if (activity === 'attention') {
+    tile(ink, hand - 3, y - 14, 12, 18, 3)
+    tile(look?.skin ?? rim, hand - 1, y - 12, 8, 15)
+    box(look ? shade(look.skin, .35) : '#aa6150', hand + 2, y - 12, 1, 6)
+  }
   tile(ink,hand-5,y-4,14,10)
   tile(look ? shade(look.skin,.25) : '#df7950',hand-4,y-3,12,8)
   box(look?.skin ?? rim,hand-3,y-3,9,4)

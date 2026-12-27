@@ -2,27 +2,32 @@
 import 'pixi.js/unsafe-eval'
 import { Application, Sprite, Texture } from 'pixi.js'
 import { rain, coffee } from './weather'
-import { emptyChair, worker } from './worker'
+import { emptyChair, reportBadge, worker } from './worker'
 import { cat, furniture, lamps } from './furniture'
-import { deskActivity } from './motion'
+import { deskActivity, sampleState, type Activity } from './motion'
 import { desks, width, height } from './layout'
 import type { Context } from './pixels'
-import { defaultAppearance } from '../../../../../shared/appearance'
+import { defaultAppearance, type Appearance } from '../../../../../shared/appearance'
+import type { Employee } from '../../../../../shared/team'
+import type { ReportMode } from '../../../../../shared/activity-state'
 import type { Occupants } from './occupancy'
 
-// Resolve only the visible row, once per arrangement. Undefined means demo
-// art. A null occupant is an actual desk with no employee assigned to it.
-function arrangeDesks(count: number, row: number, occupants?: Occupants) {
-  return desks(count,row).map(desk => {
-    const assigned = occupants?.get(desk.id)
-    if (!assigned) return { ...desk, occupant: occupants ? null : undefined }
-    const { employee, department, status } = assigned
-    const look = {
-      ...(employee.appearance ?? defaultAppearance(employee.id)),
-      colour: employee.colour,
-    }
-    return { ...desk, occupant: { department, look, status } }
-  })
+// Undefined means demo art. Null marks a vacant desk in an actual project.
+type Seat = ReturnType<typeof desks>[number] & {
+  occupant: {
+    department: string
+    employee: Employee
+    look: Appearance & { colour: string }
+  } | null | undefined
+  activity: Activity
+  report: ReportMode | null
+}
+
+function sameLook(a: Employee, b: Employee) {
+  return a === b || (
+    a.id === b.id && a.colour === b.colour &&
+    (a.appearance === b.appearance || JSON.stringify(a.appearance) === JSON.stringify(b.appearance))
+  )
 }
 
 export async function createLoft() {
@@ -33,7 +38,9 @@ export async function createLoft() {
   })
   const canvas = app.canvas as HTMLCanvasElement
   const layers: Texture[] = []
-  let seats = arrangeDesks(12,0)
+  let seats: Seat[] = []
+  let capacity = -1
+  let floorRow = -1
   let cups: number[] = []
   let time = 0
   let frame = -1
@@ -62,13 +69,14 @@ export async function createLoft() {
   const hardware = layer(520,182,c => furniture(c,seats))
   const mugs = layer(540,70,c => coffee(c,time,cups))
   const staff = layer(505,200,c => {
-    for (const {id,x,facing,occupant} of seats) {
+    for (const {id,x,facing,occupant,activity,report} of seats) {
+      if (!simulated && report) reportBadge(c, x, report)
       c.save()
       c.translate(x-facing*20,598)
       c.scale(.88,.88)
       c.translate(0,-249)
       if (occupant === null) emptyChair(c,id)
-      else worker(c,id,time,deskActivity(id,time,simulated,occupant?.status ?? null),occupant?.look)
+      else worker(c,id,time,simulated ? sampleState(id,time) : activity,occupant?.look)
       c.restore()
     }
   })
@@ -89,12 +97,55 @@ export async function createLoft() {
   return {
     canvas,
     arrange(count: number, row: number, preview: boolean, occupants?: Occupants) {
+      const layout = count !== capacity || row !== floorRow
+      let furnitureChanged = layout
+      let workersChanged = layout || preview !== simulated
+      if (layout) {
+        capacity = count
+        floorRow = row
+        seats = desks(count, row).map(desk => ({
+          ...desk, occupant: undefined, activity: 'idle', report: null,
+        }))
+        cups = seats.filter(s => s.id%3 === 0).map(s => s.x+48)
+      }
       simulated = preview
-      seats = arrangeDesks(count,row,occupants)
-      cups = seats.filter(s => s.id%3 === 0).map(s => s.x+48)
-      hardware()
-      frame = -1
-      draw(0)
+      for (const seat of seats) {
+        const next = occupants?.get(seat.id)
+        const before = seat.occupant
+        if (!next) {
+          const empty = occupants ? null : undefined
+          if (before !== empty) furnitureChanged = workersChanged = true
+          seat.occupant = empty
+          seat.activity = 'idle'
+          seat.report = null
+          continue
+        }
+        const { employee, department, status, state } = next
+        if (before?.department !== department) furnitureChanged = true
+        if (!before || before.department !== department || !sameLook(before.employee, employee)) {
+          const look = {
+            ...(employee.appearance ?? defaultAppearance(employee.id)),
+            colour: employee.colour,
+          }
+          seat.occupant = { employee, department, look }
+          workersChanged = true
+        }
+        const activity = deskActivity(seat.id, 0, false, status, state)
+        const report = state?.origin === 'report' ? state.mode : null
+        if (!preview && (seat.activity !== activity || seat.report !== report)) workersChanged = true
+        seat.activity = activity
+        seat.report = report
+      }
+      if (!workersChanged && !furnitureChanged) return
+      if (furnitureChanged) hardware()
+      if (layout) {
+        frame = -1
+        draw(0)
+      } else if (workersChanged) {
+        // Paint the current instant directly. Never start the ticker or advance
+        // weather, steam or the cat to show a newly reported pose while paused.
+        staff()
+      }
       app.render()
     },
     play(active: boolean) {

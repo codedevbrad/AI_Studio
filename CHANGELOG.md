@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 8.8 · Animated office activity
+
+- Drive five worker poses and matching pixel indicators from reports. Follow an employee across desk and floor changes, including unseated staff.
+
 ## Phase 8.7 · Employee activity
 
 - Show reported, idle, unavailable and manual activity on employee cards and profiles. Expire reports after five minutes without modifying assignments or capacity.

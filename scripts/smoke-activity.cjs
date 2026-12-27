@@ -95,6 +95,16 @@ module.exports = async function activity({
     report,
   })
   await require('./smoke-evidence.cjs')({ game, window, evaluate, click, until, snapshot, report })
+  await require('./smoke-office-activity.cjs')({
+    game,
+    other,
+    window,
+    evaluate,
+    click,
+    until,
+    snapshot,
+    report,
+  })
   console.log(
     'Activity smoke passed: CLI to SQLite, file changes, replay, diagnostics and game switching',
   )

@@ -15,6 +15,12 @@ Open **Team** or an employee’s **Overview**. A manual status takes priority un
 - The newest reported timestamp wins within a session. Receipt order breaks ties. Blockers and failures need attention, deliveries wait for review, and `work.completed` or `test.passed` ends that session. Across sessions, attention comes first, then waiting, then the newest active report. A ten-minute job needs fresh progress reports to stay visible.
 - Signals expire five minutes after the reported time. Future-dated reports and older replays stay in history without driving a pose. With no evidence a connected employee is idle. If the game is disconnected, lacks a local folder or cannot be read, activity is unavailable. A manual label remains visible.
 
+## Following a desk
+
+In **Studio**, choose **Follow employee**. The camera follows the person across teams, rows and floors for this visit. **Seating** lets you move them. An unseated employee stays in the picker with an **Assign a desk** action. **Stop following** returns to your saved view. Panning, zooming or picking another team takes back camera control. With the studio focused, Left and Right cycle teams and Home resets the view.
+
+A keyboard indicates typing, a cube indicates modelling, a controller indicates testing, an hourglass indicates waiting and an exclamation mark indicates attention. Focus a desk or open its profile to read the status. **Preview poses** temporarily simulates movement without altering anyone’s saved status or reports. Pause or use reduced motion to keep the scene still while new reports change the pose. Feed pause controls the list independently.
+
 ## Studio feed
 
 Select a game and open **Studio → Feed**. The newest 100 events are available beside the office. Cards distinguish tool and Codex reports from local file observations. Open a card to compare its reported and received times, paths, task context and reported skills. Consecutive edits of the same paths with matching attribution within a minute share a card. Step through individual saves in the dialog.

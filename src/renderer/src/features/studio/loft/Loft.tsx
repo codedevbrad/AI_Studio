@@ -1,7 +1,8 @@
 import { useLocation, useNavigate, useParams } from 'react-router'
+import { ActivityIndicator } from '../../activity/ActivityIndicator'
 import { useEmployeeActivity } from '../../activity/useEmployeeActivity'
-import { StatusBadge, statusName } from '../../team/StatusBadge'
-import { manualPose } from './motion'
+import { deskActivity } from './motion'
+import { FollowPicker } from './FollowPicker'
 import { ProfileDrawer } from '../../team/ProfileDrawer'
 import { useTeam } from '../../team/useTeam'
 import { useEmployeeQueues } from '../../team/useEmployeeQueues'
@@ -60,7 +61,13 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
   const [stage, setStage] = useState<Stage>()
   const [failed, setFailed] = useState(false)
   const [demo,setDemo] = useState(!project)
-  const {view,update,error,ready} = useView(project)
+  const {view,update:saveView,error,ready} = useView(project)
+  const [following, follow] = useState('')
+  // Follow is temporary. An explicit camera move takes back control.
+  function update(next: LoftView, save = true) {
+    follow('')
+    saveView(next, save)
+  }
   const location = useLocation()
   const navigate = useNavigate()
   const { projectId } = useParams()
@@ -71,9 +78,18 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
   const { team, run, refresh, busy, error: rosterError } = useTeam(project)
   const [seating, setSeating] = useState<{ employeeId?: string } | null>(null)
   const activity = useEmployeeActivity(project, team)
-  const occupants = useMemo(() => project ? occupiedDesks(team) : undefined, [team,project])
+  const occupants = useMemo(() => project ? occupiedDesks(team, activity) : undefined, [team,project,activity])
+  const tracked = team?.members.find(m => m.employeeId === following)
+  const trackedName = tracked && team?.employees.find(p => p.id === following && !p.archived)?.name
+  const trackedState = tracked && activity.get(following)
+  useEffect(() => {
+    if (team && following && !trackedName) follow('')
+  }, [team, following, trackedName])
   const minimum = team ? requiredDesks(team) : rowSize
-  const v = project && view.count < minimum ? {...view, count:minimum} : view
+  const base = project && view.count < minimum ? {...view, count:minimum} : view
+  const target = tracked?.desk
+  const v = target === undefined ? base : target === null ? focus(base, -1)
+    : focus({...base, row:Math.floor(target/rowSize)}, Math.floor(target%rowSize/3), target%rowSize)
   const seats = desks(v.count,v.row)
   const available = occupants ? groupLabels(occupants,v.row) : teams.slice(0,Math.ceil(seats.length/3))
   const selectedId = v.row * rowSize + v.desk
@@ -82,7 +98,8 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
     (occupants ? ' · ' + (selected?.employee.name ?? 'Vacant') : '')
   const waiting = (team?.members.length ?? 0) - (occupants?.size ?? 0)
   const overview = occupants ? occupants.size + ' seated' + (waiting ? ' · ' + waiting + ' unseated' : '') : 'All teams'
-  const title = !v.count ? 'Empty studio' : v.team < 0 ? overview : (selected && v.desk >= 0 ? selected.department : available[v.team]) + detail
+  const title = trackedName && target === null ? trackedName + ' · Unseated' :
+    !v.count ? 'Empty studio' : v.team < 0 ? overview : (selected && v.desk >= 0 ? selected.department : available[v.team]) + detail
   function focusDesk(desk: number) {
     const local = desk % rowSize
     update(focus({...v, row: Math.floor(desk / rowSize)}, Math.floor(local / 3), local))
@@ -251,24 +268,28 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
             if (cx<0 || cx>1 || cy<0 || cy>1) return null
             const occupant = occupants?.get(id)
             const count = queueSize(occupant && queues.board?.byEmployee.get(occupant.employee.id))
-            const activity = !occupant ? '' : demo ? 'Simulated preview' :
-              occupant.status ? 'Manual · ' + statusName(occupant.status) : 'Unknown · Idle pose'
+            const label = demo ? 'Simulated preview' : occupant?.state?.label
+            const reporting = !demo && occupant?.state?.origin === 'report'
             const name = (occupant?.department ?? available[team]) + ' · Desk ' + (id+1) +
               (occupants ? ' · ' + (occupant?.employee.name ?? 'Vacant') : '') +
-              (activity ? ' · ' + activity : '') + (count ? ' · Queue ' + count : '')
+              (label ? ' · ' + label : '') + (count ? ' · Queue ' + count : '')
             return <button key={id} className="loft-seat" data-seat={id} data-occupant={occupant?.employee.id} title={name}
               data-queue-count={occupant && queues.board ? count : undefined}
               data-worker-status={occupant ? occupant.status ?? 'unknown' : undefined}
-              data-worker-pose={occupant ? demo ? 'preview' : manualPose(occupant.status) : undefined}
+              data-origin={demo ? 'demo' : occupant?.state?.origin} data-mode={demo ? undefined : occupant?.state?.mode ?? undefined}
+              data-event-id={demo ? undefined : occupant?.state?.eventId}
+              data-worker-pose={occupant ? demo ? 'preview' : deskActivity(id,0,false,occupant.status,occupant.state) : undefined}
               aria-label={name} aria-pressed={v.desk === index}
               style={{left:cx*100+'%', top:cy*100+'%', width:5.9*v.zoom+'%',height:18*v.zoom+'%'}}
               aria-haspopup={occupant ? 'dialog' : undefined}
               onClick={() => {
-                update(focus(v,team,index))
+                if (id !== target) update(focus(v,team,index))
                 if (occupant) setProfile({ employeeId: occupant.employee.id, queue: false })
               }}>
               {count > 0 && <b className="loft-queue" aria-hidden="true">{count > 99 ? '99+' : count}</b>}
-              <span>{occupant ? occupant.employee.name : occupants ? 'Vacant · '+(id+1) : v.zoom>2 ? 'Desk '+(id+1) : id+1}</span>
+              <span>{occupant ? occupant.employee.name : occupants ? 'Vacant · '+(id+1) : v.zoom>2 ? 'Desk '+(id+1) : id+1}
+                {reporting && <small>{label}</small>}
+              </span>
             </button>
           })}
         </div>
@@ -277,10 +298,12 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
             !stage || (project && !team) ? 'Loading…' : (
               <>
                 <span className="block truncate">{title}</span>
-                {selected && (
+                {(selected || tracked) && (
                   <div className="loft-activity">
-                    {demo ? 'Simulated preview' : <StatusBadge status={selected.status}/>}
-                    {!demo && !selected.status && <span>Idle pose</span>}
+                    {demo ? 'Simulated preview' : <ActivityIndicator state={trackedState ?? selected?.state} />}
+                    {trackedName && target === null && (
+                      <button onClick={() => setSeating({ employeeId: following })}>Assign a desk</button>
+                    )}
                   </div>
                 )}
               </>
@@ -304,12 +327,13 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
       </div>
       <div className="caption">
         <div className="loft-options">
+          {team && team.members.length>0 && <FollowPicker team={team} states={activity} value={following} follow={follow} />}
           {project && <button ref={seatingButton} data-open-seating disabled={busy || (!team && !rosterError)}
             aria-label={team ? 'Manage seating' : 'Retry team'} onClick={() => team ? setSeating({}) : refresh()}>
             <Users/>{team ? 'Seating' : rosterError ? 'Retry' : 'Loading'}
           </button>}
           <button aria-label="Simulate worker activity" title={demo ? 'End the pose preview' : 'Preview gestures without changing employee status'} aria-pressed={demo} onClick={() => setDemo(!demo)}>
-            {project ? (demo ? 'Simulated preview' : 'Manual poses') : (demo ? 'Demo · Preview' : 'Demo · Idle')}
+            {project ? (demo ? 'Simulated preview' : 'Preview poses') : (demo ? 'Demo · Preview' : 'Demo · Idle')}
           </button>
           <select aria-label={project ? 'Office capacity' : 'Preview seats'} value={v.count}
             onChange={e => update({...defaultView,count:Number(e.target.value)})}>

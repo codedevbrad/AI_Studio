@@ -16,6 +16,8 @@ Exact-event lookups resolve current links from the original game, task and featu
 
 The [activity signal query](src/main/activity/signals.ts) rechecks selection and reduces the last five minutes to one newest event per employee, source and session in SQLite. It includes terminal events and returns only IDs, timestamps and activity fields. Above 1,024 recent sessions it reports unavailability. [Reconciliation](src/shared/activity-state.ts) applies manual and demo priority, orders concurrent sessions and schedules the next expiry. Each mounted roster shares a single subscription independent of feed pause. These read-only signals never mutate employee or task state.
 
+In the [Loft](src/renderer/src/features/studio/loft/Loft.tsx), employee IDs join the activity map to occupied desks. A temporary camera selection follows the current membership even after a seat move. Manual navigation ends follow. The [Pixi stage](src/renderer/src/features/studio/loft/stage.ts) redraws only the worker layer for a change of pose. An explicit simulation overrides the visual layer alone. Motion controls never suppress new evidence.
+
 ## Phase 7 · Tasks and assignments
 
 Migration 14 adds the [task tables](src/main/tasks/schema.ts). Tasks belong to one Game Build feature in one registered project. Ordered checks, pinned skill versions and historical events are separate rows. Removing the registration cascades to its tasks. The backup and restore checks include the task schema.
@@ -76,7 +78,7 @@ The read-only `workforce()` bridge returns active profiles and a revision for th
 
 The Team directory and Loft share a profile drawer keyed by employee ID. Route state carries a one-time locate request, resolved against the current game. The history query returns stable IDs, including for renamed employees.
 
-Migration 7 stores a nullable manual status on each membership. Capacity is calculated from current memberships, excluding archived projects. Only the aggregate for other games crosses the desktop bridge. The office derives a pose from the declaration or an explicit simulation. Neither writes activity or usage.
+Migration 7 stores a nullable manual status on each membership. Capacity is calculated from current memberships, excluding archived projects. Only the aggregate for other games crosses the desktop bridge. A manual declaration takes precedence over a recent report. The optional demonstration affects only the office. Neither writes activity or usage.
 
 The desktop walkthrough uses an isolated Electron profile, an independent SQLite database and temporary game repositories. The integration fixture checks stale form submissions, route disposal, all four rows and Pixi resource teardown.
 
