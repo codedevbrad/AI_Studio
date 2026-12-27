@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 6.3 · Project timeline
+
+- Record immutable revisions with a decision, work type and verification notes from a feature. Browse the project timeline, including changes outside milestones.
+
 ## Phase 6.2 · Milestones and feature cards
 
 - Create, edit and reorder milestones and features, move work between milestones and keep standalone work separately. Pinned planning cards retain access to Project Settings.

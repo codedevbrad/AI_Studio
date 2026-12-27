@@ -10,3 +10,20 @@
 [data-build-status="Done"] { color: var(--primary); }
 [data-build-status="In progress"] { color: #8dcfff; }
 [data-build-status="In review"] { color: #ffcb88; }
+.game-build .build-header { padding-bottom: 0; border: none; }
+.project-page.game-build { gap: 18px; }
+.gb-tabs { display: flex; flex-wrap: wrap; gap: 6px 18px; border-bottom: 1px solid var(--border); }
+.gb-tabs button { cursor: pointer; font-size: 14px; font-weight: 600; padding: 5px 0 12px; text-transform: capitalize; border-bottom: 2px solid transparent; color:var(--muted-foreground); }
+.gb-tabs button:hover, .gb-tabs button[aria-pressed=true] { color: var(--primary); border-color:currentColor; }
+.gb-history { border-left: 1px solid #414845; padding-left: 22px; margin-left: 8px; }
+.gb-history h3 { margin: 12px 0; color:var(--muted-foreground); font:13px Consolas,monospace; }
+.gb-history button, .gb-decision-grid button { display:grid; gap:6px; grid-template-columns:minmax(0,1fr); cursor:pointer; border-radius:10px; border:1px solid var(--border); background:var(--card); text-align:left; padding:14px; width:100%; margin-bottom:10px; position:relative; }
+.gb-history button:hover, .gb-decision-grid button:hover { background:var(--muted); border-color:#727d68; }
+.gb-history button::before { position:absolute; content:''; top:20px; left:-28px; width:9px; height:9px; border-radius:50%; background:#8dcfff; box-shadow:0 0 0 4px var(--background); }
+.gb-history [data-kind="Fix"]::before { background:#ffcb88; }
+.gb-history [data-kind="Asset creation"]::before { background:var(--primary); }
+.gb-history [data-kind="Minor change"]::before { background:#d3abff; }
+.gb-form label:not(.gb-check), .gb-form legend { display:grid; gap:5px; font-size:14px; font-weight:600; }
+.gb-form :is(input:not([type=checkbox]),textarea,select),.gb-select { border:1px solid var(--border); background:var(--background); padding:9px 11px; color:var(--foreground); border-radius:6px; font-weight:400; min-width:0; max-width:100%; }
+.gb-form .gb-check { display:flex; align-items:center; gap:9px; font-size:14px; padding-block:4px; }
+.gb-check input { accent-color:var(--primary); }
