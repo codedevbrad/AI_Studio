@@ -4,6 +4,7 @@ import type { BuildAction, BuildChange, BuildSnapshot } from '../../../../shared
 
 export interface BuildSession {
   build: BuildSnapshot
+  refresh: () => Promise<void>
   save: (action: BuildChange) => Promise<boolean>
   error: string
 }
@@ -78,6 +79,9 @@ export function BuildProvider({
         ? children({
             build,
             error,
+            refresh: async () => {
+              await request({ type: 'read' })
+            },
             save: (change) => request({ ...change, version: build.version }),
           })
         : !error && (

@@ -8,7 +8,7 @@ A local Windows companion for Unreal Engine. Plan and review work here, then ope
 
 Open **Team** in a game's sidebar to manage its roster. The [employee directory](docs/projects.md#employees) is shared across games. Use [Skills Library](docs/skills-library.md) to assign reusable expertise, edit game instructions and review files before export. Employee records never start an AI session. See the [team acceptance walkthrough](docs/team-review.md).
 
-Open **Game Build** for milestones, features, categories and revision history. **Game Files** shows the selected game's documents, source, assets and recorded decisions. See [Game Build and Game Files](docs/game-build.md) for usage, preview limits, SQLite ownership and repeatable tests.
+Open **Game Build** for milestones, features, categories and revision history. Select a feature under **Features** to [plan tasks](docs/tasks.md), including independent work. **Game Files** shows the selected game's documents, source, assets and recorded decisions. See [Game Build and Game Files](docs/game-build.md) for usage, preview limits, SQLite ownership and repeatable tests.
 
 Open **Dev Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
 

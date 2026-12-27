@@ -12,6 +12,7 @@ import { FeatureForm } from './BuildForms'
 import { Revisions, RevisionDetail, FeatureHistory } from './Revisions'
 import { Overview, Categories, Features } from './BuildViews'
 import { buildSummary } from './build-views'
+import { FeatureTasks } from '../tasks/FeatureTasks'
 import './build-pages.css'
 
 export function GameBuild({ project }: { project: Project }) {
@@ -172,13 +173,22 @@ function FeatureDetails({
         <p className="gb-text">{feature.description || 'No feature brief yet.'}</p>
         {milestone?.approvedAt && (
           <div className="gb-between">
-            <small>This milestone is approved. Reopen it to edit features or file links.</small>
+            <small>
+              This milestone is approved. Reopen it to edit features, tasks or file links.
+            </small>
             <Button size="sm" variant="outline" onClick={() => openMilestone(milestone.id)}>
               View milestone
             </Button>
           </div>
         )}
       </div>
+      <FeatureTasks
+        key={feature.id}
+        build={props.build}
+        feature={feature}
+        locked={!!milestone?.approvedAt}
+        refresh={props.refresh}
+      />
       <FileLinks {...props} feature={feature} />
       <FeatureHistory {...props} feature={feature} openRevision={openRevision} />
       {editing && !milestone?.approvedAt && (

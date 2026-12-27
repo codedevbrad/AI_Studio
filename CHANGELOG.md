@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 7.2 · Task creation and editing
+
+- Plan feature work with numbered tasks, priority, dates, optional estimates, subtasks, acceptance criteria and an event history. Manual milestone review warns before locking open plans.
+
 ## Phase 7.1 · SQLite task storage
 
 - Added version 14 migration and backup checks, project-owned tasks and a selected-game desktop read. Existing libraries begin with no assigned work.

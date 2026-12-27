@@ -1,0 +1,154 @@
+import { useEffect, useState } from 'react'
+import { ListChecks, Pencil, Plus, RefreshCw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import type { BuildSnapshot, Feature } from '../../../../shared/game-build'
+import type { Task, TaskSnapshot } from '../../../../shared/tasks'
+import { TaskDetails } from './TaskDetails'
+import { TaskEditor } from './TaskEditor'
+import { taskNumber, type SaveTask } from './TaskDialog'
+import './tasks.css'
+
+interface Props {
+  build: BuildSnapshot
+  feature: Feature
+  locked: boolean
+  refresh: () => Promise<void>
+}
+
+type Editor = { type: 'edit'; task: Task | null; version: number }
+
+export function FeatureTasks({ build, feature, locked, refresh }: Props) {
+  const { projectId, version } = build
+  const [snapshot, setSnapshot] = useState<TaskSnapshot>()
+  const [editor, setEditor] = useState<Editor>()
+  const [problem, setProblem] = useState('')
+  const [retry, setRetry] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const current = snapshot?.projectId === projectId && snapshot.version === version
+
+  useEffect(() => {
+    if (current) return
+    let active = true
+    setLoading(true)
+    setProblem('')
+    void window.studio
+      .tasks(projectId, { type: 'read' })
+      .then((reply) => {
+        if (!active) return
+        if (!reply.ok) setProblem(reply.error)
+        else if (reply.snapshot.projectId !== projectId || reply.snapshot.version !== version) {
+          setProblem('The game has changed. Refresh to load the current tasks.')
+        } else setSnapshot(reply.snapshot)
+        setLoading(false)
+      })
+      .catch(() => {
+        if (!active) return
+        setProblem('Could not read the tasks for this game.')
+        setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [projectId, version, current, retry])
+
+  async function reload() {
+    setLoading(true)
+    await refresh()
+    setSnapshot(undefined)
+    setRetry((n) => n + 1)
+  }
+
+  const save: SaveTask = async (change) => {
+    // Keep the revision that was visible when the dialog opened.
+    if (locked || !current || !editor || editor.version !== version)
+      return 'This task may have changed. Cancel and refresh the tasks before editing.'
+    const reply = await window.studio.tasks(projectId, { ...change, version: editor.version })
+    if (!reply.ok) return reply.error
+    if (reply.snapshot.projectId !== projectId) throw new Error('Wrong project')
+    await refresh()
+    setSnapshot(reply.snapshot)
+    setLoading(false)
+    return null
+  }
+  const tasks = current ? snapshot.tasks.filter((task) => task.featureId === feature.id) : []
+  const close = () => setEditor(undefined)
+
+  return (
+    <section className="gb-panel gb-stack task-panel" data-feature-tasks aria-label="Feature tasks">
+      <div className="gb-between">
+        <h3 className="flex items-center gap-2">
+          <ListChecks size={18} className="text-primary" aria-hidden="true" /> Tasks
+          {current && ' · ' + tasks.length}
+        </h3>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label="Refresh tasks"
+            title="Refresh tasks"
+            data-refresh-tasks
+            disabled={loading}
+            onClick={() => void reload()}
+          >
+            <RefreshCw aria-hidden="true" />
+          </Button>
+          <Button
+            size="sm"
+            data-new-task
+            disabled={locked || !current || loading}
+            onClick={() => setEditor({ type: 'edit', task: null, version })}
+          >
+            <Plus aria-hidden="true" /> New task
+          </Button>
+        </div>
+      </div>
+      {problem && (
+        <p className="text-sm text-destructive" role="alert">
+          {problem}
+        </p>
+      )}
+      {loading && <small role="status">Reading tasks…</small>}
+      {current && !tasks.length && (
+        <small>
+          {locked
+            ? 'No tasks in this approved feature.'
+            : 'Start with a title for the backlog or add a brief to plan the work.'}
+        </small>
+      )}
+      {tasks.map((task) => (
+        <article className="task-row" key={task.id} data-task-row={task.id}>
+          <div className="gb-between">
+            <div className="grid min-w-0 gap-1">
+              <div className="task-meta">
+                <small className="gb-tag">{taskNumber(task.number)}</small>
+                <span data-task-status={task.status}>{task.status}</span>
+                <span data-task-priority={task.priority}>{task.priority} priority</span>
+                <span>{task.category}</span>
+              </div>
+              <h4>{task.title}</h4>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                data-edit-task={task.id}
+                disabled={locked || loading}
+                aria-label={'Edit ' + taskNumber(task.number)}
+                onClick={() => setEditor({ type: 'edit', task, version })}
+              >
+                <Pencil aria-hidden="true" /> Edit
+              </Button>
+            </div>
+          </div>
+          <TaskDetails
+            task={task}
+            events={snapshot?.history.filter((e) => e.taskId === task.id) ?? []}
+          />
+        </article>
+      ))}
+      {editor?.type === 'edit' && !locked && (
+        <TaskEditor feature={feature} task={editor.task} save={save} onClose={close} />
+      )}
+    </section>
+  )
+}

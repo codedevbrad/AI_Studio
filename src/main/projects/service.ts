@@ -41,6 +41,7 @@ export interface ProjectDialogs extends SkillDialogs {
     milestone: string,
     action: 'approve' | 'reopen',
     count: number,
+    taskCount: number,
   ): Promise<boolean>
   confirmGameHandoff?(name: string, root: string): Promise<boolean>
   folder(title: string): Promise<string | null>
@@ -213,11 +214,16 @@ export class ProjectService {
           return { ok: false, error: 'This milestone is already open.' }
         if (!this.dialogs.confirmMilestone)
           return { ok: false, error: 'Milestone confirmation is unavailable.' }
+        const scope = new Set(features.filter((f) => f.milestoneId === milestone.id).map((f) => f.id))
+        const tasks = this.db.tasks(project.id, { type: 'read' })
+        if (!tasks.ok || tasks.snapshot.version !== version)
+          return { ok: false, error: 'Refresh this game before reviewing its tasks.' }
         const confirmed = await this.dialogs.confirmMilestone(
           project.name,
           milestone.title,
           request.type,
-          features.filter((f) => f.milestoneId === milestone.id).length,
+          scope.size,
+          tasks.snapshot.tasks.filter((t) => scope.has(t.featureId)).length,
         )
         if (!confirmed) return current
       }

@@ -12,6 +12,12 @@ Use Game Build → Features and open a feature, including an independent feature
 
 All writes must validate the selected game, current data and feature scope in the main process. Save the change and its history together. Capture who changed what, when and why. Protect approved milestones and preserve existing feature IDs. Never infer observed activity, professional qualifications, token spend or playtest results from a planning record.
 
+## Using the feature editor
+
+Select **New task** to start a numbered item. A title alone saves to Backlog. Add a brief to enter Planning. The category starts from the feature and can be changed. Use the arrows beside a checklist row to reorder it, then save. **History** shows the actor, reason and original context. Dates use calendar days. Estimates are whole minutes and tokens.
+
+Batch 1 keeps the existing manual milestone review. The confirmation warns about any open plans. Approval locks their editing until the milestone is reopened. Checklist progress does not change the feature’s status. Full task transitions and progress gates are scheduled for 07.4 and 07.7.
+
 ## Batch 2 plan
 
 - **07.4** — Backlog → Planning → Assigned → In progress → Internal review → Awaiting approval → Completed. Blocked and waiting conditions retain the underlying state. Require a reason for rejections, revisions, cancellations and reopening. Reject dependency cycles and keep blocked work out of the runnable queue.
@@ -26,4 +32,4 @@ All writes must validate the selected game, current data and feature scope in th
 
 ## Verification
 
-Use disposable profiles and game folders. Run `npm run check` and `npm run smoke` for desktop changes. Each [subphase brief](roadmap/README.md) records its own acceptance evidence.
+Use disposable profiles and game folders. Run `npm run test:tasks` for focused tests. After a build, `npm run smoke:game -- --snapshot` exercises the feature editor and saves example screens under `out/`. Run `npm run check` and `npm run smoke` for desktop changes. Each [subphase brief](roadmap/README.md) records its own acceptance evidence.
