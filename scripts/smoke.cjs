@@ -46,6 +46,8 @@ app.once('browser-window-created', (_event, window) => {
         'gameFiles',
         'gameBuild',
         'activity',
+        'activitySearch',
+        'activityAlerts',
         'activityRead',
         'onActivityChanged',
         'tasks',

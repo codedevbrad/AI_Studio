@@ -31,6 +31,7 @@ export function Shell() {
           ? 'Studio'
           : pathname === routes.settings
             ? 'Settings'
+            : section === 'activity' ? 'Activity'
             : section === 'tasks' ? 'Tasks'
             : section === 'game-files' ? 'Game Files'
             : section === 'game-build'

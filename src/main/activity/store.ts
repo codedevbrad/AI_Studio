@@ -20,11 +20,11 @@ export type ActivityInput =
 const reasons: ActivityDiagnostic[] = ['malformed', 'oversize', 'invalid', 'reference', 'conflict']
 const cursorQuery = 'SELECT identity,offset,fingerprint,discarding FROM activity_cursors'
 const issueQuery = 'SELECT reason,at FROM activity_diagnostics'
-const eventQuery = `SELECT sequence,project_id AS projectId,event_id AS eventId,
+export const eventQuery = `SELECT sequence,project_id AS projectId,event_id AS eventId,
   received_at AS receivedAt,event,employee_name AS employeeName,task_title AS taskTitle,
   feature_id AS featureId,milestone_id AS milestoneId FROM activity_events`
 
-function active(db: DatabaseSync, id: string) {
+export function active(db: DatabaseSync, id: string) {
   if (
     !db
       .prepare(
@@ -37,9 +37,13 @@ function active(db: DatabaseSync, id: string) {
   }
 }
 
-type Stored = Omit<ActivityRecord, 'event'> & { event: string; projectId: string; eventId: string }
+export type Stored = Omit<ActivityRecord, 'event'> & {
+  event: string
+  projectId: string
+  eventId: string
+}
 
-function decode(row: Stored): ActivityRecord {
+export function decode(row: Stored): ActivityRecord {
   const { event, projectId, eventId, ...record } = row
   const raw = JSON.parse(event)
   const parsed = parseActivity(

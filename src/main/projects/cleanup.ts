@@ -144,7 +144,7 @@ function apply(db: DatabaseSync, scope: Scope, id?: string) {
   const removeProjects = (every: boolean) => {
     if (every) db.exec("DELETE FROM settings WHERE key LIKE 'loft:%' OR key LIKE 'activity:%'; DELETE FROM projects;")
     else {
-      db.prepare('DELETE FROM settings WHERE key IN (?,?)').run('loft:' + id, 'activity:read:' + id)
+      db.prepare('DELETE FROM settings WHERE key IN (?,?,?)').run('loft:' + id, 'activity:read:' + id, 'activity:alerts:' + id)
       db.prepare('DELETE FROM projects WHERE id=?').run(...params)
     }
   }

@@ -1,3 +1,5 @@
+import type { ActivitySearchReply } from '../../shared/activity-search'
+import { ActivityAlerts } from '../activity/alerts'
 import { monitorActivity } from '../activity/record'
 import type { ActivityMonitor } from '../activity/monitor'
 import type { ActivityReply } from '../../shared/activity'
@@ -95,13 +97,27 @@ export class ProjectService {
     private dialogs: ProjectDialogs,
     notify: () => void,
     onActivity: (id: string) => void = () => {},
+    private alerts?: ActivityAlerts,
   ) {
     this.activityMonitor = monitorActivity(db, (id, run) => this.withActive(id, run), () => {
       if (!this.closed && !this.warning) {
         this.warning = 'Activity monitoring is limited. Check the game and its local activity folder.'
         notify()
       }
-    }, onActivity)
+    }, (id, count) => {
+      if (this.closed || db.active() !== id) return
+      onActivity(id)
+      if (this.alerts && db.getSetting('activity:alerts:' + id) === '1') {
+        try {
+          this.alerts.announce(id, db.activityAttention(id, count))
+        } catch {
+          // A notification failure must never retry a committed file change.
+          this.alerts = undefined
+          this.warning = 'Desktop alerts are unavailable. Open Activity to review updates.'
+          notify()
+        }
+      }
+    })
     this.monitor = new ProjectMonitor(notify, () => {
       if (!this.warning) {
         this.warning = 'Live monitoring is limited. Use Refresh to verify paths.'
@@ -129,6 +145,26 @@ export class ProjectService {
   // Run in the same queue as selection and relinking, with identity checked at execution.
   withActive<T>(id: unknown, run: (project: Project) => Promise<T>): Promise<T> {
     return this.selected(id, true, run)
+  }
+
+  async activitySearch(id: unknown, query: unknown): Promise<ActivitySearchReply> {
+    try {
+      return await this.selected<ActivitySearchReply>(id, false, async (game) => ({
+        ok: true,
+        result: this.db.activitySearch(game.id, query),
+      }))
+    } catch {
+      return { ok: false, error: 'Check your activity filters and the selected game.' }
+    }
+  }
+
+  async activityAlerts(id: unknown, enabled?: unknown): Promise<boolean | null> {
+    if (!this.alerts || (enabled !== undefined && typeof enabled !== 'boolean')) return null
+    return this.selected(id, false, async (game) => {
+      const key = 'activity:alerts:' + game.id
+      if (typeof enabled === 'boolean') this.db.setSetting(key, enabled ? '1' : '0')
+      return this.db.getSetting(key) === '1'
+    }).catch(() => null)
   }
 
   async activityRead(id: unknown, through?: unknown): Promise<number | null> {

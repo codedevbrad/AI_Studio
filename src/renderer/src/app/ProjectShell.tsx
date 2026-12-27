@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, useLocation, useNavigate, useParams } from 'react-router'
 import {
+  Activity,
   Check,
   ChevronDown,
   FolderOpen,
@@ -14,6 +15,7 @@ import {
   Settings2,
   Users,
 } from 'lucide-react'
+import { ActivityPage } from '@/features/activity/ActivityPage'
 import { GameFiles } from '@/features/game-build/GameFiles'
 import { GameBuild } from '@/features/game-build/GameBuild'
 import { projectURL } from '@/features/projects/common'
@@ -31,6 +33,7 @@ const pages = [
   ['team', 'Team', Users],
   ['game-build', 'Game Build', Blocks],
   ['tasks', 'Tasks', ListChecks],
+  ['activity', 'Activity', Activity],
   ['game-files', 'Game Files', FolderTree],
   ['source-control', 'Source Control', GitBranch],
   ['settings', 'Project Settings', Settings2],
@@ -195,6 +198,7 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
         )}
         {page === 'studio' && <Studio />}
         {page === 'team' && <Team key={id} project={project} />}
+        {page === 'activity' && <ActivityPage key={id} id={id} />}
         {page === 'tasks' && <TasksPage key={id} project={project} />}
         {page === 'game-files' && <GameFiles project={project} />}
         {page === 'game-build' && <GameBuild project={project} />}

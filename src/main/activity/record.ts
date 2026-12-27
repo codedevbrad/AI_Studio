@@ -30,7 +30,7 @@ export function monitorActivity(
   db: ProjectDatabase,
   selected: Selected,
   onError: () => void,
-  onActivity: (id: string) => void,
+  onActivity: (id: string, count: number) => void,
 ) {
   return new ActivityMonitor(async (project: ProjectView, changes, readReports, isCurrent) => {
     const { id } = project
@@ -49,7 +49,7 @@ export function monitorActivity(
               input: observation(id, change),
             })),
           )
-          if (added) onActivity(id)
+          if (added) onActivity(id, added)
         }
       })
     }
@@ -60,7 +60,7 @@ export function monitorActivity(
         const page = await readActivityBatch(current.root, id, db.activityCursor(id))
         if (!page || !matches(current)) return false
         const added = db.appendActivity(id, page.rows, page.cursor)
-        if (added) onActivity(id)
+        if (added) onActivity(id, added)
         return page.more
       })
       if (!more) return

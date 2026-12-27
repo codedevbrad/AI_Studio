@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 8.5 · Activity workspace
+
+- Added a game Activity page with date and assignment filters, stable history pages, counts for items needing attention and optional private desktop alerts.
+
 ## Phase 8.4 · Studio feed
 
 - The Studio feed shows recent work, who reported it and when it arrived. Pause the list, inspect individual saves and mark a game read without interrupting capture.

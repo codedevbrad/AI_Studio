@@ -12,6 +12,14 @@ Select a game and open **Studio → Feed**. The newest 100 events are available 
 
 **Pause** holds the list in place. Monitoring continues. Resume to load the latest page. Opening details also holds the list until you close it. **Mark read** saves progress for this game through the newest event on the loaded page. It does not advance past reports that arrived while paused.
 
+## Activity workspace
+
+Open **Activity** in the game sidebar or **All activity** below the office feed. Use **Filters** to narrow the history by local date, file or preview, department, employee, milestone, feature or task. Search includes IDs and paths. ASCII searches ignore letter case. Department follows current membership. Reference menus list up to 500 recent choices per field, with the selected reference retained.
+
+The numbers above the timeline apply to all matching events. **Attention** includes reported blockers, failures and deliveries. A failed test appears under both Tests and Failures. Open a row to inspect details. **Newer** and **Older** use a stable set of 50 records per page. **Show latest** reloads from the beginning when more activity arrives.
+
+**Desktop alerts** are off by default. Enabling them applies only to the selected game on this computer. While Studio is running, a newly imported attention report can trigger a silent, generic notice at most once per 30 seconds per game. Windows may suppress notifications. No names, paths or report content are included.
+
 ## Delivery plan
 
 The first batch adds local history, a reporting command and monitoring. SQLite owns the history. Managed games use `.ai-studio/local/activity.jsonl` for transport because existing workspace templates already exclude that directory from Git. This avoids changing existing game instructions and publication checks. Imports can be observed without writing support files into them. A project without a local root has no file activity.
@@ -63,7 +71,7 @@ Only the open game is watched. AI Studio starts with a silent inventory so exist
 
 The monitor skips generated builds, reports, hidden paths, exported Game Build handoffs, restricted names, links and external mappings. It tracks up to 5,000 eligible files, 20,000 watched entries and 20 path components. A 30-second reconciliation checks for missed notifications. Large projects can exceed the inventory limit. The log exchange is a separate managed-workspace input. Imports never need a local support folder.
 
-A missing or mismatched workspace suspends monitoring. Restore the original folder or relink it and refresh. The reader can skip malformed input, oversized lines, invalid claims, unknown references and conflicting IDs. It retains only the reason and time for these diagnostics. The history is accessible through a read-only desktop connection. The visible Studio feed is planned for 8.4.
+A missing or mismatched workspace suspends monitoring. Restore the original folder or relink it and refresh. The reader can skip malformed input, oversized lines, invalid claims, unknown references and conflicting IDs. It retains only the reason and time for these diagnostics. The history is accessible through a read-only desktop connection. The Studio feed reads the most recent activity. The Activity page can search older reports.
 
 ## Verification
 

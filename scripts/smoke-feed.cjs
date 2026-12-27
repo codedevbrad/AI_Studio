@@ -117,6 +117,18 @@ module.exports = async function checkFeed({
   await reload()
   await shown('[data-feed-event="' + fresh.eventId + '"][data-unread="false"]')
   await snapshot('activity-studio')
+  await require('./smoke-history.cjs')({
+    window,
+    game,
+    other,
+    shown,
+    click,
+    evaluate,
+    until,
+    append,
+    make,
+    snapshot,
+  })
   console.log(
     'Studio feed passed: live updates, paused burst, grouped files, drill-down, keyboard, switching and read progress after reload',
   )

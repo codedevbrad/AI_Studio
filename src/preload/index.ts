@@ -1,4 +1,5 @@
-import { activityChannel, activityChangedChannel, activityReadChannel } from '../shared/activity'
+import { activitySearchChannel } from '../shared/activity-search'
+import { activityAlertsChannel, activityChannel, activityChangedChannel, activityReadChannel } from '../shared/activity'
 import { filesChannel } from '../shared/game-files'
 import { taskChannel } from '../shared/tasks'
 import { buildChannel } from '../shared/game-build'
@@ -29,6 +30,8 @@ const bridge: StudioBridge = {
   gameFiles: (id, action) => ipcRenderer.invoke(filesChannel, id, action),
   gameBuild: (id, action) => ipcRenderer.invoke(buildChannel, id, action),
   activity: (id, before) => ipcRenderer.invoke(activityChannel, id, before),
+  activitySearch: (id, query) => ipcRenderer.invoke(activitySearchChannel, id, query),
+  activityAlerts: (id, enabled) => ipcRenderer.invoke(activityAlertsChannel, id, enabled),
   activityRead: (id, through) => ipcRenderer.invoke(activityReadChannel, id, through),
   onActivityChanged: (listener) => {
     const update = (_: unknown, id: string) => listener(id)

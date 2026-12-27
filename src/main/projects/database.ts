@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync } from 'node:fs'
 import { dirname, win32 } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { attentionSequence, searchActivity } from '../activity/search.ts'
 import type { ActivityPage } from '../../shared/activity'
 import { activitySchema } from '../activity/schema.ts'
 import {
@@ -381,7 +382,7 @@ export class ProjectDatabase {
     transaction(this.db, () => {
       if (!this.db.prepare('DELETE FROM projects WHERE id = ?').run(id).changes)
         throw new Error('Project not found.')
-      this.db.prepare('DELETE FROM settings WHERE key IN (?,?)').run('loft:' + id, 'activity:read:' + id)
+      this.db.prepare('DELETE FROM settings WHERE key IN (?,?,?)').run('loft:' + id, 'activity:read:' + id, 'activity:alerts:' + id)
       bumpTeamRevision(this.db)
     })
   }
@@ -415,6 +416,14 @@ export class ProjectDatabase {
           : 'Unable to access Game Build. Refresh the project and try again.',
       }
     }
+  }
+
+  activitySearch(id:string, query:unknown) {
+    return searchActivity(this.db,id,query)
+  }
+
+  activityAttention(id:string, count:number){
+    return attentionSequence(this.db,id,count)
   }
 
   activityPage(id: string, before?: number): ActivityPage {

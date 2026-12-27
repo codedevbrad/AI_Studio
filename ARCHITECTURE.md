@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Activity · 8.5
+
+The selected-game [search](src/main/activity/search.ts) binds filters to SQLite parameters. One snapshot covers counts, menus and a page of 50 entries. A sequence cutoff pins subsequent pages while live intake continues. The main process checks alert preferences after commits and limits reminders per game. Notifications use a fixed message without event text or game names.
+
 ## Activity · 8.4
 
 The main process sends only the active game ID after an activity batch commits. The [feed](src/renderer/src/features/activity/feed.ts) re-reads the recent page over the typed bridge and cancels stale responses. A per-game read position in SQLite can only advance to an event stored for that selection. Pausing or inspecting a card suspends the view subscription while the watcher continues recording.

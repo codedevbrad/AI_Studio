@@ -3,6 +3,8 @@ import { Activity, CheckCheck, CodeXml, File, Pause, Play, RefreshCw, Wrench } f
 import { Button } from '@/components/ui/button'
 import type { ActivityPage, ActivityRecord } from '../../../../shared/activity'
 import type { ProjectView } from '../../../../shared/projects'
+import { Link } from 'react-router'
+import { projectURL } from '@/features/projects/common'
 import { ActivityDialog } from './ActivityDetails'
 import { eventLabels, followFeed, groupFeed, initials, sourceLabels, unreadLabel } from './feed'
 import './feed.css'
@@ -241,6 +243,9 @@ export function ActivityFeed({ project }: { project: ProjectView }) {
         </div>
       )}
       {!!records.length && <FeedList records={records} through={through} open={setSelection} />}
+      <Link to={projectURL(id) + '/activity'} className="feed-to-history" data-feed-history>
+        All activity <span aria-hidden="true">→</span>
+      </Link>
       {selection && <ActivityDialog records={selection} onClose={() => setSelection(undefined)} />}
     </div>
   )
