@@ -25,6 +25,7 @@ The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan 
 | 01–03 | Desktop foundation, shell and independent project records |
 | 04–06 | Expandable pixel-art office, staffing and Game Build |
 | 07–10 | Tasks, activity evidence, authorized execution and usage reporting |
-| 11–13 | Revision reviews, Unreal handover and tested Windows distribution |
+| 11 | [Codex Conversations](docs/roadmap/11-codex-conversations.md) across the studio and individual games |
+| 12 | [Windows release](docs/roadmap/12-windows-release.md) and recovery |
 
 The **Dev Roadmap** page reads phase status from [the index](docs/roadmap/README.md) and progress from each linked brief’s exit checks. Mark a check done in the brief after verifying it. When all checks pass, record the outcome in [CHANGELOG.md](CHANGELOG.md) and update the index to Complete. See the [development guide](docs/development.md#maintaining-the-roadmap) for the required format.

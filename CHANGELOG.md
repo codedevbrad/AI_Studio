@@ -1,5 +1,9 @@
 # Change history
 
+## Dev Roadmap update
+
+- Removed the planned Assets and reviews and Unreal playtesting phases. Scheduled [Codex Conversations](docs/roadmap/11-codex-conversations.md) for Phase 11 and moved Windows release to Phase 12. Existing app features are unchanged.
+
 ## Phase 6 · Default game milestones and approval
 
 - New and untouched games start with eight milestones from Concept & Planning through Release. Edited plans retain their structure. SQLite migration 13 backs up older databases before upgrading.

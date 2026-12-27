@@ -27,7 +27,7 @@ npm run dev
 
 Installation downloads the locked Electron binary when it is missing from the local cache. Open Settings to see **Desktop bridge connected** with versions for Electron, Chromium, Node.js and SQLite. The Node.js version on screen belongs to Electron. Your terminal may report a different one.
 
-Use **Check again** to repeat the query. Close the window to stop development. To launch a production build locally, use `npm start`. Installer packaging is planned for [Phase 13](docs/roadmap/13-windows-release.md).
+Use **Check again** to repeat the query. Close the window to stop development. To launch a production build locally, use `npm start`. Installer packaging is planned for [Phase 12](docs/roadmap/12-windows-release.md).
 
 ## Verification
 
