@@ -45,6 +45,12 @@ app.once('browser-window-created', (_event, window) => {
         'skills',
         'gameFiles',
         'gameBuild',
+        'activity',
+        'activitySignals',
+        'activitySearch',
+        'activityAlerts',
+        'activityRead',
+        'onActivityChanged',
         'tasks',
         'team',
         'loft',
@@ -54,6 +60,7 @@ app.once('browser-window-created', (_event, window) => {
         'openRoadmapLink',
         'getRuntime',
       ])
+      assert.equal(await evaluate('window.studio.activitySignals("no-game").then(r=>r.ok)'),false)
       const info = await evaluate('window.studio.getRuntime()')
       assert.equal(info.app, require('../package.json').version)
       assert.equal(info.electron, process.versions.electron)
@@ -108,6 +115,11 @@ app.once('browser-window-created', (_event, window) => {
         assert.equal(reply.ok, true, reply.error)
         return reply.library
       }
+      if (process.argv.includes('--activity-only')) {
+        await require('./smoke-activity.cjs')({ profile, action, evaluate, until, click, snapshot, window })
+        window.close()
+        return
+      }
       if (process.argv.includes('--task-scale')) {
         await require('./smoke-task-scale.cjs')({
           profile, window, action, until, click, snapshot, evaluate, fill,
@@ -146,6 +158,11 @@ app.once('browser-window-created', (_event, window) => {
       await until('!!document.querySelector("[data-project-details]")')
       const id = (await action('refresh')).activeId
       assert.ok(id)
+      const activity = (game, before) =>
+        evaluate('window.studio.activity(' + JSON.stringify(game) + ',' + JSON.stringify(before) + ')')
+      assert.deepEqual(await activity(id), { ok: true, page: { records: [], diagnostics: [] } })
+      assert.equal((await activity('unselected')).ok, false)
+      assert.equal((await activity(id, -1)).ok, false)
       const teamRequest = (game) => evaluate('window.studio.team(' + JSON.stringify(game) + ',{type:"read"})')
       assert.equal((await teamRequest('wrong-game')).ok, false)
       const buildRequest = (game, data) => evaluate('window.studio.gameBuild(' +

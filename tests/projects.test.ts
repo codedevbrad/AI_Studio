@@ -87,6 +87,17 @@ afterEach(async () => {
 })
 
 describe('project requests', () => {
+  it('limits read-only activity history to the selected game and valid page boundaries', async () => {
+    const first = (await create('plan', 'Birch')).activeId!
+    const second = (await create('plan', 'Maple')).activeId!
+    expect(await service.activity(first)).toMatchObject({ ok: false })
+    for (const before of [null, -1, 0, 2.7, Infinity, {}, '1'])
+      expect(await service.activity(second, before)).toMatchObject({ ok: false })
+    expect(await service.activity(second)).toEqual({ ok: true, page: { records: [], diagnostics: [] } })
+    await run({ type: 'close' })
+    expect(await service.activity(second)).toMatchObject({ ok: false })
+  })
+
   it('keeps a planning game’s exact foundations after linking Unreal and reopening SQLite', async () => {
     const id = (await create('plan', 'Birch')).activeId!
     const before = await service.gameBuild(id, { type: 'read' })

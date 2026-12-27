@@ -3,6 +3,18 @@ import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync } from 'node:fs'
 import { dirname, win32 } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { readSignals } from '../activity/signals.ts'
+import { attentionSequence, searchActivity } from '../activity/search.ts'
+import type { ActivityPage } from '../../shared/activity'
+import { activitySchema } from '../activity/schema.ts'
+import {
+  appendActivity,
+  checkActivitySchema,
+  readActivityCursor,
+  readActivityPage,
+  type ActivityCursor,
+  type ActivityInput,
+} from '../activity/store.ts'
 import type { BuildReply } from '../../shared/game-build'
 import { buildSchema } from '../game-build/schema.ts'
 import { applyBuildAction, checkBuildSchema, seedPlanning, upgradePlanning } from '../game-build/store.ts'
@@ -107,6 +119,7 @@ const migrations = [
   workflowSchema,
   addTaskOrder,
   addTaskReviews,
+  activitySchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -188,6 +201,7 @@ function migrate(db: DatabaseSync, file: string) {
     }
     checkBuildSchema(db)
     checkTaskSchema(db)
+    checkActivitySchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
 }
@@ -254,6 +268,7 @@ export class ProjectDatabase {
       if (version >= 8) checkSkillSchema(db)
       if (version >= 12) checkBuildSchema(db, version)
       if (version >= 14) checkTaskSchema(db, version)
+      if (version >= 18) checkActivitySchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -353,6 +368,7 @@ export class ProjectDatabase {
       }
       if (prior && prior.root_key !== pathKey(project.root)) {
         this.db.prepare('DELETE FROM skill_receipts WHERE project_id=?').run(project.id)
+        this.db.prepare('DELETE FROM activity_cursors WHERE project_id=?').run(project.id)
       }
       if (prior && prior.archived !== Number(project.archived)) bumpTeamRevision(this.db)
       if (project.archived) {
@@ -367,7 +383,7 @@ export class ProjectDatabase {
     transaction(this.db, () => {
       if (!this.db.prepare('DELETE FROM projects WHERE id = ?').run(id).changes)
         throw new Error('Project not found.')
-      this.db.prepare('DELETE FROM settings WHERE key = ?').run('loft:' + id)
+      this.db.prepare('DELETE FROM settings WHERE key IN (?,?,?)').run('loft:' + id, 'activity:read:' + id, 'activity:alerts:' + id)
       bumpTeamRevision(this.db)
     })
   }
@@ -401,6 +417,49 @@ export class ProjectDatabase {
           : 'Unable to access Game Build. Refresh the project and try again.',
       }
     }
+  }
+
+  activitySignals(id: string) {
+    return readSignals(this.db, id)
+  }
+
+  activitySearch(id:string, query:unknown) {
+    return searchActivity(this.db,id,query)
+  }
+
+  activityAttention(id:string, count:number){
+    return attentionSequence(this.db,id,count)
+  }
+
+  activityPage(id: string, before?: number): ActivityPage {
+    return readActivityPage(this.db, id, before)
+  }
+
+  // Read progress belongs to one game. An older mounted view cannot mark newer
+  // events read or move the marker backwards after a delayed response.
+  activityRead(id: string, through?: number): number | null {
+    if (this.active() !== id) return null
+    const key = 'activity:read:' + id
+    const saved = Number(this.getSetting(key))
+    const seen = Number.isSafeInteger(saved) && saved > 0 ? saved : 0
+    if (through === undefined) return seen
+    if (!Number.isSafeInteger(through) || through < 1 ||
+      !this.db.prepare('SELECT 1 FROM activity_events WHERE project_id=? AND sequence=?').get(id, through))
+      return null
+    if (through > seen) this.setSetting(key, String(through))
+    return Math.max(through, seen)
+  }
+
+  activityCursor(id: string): ActivityCursor | null {
+    return readActivityCursor(this.db, id)
+  }
+
+  appendActivity(
+    id: string,
+    rows: ActivityInput[],
+    cursor?: { expected: ActivityCursor | null; next: ActivityCursor },
+  ): number {
+    return transaction(this.db, () => appendActivity(this.db, id, rows, cursor))
   }
 
   tasks(projectId: string, action: unknown): TaskReply {

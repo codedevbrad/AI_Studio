@@ -1,9 +1,18 @@
+import type { EmployeeState } from '../../../../../shared/activity-state'
 import type { Employee, ManualStatus, TeamSnapshot } from '../../../../../shared/team'
 import { groupSize, rowSize } from '../../../../../shared/seating'
 
-export type Occupants = Map<number, {employee: Employee; department: string; status: ManualStatus | null}>
+export type Occupants = Map<number, {
+  employee: Employee
+  department: string
+  status: ManualStatus | null
+  state?: EmployeeState
+}>
 
-export function occupiedDesks(team?: TeamSnapshot): Occupants {
+export function occupiedDesks(
+  team?: TeamSnapshot,
+  states?: ReadonlyMap<string, EmployeeState>,
+): Occupants {
   const desks: Occupants = new Map()
   if (!team) return desks
   const profiles = new Map(team.employees.filter(p => !p.archived).map(p => [p.id, p]))
@@ -12,7 +21,8 @@ export function occupiedDesks(team?: TeamSnapshot): Occupants {
     const employee = profiles.get(member.employeeId)
     if (!employee || member.desk === null) continue
     const department = departments.get(member.departmentId ?? '') ?? 'Unassigned'
-    desks.set(member.desk, { employee, department, status: member.status })
+    const state = states?.get(employee.id)
+    desks.set(member.desk, { employee, department, status: member.status, ...(state && { state }) })
   }
   return desks
 }

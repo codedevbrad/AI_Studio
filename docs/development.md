@@ -42,6 +42,8 @@ Desktop smoke runs in a hidden window using a fresh temporary profile. It exerci
 
 ## Task workflow regression checks
 
+Run `npm run verify:activity` for [the Phase 8 checks](activity.md#verification). They use a separate Electron profile and local Git repositories.
+
 Run `npm run verify:tasks` for the full suite plus a cold restart and a 200-task walkthrough. See [Tasks and assignments](tasks.md#verification) for the focused commands. The temporary games use the product bridge and the tests supply the answers to native approval prompts.
 
 ## Troubleshooting

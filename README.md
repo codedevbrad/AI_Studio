@@ -12,6 +12,10 @@ Open **Game Build** for milestones, features, categories and revision history. S
 
 For the [Phase 7 walkthrough](docs/tasks.md#verification), run `npm run verify:tasks`. It includes the complete desktop checks, a second Electron launch with saved review history and a 200-task board.
 
+Selected games record [local activity](docs/activity.md). In a managed game's task details, use **Copy reporting context** to share the task and assignment IDs. Open **Studio → Feed** for recent reports and observed file changes. Pause updates, inspect an event or mark the game read. Open **Activity** for searchable history, attention filters and per-game desktop alerts.
+
+In Studio, [follow an employee](docs/activity.md#following-a-desk) across desks and floors. Open **Team** to see [employee activity](docs/activity.md#employee-activity). Open an employee’s **Activity** tab or a task’s **Reported activity** to inspect linked reports. [Attach evidence](docs/activity.md#delivery-and-review) when moving work into internal review. Run `npm run verify:activity` to exercise the workflow using disposable games.
+
 Open **Dev Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
 
 Open the [animated studio](docs/roadmap/04-animated-studio.md) to explore four teams of three. Choose a desk or team, cycle with Left and Right, and use Home to reset. Workers are simulated. A selected project starts in Idle and remembers its desk layout and camera.
@@ -37,6 +41,9 @@ Use **Check again** to repeat the query. Close the window to stop development. T
 | --- | --- |
 | `npm run typecheck` | Check strict TypeScript for desktop code and renderer separately |
 | `npm run lint` | Enforce import boundaries and catch React hook mistakes |
+| `npm run test:activity` | Test activity storage, reporting, watcher and recovery with disposable games |
+| `npm run verify:activity` | Full verification, the activity walkthrough and the three-game scale test |
+| `npm run smoke:activity-scale` | After building, measure desk latency and verify recovery over two Electron launches |
 | `npm run test:projects` | Exercise the project lifecycle, Git setup and SQLite recovery with disposable fixtures |
 | `npm run test:roadmap` | Check the AI Studio roadmap, changes on disk and branch detection |
 | `npm run test:team` | Verify staffing transactions, migration, employee records and roster filters |

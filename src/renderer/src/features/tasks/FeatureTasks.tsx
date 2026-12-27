@@ -1,11 +1,13 @@
 import { useEffect, useState, useRef } from 'react'
 import { ListChecks, Pencil, Plus, RefreshCw, UserRoundPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useLibrary } from '@/features/projects/store'
 import type { BuildSnapshot, Feature } from '../../../../shared/game-build'
 import type { Task, TaskSnapshot } from '../../../../shared/tasks'
 import { canAssignTask, canEditTask } from '../../../../shared/task-workflow'
 import { WorkflowEditor, WorkflowSummary } from './WorkflowEditor'
 import { TaskDetails } from './TaskDetails'
+import { ReportingContext } from './ReportingContext'
 import { AssignmentEditor, AssignmentSummary } from './AssignmentEditor'
 import { TaskEditor } from './TaskEditor'
 import { taskNumber, type SaveTask } from './TaskDialog'
@@ -41,6 +43,9 @@ export function FeatureTasks({
   onCloseNew,
 }: Props) {
   const { projectId, version } = build
+  const project = useLibrary((state) =>
+    state.activeId === projectId ? state.projects.find((item) => item.id === projectId) : undefined,
+  )
   const [snapshot, setSnapshot] = useState<TaskSnapshot>()
   const createOnly = taskId === 'new'
   const submitted = useRef(false)
@@ -211,6 +216,7 @@ export function FeatureTasks({
             task={task}
             events={snapshot?.history.filter((e) => e.taskId === task.id) ?? []}
           />
+          {project && !loading && <ReportingContext project={project} task={task} />}
         </article>
       ))}
       {editor?.type === 'workflow' && snapshot && !locked && (

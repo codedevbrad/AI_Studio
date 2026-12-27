@@ -32,27 +32,7 @@ function model(extra = {}) {
 
 // Called only with the disposable game created by smoke-workspaces.
 module.exports = async ({ game, page, until, rendered, click, evaluate, fits, snapshot }) => {
-  const dir = join(game.root, 'Assets', 'Preview')
-  mkdirSync(dir)
-  const write = (name, data) => writeFileSync(join(dir, name), data, { flag: 'wx' })
-  write(
-    'Leaf.png',
-    Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-      'base64',
-    ),
-  )
-  write(
-    'Silence.wav',
-    Buffer.from(
-      '524946462600000057415645666d74201000000001000100401f0000401f00000100080064617461020000008080',
-      'hex',
-    ),
-  )
-  write('Cabin.blend', 'Source file fixture only')
-  write('Cabin.glb', model())
-  write('Invalid.glb', 'invalid')
-  write('Unsupported.glb', model({ images: [{ uri: 'https://example.invalid/blocked.png' }] }))
+  prepare(game)
 
   await page('game-build')
   await rendered('[data-game-build] h1')
@@ -108,3 +88,29 @@ module.exports = async ({ game, page, until, rendered, click, evaluate, fits, sn
     'Preview smoke passed: PNG, WAV, companion GLB, camera controls and unsupported files',
   )
 }
+
+function prepare(game) {
+  const dir = join(game.root, 'Assets', 'Preview')
+  mkdirSync(dir)
+  const write = (name, data) => writeFileSync(join(dir, name), data, { flag: 'wx' })
+  write(
+    'Leaf.png',
+    Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+      'base64',
+    ),
+  )
+  write(
+    'Silence.wav',
+    Buffer.from(
+      '524946462600000057415645666d74201000000001000100401f0000401f00000100080064617461020000008080',
+      'hex',
+    ),
+  )
+  write('Cabin.blend', 'Source file fixture only')
+  write('Cabin.glb', model())
+  write('Invalid.glb', 'invalid')
+  write('Unsupported.glb', model({ images: [{ uri: 'https://example.invalid/blocked.png' }] }))
+}
+
+module.exports.prepare = prepare

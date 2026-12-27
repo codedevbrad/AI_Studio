@@ -1,5 +1,23 @@
 # AI Studio architecture
 
+## Phase 8 · Game activity
+
+Migration 18 adds [activity events, diagnostics and import positions](src/main/activity/schema.ts) in the project library. The [store](src/main/activity/store.ts) checks the selected game inside a transaction. A saved event includes a bounded, versioned payload and a snapshot of the linked task, employee and Game Build IDs. Replaying the same event is safe. Conflicts preserve the original. Replacing a game root resets its import position. The typed `activity` bridge can only read a recent page for the selected game.
+
+The [writer](scripts/activity.mjs) reads a bounded JSON claim from standard input, verifies the manifest and local Git exclusions and appends to an ignored game file. It cannot open the library. The [reader](src/main/activity/reader.ts) reads at most 128 KiB or 128 records at once. It preserves partial lines, skips oversized tails across restarts and tracks file identity, byte offset and a fingerprint in the same transaction as the accepted rows. The task context action exposes confirmed IDs and candidate skills for manual sharing.
+
+The [activity monitor](src/main/activity/monitor.ts) keeps one Chokidar subscription for the selected game. It shares path and file type rules with Game Files. The existing ProjectMonitor still owns registered folder health. The [recorder](src/main/activity/record.ts) rechecks registration and subscription identity in the project service queue, then commits bounded batches. A queued callback cannot write to a different game or a later selection of the same game. File observation reads metadata and records relative paths without guessing an author.
+
+The main process sends only the active game ID after an activity batch commits. Report-only changes use a 25 ms collection window. The reader still commits 128 rows at a time and rechecks selection between pages. It signals the UI after four pages at most, when a page ends after 100 ms, or on exit. The count for alerts covers only accepted events, including earlier pages. The [feed](src/renderer/src/features/activity/feed.ts) re-reads the recent page over the typed bridge and cancels stale responses. A per-game read position in SQLite can only advance to an event stored for that selection. Pausing or inspecting a card suspends the view subscription while the watcher continues recording.
+
+The selected-game [search](src/main/activity/search.ts) binds filters to SQLite parameters. One snapshot covers counts, menus and a page of 50 entries. A sequence cutoff pins subsequent pages while live intake continues. The main process checks alert preferences after commits and limits reminders per game. Notifications use a fixed message without event text or game names.
+
+Exact-event lookups resolve current links from the original game, task and feature references. The renderer gets versioned skill names without any employee prompts. [Task submissions](src/main/tasks/records.ts) can retain up to eight unique report IDs in the existing review JSON. The task transaction and backup reader verify their type, project and task against stored events. A referenced game file is opened separately through Game Files on explicit request. Neither its bytes nor its path grant approval. Reassignment never changes earlier submission links.
+
+The [activity signal query](src/main/activity/signals.ts) rechecks selection and reduces the last five minutes to one newest event per employee, source and session in SQLite. It includes terminal events and returns only IDs, timestamps and activity fields. Above 1,024 recent sessions it reports unavailability. [Reconciliation](src/shared/activity-state.ts) applies manual and demo priority, orders concurrent sessions and schedules the next expiry. Each mounted roster shares a single subscription independent of feed pause. These read-only signals never mutate employee or task state.
+
+In the [Loft](src/renderer/src/features/studio/loft/Loft.tsx), employee IDs join the activity map to occupied desks. A temporary camera selection follows the current membership even after a seat move. Manual navigation ends follow. The [Pixi stage](src/renderer/src/features/studio/loft/stage.ts) redraws only the worker layer for a change of pose. An explicit simulation overrides the visual layer alone. Motion controls never suppress new evidence.
+
 ## Phase 7 · Tasks and assignments
 
 Migration 14 adds the [task tables](src/main/tasks/schema.ts). Tasks belong to one Game Build feature in one registered project. Ordered checks, pinned skill versions and historical events are separate rows. Removing the registration cascades to its tasks. The backup and restore checks include the task schema.
@@ -60,7 +78,7 @@ The read-only `workforce()` bridge returns active profiles and a revision for th
 
 The Team directory and Loft share a profile drawer keyed by employee ID. Route state carries a one-time locate request, resolved against the current game. The history query returns stable IDs, including for renamed employees.
 
-Migration 7 stores a nullable manual status on each membership. Capacity is calculated from current memberships, excluding archived projects. Only the aggregate for other games crosses the desktop bridge. The office derives a pose from the declaration or an explicit simulation. Neither writes activity or usage.
+Migration 7 stores a nullable manual status on each membership. Capacity is calculated from current memberships, excluding archived projects. Only the aggregate for other games crosses the desktop bridge. A manual declaration takes precedence over a recent report. The optional demonstration affects only the office. Neither writes activity or usage.
 
 The desktop walkthrough uses an isolated Electron profile, an independent SQLite database and temporary game repositories. The integration fixture checks stale form submissions, route disposal, all four rows and Pixi resource teardown.
 

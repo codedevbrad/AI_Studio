@@ -1,3 +1,5 @@
+import { activitySearchChannel } from '../shared/activity-search'
+import { activitySignalsChannel, activityAlertsChannel, activityChannel, activityChangedChannel, activityReadChannel } from '../shared/activity'
 import { filesChannel } from '../shared/game-files'
 import { taskChannel } from '../shared/tasks'
 import { buildChannel } from '../shared/game-build'
@@ -27,6 +29,18 @@ const bridge: StudioBridge = {
   skills: (id, action) => ipcRenderer.invoke(skillsChannel, id, action),
   gameFiles: (id, action) => ipcRenderer.invoke(filesChannel, id, action),
   gameBuild: (id, action) => ipcRenderer.invoke(buildChannel, id, action),
+  activity: (id, before) => ipcRenderer.invoke(activityChannel, id, before),
+  activitySignals: (id) => ipcRenderer.invoke(activitySignalsChannel, id),
+  activitySearch: (id, query) => ipcRenderer.invoke(activitySearchChannel, id, query),
+  activityAlerts: (id, enabled) => ipcRenderer.invoke(activityAlertsChannel, id, enabled),
+  activityRead: (id, through) => ipcRenderer.invoke(activityReadChannel, id, through),
+  onActivityChanged: (listener) => {
+    const update = (_: unknown, id: string) => listener(id)
+    ipcRenderer.on(activityChangedChannel, update)
+    return () => {
+      ipcRenderer.removeListener(activityChangedChannel, update)
+    }
+  },
   tasks: (id, action) => ipcRenderer.invoke(taskChannel, id, action),
   team: (id, action) => ipcRenderer.invoke(teamChannel, id, action),
   loft: (id, view) => ipcRenderer.invoke(loftChannel, id, view),

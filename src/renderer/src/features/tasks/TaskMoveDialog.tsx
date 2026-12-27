@@ -13,7 +13,7 @@ interface Props {
   pending: boolean
   error: string
   close: () => void
-  save: (move: Move, reason: string) => void
+  save: (move: Move, reason: string, reportIds: string[]) => void
 }
 
 export function TaskMoveDialog({
@@ -30,6 +30,7 @@ export function TaskMoveDialog({
   const [to, setTo] = useState(initial.to)
   const [beforeId, setBeforeId] = useState(initial.beforeId)
   const [reason, setReason] = useState('')
+  const [reportIds, setReportIds] = useState<string[]>([])
   const { item } = initial
   const { task } = item
   const targets = laneItems(items, to).filter((entry) => entry.task.id !== task.id)
@@ -57,7 +58,7 @@ export function TaskMoveDialog({
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          if (!disabled) save(move, reason.trim())
+          if (!disabled) save(move, reason.trim(), reportIds)
         }}
       >
         <div className="task-heading">
@@ -77,6 +78,7 @@ export function TaskMoveDialog({
                   setTo(e.target.value as TaskStatus)
                   setBeforeId(null)
                   setReason('')
+                  setReportIds([])
                 }}
               >
                 {[task.status, ...transitions(task)].map((stage) => (
@@ -117,6 +119,8 @@ export function TaskMoveDialog({
                 value={reason}
                 change={setReason}
                 required={required}
+                reportIds={reportIds}
+                setReportIds={setReportIds}
               />
             )}
             {problem && (

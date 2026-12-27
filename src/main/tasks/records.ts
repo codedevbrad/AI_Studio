@@ -1,7 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite'
+import { parseActivity } from '../../shared/activity.ts'
 import { reviewKind, reviewPolicy } from '../../shared/task-review.ts'
 import type { Task, TaskReview, TaskStatus } from '../../shared/tasks'
-import { ensureTask } from './validation.ts'
+import { deliveryReportIds, ensureTask } from './validation.ts'
 
 export function context(db: DatabaseSync, game: string, featureId: string) {
   const row = db
@@ -29,11 +30,28 @@ export function log(
   reason: string,
   review?: TaskReview,
 ) {
+  const record = review ? JSON.stringify(review) : null
+  ensureTask(!record || record.length <= 2048, 'This review is too large. Attach fewer reports.')
   db.prepare(
     `INSERT INTO task_history
     (project_id,task_id,at,actor,message,reason,feature_title,milestone_title,review)
     VALUES(?,?,?,'Local user',?,?,?,?,?)`,
-  ).run(game, id, at, message, reason, feature.title, feature.milestone, review ? JSON.stringify(review) : null)
+  ).run(game, id, at, message, reason, feature.title, feature.milestone, record)
+}
+
+// Resolve only persisted IDs under this game. The Studio activity parser also
+// rejects observations and unsafe preview references. Actual preview bytes are
+// checked separately by Game Files only when opened.
+export function checkDeliveryReports(db: DatabaseSync, game: string, taskId: string, ids: string[]) {
+  const find = db.prepare(`SELECT event FROM activity_events
+    WHERE project_id=? AND event_id=? AND json_extract(event,'$.taskId')=?`)
+  const invalid = 'Choose reports recorded for this task in the current game.'
+  for (const eventId of ids) {
+    const row = find.get(game, eventId, taskId)
+    ensureTask(typeof row?.event === 'string', invalid)
+    const event = parseActivity(JSON.parse(row.event), game, 'report')
+    ensureTask(event.eventId === eventId && event.taskId === taskId, invalid)
+  }
 }
 
 const kinds = ['Submitted', 'Changes requested', 'Review passed', 'Rejected', 'Approved']
@@ -44,13 +62,17 @@ export function readReview(value: unknown): TaskReview {
   ensureTask(typeof value === 'string' && value.length <= 2048, invalid)
   const review: TaskReview = JSON.parse(value)
   ensureTask(
-    review && Object.keys(review).length === 4 &&
+    review && Object.keys(review).length === (Object.hasOwn(review, 'reportIds') ? 5 : 4) &&
       kinds.includes(review.kind) && policies.includes(review.policy) &&
       [review.ownerName, review.reviewerName].every(
         name => typeof name === 'string' && name.trim() && name.length <= 80,
       ),
     invalid,
   )
+  if (Object.hasOwn(review, 'reportIds')) {
+    ensureTask(review.kind === 'Submitted', invalid)
+    deliveryReportIds(review.reportIds)
+  }
   return review
 }
 

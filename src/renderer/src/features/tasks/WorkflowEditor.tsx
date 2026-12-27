@@ -134,13 +134,14 @@ export function WorkflowEditor({
   const [to, setTo] = useState<TaskStatus>(transitions(task)[0]!)
   const [kind, setKind] = useState<HoldKind | null>(task.hold ? null : 'Blocked')
   const [reason, setReason] = useState('')
+  const [reportIds, setReportIds] = useState<string[]>([])
   const [ids, setIds] = useState(task.dependencies)
   const [search, setSearch] = useState('')
   const featureNames = new Map(features.map((f) => [f.id, f.title]))
   const base = { id: task.id, reason: reason.trim() }
   const action: TaskChange =
     operation === 'transition'
-      ? { ...base, type: operation, to }
+      ? { ...base, type: operation, to, ...(reportIds.length ? { reportIds } : {}) }
       : operation === 'hold'
         ? { ...base, type: operation, hold: kind }
         : { ...base, type: operation, dependencies: ids }
@@ -194,6 +195,7 @@ export function WorkflowEditor({
               onChange={(e) => {
                 setTo(e.target.value as TaskStatus)
                 setReason('')
+                setReportIds([])
               }}
             >
               {transitions(task).map((status) => (
@@ -290,6 +292,8 @@ export function WorkflowEditor({
           value={reason}
           change={setReason}
           required={required}
+          reportIds={reportIds}
+          setReportIds={setReportIds}
         />
       ) : (
         <label>

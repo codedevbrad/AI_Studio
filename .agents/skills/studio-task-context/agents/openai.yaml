@@ -1,0 +1,4 @@
+interface:
+  display_name: "Check task context"
+  short_description: "Confirm the game, task and credited employee before reporting"
+  default_prompt: "Use $studio-task-context to confirm the game, task and credited employee before reporting."

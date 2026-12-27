@@ -1,4 +1,4 @@
-import { taskStatuses, type Assignment, type TaskAction } from '../../shared/tasks.ts'
+import { maxDeliveryReports, taskStatuses, type Assignment, type TaskAction } from '../../shared/tasks.ts'
 import {
   details,
   ensureTask,
@@ -16,6 +16,22 @@ function id(value: unknown) {
     'Choose a valid record.',
   )
   return value
+}
+
+export function deliveryReportIds(value: unknown) {
+  ensureTask(
+    Array.isArray(value) && value.length > 0 && value.length <= maxDeliveryReports,
+    'Attach up to ' + maxDeliveryReports + ' reports or leave the selection empty.',
+  )
+  const ids = Array.from(value, id)
+  ensureTask(new Set(ids).size === ids.length, 'Attach each report only once.')
+  return ids
+}
+
+function delivery(action: Fields) {
+  if (!Object.hasOwn(action, 'reportIds')) return {}
+  ensureTask(action.to === 'Internal review', 'Attach reports only when submitting work for review.')
+  return { reportIds: deliveryReportIds(action.reportIds) }
 }
 
 // Factory profession skills use stable names. Other skill records use UUIDs.
@@ -74,14 +90,16 @@ function record(action: unknown): asserts action is Fields {
 
 export function parseTaskAction(action: unknown): TaskAction {
   record(action)
+  const optionalReports = Object.hasOwn(action, 'reportIds') ? ['reportIds'] : []
   switch (action.type) {
     case 'read':
       fields(action, 'type')
       return { type: 'read' }
     case 'move':
-      fields(action, 'type', 'id', 'version', 'to', 'beforeId', 'reason')
+      fields(action, 'type', 'id', 'version', 'to', 'beforeId', 'reason', ...optionalReports)
       return {
         type: 'move',
+        ...delivery(action),
         id: id(action.id),
         to: status(action.to),
         beforeId: action.beforeId === null ? null : id(action.beforeId),
@@ -89,9 +107,10 @@ export function parseTaskAction(action: unknown): TaskAction {
         reason: text(action.reason, 'reason', 500, false, true),
       }
     case 'transition':
-      fields(action, 'type', 'id', 'version', 'to', 'reason')
+      fields(action, 'type', 'id', 'version', 'to', 'reason', ...optionalReports)
       return {
         type: 'transition',
+        ...delivery(action),
         id: id(action.id),
         version: version(action.version),
         to: status(action.to),

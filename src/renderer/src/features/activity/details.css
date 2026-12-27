@@ -1,0 +1,75 @@
+.activity-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 94vw);
+  max-height: 86dvh;
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.activity-dialog-bar,
+.activity-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.activity-dialog-bar h2,
+.activity-details h4 {
+  font-weight: 600;
+}
+.activity-stepper {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  background: var(--background);
+}
+.activity-detail-scroll {
+  padding: 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.activity-detail-scroll:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.activity-details {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.activity-details .activity-origin {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.activity-details h3 {
+  font-size: 19px;
+  font-weight: 650;
+}
+.activity-details dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 18px;
+  border-block: 1px solid var(--border);
+  padding-block: 12px;
+  margin-block: 4px;
+  font-size: 13px;
+}
+.activity-details dt,
+.activity-details small {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.activity-details li {
+  margin-top: 5px;
+  padding: 7px 10px;
+  border-radius: 5px;
+  background: var(--background);
+  font:
+    13px/1.5 Consolas,
+    monospace;
+}

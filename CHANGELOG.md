@@ -1,5 +1,46 @@
 # Change history
 
+## Phase 8.9 · Integration and handoff
+
+- Reduced repeated desk and feed refreshes during large imports while preserving alert coverage and individual SQLite commits.
+- Completed all nine Codex activity subphases. Added repeatable checks for desk response time, concurrent reports, three-game isolation, evidence links and interrupted writes across two Electron launches. Published manual checks and the execution handoff.
+
+## Phase 8.8 · Animated office activity
+
+- Drive five worker poses and matching pixel indicators from reports. Follow an employee across desk and floor changes, including unseated staff.
+
+## Phase 8.7 · Employee activity
+
+- Show reported, idle, unavailable and manual activity on employee cards and profiles. Expire reports after five minutes without modifying assignments or capacity.
+
+## Phase 8.6 · Task and delivery evidence
+
+- Added task and employee report history, links to related work, versioned skills and safe previews. Attach reports explicitly when submitting a task for internal review.
+
+## Phase 8.5 · Activity workspace
+
+- Added a game Activity page with date and assignment filters, stable history pages, counts for items needing attention and optional private desktop alerts.
+
+## Phase 8.4 · Studio feed
+
+- The Studio feed shows recent work, who reported it and when it arrived. Pause the list, inspect individual saves and mark a game read without interrupting capture.
+
+## Phase 8.3 · File monitoring
+
+- Selected games now record observed file changes. Managed workspaces also import explicit reports and resume after interruption. Run `npm run verify:activity` for the integrated desktop check.
+
+## Phase 8.2 · Codex reporting
+
+- Added the managed-game reporting command, task context copy action, four reporting workflows and a recoverable JSONL reader. See the [activity guide](docs/activity.md).
+
+## Phase 8.1 · Activity database
+
+- Added bounded, per-game SQLite activity history and a read-only desktop connection. Reports and observations have separate validation. Neither changes tasks or approvals.
+
+## Phase 8 · Plan
+
+- Split [Codex activity](docs/roadmap/08-codex-activity.md) into nine subphases on `phase-eight`. The first batch covers game history, local reporting and automatic monitoring.
+
 ## Phase 7.9 · Integration and handoff
 
 - Completed Phase 7 with repeatable checks for a full Electron restart, SQLite backup recovery, revision credits and a 200-task board. Run `npm run verify:tasks` for the [integrated checks](docs/tasks.md#verification).

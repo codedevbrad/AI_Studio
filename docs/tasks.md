@@ -112,9 +112,9 @@ Use 1–25 distinct titles per plan and at most 64 KiB of pasted JSON. The promp
 4. Make the second task depend on another open item, assign it after adding a brief, and check the queue. Resolve the prerequisite and finish any required checklists before submitting. A task never moves forward on its own.
 5. Check Game Build totals, restart the app and inspect the saved board order and approval history. Switch games and verify the other game has its own task numbers, progress and history.
 
-### Handoff to Phase 8
+### Reported activity and attachments
 
-Task status, effort and evidence are local records entered by a person. They cannot establish that a model ran, a file changed or a human tested the game. The next phase adds a separate activity feed with validated project and task IDs, source, event ID and time. Keep observed events distinct from review decisions. Agent execution comes later.
+Task status, effort and evidence are local records entered by a person. They cannot establish that a model ran, a file changed or a human tested the game. [Reported activity](activity.md#delivery-and-review) lists reports for this task. When submitting from the board or stage editor, choose up to eight reports to accompany the required note. On a later revision, select the evidence again. History keeps the links from earlier submissions. Only the normal workflow and confirmation can approve work.
 
 ## Verification
 

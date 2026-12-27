@@ -1,3 +1,6 @@
+import { ActivityAlerts } from '../activity/alerts'
+import { activitySearchChannel } from '../../shared/activity-search'
+import { activitySignalsChannel, activityAlertsChannel, activityChannel, activityChangedChannel, activityReadChannel } from '../../shared/activity'
 import { filesChannel } from '../../shared/game-files'
 import { taskChannel } from '../../shared/tasks'
 import { buildChannel } from '../../shared/game-build'
@@ -7,7 +10,7 @@ import { workspaceChannel, repositoryChannel } from '../../shared/projects'
 import { teamChannel, workforceChannel } from '../../shared/team'
 import { loftChannel } from '../../shared/loft'
 import { join } from 'node:path'
-import { app, dialog, nativeImage, type BrowserWindow } from 'electron'
+import { app, Notification, dialog, nativeImage, type BrowserWindow } from 'electron'
 import { changedChannel, projectChannel, type ProjectReply } from '../../shared/projects'
 import { checkRequest } from '../policy'
 import { ProjectDatabase } from './database'
@@ -140,6 +143,17 @@ export function registerProjects(window: BrowserWindow, page: string) {
           new ProjectDatabase(join(app.getPath('userData'), 'studio.sqlite')),
           nativeDialogs(window),
           changed,
+          (id) => {
+            if (!contents.isDestroyed() && contents.getURL() === page)
+              contents.send(activityChangedChannel, id)
+          },
+          Notification.isSupported() ? new ActivityAlerts(() => {
+            new Notification({
+              title: 'AI Studio',
+              body: 'New activity needs your attention. Open Activity to review it.',
+              silent: true,
+            }).show()
+          }) : undefined,
         )
       } catch {
         return {
@@ -166,6 +180,26 @@ export function registerProjects(window: BrowserWindow, page: string) {
   contents.ipc.handle(buildChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
     return service?.gameBuild(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
+  })
+  contents.ipc.handle(activitySignalsChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
+    return service?.activitySignals(args[0]) ?? { ok: false, error: 'Open a game first.' }
+  })
+  contents.ipc.handle(activitySearchChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.activitySearch(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
+  })
+  contents.ipc.handle(activityAlertsChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.activityAlerts(args[0], args[1]) ?? null
+  })
+  contents.ipc.handle(activityReadChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.activityRead(args[0], args[1]) ?? null
+  })
+  contents.ipc.handle(activityChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.activity(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
   })
   contents.ipc.handle(taskChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)

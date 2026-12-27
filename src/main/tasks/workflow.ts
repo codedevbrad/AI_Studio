@@ -7,7 +7,7 @@ import {
   transitionError,
   unmetDependencies,
 } from '../../shared/task-workflow.ts'
-import { context, credit, log, reviewFor } from './records.ts'
+import { checkDeliveryReports, context, credit, log, reviewFor } from './records.ts'
 import { ensureTask, TaskError } from './validation.ts'
 
 type WorkflowAction = Extract<TaskChange, { type: 'dependencies' | 'hold' | 'transition' | 'move' }>
@@ -162,6 +162,11 @@ export function applyWorkflow(
   const current = tasks.find(task => task.id === action.id)
   ensureTask(current, 'Choose a task in the current game.')
   const feature = context(db, game, current.featureId)
+  const reportIds = action.type === 'transition' || action.type === 'move' ? action.reportIds : undefined
+  if (reportIds) {
+    ensureTask(current.status === 'In progress', 'Attach reports only to a new submission.')
+    checkDeliveryReports(db, game, current.id, reportIds)
+  }
   const at = new Date().toISOString()
   let event: { message: string; reason: string; review?: TaskReview }
   switch (action.type) {
@@ -177,6 +182,10 @@ export function applyWorkflow(
     case 'transition':
       event = transition(db, game, tasks, current, action, at)
       break
+  }
+  if (reportIds) {
+    ensureTask(event.review?.kind === 'Submitted', 'Attach reports only to a new submission.')
+    event.review.reportIds = reportIds
   }
   db.prepare('UPDATE tasks SET updated_at=? WHERE project_id=? AND id=?').run(at, game, action.id)
   log(db, game, action.id, at, feature, event.message, event.reason, event.review)

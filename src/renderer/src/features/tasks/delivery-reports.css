@@ -1,0 +1,48 @@
+.delivery-picker,
+.delivery-options {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.delivery-picker legend {
+  font-weight: 600;
+}
+.delivery-options {
+  max-height: min(30vh, 290px);
+  overflow: auto;
+  padding: 4px;
+}
+.delivery-options li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.delivery-options li:has(:checked) {
+  border-color: #718d3f;
+  background: #21291b;
+}
+.task-dialog .delivery-options label {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.delivery-options small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted-foreground);
+}
+.delivery-links,
+.delivery-links li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 3px;
+  font-size: 13px;
+}

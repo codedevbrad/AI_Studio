@@ -1,0 +1,4 @@
+interface:
+  display_name: "Report a delivery"
+  short_description: "Prepare relative evidence for a game delivery report"
+  default_prompt: "Use $studio-delivery to prepare relative evidence for a game delivery report."

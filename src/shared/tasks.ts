@@ -1,5 +1,6 @@
 import type { Category } from './game-build'
 export const taskChannel = 'studio:tasks'
+export const maxDeliveryReports = 8
 export const priorities = ['Low', 'Medium', 'High', 'Critical'] as const
 export type Priority = (typeof priorities)[number]
 export interface TaskCheck {
@@ -67,6 +68,8 @@ export interface TaskReview {
   policy: 'Routine' | 'Significant' | 'Critical'
   ownerName: string
   reviewerName: string
+  // Immutable links on this submission. Reports never confer approval.
+  reportIds?: string[]
 }
 export interface TaskEvent {
   review?: TaskReview
@@ -86,8 +89,8 @@ export interface TaskSnapshot {
 }
 export type TaskChange =
   | { type: 'plan'; featureId: string; entries: TaskFields[] }
-  | { type: 'move'; id: string; to: TaskStatus; beforeId: string | null; reason: string }
-  | { type: 'transition'; id: string; to: TaskStatus; reason: string }
+  | { type: 'move'; id: string; to: TaskStatus; beforeId: string | null; reason: string; reportIds?: string[] }
+  | { type: 'transition'; id: string; to: TaskStatus; reason: string; reportIds?: string[] }
   | { type: 'dependencies'; id: string; dependencies: string[]; reason: string }
   | { type: 'hold'; id: string; hold: HoldKind | null; reason: string }
   | { type: 'save'; id: string | null; featureId: string; value: TaskFields; reason: string }

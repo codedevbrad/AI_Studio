@@ -1,3 +1,5 @@
+import type { ActivitySearchReply, ActivitySearchQuery } from './activity-search'
+import type { ActivityReply, SignalsReply } from './activity'
 import type { TaskAction, TaskReply } from './tasks'
 import type { FileReply, FileRequest } from './game-files'
 import type { BuildAction, BuildReply } from './game-build'
@@ -26,6 +28,12 @@ export interface StudioBridge {
   skills(id: string, action: SkillAction): Promise<SkillReply>
   gameFiles(id: string, action: FileRequest): Promise<FileReply>
   gameBuild(id: string, action: BuildAction): Promise<BuildReply>
+  activity(id: string, before?: number): Promise<ActivityReply>
+  activitySignals(id: string): Promise<SignalsReply>
+  activitySearch(id: string, query: ActivitySearchQuery): Promise<ActivitySearchReply>
+  activityAlerts(id: string, enabled?: boolean): Promise<boolean | null>
+  activityRead(id: string, through?: number): Promise<number | null>
+  onActivityChanged(listener: (id: string) => void): () => void
   tasks(id: string, action: TaskAction): Promise<TaskReply>
   team(id: string, action: TeamAction): Promise<TeamReply>
   loft(id: string, view: LoftView | null): Promise<LoftView | null>
