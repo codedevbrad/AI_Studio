@@ -20,7 +20,9 @@ The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan 
 
 **Phase 7 complete** — [Tasks and assignments](docs/roadmap/07-tasks.md) covers all nine subphases. Follow [the walkthrough](docs/tasks.md) to exercise planning, assignments, review and approval.
 
-**Phase 8 complete** — [Codex activity](docs/roadmap/08-codex-activity.md) covers all nine subphases. See the [activity guide](docs/activity.md) and [measured results](docs/roadmap/08.9-handoff.md). Next is [Phase 9 · Agent orchestration](docs/roadmap/09-agent-orchestration.md).
+**Phase 8 complete** — [Codex activity](docs/roadmap/08-codex-activity.md) covers all nine subphases. See the [activity guide](docs/activity.md) and [measured results](docs/roadmap/08.9-handoff.md).
+
+**Phase 9 in progress** — [Agent orchestration](docs/roadmap/09-agent-orchestration.md) has nine subphases. Start with [9.1 · Provider foundation](docs/roadmap/09.1-providers.md). Read the [orchestration guide](docs/orchestration.md).
 
 | Sequence | Product outcome |
 | --- | --- |

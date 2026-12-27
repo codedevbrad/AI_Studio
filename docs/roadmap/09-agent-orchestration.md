@@ -6,6 +6,14 @@
 
 **Depends on** — Phase 07 queues and Phase 08 event correlation.
 
+## Delivery sequence
+
+- Configuration · [9.1 · Provider foundation](09.1-providers.md), [9.2 · Employee runtime profiles](09.2-runtime.md), [9.3 · Execution briefs](09.3-briefs.md).
+- Execution controls · [9.4 · Agent runs and persistence](09.4-runs.md), [9.5 · Scheduler and delegation](09.5-scheduler.md), [9.6 · Workspace and tool control](09.6-workspaces.md).
+- Studio and recovery · [9.7 · Live studio integration](09.7-studio.md), [9.8 · Delivery and recovery](09.8-recovery.md), [9.9 · Integration and handoff](09.9-verification.md).
+
+All nine share `phase-nine`. See the [orchestration guide](../orchestration.md) and the [Phase 8 handoff](08.9-handoff.md).
+
 ## Deliverables
 
 1. Verify supported provider interfaces, access, costs, cancellation and concurrency. Record available capabilities. Support manual handover when execution is unavailable. Keep credentials out of renderer state and project files.

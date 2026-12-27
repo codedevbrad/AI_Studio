@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 9 · Plan
+
+- Added nine orchestration briefs and linked the prerequisites, delivery batches and exit checks in Dev Roadmap.
+
 ## Phase 8.9 · Integration and handoff
 
 - Reduced repeated desk and feed refreshes during large imports while preserving alert coverage and individual SQLite commits.
