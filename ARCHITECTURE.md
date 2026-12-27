@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Orchestration · 9.5
+
+The selected project service validates each action and rechecks the reviewed scope before approval. The scheduler admits a stable queue within two studio slots and one per employee. It checks current lead, owner, reviewer, availability, dependencies and reservations. Other games expose only their occupied count. Pause and queue controls apply to the current game.
+
 ## Orchestration · 9.4
 
 Migration 20 keeps an immutable brief and assignment snapshot per attempt. A partial unique index enforces one open attempt per task and one reservation per employee. Only the simulated adapter can acknowledge execution. Its session and step IDs stay separate from real provider identifiers. A timeout, stop request and interrupted session have distinct states.

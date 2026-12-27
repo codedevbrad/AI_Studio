@@ -188,6 +188,27 @@ module.exports = async ({ evaluate, click, until, snapshot, window, fill, action
   } finally {
     clipboard.writeText = original
   }
+  await evaluate("window.studio.provider({type:'set',mode:'manual'})")
+  await edit('')
+  await click('[data-brief-refresh]')
+  await show('[data-propose-run]:enabled')
+  await click('[data-propose-run]')
+  const row = (state) => '[data-run-id][data-state="' + state + '"]'
+  await show(row('proposed'))
+  await click('[data-run-pause]')
+  await show('[data-run-pause][aria-pressed=true]')
+  await click('[data-run-approve]')
+  await show('[data-run-confirm]')
+  await click('[data-run-confirm]')
+  await show(row('queued'))
+  await click('[data-run-pause]')
+  await show(row('running'))
+  await snapshot('operations')
+  await click('[data-run-cancel]')
+  await show(row('stopping'))
+  await click('[data-run-advance]')
+  await show(row('cancelled'))
+  console.log('Operations passed: proposal, approval, queue pause, start and stop acknowledgement.')
   assert.deepEqual((await call('tasks')).snapshot, before)
   console.log(
     'Execution brief passed with a test clipboard, pinned skill, reviewed output, stale revision and disabled mode.',

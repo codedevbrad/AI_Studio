@@ -1,3 +1,6 @@
+import { operations } from '../orchestration/operations'
+import { RunError } from '../orchestration/ledger'
+import type { RunReply } from '../../shared/runs'
 import type { BriefReply } from '../../shared/execution-brief'
 import { prepareHandoff } from '../orchestration/brief'
 import type { RuntimeReply } from '../../shared/agent-runtime'
@@ -268,6 +271,16 @@ export class ProjectService {
       ok: false,
       error: 'Cannot reach this game folder. Check the connection in Project Settings.',
     }))
+  }
+
+  async runs(id: unknown, input: unknown): Promise<RunReply> {
+    try {
+      return await this.selected<RunReply>(id, false, async (game) => ({
+        ok: true, snapshot: await operations(this.db, game.id, input),
+      }))
+    } catch (error) {
+      return { ok: false, error: error instanceof RunError ? error.message : 'Check the selected game and refresh Operations.' }
+    }
   }
 
   async executionBrief(id: unknown, action: unknown, copy: (text: string) => void): Promise<BriefReply> {

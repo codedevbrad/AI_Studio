@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 9.5 · Scheduler and delegation
+
+- Added Operations with explicit rehearsal proposals, batch review, queue controls, lead routing and cross-game capacity limits.
+
 ## Phase 9.4 · Agent runs and persistence
 
 - Added rehearsal proposals, versioned scope, approval and ordered SQLite run history.

@@ -37,6 +37,12 @@ Instructions are quoted reference material. The preview excludes supporting scri
 
 Keep a distinct run ID, external session and turn IDs, approval scope, instruction snapshot, cancellation state and terminal result. Reserve resources before dispatch. A scheduler can admit one approved assignment, a batch or an approved dependency graph. Default to one execution per employee and two studio-wide until measured limits are known. Approve additions separately. Preserve independent game repositories, use isolated staging for writes and serialise shared assets. Fail closed if the required restrictions cannot be enforced.
 
+### Operations → Rehearsals
+
+Choose Manual handoff in Settings. Expand an assigned task’s execution brief, refresh it and choose **Propose rehearsal**. Build a batch by adding each task separately. In Operations, select up to 16 proposals for review. Approve only the listed scope. A new assignment or revised brief needs fresh approval. The department lead coordinates the handoff, followed by the project lead or the assigned reviewer if a lead is unavailable.
+
+Approval, resuming the queue or advancing a rehearsal schedules eligible work. The default is two slots across games and one per employee. Pausing blocks new starts for this game. An existing run holds its slot until the adapter confirms stop. Advance moves the test adapter one step, including a wait for per-action review. Returning to a different game reveals only the number of slots occupied elsewhere. A simulation never submits a real delivery.
+
 ## Batch 3 · Monitoring and review
 
 Operations will show active work, queues, approvals, history and resources. Distinguish verified provider events from attributed reports, manual status and demonstrations. Show unknown state explicitly. Reconcile interruptions before releasing reservations or offering a retry. Link delivered files and checks to the existing review workflow. Keep final acceptance, Git publishing, milestone approval and manual Unreal testing separate.

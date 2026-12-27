@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Copy, Files, RefreshCw } from 'lucide-react'
-import { useParams } from 'react-router'
+import { projectURL } from '@/features/projects/common'
+import { useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import type { Task } from '../../../../shared/tasks'
 import type { BriefAction, ExecutionBrief } from '../../../../shared/execution-brief'
@@ -18,6 +19,7 @@ export function TaskBrief({ task }: { task: Task }) {
 }
 
 function Review({ game, taskId }: { game: string; taskId: string }) {
+  const navigate = useNavigate()
   const [inputs, setInputs] = useState<string[]>([])
   const [output, setOutput] = useState('')
   const [brief, setBrief] = useState<ExecutionBrief>()
@@ -31,7 +33,7 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
     setCopied(false)
     setError('')
   }
-  async function request(copy = false) {
+  async function request(copy = false, propose = false) {
     if (pending) return
     const scope = {
       taskId,
@@ -49,6 +51,21 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
     setError('')
     setCopied(false)
     try {
+      if (propose && brief) {
+        const planned = await window.studio.runs(game, {
+          ...scope,
+          type: 'propose',
+          revision: brief.revision,
+        })
+        if (!planned.ok) {
+          setError(planned.error)
+          setDirty(true)
+          return
+        }
+        const run = planned.snapshot.runs.find((r) => r.taskId === taskId)
+        navigate(projectURL(game) + '/operations' + (run ? '?run=' + run.id : ''))
+        return
+      }
       const reply = await window.studio.executionBrief(game, action)
       if (!reply.ok) {
         setError(reply.error)
@@ -156,6 +173,16 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
             >
               <Copy />
               Copy brief
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-propose-run
+              disabled={pending || dirty || !brief?.text || !!brief.blockers.length}
+              onClick={() => void request(false, true)}
+            >
+              Propose rehearsal
             </Button>
             <span role="status" className="text-xs text-muted-foreground">
               {pending

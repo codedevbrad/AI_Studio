@@ -10,11 +10,13 @@ import {
   PanelsTopLeft,
   Blocks,
   ListChecks,
+  Workflow,
   PanelLeftClose,
   PanelLeftOpen,
   Settings2,
   Users,
 } from 'lucide-react'
+import { OperationsPage } from '@/features/operations/OperationsPage'
 import { ActivityPage } from '@/features/activity/ActivityPage'
 import { GameFiles } from '@/features/game-build/GameFiles'
 import { GameBuild } from '@/features/game-build/GameBuild'
@@ -33,6 +35,7 @@ const pages = [
   ['team', 'Team', Users],
   ['game-build', 'Game Build', Blocks],
   ['tasks', 'Tasks', ListChecks],
+  ['operations', 'Operations', Workflow],
   ['activity', 'Activity', Activity],
   ['game-files', 'Game Files', FolderTree],
   ['source-control', 'Source Control', GitBranch],
@@ -198,6 +201,7 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
         )}
         {page === 'studio' && <Studio />}
         {page === 'team' && <Team key={id} project={project} />}
+        {page === 'operations' && <OperationsPage key={id} id={id} />}
         {page === 'activity' && <ActivityPage key={id+search} id={id} />}
         {page === 'tasks' && <TasksPage key={id} project={project} />}
         {page === 'game-files' && <GameFiles project={project} />}
