@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Orchestration · 9.6
+
+Migration 21 persists per-attempt workspace manifests and unique reservations for files, Unreal packages and tools. The main process checks the game identity, creates private staging, rechecks eligibility, then atomically reserves each key before acknowledging the simulation. Terminal transitions release leases. Unknown and stop-pending attempts retain them. File checks compare original identities and content before accepting staged results. The application does not apply outputs or run external commands.
+
 ## Orchestration · 9.5
 
 The selected project service validates each action and rechecks the reviewed scope before approval. The scheduler admits a stable queue within two studio slots and one per employee. It checks current lead, owner, reviewer, availability, dependencies and reservations. Other games expose only their occupied count. Pause and queue controls apply to the current game.

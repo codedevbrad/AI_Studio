@@ -14,9 +14,9 @@
 
 All nine share `phase-nine`. See the [orchestration guide](../orchestration.md) and the [Phase 8 handoff](08.9-handoff.md).
 
-## Batch 1 handoff
+## Batch 2 handoff
 
-9.1–9.3 are complete. Settings, employee preferences and reviewable task briefs are ready for manual use. Automatic dispatch remains off. Next is [9.4 · Agent runs and persistence](09.4-runs.md). The phase exit checks remain open until execution and recovery are verified.
+9.1–9.6 are complete. Review a task brief, propose a rehearsal and approve it in Operations. Scheduling, scoped staging and reservations are available with the local test adapter only. Real provider dispatch stays off. Batch 3 is planned. The phase exit checks remain open pending the remaining integration and recovery work.
 
 ## Deliverables
 

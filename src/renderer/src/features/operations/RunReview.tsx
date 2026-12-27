@@ -100,6 +100,12 @@ export function RunReview({ runs, snapshot, busy, error, onClose, onApprove }: R
           calls, tool access or game changes.
         </p>
       </div>
+      {runs.some((r) => r.inputs.length || r.outputs.length) && (
+        <p className="op-warning px-5">
+          Approval allows local checks of listed game files and private staging of selected inputs.
+          Studio keeps the staging area for review. Original files stay in place.
+        </p>
+      )}
       <div
         className="op-review-body"
         tabIndex={0}

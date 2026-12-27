@@ -1,4 +1,4 @@
-import { RunLedger, checkRunSchema, runSchema } from '../orchestration/ledger.ts'
+import { RunLedger, checkRunSchema, runSchema, workspaceSchema, checkWorkspaceSchema } from '../orchestration/ledger.ts'
 import { applyRuntimeAction, runtimeSchema, checkRuntimeSchema } from '../orchestration/runtime.ts'
 import { parseOverview } from '../../shared/overview.ts'
 import { randomUUID } from 'node:crypto'
@@ -124,6 +124,7 @@ const migrations = [
   activitySchema,
   runtimeSchema,
   runSchema,
+  workspaceSchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -208,6 +209,7 @@ function migrate(db: DatabaseSync, file: string) {
     checkActivitySchema(db)
     checkRuntimeSchema(db)
     checkRunSchema(db)
+    checkWorkspaceSchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
 }
@@ -279,6 +281,7 @@ export class ProjectDatabase {
       if (version >= 18) checkActivitySchema(db)
       if (version >= 19) checkRuntimeSchema(db)
       if (version >= 20) checkRunSchema(db)
+      if (version >= 21) checkWorkspaceSchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -393,7 +396,7 @@ export class ProjectDatabase {
     transaction(this.db, () => {
       if (!this.db.prepare('DELETE FROM projects WHERE id = ?').run(id).changes)
         throw new Error('Project not found.')
-      this.db.prepare('DELETE FROM settings WHERE key IN (?,?,?)').run('loft:' + id, 'activity:read:' + id, 'activity:alerts:' + id)
+      this.db.prepare('DELETE FROM settings WHERE key IN (?,?,?,?)').run('runs:pause:' + id, 'loft:' + id, 'activity:read:' + id, 'activity:alerts:' + id)
       bumpTeamRevision(this.db)
     })
   }

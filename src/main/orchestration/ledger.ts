@@ -1,3 +1,4 @@
+import type { WorkspaceSnapshot } from './workspace'
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { runStates, type RunRecord, type RunState, type RunEvent } from '../../shared/runs.ts'
@@ -29,6 +30,32 @@ BEGIN SELECT RAISE(ABORT,'Run snapshot is immutable'); END;
 CREATE TRIGGER IF NOT EXISTS immutable_event BEFORE UPDATE ON run_events
 BEGIN SELECT RAISE(ABORT,'Run events are immutable'); END;
 `
+export const workspaceSchema = `
+CREATE TABLE IF NOT EXISTS run_workspaces(
+ run_id TEXT PRIMARY KEY REFERENCES agent_runs(id) ON DELETE CASCADE,
+ manifest TEXT NOT NULL CHECK(json_valid(manifest) AND length(manifest)<=131072)
+) STRICT;
+CREATE TABLE IF NOT EXISTS run_reservations(
+ resource TEXT PRIMARY KEY,
+ run_id TEXT NOT NULL REFERENCES agent_runs(id) ON DELETE CASCADE
+) STRICT;
+CREATE INDEX IF NOT EXISTS reservations_by_run ON run_reservations(run_id);
+CREATE TRIGGER IF NOT EXISTS free_reservations AFTER UPDATE OF state ON agent_runs
+ WHEN NEW.state NOT IN (${reserved})
+ BEGIN DELETE FROM run_reservations WHERE run_id=NEW.id; END;
+`
+export function checkWorkspaceSchema(db: DatabaseSync) {
+  db.prepare('SELECT run_id,manifest FROM run_workspaces LIMIT 0').all()
+  requireRun(
+    !db
+      .prepare(
+        `SELECT 1 FROM run_reservations r LEFT JOIN agent_runs a ON r.run_id=a.id
+ WHERE a.id IS NULL OR a.state NOT IN (${reserved}) OR length(r.resource)=0 LIMIT 1`,
+      )
+      .get(),
+    'Invalid run reservations.',
+  )
+}
 export class RunError extends Error {}
 export function requireRun(ok: unknown, message = 'Refresh Operations and try again.'): asserts ok {
   if (!ok) throw new RunError(message)
@@ -94,12 +121,22 @@ export class RunLedger {
       throw error
     }
   }
-  private append(id: string, state: RunState, at: string) {
+  private append(id: string, state: RunState, at: string, issue?: 'staging' | 'conflict') {
     this.db
       .prepare(
         `INSERT INTO run_events SELECT ?,coalesce(max(sequence),0)+1,?,?,? FROM run_events WHERE run_id=?`,
       )
-      .run(id, at, state, descriptions[state], id)
+      .run(
+        id,
+        at,
+        state,
+        issue === 'staging'
+          ? 'Staging failed. Check approved file paths, game location and availability.'
+          : issue === 'conflict'
+            ? 'Workspace changed or could not be verified. Inspect the game and staging area.'
+            : descriptions[state],
+        id,
+      )
   }
   private selected(game: string) {
     requireRun(
@@ -155,6 +192,41 @@ export class RunLedger {
       .all(game, game)
       .map((row) => this.get(game, String(row.id)))
   }
+  reserve(game: string, id: string, manifest: WorkspaceSnapshot, keys: string[], limit: number) {
+    this.atomic(() => {
+      const run = this.get(game, id)
+      requireRun(
+        run.state === 'queued' &&
+          manifest.runId === id &&
+          manifest.projectId === game &&
+          manifest.scope === run.scope,
+      )
+      requireRun(this.active().length < limit, 'Studio capacity changed.')
+      this.db.prepare('INSERT INTO run_workspaces VALUES(?,?)').run(id, JSON.stringify(manifest))
+      const insert = this.db.prepare('INSERT INTO run_reservations(resource,run_id) VALUES(?,?)')
+      for (const key of keys) insert.run(key, id)
+      this.move(game, id, 'running')
+    })
+  }
+  workspace(game: string, id: string): WorkspaceSnapshot {
+    const run = this.get(game, id)
+    const row = this.db.prepare('SELECT manifest FROM run_workspaces WHERE run_id=?').get(id)
+    requireRun(row, 'Staging area is unavailable.')
+    const manifest = JSON.parse(String(row.manifest)) as WorkspaceSnapshot
+    requireRun(manifest.projectId === game && manifest.runId === id && manifest.scope === run.scope)
+    const matches = (key: 'input' | 'output', expected: string[]) => {
+      const selected = manifest.files.filter((f) => f[key])
+      return selected.length === expected.length && selected.every((f) => expected.includes(f.path))
+    }
+    requireRun(matches('input', run.inputs) && matches('output', run.outputs))
+    return manifest
+  }
+  reservations(id: string) {
+    return this.db
+      .prepare('SELECT resource FROM run_reservations WHERE run_id=? ORDER BY resource')
+      .all(id)
+      .map((row) => String(row.resource))
+  }
   active() {
     return this.db
       .prepare(
@@ -201,7 +273,7 @@ export class RunLedger {
       return this.get(game, id)
     })
   }
-  move(game: string, id: string, state: RunState) {
+  move(game: string, id: string, state: RunState, issue?: 'staging' | 'conflict') {
     return this.atomic(() => {
       const run = this.get(game, id)
       if (run.state === state) return run
@@ -223,7 +295,7 @@ export class RunLedger {
           game,
           id,
         )
-      this.append(id, state, at)
+      this.append(id, state, at, issue)
       return this.get(game, id)
     })
   }

@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 9.6 · Workspace and tool control
+
+- Isolated approved rehearsal inputs, reserved overlapping resources in SQLite, and added original-file conflict checks. No game write or tool launch is available.
+
 ## Phase 9.5 · Scheduler and delegation
 
 - Added Operations with explicit rehearsal proposals, batch review, queue controls, lead routing and cross-game capacity limits.

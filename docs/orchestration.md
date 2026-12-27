@@ -43,6 +43,14 @@ Choose Manual handoff in Settings. Expand an assigned task’s execution brief, 
 
 Approval, resuming the queue or advancing a rehearsal schedules eligible work. The default is two slots across games and one per employee. Pausing blocks new starts for this game. An existing run holds its slot until the adapter confirms stop. Advance moves the test adapter one step, including a wait for per-action review. Returning to a different game reveals only the number of slots occupied elsewhere. A simulation never submits a real delivery.
 
+### Workspace and tool control
+
+A rehearsal with no paths needs no workspace. To include files, open a linked game and select inputs already linked to the feature. Set the employee’s workspace to Isolated staging before proposing outputs. Approval covers only the listed relative paths. Studio verifies the managed project manifest or imported Unreal descriptor, then stages approved inputs under `run-workspaces/<run-id>` beside the studio database. The original game stays untouched. An existing output is fingerprinted and copied only if it is also an input.
+
+Studio rejects invalid aliases, links, unsafe paths, unsupported file types and undeclared outputs. Text is limited to 1 MiB, assets to 32 MiB and each tree to 128 MiB. A run holds file, Unreal package and requested tool reservations through a pending stop. A conflicting run waits. Studio checks for edits to the original files before completing. A conflict fails the rehearsal. The staging folder is retained for inspection and excluded from SQLite backups.
+
+Requested tools are reservations only. There is no executable, Git publish, Unreal launch or automatic application of outputs. A future external plan must first be reviewed as task data. Pin the employee, reviewer, instructions, file list and tool requirements, then compare them on the main side before a separate execution approval. A changed plan requires a fresh proposal. Any future adapter must enforce its own isolation before it can start.
+
 ## Batch 3 · Monitoring and review
 
 Operations will show active work, queues, approvals, history and resources. Distinguish verified provider events from attributed reports, manual status and demonstrations. Show unknown state explicitly. Reconcile interruptions before releasing reservations or offering a retry. Link delivered files and checks to the existing review workflow. Keep final acceptance, Git publishing, milestone approval and manual Unreal testing separate.

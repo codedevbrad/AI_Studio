@@ -12,7 +12,7 @@ Open **Game Build** for milestones, features, categories and revision history. S
 
 For the [Phase 7 walkthrough](docs/tasks.md#verification), run `npm run verify:tasks`. It includes the complete desktop checks, a second Electron launch with saved review history and a 200-task board.
 
-Use **Settings → Agent handoff** to enable manual copying. Set preferences on an employee’s **Skills & agent** tab. Open an assigned task and expand **Execution brief** to review the instructions and pin which file names to include. [Agent orchestration](docs/orchestration.md) covers restrictions, refresh and verification. Automatic runs are off.
+Use **Settings → Agent handoff** to enable manual copying. Set preferences on an employee’s **Skills & agent** tab. Open an assigned task and expand **Execution brief** to review the instructions and pin which file names to include. [Agent orchestration](docs/orchestration.md) covers restrictions, refresh and verification. Automatic runs are off. **Propose rehearsal** takes a reviewed task to **Operations** for simulation approval, queue management and step-by-step checks. Approved file inputs can be copied to a private staging folder. Rehearsals cannot publish or edit game files.
 
 Selected games record [local activity](docs/activity.md). In a managed game's task details, use **Copy reporting context** to share the task and assignment IDs. Open **Studio → Feed** for recent reports and observed file changes. Pause updates, inspect an event or mark the game read. Open **Activity** for searchable history, attention filters and per-game desktop alerts.
 

@@ -1,3 +1,5 @@
+import { dirname } from 'node:path'
+import { resources, stageWorkspace, verifyWorkspace } from './workspace'
 import type { ProjectDatabase } from '../projects/database'
 import type { RunAction, RunRecord, RunSnapshot } from '../../shared/runs'
 import { requireRun } from './ledger'
@@ -64,7 +66,10 @@ function checkCandidate(db: ProjectDatabase, game: string, run: RunRecord): Cand
       current,
     )
     const revision = brief.ok && !brief.brief.blockers.length ? brief.brief.revision : ''
-    return candidate(run, current.team, current.tasks, revision)
+    return {
+      ...candidate(run, current.team, current.tasks, revision),
+      resources: resources(game, inputs, outputs, run.tools),
+    }
   }
   return {
     id,
@@ -78,7 +83,9 @@ function checkCandidate(db: ProjectDatabase, game: string, run: RunRecord): Cand
 function plan(db: ProjectDatabase, game: string) {
   const runs = db.runs.list(game)
   const paused = db.getSetting('runs:pause:' + game) === '1'
-  const active = db.runs.active().map((slot) => ({ ...slot, resources: [] }))
+  const active = db.runs
+    .active()
+    .map((slot) => ({ ...slot, resources: db.runs.reservations(slot.id) }))
   const queue = runs
     .filter((run) => run.state === 'queued')
     .reverse()
@@ -115,11 +122,28 @@ function plan(db: ProjectDatabase, game: string) {
   return { starts, snapshot }
 }
 
-function apply(db: ProjectDatabase, game: string, action: RunAction) {
+function ready(
+  db: ProjectDatabase,
+  game: string,
+  snapshot: Pick<RunRecord, 'inputs' | 'outputs' | 'scope' | 'tools'>,
+) {
+  const { inputs, outputs, scope, tools } = snapshot
+  resources(game, inputs, outputs, tools)
+  requireRun(
+    scope === 'staged' || !outputs.length,
+    'Choose isolated staging in the employee profile or remove the output paths.',
+  )
+  requireRun(
+    (!inputs.length && !outputs.length) || db.get(game).kind !== 'plan',
+    'File staging requires a connected game. Remove these paths or connect the project.',
+  )
+}
+async function apply(db: ProjectDatabase, game: string, action: RunAction) {
   const ledger = db.runs
   switch (action.type) {
     case 'propose': {
       const snapshot = reviewedScope(db, game, action)
+      ready(db, game, snapshot)
       ledger.propose(snapshot)
       break
     }
@@ -130,7 +154,7 @@ function apply(db: ProjectDatabase, game: string, action: RunAction) {
       const proposals = action.ids.map((id) => ledger.get(game, id))
       for (const row of proposals) {
         requireRun(row.state === 'proposed', 'Choose only pending proposals.')
-        reviewedScope(db, game, { ...row, type: 'propose' })
+        ready(db, game, reviewedScope(db, game, { ...row, type: 'propose' }))
       }
       ledger.atomic(() => {
         for (const row of proposals) ledger.move(game, row.id, 'queued')
@@ -149,7 +173,20 @@ function apply(db: ProjectDatabase, game: string, action: RunAction) {
     case 'advance': {
       for (const run of ledger.list(game)) {
         if (!['running', 'waiting', 'stopping'].includes(run.state)) continue
-        ledger.move(game, run.id, simulationStep(run))
+        let next = simulationStep(run)
+        if (next === 'delivered') {
+          try {
+            const result = await verifyWorkspace(
+              dirname(db.file),
+              db.get(game),
+              ledger.workspace(game, run.id),
+            )
+            if (result.conflicts.length) next = 'failed'
+          } catch {
+            next = 'failed'
+          }
+        }
+        ledger.move(game, run.id, next, next === 'failed' ? 'conflict' : undefined)
       }
       break
     }
@@ -161,7 +198,7 @@ export async function operations(
   input: unknown,
 ): Promise<RunSnapshot> {
   const action = runAction(input)
-  apply(db, game, action)
+  await apply(db, game, action)
   const planned = plan(db, game)
   if (
     action.type === 'read' ||
@@ -173,12 +210,31 @@ export async function operations(
   for (const id of planned.starts) {
     const current = db.runs.get(game, id)
     requireRun(current.state === 'queued')
-    const context = db.briefContext(game, current.taskId)
-    requireRun(context)
-    db.runs.atomic(() => {
-      db.runs.move(game, id, 'running')
-      if (context.runtime.preferences.approval === 'per-action') db.runs.move(game, id, 'waiting')
-    })
+    try {
+      ready(db, game, current)
+      const manifest = await stageWorkspace(
+        dirname(db.file),
+        db.get(game),
+        id,
+        current.inputs,
+        current.outputs,
+        current.scope,
+      )
+      const context = db.briefContext(game, current.taskId)
+      requireRun(context && !checkCandidate(db, game, current).blocker)
+      db.runs.atomic(() => {
+        db.runs.reserve(
+          game,
+          id,
+          manifest,
+          resources(game, current.inputs, current.outputs, current.tools),
+          studioLimit,
+        )
+        if (context.runtime.preferences.approval === 'per-action') db.runs.move(game, id, 'waiting')
+      })
+    } catch {
+      if (db.runs.get(game, id).state === 'queued') db.runs.move(game, id, 'failed', 'staging')
+    }
   }
   return plan(db, game).snapshot
 }
