@@ -1,4 +1,4 @@
-import { activityChannel } from '../../shared/activity'
+import { activityChannel, activityChangedChannel, activityReadChannel } from '../../shared/activity'
 import { filesChannel } from '../../shared/game-files'
 import { taskChannel } from '../../shared/tasks'
 import { buildChannel } from '../../shared/game-build'
@@ -141,6 +141,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
           new ProjectDatabase(join(app.getPath('userData'), 'studio.sqlite')),
           nativeDialogs(window),
           changed,
+          (id) => {
+            if (!contents.isDestroyed() && contents.getURL() === page)
+              contents.send(activityChangedChannel, id)
+          },
         )
       } catch {
         return {
@@ -167,6 +171,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
   contents.ipc.handle(buildChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
     return service?.gameBuild(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
+  })
+  contents.ipc.handle(activityReadChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.activityRead(args[0], args[1]) ?? null
   })
   contents.ipc.handle(activityChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)

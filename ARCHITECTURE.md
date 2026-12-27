@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## Activity · 8.4
+
+The main process sends only the active game ID after an activity batch commits. The [feed](src/renderer/src/features/activity/feed.ts) re-reads the recent page over the typed bridge and cancels stale responses. A per-game read position in SQLite can only advance to an event stored for that selection. Pausing or inspecting a card suspends the view subscription while the watcher continues recording.
+
 ## Phase 8 · Game activity
 
 Migration 18 adds [activity events, diagnostics and import positions](src/main/activity/schema.ts) in the project library. The [store](src/main/activity/store.ts) checks the selected game inside a transaction. A saved event includes a bounded, versioned payload and a snapshot of the linked task, employee and Game Build IDs. Replaying the same event is safe. Conflicts preserve the original. Replacing a game root resets its import position. The typed `activity` bridge can only read a recent page for the selected game.

@@ -1,0 +1,177 @@
+.workspace .pane:has(> .studio-activity) {
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+.studio-activity {
+  container: studio-feed / inline-size;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+}
+.studio-activity .empty {
+  flex: 1;
+}
+.feed-tools {
+  padding: 8px 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: #16191c;
+  border-bottom: 1px solid var(--border);
+}
+.feed-tools button {
+  padding-inline: 7px;
+  gap: 5px;
+  color: #d4d9dd;
+}
+.feed-tools button[aria-pressed='true'] {
+  border-color: #657c3f;
+  color: var(--primary);
+}
+.feed-tools [data-feed-unread] {
+  margin-right: auto;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.feed-notice {
+  background: var(--muted);
+  padding: 6px 12px;
+  color: #dfe8f1;
+}
+.feed-notice[role='alert'] {
+  color: var(--destructive);
+}
+.feed-list {
+  overflow: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  min-height: 0;
+  padding-inline: 6px;
+}
+.feed-list li + li {
+  border-top: 1px solid var(--border);
+}
+.feed-list button {
+  --event-colour: #acccff;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: start;
+  text-align: left;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.feed-list button:hover,
+.feed-list button:focus-visible {
+  background: var(--muted);
+}
+.feed-list button[data-source='filesystem'] {
+  --event-colour: #b8c3ce;
+}
+.feed-list button:is([data-kind='test.passed'], [data-kind='work.completed']) {
+  --event-colour: #99dda8;
+}
+.feed-list button[data-kind='work.blocked'] {
+  --event-colour: #ffcc88;
+}
+.feed-list button[data-kind$='.failed'] {
+  --event-colour: var(--destructive);
+}
+.feed-avatar {
+  width: 32px;
+  height: 32px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--event-colour);
+  background: color-mix(in srgb, var(--event-colour) 13%, var(--card));
+  border-radius: 8px;
+  font-weight: 650;
+  font-size: 12px;
+}
+.feed-list [data-unread='true'] .feed-avatar::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  background: var(--primary);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--card);
+}
+.feed-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.feed-byline {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.feed-byline strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+  font-size: 14px;
+}
+.feed-byline time,
+.feed-repeat {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.feed-byline time {
+  margin-left: auto;
+}
+.feed-repeat {
+  background: var(--muted);
+  padding-inline: 5px;
+  border-radius: 4px;
+}
+.feed-type {
+  color: var(--event-colour);
+  font-size: 12px;
+  font-weight: 550;
+}
+.feed-summary {
+  color: #dde0e3;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@container studio-feed (width < 290px) {
+  .feed-tools {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .feed-tools [data-feed-pause] span {
+    display: none;
+  }
+  .feed-list button {
+    padding-inline: 4px;
+    gap: 8px;
+  }
+}
+@container (width < 860px) {
+  .game-content .studio-activity {
+    height: clamp(230px, 44dvh, 420px);
+  }
+}
+@media (max-width: 900px) {
+  .studio-activity {
+    height: clamp(230px, 44dvh, 420px);
+  }
+}

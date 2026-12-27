@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 8.4 · Studio feed
+
+- The Studio feed shows recent work, who reported it and when it arrived. Pause the list, inspect individual saves and mark a game read without interrupting capture.
+
 ## Phase 8.3 · File monitoring
 
 - Selected games now record observed file changes. Managed workspaces also import explicit reports and resume after interruption. Run `npm run verify:activity` for the integrated desktop check.

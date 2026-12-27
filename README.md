@@ -12,7 +12,7 @@ Open **Game Build** for milestones, features, categories and revision history. S
 
 For the [Phase 7 walkthrough](docs/tasks.md#verification), run `npm run verify:tasks`. It includes the complete desktop checks, a second Electron launch with saved review history and a 200-task board.
 
-Selected games record [local activity](docs/activity.md). In a managed game's task details, use **Copy reporting context** to share the task and assignment IDs. The first Phase 8 batch captures evidence. The Studio feed comes in 8.4.
+Selected games record [local activity](docs/activity.md). In a managed game's task details, use **Copy reporting context** to share the task and assignment IDs. Open **Studio → Feed** for recent reports and observed file changes. Pause updates, inspect an event or mark the game read.
 
 Open **Dev Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
 

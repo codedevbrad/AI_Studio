@@ -22,7 +22,7 @@ const scopes = {
   overrides: 'Remove game-specific skill instructions.',
   skills: 'Remove definitions, versions and assignments across games. Exported files remain.',
   department: 'Remove one department and ungroup its members.',
-  settings: 'Reset stored game location, selection, sidebar and camera preferences.',
+  settings: 'Reset stored game location, selection, sidebar, camera and activity preferences.',
   defaults:
     'Bring back missing starter employees and templates without replacing existing records.',
   empty: 'Clear the SQLite library and keep starter employees and skills disabled.',
@@ -93,7 +93,7 @@ function totals(db: DatabaseSync) {
     ['department links', 'memberships WHERE department_id IS NOT NULL'],
     ['studio defaults', 'skills WHERE studio=1'],
     ['current selection', 'selection WHERE project_id IS NOT NULL'],
-    ['location and cameras', "settings WHERE key='gamesRoot' OR key LIKE 'loft:%'"],
+    ['location, cameras and activity preferences', "settings WHERE key='gamesRoot' OR key LIKE 'loft:%' OR key LIKE 'activity:%'"],
   ] as const
   return new Map(
     metrics.map(([name, query]) => [
@@ -142,9 +142,9 @@ function apply(db: DatabaseSync, scope: Scope, id?: string) {
   }
   if (global) label += ' Scope includes all games and archived records.'
   const removeProjects = (every: boolean) => {
-    if (every) db.exec("DELETE FROM settings WHERE key LIKE 'loft:%'; DELETE FROM projects;")
+    if (every) db.exec("DELETE FROM settings WHERE key LIKE 'loft:%' OR key LIKE 'activity:%'; DELETE FROM projects;")
     else {
-      db.prepare('DELETE FROM settings WHERE key=?').run('loft:' + id)
+      db.prepare('DELETE FROM settings WHERE key IN (?,?)').run('loft:' + id, 'activity:read:' + id)
       db.prepare('DELETE FROM projects WHERE id=?').run(...params)
     }
   }
@@ -185,7 +185,7 @@ function apply(db: DatabaseSync, scope: Scope, id?: string) {
   }
   function settings() {
     db.exec(
-      "DELETE FROM settings WHERE key='gamesRoot' OR key LIKE 'loft:%'; DELETE FROM project_preferences; UPDATE selection SET project_id=NULL;",
+      "DELETE FROM settings WHERE key='gamesRoot' OR key LIKE 'loft:%' OR key LIKE 'activity:%'; DELETE FROM project_preferences; UPDATE selection SET project_id=NULL;",
     )
   }
   switch (scope) {

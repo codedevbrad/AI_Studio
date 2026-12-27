@@ -6,6 +6,12 @@
 
 A saved file tells us that a path changed. A report says what a cooperating tool claims it did. A staff or task reference identifies context, without proving who performed the work. Only the existing task workflow can move a card or approve delivery. The technical director still runs Unreal and reviews work.
 
+## Studio feed
+
+Select a game and open **Studio → Feed**. The newest 100 events are available beside the office. Cards distinguish tool and Codex reports from local file observations. Open a card to compare its reported and received times, paths, task context and reported skills. Consecutive edits of the same paths with matching attribution within a minute share a card. Step through individual saves in the dialog.
+
+**Pause** holds the list in place. Monitoring continues. Resume to load the latest page. Opening details also holds the list until you close it. **Mark read** saves progress for this game through the newest event on the loaded page. It does not advance past reports that arrived while paused.
+
 ## Delivery plan
 
 The first batch adds local history, a reporting command and monitoring. SQLite owns the history. Managed games use `.ai-studio/local/activity.jsonl` for transport because existing workspace templates already exclude that directory from Git. This avoids changing existing game instructions and publication checks. Imports can be observed without writing support files into them. A project without a local root has no file activity.

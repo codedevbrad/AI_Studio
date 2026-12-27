@@ -46,6 +46,8 @@ app.once('browser-window-created', (_event, window) => {
         'gameFiles',
         'gameBuild',
         'activity',
+        'activityRead',
+        'onActivityChanged',
         'tasks',
         'team',
         'loft',
@@ -110,7 +112,7 @@ app.once('browser-window-created', (_event, window) => {
         return reply.library
       }
       if (process.argv.includes('--activity-only')) {
-        await require('./smoke-activity.cjs')({ profile, action, evaluate, until })
+        await require('./smoke-activity.cjs')({ profile, action, evaluate, until, click, snapshot, window })
         window.close()
         return
       }

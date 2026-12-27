@@ -381,7 +381,7 @@ export class ProjectDatabase {
     transaction(this.db, () => {
       if (!this.db.prepare('DELETE FROM projects WHERE id = ?').run(id).changes)
         throw new Error('Project not found.')
-      this.db.prepare('DELETE FROM settings WHERE key = ?').run('loft:' + id)
+      this.db.prepare('DELETE FROM settings WHERE key IN (?,?)').run('loft:' + id, 'activity:read:' + id)
       bumpTeamRevision(this.db)
     })
   }
@@ -419,6 +419,21 @@ export class ProjectDatabase {
 
   activityPage(id: string, before?: number): ActivityPage {
     return readActivityPage(this.db, id, before)
+  }
+
+  // Read progress belongs to one game. An older mounted view cannot mark newer
+  // events read or move the marker backwards after a delayed response.
+  activityRead(id: string, through?: number): number | null {
+    if (this.active() !== id) return null
+    const key = 'activity:read:' + id
+    const saved = Number(this.getSetting(key))
+    const seen = Number.isSafeInteger(saved) && saved > 0 ? saved : 0
+    if (through === undefined) return seen
+    if (!Number.isSafeInteger(through) || through < 1 ||
+      !this.db.prepare('SELECT 1 FROM activity_events WHERE project_id=? AND sequence=?').get(id, through))
+      return null
+    if (through > seen) this.setSetting(key, String(through))
+    return Math.max(through, seen)
   }
 
   activityCursor(id: string): ActivityCursor | null {

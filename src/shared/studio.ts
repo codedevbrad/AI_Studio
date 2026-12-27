@@ -28,6 +28,8 @@ export interface StudioBridge {
   gameFiles(id: string, action: FileRequest): Promise<FileReply>
   gameBuild(id: string, action: BuildAction): Promise<BuildReply>
   activity(id: string, before?: number): Promise<ActivityReply>
+  activityRead(id: string, through?: number): Promise<number | null>
+  onActivityChanged(listener: (id: string) => void): () => void
   tasks(id: string, action: TaskAction): Promise<TaskReply>
   team(id: string, action: TeamAction): Promise<TeamReply>
   loft(id: string, view: LoftView | null): Promise<LoftView | null>

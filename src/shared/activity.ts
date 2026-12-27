@@ -1,6 +1,8 @@
 import { gamePathComponent } from './game-path.ts'
 import { safeText } from './skill-validation.ts'
 
+export const activityReadChannel = 'studio:activity-read'
+export const activityChangedChannel = 'studio:activity-changed'
 export const activityChannel = 'studio:activity'
 export const maxActivityBytes = 16 * 1024
 const reports = [

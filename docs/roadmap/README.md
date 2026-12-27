@@ -47,8 +47,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [08.1 · Activity database](08.1-storage.md) | Store validated events and their attribution in the selected game. | 03, 05, 07 | Complete | Inherit |
 | [08.2 · Codex reporting](08.2-reporting.md) | Give cooperating tools a documented local way to report work. | 08.1 | Complete | Inherit |
 | [08.3 · File monitoring](08.3-monitoring.md) | Follow the selected game and import its activity automatically. | 08.2 | Complete | Inherit |
-| [08.4 · Studio feed](08.4-feed.md) | Show recent work beside the animated office. | 08.3 | Current | Inherit |
-| [08.5 · Activity workspace](08.5-workspace.md) | Browse and investigate a game’s history. | 08.4 | Planned | Inherit |
+| [08.4 · Studio feed](08.4-feed.md) | Show recent work beside the animated office. | 08.3 | Complete | Inherit |
+| [08.5 · Activity workspace](08.5-workspace.md) | Browse and investigate a game’s history. | 08.4 | Current | Inherit |
 | [08.6 · Task and delivery evidence](08.6-delivery.md) | Connect reported evidence to the existing review workflow. | 08.5 | Planned | Inherit |
 | [08.7 · Employee activity](08.7-state.md) | Reconcile reported sessions with availability and manual status. | 08.6 | Planned | Inherit |
 | [08.8 · Animated office activity](08.8-office.md) | Reflect supported employee activity at the right desk. | 08.7 | Planned | Inherit |

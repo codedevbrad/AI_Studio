@@ -1,4 +1,5 @@
 import { Loft } from './loft/Loft'
+import { ActivityFeed } from '@/features/activity/ActivityFeed'
 import { Health } from '@/features/projects/common'
 import { useLibrary } from '@/features/projects/store'
 import { useRef } from 'react'
@@ -65,7 +66,7 @@ export function Studio() {
           )}
         </div>
         {feed && (
-          <aside className="panel pane">
+          <aside className="panel pane" aria-label="Studio feed">
             <div className="bar">
               <Activity />
               <h2>Studio feed</h2>
@@ -79,11 +80,15 @@ export function Studio() {
                 onChange={(event) => update({ width: event.target.valueAsNumber })}
               />
             </div>
-            <div className="empty">
-              <Activity className="mb-4 size-9 text-muted-foreground" />
-              <strong>No activity yet</strong>
-              <p>Project updates and build results will appear here.</p>
-            </div>
+            {active ? (
+              <ActivityFeed key={active.id} project={active} />
+            ) : (
+              <div className="empty">
+                <Activity className="mb-4 size-9 text-muted-foreground" />
+                <strong>No activity yet</strong>
+                <p>Project updates and build results will appear here.</p>
+              </div>
+            )}
           </aside>
         )}
       </div>

@@ -94,13 +94,14 @@ export class ProjectService {
     private db: ProjectDatabase,
     private dialogs: ProjectDialogs,
     notify: () => void,
+    onActivity: (id: string) => void = () => {},
   ) {
     this.activityMonitor = monitorActivity(db, (id, run) => this.withActive(id, run), () => {
       if (!this.closed && !this.warning) {
         this.warning = 'Activity monitoring is limited. Check the game and its local activity folder.'
         notify()
       }
-    })
+    }, onActivity)
     this.monitor = new ProjectMonitor(notify, () => {
       if (!this.warning) {
         this.warning = 'Live monitoring is limited. Use Refresh to verify paths.'
@@ -128,6 +129,12 @@ export class ProjectService {
   // Run in the same queue as selection and relinking, with identity checked at execution.
   withActive<T>(id: unknown, run: (project: Project) => Promise<T>): Promise<T> {
     return this.selected(id, true, run)
+  }
+
+  async activityRead(id: unknown, through?: unknown): Promise<number | null> {
+    if (through !== undefined && typeof through !== 'number') return null
+    return this.selected(id, false, async (game) => this.db.activityRead(game.id, through))
+      .catch(() => null)
   }
 
   async activity(id: unknown, before?: unknown): Promise<ActivityReply> {

@@ -6,7 +6,15 @@ const { dialog } = require('electron')
 
 // Run the real writer against an ignored game file in an isolated Electron
 // profile. The only way to inspect the result here is the read-only bridge.
-module.exports = async function activity({ profile, action, evaluate, until }) {
+module.exports = async function activity({
+  profile,
+  action,
+  evaluate,
+  until,
+  click,
+  snapshot,
+  window,
+}) {
   const open = dialog.showOpenDialog
   const home = realpathSync.native(profile)
   const root = join(home, 'Games')
@@ -75,6 +83,17 @@ module.exports = async function activity({ profile, action, evaluate, until }) {
   const result = await evaluate(request)
   assert.equal(result.page.records[0].event.type, 'test.failed')
   assert.equal(result.page.diagnostics[0].reason, 'malformed')
+  await require('./smoke-feed.cjs')({
+    game,
+    other,
+    window,
+    evaluate,
+    click,
+    until,
+    snapshot,
+    request,
+    report,
+  })
   console.log(
     'Activity smoke passed: CLI to SQLite, file changes, replay, diagnostics and game switching',
   )

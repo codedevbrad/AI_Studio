@@ -26,7 +26,12 @@ function observation(projectId: string, { type, path }: Observation): ActivityEv
 
 // Queue one page at a time alongside project selection and relinking. A
 // subscription that outlives A → B → A cannot append to the new selection.
-export function monitorActivity(db: ProjectDatabase, selected: Selected, onError: () => void) {
+export function monitorActivity(
+  db: ProjectDatabase,
+  selected: Selected,
+  onError: () => void,
+  onActivity: (id: string) => void,
+) {
   return new ActivityMonitor(async (project: ProjectView, changes, readReports, isCurrent) => {
     const { id } = project
     const matches = (current: Project) =>
@@ -36,14 +41,16 @@ export function monitorActivity(db: ProjectDatabase, selected: Selected, onError
       current.descriptor === project.descriptor
     if (changes.length && isCurrent()) {
       await selected(id, async (current) => {
-        if (matches(current))
-          db.appendActivity(
+        if (matches(current)) {
+          const added = db.appendActivity(
             id,
             changes.map((change) => ({
               origin: 'observation',
               input: observation(id, change),
             })),
           )
+          if (added) onActivity(id)
+        }
       })
     }
     if (!readReports || project.kind !== 'workspace') return
@@ -52,7 +59,8 @@ export function monitorActivity(db: ProjectDatabase, selected: Selected, onError
         if (!matches(current) || !current.root) return false
         const page = await readActivityBatch(current.root, id, db.activityCursor(id))
         if (!page || !matches(current)) return false
-        db.appendActivity(id, page.rows, page.cursor)
+        const added = db.appendActivity(id, page.rows, page.cursor)
+        if (added) onActivity(id)
         return page.more
       })
       if (!more) return
