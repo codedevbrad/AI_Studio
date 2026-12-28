@@ -99,7 +99,7 @@ export function composeBrief(context: BriefContext) {
   const milestone = build.milestones.find((item) => item.id === feature.milestoneId)
   if (feature.milestoneId !== null && !milestone) return stop('Refresh the missing milestone.')
   if (task.locked || milestone?.approvedAt) blockers.push('Reopen the approved milestone first.')
-  if (task.status !== 'Assigned' && task.status !== 'In progress')
+  if (task.status !== 'Assigned' && task.status !== 'In progress' && !(mode === 'conversation' && task.status === 'Internal review'))
     blockers.push('Choose an Assigned or In progress task.')
   if (!task.description.trim()) blockers.push('Add a task brief before sharing.')
   if (task.hold) blockers.push('Release the ' + task.hold.kind.toLowerCase() + ' hold first.')

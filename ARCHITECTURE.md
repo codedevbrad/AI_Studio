@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## 10.2 · Local command interface
+
+The [Studio CLI](scripts/studio.mjs) opens the current Windows profile’s existing library. It requires the schema shipped with this checkout. Only the desktop performs upgrades. Read commands use one consistent snapshot. Writes lock the selected assignment, call the shared task and activity stores and commit a retry receipt in one SQLite transaction. Migration 24 adds receipts scoped to a project and cleared on project removal. A command records a reported role, without proving a separate model executed it.
+
 ## Phase 10 design
 
 The [communication plan](docs/studio-communication.md) keeps Electron and the local command line on the same project, assignment and SQLite workflow rules. A work session represents one reported attempt. The task owns review and approval. Reports alone cannot change a task stage.

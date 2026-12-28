@@ -1,3 +1,4 @@
+import { commandSchema, checkCommandSchema } from '../studio/schema.ts'
 import { LiveStore, checkLiveSchema, liveSchema } from '../orchestration/live-store.ts'
 import { checkDeliverySchema, deliverySchema } from '../orchestration/evidence.ts'
 import { RunLedger, checkRunSchema, runSchema, workspaceSchema, checkWorkspaceSchema } from '../orchestration/ledger.ts'
@@ -129,6 +130,7 @@ const migrations = [
   workspaceSchema,
   deliverySchema,
   liveSchema,
+  commandSchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -216,8 +218,31 @@ function migrate(db: DatabaseSync, file: string) {
     checkWorkspaceSchema(db)
     checkDeliverySchema(db)
     checkLiveSchema(db)
+    checkCommandSchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
+}
+
+export function readProject(db: DatabaseSync, id: string): Project {
+  const row = db.prepare(query + ' WHERE id = ?').get(id)
+  if (!row) throw new Error('Project not found.')
+  return decode(row)
+}
+
+export function readAssignment(db: DatabaseSync, projectId: string, taskId: string) {
+  const read = { type: 'read' }
+  const tasks = applyTaskAction(db, projectId, read)
+  const task = tasks.tasks.find((item) => item.id === taskId)
+  if (!task?.assignment) return null
+  const employeeId = task.assignment.ownerId
+  return {
+    project: readProject(db, projectId),
+    tasks,
+    build: applyBuildAction(db, projectId, read),
+    team: applyTeamAction(db, projectId, read),
+    skills: applySkillAction(db, projectId, read),
+    runtime: applyRuntimeAction(db, projectId, { type: 'read', employeeId }),
+  }
 }
 
 export class ProjectDatabase {
@@ -292,6 +317,7 @@ export class ProjectDatabase {
       if (version >= 21) checkWorkspaceSchema(db)
       if (version >= 22) checkDeliverySchema(db)
       if (version >= 23) checkLiveSchema(db)
+      if (version >= 24) checkCommandSchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -306,9 +332,7 @@ export class ProjectDatabase {
   }
 
   get(id: string): Project {
-    const row = this.db.prepare(query + ' WHERE id = ?').get(id)
-    if (!row) throw new Error('Project not found.')
-    return decode(row)
+    return readProject(this.db, id)
   }
 
   workforce() {
@@ -495,19 +519,7 @@ export class ProjectDatabase {
   // All records for one preview (or copy recheck) come from a single SQLite snapshot.
   briefContext(projectId: string, taskId: string) {
     return transaction(this.db, () => {
-      const read = { type: 'read' }
-      const tasks = applyTaskAction(this.db, projectId, read)
-      const task = tasks.tasks.find((item) => item.id === taskId)
-      if (!task?.assignment) return null
-      const employeeId = task.assignment.ownerId
-      return {
-        project: this.get(projectId),
-        tasks,
-        build: applyBuildAction(this.db, projectId, read),
-        team: applyTeamAction(this.db, projectId, read),
-        skills: applySkillAction(this.db, projectId, read),
-        runtime: applyRuntimeAction(this.db, projectId, { type: 'read', employeeId }),
-      }
+      return readAssignment(this.db, projectId, taskId)
     })
   }
 

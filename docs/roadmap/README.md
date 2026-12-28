@@ -66,8 +66,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [09.10 · Live Codex integration](09.10-live-codex.md) | Document live attempts and verify the chat-led design review. | 09.9 | Complete | Inherit |
 | [10 · AI Orchestration Redesign](10-ai-orchestration-redesign.md) | Coordinate work in Codex and follow it in Studio, Tasks, Activity and Operations | 07, 08, 09 | Current | `phase-ten` |
 | [10.1 · Architecture Cleanup](10.1-cleanup.md) | Retire active provider execution and simulations while preserving the library. | 09.10 | Complete | Inherit |
-| [10.2 · Studio Communication](10.2-communication.md) | Give Codex a supported, project-scoped interface to AI Studio. | 10.1 | Current | Inherit |
-| [10.3 · Work Sessions](10.3-sessions.md) | Track real work attempts, interruptions and safe recovery. | 10.2 | Planned | Inherit |
+| [10.2 · Studio Communication](10.2-communication.md) | Give Codex a supported, project-scoped interface to AI Studio. | 10.1 | Complete | Inherit |
+| [10.3 · Work Sessions](10.3-sessions.md) | Track real work attempts, interruptions and safe recovery. | 10.2 | Current | Inherit |
 | [10.4 · Employee Orchestration](10.4-employees.md) | Prepare employee instructions and distinguish delegated work from coordinated work. | 10.3 | Planned | Inherit |
 | [10.5 · Task Execution](10.5-tasks.md) | Connect work to checklist evidence, review and technical approval. | 10.4 | Planned | Inherit |
 | [10.6 · Operations Redesign](10.6-operations.md) | Show active work, decisions, blockers and completed sessions. | 10.5 | Planned | Inherit |

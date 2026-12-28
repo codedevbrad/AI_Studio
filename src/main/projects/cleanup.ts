@@ -65,6 +65,7 @@ const counts = [
   'task_history',
   'task_holds',
   'task_dependencies',
+  'studio_receipts',
   'live_reviews',
   'run_deliveries',
   'run_workspaces',

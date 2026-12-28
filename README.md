@@ -45,6 +45,7 @@ Use **Check again** to repeat the query. Close the window to stop development. T
 | `npm run lint` | Enforce import boundaries and catch React hook mistakes |
 | `npm run test:orchestration` | Test orchestration, recovery, review and simulated multi-game load |
 | `npm run smoke:live-fixture` | Exercise review confirmation, status, result and stop with an offline Electron test build after `npm run build` |
+| `npm run studio -- --help` | [Chat-led assignment and reporting commands](docs/studio-communication.md) |
 | `npm run verify:orchestration` | Run full verification, manual handoff and historical recovery walkthroughs, and task and activity scale checks |
 | `npm run test:activity` | Test activity storage, reporting, watcher and recovery with disposable games |
 | `npm run verify:activity` | Full verification, the activity walkthrough and the three-game scale test |

@@ -41,6 +41,30 @@ export function prepareHandoff(
   const current = context ?? db.briefContext(game, taskId)
   if (!current)
     return { ok: false, error: 'Choose an assigned task in this game with an owner and reviewer.' }
+  const brief = compileBrief(game, taskId, inputs, outputs, current, mode)
+  const { revision, text, blockers } = brief
+  if (action.type === 'copy') {
+    if (action.revision !== revision)
+      return {
+        ok: false,
+        error: 'The assignment or its context changed. Refresh and review the new brief.',
+      }
+    if (!text || blockers.length)
+      return { ok: false, error: 'Resolve the handoff blockers and refresh before copying.' }
+    try {
+      copy(text)
+    } catch {
+      return { ok: false, error: 'Clipboard unavailable. Review and try again.' }
+    }
+  }
+  return { ok: true, brief, copied: action.type === 'copy' }
+}
+
+export function compileBrief(
+  game: string, taskId: string, inputs: string[], outputs: string[],
+  current: NonNullable<ReturnType<ProjectDatabase['briefContext']>>,
+  mode: 'conversation' | 'disabled' | 'manual' | 'codex',
+) {
   const { sections, blockers, warnings } = composeBrief({
     ...current,
     mode,
@@ -73,20 +97,5 @@ export function prepareHandoff(
       ]),
     )
     .digest('hex')
-  const brief = { text, blockers, warnings, references, revision }
-  if (action.type === 'copy') {
-    if (action.revision !== revision)
-      return {
-        ok: false,
-        error: 'The assignment or its context changed. Refresh and review the new brief.',
-      }
-    if (!text || blockers.length)
-      return { ok: false, error: 'Resolve the handoff blockers and refresh before copying.' }
-    try {
-      copy(text)
-    } catch {
-      return { ok: false, error: 'Clipboard unavailable. Review and try again.' }
-    }
-  }
-  return { ok: true, brief, copied: action.type === 'copy' }
+  return { text, blockers, warnings, references, revision }
 }

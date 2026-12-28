@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 10.2 · Studio Communication
+
+- Added the [Studio CLI](docs/studio-communication.md) with project-scoped context and reporting commands, a shared task workflow and SQLite receipts for safe retries. Technical approval stays in the desktop.
+
 ## Phase 10.1 · Architecture Cleanup
 
 - Retired provider launch, diagnostics, model settings and rehearsal scheduling from the desktop. Operations retains historical data and assigned tasks retain manual handoff. Moved simulation and protocol fixtures to test support.

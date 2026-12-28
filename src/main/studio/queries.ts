@@ -1,0 +1,65 @@
+import type { DatabaseSync } from 'node:sqlite'
+import { effectiveSkills } from '../../shared/skills.ts'
+import { applyTeamAction } from '../team/store.ts'
+import { applySkillAction } from '../team/skills.ts'
+import { applyTaskAction } from '../tasks/store.ts'
+import { readAssignment } from '../projects/database.ts'
+import { compileBrief } from '../orchestration/brief.ts'
+import type { Project } from '../../shared/projects'
+import { fields, identifier, requireStudio, type Fields } from './input.ts'
+
+const read = { type: 'read' }
+
+export function assignment(db: DatabaseSync, game: string, taskId: string) {
+  const current = readAssignment(db, game, taskId)
+  const task = current?.tasks.tasks.find(item => item.id === taskId)
+  requireStudio(current && task?.assignment, 'Choose an assigned task in this game.')
+  const brief = compileBrief(game, taskId, [], [], current, 'conversation')
+  return { current, task, plan: task.assignment, brief }
+}
+
+export function query(db: DatabaseSync, project: Project, name: string, body: Fields) {
+  const game = project.id
+  if (name === 'project') {
+    fields(body, [])
+    const { id, name: title, description, overview, kind } = project
+    return { project: { id, name: title, description, overview, kind } }
+  }
+  if (name === 'context') {
+    fields(body, ['projectId','taskId'])
+    const { task, brief, current } = assignment(db, game, identifier(body.taskId))
+    const feature = current.build.features.find(f => f.id === task.featureId)!
+    const history = current.tasks.history.filter(e => e.taskId === task.id).slice(0, 20)
+    return { projectId: game, feature: { id: feature.id, title: feature.title, milestoneId: feature.milestoneId },
+      task, brief, revision: brief.revision, history }
+  }
+  if (name === 'tasks') {
+    fields(body, ['projectId','offset'])
+    const offset = body.offset ?? 0
+    requireStudio(typeof offset === 'number' && Number.isSafeInteger(offset) && offset >= 0)
+    const { tasks, version } = applyTaskAction(db, game, read)
+    return { projectId: game, version, total: tasks.length,
+      tasks: tasks.slice(offset, offset+100).map(t => ({
+        id: t.id, number: t.number, title: t.title, featureId: t.featureId, status: t.status,
+        ownerId: t.assignment?.ownerId, reviewerId: t.assignment?.reviewerId, hold: t.hold?.kind,
+      })) }
+  }
+  const team = applyTeamAction(db, game, read)
+  const employees = team.members.flatMap(member => {
+    const employee = team.employees.find(e => e.id === member.employeeId && !e.archived)
+    return employee ? [{ id: employee.id, name: employee.name, role: member.role,
+      departmentId: member.departmentId, desk: member.desk }] : []
+  })
+  if (name === 'employees') {
+    fields(body, ['projectId'])
+    return { projectId: game, employees, departments: team.departments.map(d => ({ id: d.id, name: d.name })) }
+  }
+  fields(body, ['projectId','employeeId'])
+  const id = identifier(body.employeeId)
+  requireStudio(employees.some(e => e.id === id), 'Choose a current employee of this game.')
+  const skills = effectiveSkills(applySkillAction(db, game, read), id)
+    .map(({ skill, version, source, override }) => ({
+      id: skill.id, name: version.name, version: version.version, source, instructions: version.instructions, override,
+    }))
+  return { projectId: game, employeeId: id, skills }
+}
