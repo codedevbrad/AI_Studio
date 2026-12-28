@@ -22,14 +22,18 @@ The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan 
 
 **Phase 8 complete** — [Codex activity](docs/roadmap/08-codex-activity.md) covers all nine subphases. See the [activity guide](docs/activity.md) and [measured results](docs/roadmap/08.9-handoff.md).
 
-**Phase 9 in progress** — [9.10 · Live Codex integration](docs/roadmap/09.10-live-codex.md) adds a single approved employee review after [local rehearsal verification](docs/roadmap/09.9-verification.md). A separate authorised trial is required before marking a provider operational. See [provider readiness](docs/orchestration.md#provider-readiness).
+**Phase 9 complete** — [Agent orchestration](docs/roadmap/09-agent-orchestration.md) covers rehearsals, recovery and the [authorised chat-led design review](docs/roadmap/09.10-live-codex.md#chat-led-trial). T-001 reached Awaiting approval. The [App Server provider](docs/orchestration.md#provider-readiness) remains unverified.
+
+**Phase 10 selected for planning** — [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) will make chat-led work visible across AI Studio and clarify Settings and Operations. Implementation has not started.
 
 | Sequence | Product outcome |
 | --- | --- |
 | 01–03 | Desktop foundation, shell and independent project records |
 | 04–06 | Expandable pixel-art office, staffing and Game Build |
-| 07–10 | Tasks, activity evidence, authorized execution and usage reporting |
-| 11 | [Codex Conversations](docs/roadmap/11-codex-conversations.md) across the studio and individual games |
-| 12 | [Windows release](docs/roadmap/12-windows-release.md) and recovery |
+| 07–09 | Tasks, activity evidence, rehearsals and authorised handoffs |
+| 10 | [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) for chat-led work |
+| 11 | [Usage](docs/roadmap/11-usage.md), estimates and budgets |
+| 12 | [Codex Conversations](docs/roadmap/12-codex-conversations.md) across the studio and individual games |
+| 13 | [Windows release](docs/roadmap/13-windows-release.md) and recovery |
 
 The **Dev Roadmap** page reads phase status from [the index](docs/roadmap/README.md) and progress from each linked brief’s exit checks. Mark a check done in the brief after verifying it. When all checks pass, record the outcome in [CHANGELOG.md](CHANGELOG.md) and update the index to Complete. See the [development guide](docs/development.md#maintaining-the-roadmap) for the required format.

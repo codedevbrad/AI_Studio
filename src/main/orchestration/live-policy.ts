@@ -55,22 +55,35 @@ const off = [
   'standalone_web_search',
   'skill_mcp_dependency_install',
   'skill_search',
-  'host_skills_read',
   'request_permissions_tool',
 ]
 
-// The launcher pins these settings before the server boots. Repeat them at
-// thread creation. A read-only sandbox alone still permits commands.
-export const textOnly = {
-  project_doc_max_bytes: 0,
-  web_search: 'disabled',
-  mcp_servers: {},
-  plugins: {},
-  agents: { enabled: false },
-  features: {
-    ...Object.fromEntries(off.map((key) => [key, false])),
-    skip_host_skill_discovery: true,
-  },
+export const reviewFeatures = {
+  ...Object.fromEntries(off.map((key) => [key, false])),
+  skip_host_skill_discovery: true,
+}
+
+export const reviewProfile = 'ai_studio_review'
+
+// Config includes nulls for unset defaults. Reject inherited grants even if
+// a pre-existing profile has the same name as our per-process override.
+function onlySettings(data: Record<string, unknown>, allowed: string[]) {
+  return Object.entries(data).every(([key, value]) => value === null || allowed.includes(key))
+}
+
+export function restrictedProfile(config: Record<string, unknown>) {
+  if (config.default_permissions !== reviewProfile || !object(config.permissions)) return false
+  const profile = config.permissions[reviewProfile]
+  if (!object(profile) || !onlySettings(profile, ['description', 'filesystem', 'network'])) return false
+  const { filesystem, network } = profile
+  return (
+    object(filesystem) &&
+    filesystem[':workspace_roots'] === 'read' &&
+    onlySettings(filesystem, [':workspace_roots']) &&
+    object(network) &&
+    network.enabled === false &&
+    onlySettings(network, ['enabled'])
+  )
 }
 
 function empty(value: unknown) {
@@ -94,8 +107,10 @@ function disabled(value: unknown) {
 // Do not rely on an empty override table erasing entries merged from user,
 // project or managed config. Never return any config values to the caller.
 export function trusted(config: unknown) {
-  if (!object(config)) return false
+  if (!object(config) || !restrictedProfile(config)) return false
   for (const [key, value] of Object.entries(config)) {
+    // The packaged client reports the canonical route even without a user override.
+    if (key === 'chatgpt_base_url' && value === 'https://chatgpt.com/backend-api/') continue
     if (/(_url|_endpoint|_proxy)$/.test(key) && !empty(value)) return false
   }
   const features = config.features
@@ -116,7 +131,8 @@ export function trusted(config: unknown) {
     ].every((key) => empty(config[key])) &&
     ['mcp_servers', 'plugins', 'connectors', 'apps'].every((key) => disabled(config[key])) &&
     (features == null ||
-      (object(features) && [...off, 'codex_hooks', 'connectors'].every((key) => !features[key])))
+      (object(features) &&
+        [...off, 'host_skills_read', 'codex_hooks', 'connectors'].every((key) => !features[key])))
   )
 }
 
@@ -147,7 +163,7 @@ function directory(value: unknown) {
 }
 
 export function confirmed(result: Record<string, unknown>, cwd: string, model: string) {
-  const { thread, sandbox, instructionSources } = result
+  const { thread, sandbox, instructionSources, activePermissionProfile, runtimeWorkspaceRoots } = result
   return object(thread) &&
     identifier(thread.id) &&
     thread.ephemeral === true &&
@@ -157,8 +173,14 @@ export function confirmed(result: Record<string, unknown>, cwd: string, model: s
     (thread.model == null || thread.model === model) &&
     directory(result.cwd) === directory(cwd) &&
     directory(thread.cwd) === directory(cwd) &&
-    (instructionSources == null ||
-      (Array.isArray(instructionSources) && !instructionSources.length)) &&
+    result.isolatedDynamicTools === true &&
+    Array.isArray(runtimeWorkspaceRoots) &&
+    runtimeWorkspaceRoots.length === 0 &&
+    object(activePermissionProfile) &&
+    activePermissionProfile.id === reviewProfile &&
+    activePermissionProfile.extends === null &&
+    Array.isArray(instructionSources) &&
+    instructionSources.length === 0 &&
     result.approvalPolicy === 'never' &&
     object(sandbox) &&
     sandbox.type === 'readOnly' &&

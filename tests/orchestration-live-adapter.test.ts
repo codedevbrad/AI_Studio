@@ -12,7 +12,12 @@ const modelProvider = 'openai'
 const threadId = 'thr_123'
 const turnId = 'turn_456'
 const thread = { id: threadId, cwd, modelProvider, ephemeral: true }
+const profileId = 'ai_studio_review'
+const profile = { filesystem: { ':workspace_roots': 'read' }, network: { enabled: false } }
 const settings = {
+  activePermissionProfile: { id: profileId, extends: null },
+  runtimeWorkspaceRoots: [],
+  isolatedDynamicTools: true,
   thread,
   cwd,
   model,
@@ -28,7 +33,13 @@ const listing = {
   supportedReasoningEfforts: [{ reasoningEffort: 'medium' }],
 }
 const turn = { id: turnId, status: 'inProgress' }
-const config = { model_provider: 'openai', features: { shell_tool: false }, mcp_servers: {} }
+const config = {
+  model_provider: 'openai',
+  features: { shell_tool: false },
+  mcp_servers: {},
+  default_permissions: profileId,
+  permissions: { [profileId]: profile },
+}
 
 afterEach(() => {
   vi.useRealTimers()
@@ -147,37 +158,29 @@ it('pins one read-only ephemeral thread, one turn and only the correlated final 
     'thread/start',
     'turn/start',
   ])
+  expect(f.calls[0]?.params).toMatchObject({ capabilities: { experimentalApi: true } })
   expect(f.calls[2]?.params).toEqual({ cwd, includeLayers: false, excludeOrigins: true })
   expect(f.calls[3]?.params).toEqual({ refreshToken: false })
   expect(f.calls[4]?.params).toMatchObject({ modelProvider, includeHidden: false })
-  expect(f.calls[5]?.params).toMatchObject({
+  expect(f.calls[5]?.params).toEqual({
     model,
     modelProvider,
     cwd,
     ephemeral: true,
-    sandbox: 'read-only',
     approvalPolicy: 'never',
-    config: {
-      web_search: 'disabled',
-      mcp_servers: {},
-      plugins: {},
-      agents: { enabled: false },
-      features: { shell_tool: false, hooks: false, apps: false, multi_agent: false },
-    },
+    permissions: profileId,
+    isolatedDynamicTools: true,
+    dynamicTools: [],
+    environments: [],
+    baseInstructions: expect.stringMatching(/\S/),
+    developerInstructions: expect.stringMatching(/\S/),
   })
   expect(JSON.stringify(f.calls.slice(0, 6))).not.toContain(input.brief)
+  // Inherit the verified profile. The installed server rejects readOnly.access.
   expect(f.calls[6]?.params).toEqual({
-    model,
     threadId,
-    cwd,
     effort: 'medium',
-    approvalPolicy: 'never',
     input: [{ type: 'text', text: input.brief, text_elements: [] }],
-    sandboxPolicy: {
-      type: 'readOnly',
-      networkAccess: false,
-      access: { type: 'restricted', includePlatformDefaults: false, readableRoots: [cwd] },
-    },
   })
   f.notify('item/agentMessage/delta', { threadId, turnId, delta: 'private draft' })
   f.answer('private commentary', 'commentary')
@@ -208,7 +211,10 @@ it('supports the model field and default effort without sharing raw settings or 
   f.reply(2, { account: { type: 'chatgpt' }, requiresOpenaiAuth: true })
   f.reply(3, { data: [{ model, id: 'other' }] })
   f.reply(4, settings)
-  expect(f.calls.at(-1)?.params).not.toHaveProperty('effort')
+  expect(f.calls.at(-1)?.params).toEqual({
+    threadId,
+    input: [{ type: 'text', text: input.brief, text_elements: [] }],
+  })
   f.reply(5, { turn })
   f.notify('turn/completed', {
     threadId,
@@ -227,6 +233,16 @@ it('supports the model field and default effort without sharing raw settings or 
 
 it('refuses inherited integrations, endpoints, hooks or commands before requesting an account', async () => {
   for (const extra of [
+    { default_permissions: undefined },
+    { default_permissions: ':read-only' },
+    { permissions: undefined },
+    { permissions: { [profileId]: { ...profile, extends: ':workspace' } } },
+    { permissions: { [profileId]: { ...profile, network: { enabled: true } } } },
+    {
+      permissions: {
+        [profileId]: { ...profile, filesystem: { ...profile.filesystem, ':root': 'read' } },
+      },
+    },
     { model_provider: 'external' },
     { model_providers: { openai: { base_url: 'remote' } } },
     { openai_base_url: 'remote' },
@@ -290,12 +306,23 @@ it('never sends a brief to an unexpected thread or permissive sandbox', async ()
     { cwd: 'elsewhere' },
     { sandbox: { type: 'readOnly', networkAccess: true } },
     { instructionSources: ['outside'] },
+    { instructionSources: undefined },
+    { isolatedDynamicTools: false },
+    { isolatedDynamicTools: undefined },
+    { runtimeWorkspaceRoots: [cwd] },
+    { runtimeWorkspaceRoots: undefined },
+    { activePermissionProfile: undefined },
+    { activePermissionProfile: null },
+    { activePermissionProfile: { id: ':read-only', extends: null } },
+    { activePermissionProfile: { id: profileId, extends: ':workspace' } },
   ]) {
     const f = transport()
     const pending = f.start()
     f.account()
     f.reply(3, { data: [listing] })
     f.reply(4, { ...settings, ...extra })
+    expect(f.calls.at(-1)?.method).toBe('thread/start')
+    expect(f.events).toEqual([])
     expect(await pending).toEqual({ status: 'failed' })
     expect(JSON.stringify(f.calls)).not.toContain(input.brief)
     f.closed()
@@ -432,6 +459,40 @@ it('rejects missing, failed, partial, sensitive and excessive final responses', 
     if (text) f.answer(text, phase)
     f.complete(status)
     expect(await pending).toEqual({ status: 'failed' })
+    f.closed()
+  }
+})
+
+it('classifies a start error without exposing its message or retrying', async () => {
+  for (const [code, startIssue] of [
+    [-32602, 'parameters'],
+    [-32600, 'request'],
+    [-32601, 'method'],
+    [-32001, 'provider'],
+  ] as const) {
+    const f = transport()
+    const pending = f.start()
+    f.submit()
+    f.line({
+      id: 5,
+      error: { code, message: 'private server detail', data: { extra: 'sensitive' } },
+    })
+    expect(await pending).toEqual({ status: 'unknown', startIssue })
+    expect(f.calls.filter((c) => c.method === 'turn/start')).toHaveLength(1)
+    f.closed()
+  }
+})
+it('distinguishes premature disconnects from events before a start acknowledgement', async () => {
+  for (const transportError of [true, false]) {
+    const f = transport()
+    const pending = f.start()
+    f.submit()
+    if (transportError) f.stdout.end()
+    else f.notify('item/started', { threadId, turnId, item: { type: 'userMessage' } })
+    expect(await pending).toEqual({
+      status: 'unknown',
+      startIssue: transportError ? 'transport' : 'protocol',
+    })
     f.closed()
   }
 })

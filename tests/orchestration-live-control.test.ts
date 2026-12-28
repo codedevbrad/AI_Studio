@@ -9,7 +9,7 @@ import { ProviderController } from '../src/main/orchestration/provider'
 import { ProjectDatabase } from '../src/main/projects/database'
 import { defaultRuntime } from '../src/shared/agent-runtime'
 import { reconcileEmployee } from '../src/shared/activity-state'
-import { reviewArgs } from '../src/main/orchestration/live-launch'
+import { reviewArgs } from '../src/main/orchestration/live-protocol'
 import type { LiveDriver, LiveConfirm, LiveOutcome } from '../src/main/orchestration/live-types'
 
 function deferred() {
@@ -279,6 +279,21 @@ it.each(['', 'x'.repeat(16385), 'secret=hidden', 'C:\\private\\folder'])(
     expect(f.db.live.list(f.game)[0]).toMatchObject({ state: 'failed', result: null })
   },
 )
+
+it('keeps an unresolved start reserved with a safe operator message', async () => {
+  const f = await trial()
+  await f.begin()
+  f.pending.resolve({ status: 'unknown', startIssue: 'parameters' })
+  await vi.waitFor(() =>
+    expect(f.db.live.list(f.game)[0]).toMatchObject({
+      state: 'interrupted',
+      result: null,
+      message: expect.stringContaining('invalid start parameters'),
+    }),
+  )
+  expect((await f.prepare()).ok).toBe(false)
+  expect(f.driver).toHaveBeenCalledOnce()
+})
 
 it('holds an uncertain outcome after restart until a person verifies the remote session', async () => {
   const root = mkdtempSync(join(tmpdir(), 'studio-live-'))

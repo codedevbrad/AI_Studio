@@ -5,8 +5,11 @@ export type LiveEvent =
   | { type: 'thread'; threadId: string }
   | { type: 'started'; threadId: string; turnId: string }
   | { type: 'progress' }
+export type StartIssue = 'parameters' | 'request' | 'method' | 'provider' | 'transport' | 'protocol'
 export type LiveOutcome =
-  { status: 'completed'; text: string } | { status: 'cancelled' | 'failed' | 'unknown' }
+  | { status: 'completed'; text: string }
+  | { status: 'cancelled' | 'failed' }
+  | { status: 'unknown'; startIssue?: StartIssue }
 export interface LiveInput {
   model: string
   effort: RuntimePreferences['effort']

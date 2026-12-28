@@ -1,13 +1,28 @@
 import type { ProjectDatabase } from '../projects/database'
 import type { LiveAction, LivePreview, LiveReply } from '../../shared/live-review'
 import { isModelId } from '../../shared/orchestration'
-import type { LiveConfirm, LiveDriver, LiveEvent, LiveOutcome, LiveInput } from './live-types'
+import type {
+  LiveConfirm,
+  LiveDriver,
+  LiveEvent,
+  LiveOutcome,
+  LiveInput,
+  StartIssue,
+} from './live-types'
 import { validResult } from './live-store'
 import type { ProviderController } from './provider'
 import { requireRun } from './ledger'
 import { reviewedScope } from './rehearsal'
 import { studioLimit } from './schedule'
 
+const startMessages: Record<StartIssue, string> = {
+  parameters: 'Codex reported invalid start parameters.',
+  request: 'Codex reported an invalid start request.',
+  method: 'Codex did not recognise the start method.',
+  provider: 'Codex returned an error before acknowledging the turn.',
+  protocol: 'Studio received an event before it could match the turn.',
+  transport: 'The connection closed before Codex acknowledged the turn.',
+}
 const unavailable = 'Review the current brief and request a new preview.'
 const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 const remoteId = /^[a-zA-Z0-9_-]{1,128}$/
@@ -313,7 +328,14 @@ export class LiveController {
         store.finish(
           id,
           'interrupted',
-          'Outcome unknown. Verify that the session ended before releasing the slot.',
+          [
+            outcome.status === 'unknown' && outcome.startIssue
+              ? startMessages[outcome.startIssue]
+              : started
+                ? 'Codex acknowledged the turn but its outcome is unknown.'
+                : 'Studio could not verify a turn acknowledgement.',
+            'Verify that the session ended before releasing the slot.',
+          ].join(' '),
         )
     } catch {
       // A failed database write must never release a slot or retry the provider.

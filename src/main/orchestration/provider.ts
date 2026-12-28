@@ -7,7 +7,7 @@ import type {
   ProviderReply,
   ProviderState,
 } from '../../shared/orchestration'
-import { probeCodex } from './probe'
+import { probeCodex } from './probe.ts'
 
 type Settings = {
   getSetting(key: string): string | null
@@ -90,7 +90,10 @@ export class ProviderController {
   private closed = false
   private active: AbortController | null = null
   private last: ProviderState['last'] = null
-  constructor(private readonly check = diagnose) {}
+  private readonly check: typeof diagnose
+  constructor(check = diagnose) {
+    this.check = check
+  }
   close() {
     this.closed = true
     this.active?.abort()

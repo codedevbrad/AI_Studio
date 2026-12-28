@@ -79,6 +79,10 @@ The default studio limit is two in-process simulations, one per employee. Sixtee
 | Work and recovery | Local scheduling, waiting, timeout, stop acknowledgement, retained staging, reconciliation and separate review | Provider cancellation, remote session identity after restart and provider concurrency |
 | Tools | Approved file lists, staging checks and exclusive resource reservations | Blender execution and exports, Unreal import, collision and manual level playtest |
 
+### Offline Codex compatibility check
+
+Run `npm run test:codex-offline` on Windows with the Codex desktop app installed. It starts the installed App Server with an empty temporary profile, a synthetic request and a local response server. It checks that the thread has no tools or workspace roots and that the server acknowledges and completes exactly one turn. It does not use the Studio database, game files or an account. Use `npm run smoke:live-fixture` after a build for the separate Electron walkthrough.
+
 ### Live review workflow
 
 1. Use a disposable project with a single assigned review task. Choose an owner and a different reviewer. In Settings → Agent handoff, explicitly check the ChatGPT connection and select Codex. A connection check expires after ten minutes. An API key is ineligible.
@@ -91,7 +95,7 @@ The main process uses the [Codex App Server protocol](https://developers.openai.
 
 ### Separate trial before enabling a provider
 
-No provider is marked operational. [9.10](roadmap/09.10-live-codex.md) introduces a guarded live review path. A diagnostic check or saved preference cannot start a turn.
+The first two [recorded attempts](roadmap/09.10-live-codex.md) ended before a confirmed turn. The subsequent retry recorded a turn but failed without a saved reply. The offline protocol check verifies request compatibility. Delivery through the signed-in account remains unverified. A diagnostic check or saved preference cannot start a turn.
 
 The first scope is one text-only review, using the selected employee’s reviewed brief and pinned instructions. Leave file lists and requested tools empty. Use a read-only employee profile. One active live slot, one turn, at most five minutes and no automatic retries. Stop and timeout need a provider outcome. Interrupted attempts hold their slot until resolved. The result is advisory. No game edits, Git actions, Blender execution, Unreal launch or automatic task approval are part of this trial.
 
@@ -102,6 +106,12 @@ Use the existing signed-in ChatGPT account only. The trial may use Codex allowan
 3. Test cancellation and interruption separately within the approved scope. Keep ownership held if the outcome is uncertain. Obtain fresh approval before expanding scopes, writing files or testing concurrent work.
 4. Record Blender availability and the exact export and import checks actually performed. Leave missing capabilities explicitly unverified. The technical director opens Unreal and records any manual playtest. Record the trial outcome before changing provider readiness.
 
-### Phase 10 handoff
+### Chat-led work and Phase 10 handoff
 
-Use the project, task, employee and run IDs to attribute each attempt. Keep retries distinct. Preserve the source, session, turn and time of each measurement. Exclude simulations from actual usage totals. Elapsed minutes, queue slots, estimates and skill instructions do not establish provider cost, token use or subscription allowance. Keep unavailable measurements unknown. See [Usage](roadmap/10-usage.md).
+The [authorised design review](roadmap/09.10-live-codex.md#chat-led-trial) used an active Codex conversation to coordinate work. To inspect the outcome, open the selected game, refresh **Tasks**, and check the owner, reviewer, checklist, submission and review history. In **Activity**, select **Show latest** if present. A report can update a desk or attach evidence. Only an explicit task action changes the stage.
+
+The trial did not create an Operations run. Earlier failed provider attempts remain visible there. The [Phase 10 redesign](roadmap/10-ai-orchestration-redesign.md) will address that gap and clarify execution settings. Opening Studio does not start employees.
+
+### Phase 11 usage handoff
+
+Use the project, task, employee and run IDs to attribute each attempt. Keep retries distinct. Preserve the source, session, turn and time of each measurement. Exclude simulations from actual usage totals. Elapsed minutes, queue slots, estimates and skill instructions do not establish provider cost, token use or subscription allowance. Keep unavailable measurements unknown. See [Usage](roadmap/11-usage.md).

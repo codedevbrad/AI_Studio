@@ -1,6 +1,6 @@
-# 11 · Codex Conversations
+# 12 · Codex Conversations
 
-[Roadmap](README.md) · [Next phase](12-windows-release.md)
+[Roadmap](README.md) · [Next phase](13-windows-release.md)
 
 **Goal** — Revisit your questions and Codex replies across AI Studio and link selected discussions to the games and work they inform.
 

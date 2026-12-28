@@ -1,10 +1,19 @@
 # Change history
 
+## Phase 9 complete · Chat-led handoff
+
+- Closed Phase 9 under the revised workflow. The [authorised T-001 trial](docs/roadmap/09.10-live-codex.md#chat-led-trial) produced nine activity reports, a design submission and an independent review. The technical director retained final approval.
+- Documented the later App Server retry. A turn was recorded but no design was delivered. Live provider readiness and usage remain unverified.
+- Scheduled [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) for Phase 10. Usage, Codex Conversations and Windows release move to Phases 11–13. This change updates the plan only.
+
 ## Phase 9.10 · Live Codex integration
 
+- Reproduced the second trial’s start rejection offline. Replaced the retired per-turn read-access field with a verified, tool-free thread and a named permissions profile. Added `npm run test:codex-offline` to check the Windows App Server against a local fixture before requesting a live review.
+- Recorded the interrupted Maya Chen trial and added safe diagnostics for future failures before a turn is acknowledged. Uncertain reviews keep their slot.
+- Added support for the packaged client’s host skill switch and standard ChatGPT service route. Disable inherited extensions and notifications for the review process and recheck the resulting configuration.
 - Added a separately confirmed, one-turn Codex text review for an assigned employee. Studio uses the reviewed brief and pinned skills. Results remain advisory and all game files stay outside the requested scope.
 - Added SQLite migration 23 for live review records, single-slot ownership, stop handling, interrupted-session recovery and activity across Operations, the studio, the employee and task.
-- Added two-digit subphase support, mock protocol tests and an offline Electron review walkthrough. Real provider readiness is pending a separately authorised trial.
+- Added two-digit subphase support, mock protocol tests and an offline Electron review walkthrough. Real provider readiness remains unverified.
 
 ## Phase 9.9 · Integration and handoff
 
@@ -126,7 +135,7 @@
 
 ## Dev Roadmap update
 
-- Removed the planned Assets and reviews and Unreal playtesting phases. Scheduled [Codex Conversations](docs/roadmap/11-codex-conversations.md) for Phase 11 and moved Windows release to Phase 12. Existing app features are unchanged.
+- Removed the planned Assets and reviews and Unreal playtesting phases. Scheduled [Codex Conversations](docs/roadmap/12-codex-conversations.md) for Phase 11 and moved Windows release to Phase 12. Existing app features are unchanged.
 
 ## Phase 6 · Default game milestones and approval
 

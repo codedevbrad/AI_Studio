@@ -1,8 +1,18 @@
 # AI Studio architecture
 
+## Chat-led work · Phase 9 handoff
+
+In the [T-001 trial](docs/roadmap/09.10-live-codex.md#chat-led-trial), the active Codex conversation coordinated the assigned owner and reviewer. The coordinator applied the [task workflow](src/main/tasks/store.ts) to the selected game with revision checks and submitted attributed [activity reports](docs/activity.md). The game retained the design file. The task submission referenced its delivery and verification reports.
+
+Reports update the feed and desk poses. A task transition requires a separate action. The existing workflow records those actions as local user changes, and an open Tasks view can require a refresh. No chat-led run is created in Operations. [Phase 10](docs/roadmap/10-ai-orchestration-redesign.md) proposes a supported way to report these changes together while preserving manual approval.
+
 ## Orchestration · 9.10
 
 Migration 23 adds a separate live review table with a unique active slot and immutable approved scope. The main process owns one explicitly confirmed Codex App Server text review at a time. It resolves the selected game and employee, validates the reviewed revision and provider preferences and manages the child process. Only bounded status and reviewed output cross the bridge. The rehearsal scheduler cannot start a live turn. Persist attempt identity and unknown outcomes across restarts, and keep the provider trial separate from offline verification.
+
+The desktop launcher first reads configuration on a separate connection with no task input. It converts bounded extension names into per-process disable switches. The review process rechecks the effective configuration before it can request a thread. Saved Codex settings are never edited.
+
+[Request builders](src/main/orchestration/live-protocol.ts) select a process-local permissions profile and an ephemeral thread with isolated tools and no environments. Both configuration reads reject inherited file or network grants. Studio checks the returned profile, empty workspace roots and instruction sources, model, working directory and read-only restrictions before sending the brief. The turn inherits the thread policy. Clients without the required isolation support fail before submission. The [offline protocol check](scripts/test-codex-offline.mjs) uses the same builders with an isolated local test provider.
 
 ## Orchestration · 9.9
 
