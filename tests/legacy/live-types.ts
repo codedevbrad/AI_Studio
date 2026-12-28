@@ -1,5 +1,5 @@
-import type { RuntimePreferences } from '../../shared/agent-runtime'
-import type { LivePreview } from '../../shared/live-review'
+import type { RuntimePreferences } from '../../src/shared/agent-runtime'
+import type { LivePreview } from '../../src/shared/live-review'
 
 export type LiveEvent =
   | { type: 'thread'; threadId: string }

@@ -1,9 +1,9 @@
 import { dirname } from 'node:path'
-import type { ProjectDatabase } from '../projects/database'
-import type { RunDelivery, RunRecord } from '../../shared/runs'
-import { observed, unverified } from './evidence'
-import { requireRun } from './ledger'
-import { resources, verifyWorkspace } from './workspace'
+import type { ProjectDatabase } from '../../src/main/projects/database'
+import type { RunDelivery, RunRecord } from '../../src/shared/runs'
+import { observed, unverified } from '../../src/main/orchestration/evidence'
+import { requireRun } from '../../src/main/orchestration/ledger'
+import { resources, verifyWorkspace } from '../../src/main/orchestration/workspace'
 
 export function incomplete(): RunDelivery {
   return {

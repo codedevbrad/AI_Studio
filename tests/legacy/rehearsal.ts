@@ -1,7 +1,7 @@
-import type { ProjectDatabase } from '../projects/database'
-import type { RunRecord, RunProposal, RunState } from '../../shared/runs'
+import type { ProjectDatabase } from '../../src/main/projects/database'
+import type { RunRecord, RunProposal, RunState } from '../../src/shared/runs'
 import { prepareHandoff } from './brief'
-import { requireRun, type Snapshot } from './ledger'
+import { requireRun, type Snapshot } from '../../src/main/orchestration/ledger'
 
 // Only studio-owned state supplies the owner, constraints and instructions.
 export function reviewedScope(db: ProjectDatabase, game: string, proposal: RunProposal): Snapshot {

@@ -1,9 +1,9 @@
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
 import { expect, it, vi } from 'vitest'
-import { extensionOverrides, readExtensionOverrides } from '../src/main/orchestration/live-config'
-import { trusted } from '../src/main/orchestration/live-policy'
-import { reviewArgs } from '../src/main/orchestration/live-protocol'
+import { extensionOverrides, readExtensionOverrides } from './legacy/live-config'
+import { trusted } from './legacy/live-policy'
+import { reviewArgs } from './legacy/live-protocol'
 
 const profileId = 'ai_studio_review'
 const filesystem = { ':workspace_roots': 'read' }

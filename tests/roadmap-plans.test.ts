@@ -55,7 +55,10 @@ it('reads the checkout and accounts for every numbered phase exactly once', asyn
     title: 'Live Codex integration', branch: 'phase-nine', file: '09.10-live-codex.md',
   })
   expect(plans[live - 1]?.number).toBe('09.9')
-  expect(plans[live + 1]?.number).toBe('10')
+  expect(plans[live + 1]).toMatchObject({ number: '10', title: 'AI Orchestration Redesign', branch: 'phase-ten' })
+  const tenth = plans.filter(plan => plan.number.startsWith('10.'))
+  expect(tenth.map(plan => plan.number)).toEqual(Array.from({ length: 9 }, (_, i) => '10.' + (i + 1)))
+  expect(tenth.every(plan => plan.branch === 'phase-ten')).toBe(true)
   const children = plans.filter(plan => plan.number.startsWith('05.'))
   expect(children.map(plan => plan.branch)).toEqual(Array(9).fill('phase-five'))
   expect(plans.find(plan => plan.number === '04.5')?.branch).toBe('phase-four-five')

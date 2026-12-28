@@ -1,9 +1,7 @@
-import type { LiveAction, LiveReply } from './live-review'
+import type { LiveReply } from './live-review'
 import type { TimelineReply } from './runs'
-import type { RunAction, RunReply } from './runs'
+import type { RunReply } from './runs'
 import type { BriefAction, BriefReply } from './execution-brief'
-import type { RuntimeAction, RuntimeReply } from './agent-runtime'
-import type { ProviderAction, ProviderReply } from './orchestration'
 import type { ActivitySearchReply, ActivitySearchQuery } from './activity-search'
 import type { ActivityReply, SignalsReply } from './activity'
 import type { TaskAction, TaskReply } from './tasks'
@@ -29,12 +27,10 @@ export interface RuntimeInfo {
 
 export interface StudioBridge {
   workforce(): Promise<WorkforceSnapshot | null>
-  provider(action: ProviderAction): Promise<ProviderReply>
-  employeeRuntime(id: string, action: RuntimeAction): Promise<RuntimeReply>
   executionBrief(id: string, action: BriefAction): Promise<BriefReply>
-  runs(id: string, action: RunAction): Promise<RunReply>
+  runs(id: string, action: { type: 'read'; focusId?: string }): Promise<RunReply>
   runTimeline(id: string): Promise<TimelineReply>
-  liveReview(id:string, action:LiveAction):Promise<LiveReply>
+  liveReview(id:string, action: { type: 'read' }):Promise<LiveReply>
   projects(action: ProjectAction): Promise<ProjectReply>
   onProjectsChanged(listener: () => void): () => void
   skills(id: string, action: SkillAction): Promise<SkillReply>

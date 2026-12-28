@@ -65,13 +65,22 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [09.9 · Integration and handoff](09.9-verification.md) | Prove orchestration safely at scale and document provider readiness. | 09.8 | Complete | Inherit |
 | [09.10 · Live Codex integration](09.10-live-codex.md) | Document live attempts and verify the chat-led design review. | 09.9 | Complete | Inherit |
 | [10 · AI Orchestration Redesign](10-ai-orchestration-redesign.md) | Coordinate work in Codex and follow it in Studio, Tasks, Activity and Operations | 07, 08, 09 | Current | `phase-ten` |
+| [10.1 · Architecture Cleanup](10.1-cleanup.md) | Retire active provider execution and simulations while preserving the library. | 09.10 | Complete | Inherit |
+| [10.2 · Studio Communication](10.2-communication.md) | Give Codex a supported, project-scoped interface to AI Studio. | 10.1 | Current | Inherit |
+| [10.3 · Work Sessions](10.3-sessions.md) | Track real work attempts, interruptions and safe recovery. | 10.2 | Planned | Inherit |
+| [10.4 · Employee Orchestration](10.4-employees.md) | Prepare employee instructions and distinguish delegated work from coordinated work. | 10.3 | Planned | Inherit |
+| [10.5 · Task Execution](10.5-tasks.md) | Connect work to checklist evidence, review and technical approval. | 10.4 | Planned | Inherit |
+| [10.6 · Operations Redesign](10.6-operations.md) | Show active work, decisions, blockers and completed sessions. | 10.5 | Planned | Inherit |
+| [10.7 · Live Studio Integration](10.7-studio.md) | Keep task stages, activity and employee desks in sync. | 10.6 | Planned | Inherit |
+| [10.8 · Settings Redesign](10.8-settings.md) | Make integration status, workflow and recovery clear. | 10.7 | Planned | Inherit |
+| [10.9 · Integration Testing](10.9-verification.md) | Verify the complete chat-led workflow and document the handoff. | 10.8 | Planned | Inherit |
 | [11 · Usage](11-usage.md) | Measured usage, labelled estimates and budgets | 08, 09, 10 | Planned | `phase-eleven` |
 | [12 · Codex Conversations](12-codex-conversations.md) | Search selected chats and link discussions to games, features and tasks | 03, 06, 07 | Planned | `phase-twelve` |
 | [13 · Windows release](13-windows-release.md) | Tested desktop distribution and recovery instructions | 01–12 | Planned | `phase-thirteen` |
 
 ## How to use these plans
 
-The Dev Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. Inherit follows the numbered parent, so 05.1–05.9 use `phase-five`, 06.1–06.9 use `phase-six`, 07.1–07.9 use `phase-seven`, 08.1–08.9 use `phase-eight` and 09.1–09.10 use `phase-nine`. Phase 04.5 keeps `phase-four-five`. GitHub links depend on the local remote-tracking refs for AI Studio.
+The Dev Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. Inherit follows the numbered parent, so 05.1–05.9 use `phase-five`, 06.1–06.9 use `phase-six`, 07.1–07.9 use `phase-seven`, 08.1–08.9 use `phase-eight` 09.1–09.10 use `phase-nine` and 10.1–10.9 use `phase-ten`. Phase 04.5 keeps `phase-four-five`. GitHub links depend on the local remote-tracking refs for AI Studio.
 
 1. Open the active phase. Check its prerequisites against the repository and choose the next deliverable.
 2. Work in small, testable increments. Keep features whose prerequisites are missing out of the active UI.

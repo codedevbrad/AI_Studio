@@ -5,7 +5,7 @@ import {
   simulationLimit,
   studioLimit,
   type Candidate,
-} from '../src/main/orchestration/schedule'
+} from './legacy/schedule'
 import type { RunRecord } from '../src/shared/runs'
 import type { Task, TaskSnapshot } from '../src/shared/tasks'
 import { manualStatuses, type TeamSnapshot } from '../src/shared/team'

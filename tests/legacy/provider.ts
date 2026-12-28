@@ -1,13 +1,10 @@
-import { spawn } from 'node:child_process'
-import { readdir, realpath } from 'node:fs/promises'
 import { win32 } from 'node:path'
 import type {
   ProviderCheck,
   ProviderMode,
   ProviderReply,
   ProviderState,
-} from '../../shared/orchestration'
-import { probeCodex } from './probe.ts'
+} from '../../src/shared/orchestration'
 
 type Settings = {
   getSetting(key: string): string | null
@@ -30,61 +27,10 @@ export function supportedDirectory(candidate: string) {
     candidate.toLowerCase() === win32.join(parent, 'app', 'resources').toLowerCase()
   )
 }
-export async function executable() {
-  if (process.platform !== 'win32') return null
-  const candidates = (process.env.PATH ?? '').split(';').filter(supportedDirectory)
-  const packages = await readdir(apps).catch(() => [] as string[])
-  for (const name of packages
-    .filter((n) => packageName.test(n))
-    .sort((a, b) => b.localeCompare(a, 'en', { numeric: true })))
-    candidates.push(win32.join(apps, name, 'app', 'resources'))
-  for (const dir of new Set(candidates)) {
-    const file = await realpath(win32.join(dir, 'codex.exe')).catch(() => null)
-    if (
-      file &&
-      supportedDirectory(win32.dirname(file)) &&
-      win32.basename(file).toLowerCase() === 'codex.exe'
-    )
-      return file
-  }
-  return null
-}
 function empty(status: ProviderCheck['status']): ProviderCheck {
   return { status, auth: 'unknown', models: [], truncated: false }
 }
-async function diagnose(signal: AbortSignal): Promise<ProviderCheck> {
-  const file = await executable()
-  if (signal.aborted) return empty('cancelled')
-  if (!file) return empty('unavailable')
-  const cwd = win32.dirname(file)
-  const env = providerEnvironment()
-  return probeCodex(
-    spawn(file, ['app-server', '--listen', 'stdio://'], {
-      cwd,
-      env,
-      windowsHide: true,
-      shell: false,
-      stdio: 'pipe',
-    }),
-    signal,
-  )
-}
-export function providerEnvironment() {
-  const env: NodeJS.ProcessEnv = {}
-  for (const key of [
-    'SystemRoot',
-    'USERPROFILE',
-    'APPDATA',
-    'LOCALAPPDATA',
-    'TEMP',
-    'TMP',
-    'ProgramData',
-    'ProgramFiles',
-  ])
-    env[key] = process.env[key]
-  env.Path = win32.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32')
-  return env
-}
+const diagnose = async (signal: AbortSignal): Promise<ProviderCheck> => empty(signal.aborted ? 'cancelled' : 'unavailable')
 const invalid = { ok: false, error: 'Invalid provider request.' } as const
 export class ProviderController {
   private closed = false

@@ -4,13 +4,13 @@ import { tmpdir } from 'node:os'
 import { DatabaseSync } from 'node:sqlite'
 import { expect, it, vi } from 'vitest'
 import { setup } from './orchestration-fixture'
-import { fixture } from './team-fixture'
-import { ProviderController } from '../src/main/orchestration/provider'
+import { fixture } from './legacy/fixture'
+import { ProviderController } from './legacy/provider'
 import { ProjectDatabase } from '../src/main/projects/database'
 import { defaultRuntime } from '../src/shared/agent-runtime'
 import { reconcileEmployee } from '../src/shared/activity-state'
-import { reviewArgs } from '../src/main/orchestration/live-protocol'
-import type { LiveDriver, LiveConfirm, LiveOutcome } from '../src/main/orchestration/live-types'
+import { reviewArgs } from './legacy/live-protocol'
+import type { LiveDriver, LiveConfirm, LiveOutcome } from './legacy/live-types'
 
 function deferred() {
   let resolve!: (result: LiveOutcome) => void

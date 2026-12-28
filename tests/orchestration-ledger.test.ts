@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { DatabaseSync } from 'node:sqlite'
 import { setup } from './orchestration-fixture'
 import { runSchema, checkRunSchema } from '../src/main/orchestration/ledger'
-import { reviewedScope, simulationStep } from '../src/main/orchestration/rehearsal'
+import { reviewedScope, simulationStep } from './legacy/rehearsal'
 
 async function rehearsal() {
   const f = await setup()

@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { setup } from './orchestration-fixture'
-import { reviewedScope } from '../src/main/orchestration/rehearsal'
+import { reviewedScope } from './legacy/rehearsal'
 import { parseActivity } from '../src/shared/activity'
-import { reconcileEmployee, type RehearsalSignal } from '../src/shared/activity-state'
+import { reconcileEmployee, type Signal } from '../src/shared/activity-state'
 import { manualStatuses } from '../src/shared/team'
-import { deskActivity } from '../src/renderer/src/features/studio/loft/motion'
+import { deskActivity, manualPose, sampleState } from '../src/renderer/src/features/studio/loft/motion'
+import { followSignals } from '../src/renderer/src/features/activity/follow-signals'
 import { occupiedDesks } from '../src/renderer/src/features/studio/loft/occupancy'
 
 async function studio() {
@@ -88,25 +89,46 @@ it('labels a pending stop and restores an unexpired report only after acknowledg
   expect(read()).toMatchObject({ origin: 'report', eventId: report.eventId, mode: 'modelling' })
 })
 
-it('keeps the correct employee’s rehearsal visible under manual and preview poses across desk moves', async () => {
+it('ignores archived rehearsal and provider records for desk activity, manual status and previews', async () => {
   const { db, owner, game } = await studio()
   const reply = db.team(game, { type: 'read' })
   if (!reply.ok) throw Error(reply.error)
   const team = reply.team
   const member = team.members.find((item) => item.employeeId === owner)!
-  const signal: RehearsalSignal = {
-    source: 'simulation', runId: randomUUID(), state: 'running', employeeId: owner, deadline: 60_000,
+  const report: Signal = {
+    source: 'tool', type: 'work.progress', employeeId: owner, mode: 'modelling',
+    sequence: 1, eventId: randomUUID(), timestamp: new Date(0).toISOString(),
+    receivedAt: new Date(0).toISOString(),
   }
+  const old = { employeeId: owner, state: 'running', deadline: 60_000 } as const
+  const receive = vi.fn()
+  const watcher = followSignals(game, {
+    activitySignals: async () => ({
+      ok: true,
+      signals: [
+        { ...old, source: 'simulation', runId: randomUUID() },
+        { ...old, source: 'live', runId: randomUUID() },
+        report,
+      ],
+    }),
+    onActivityChanged: () => () => {},
+  }, receive)
+  try {
+    await vi.waitFor(() => expect(receive).toHaveBeenCalledWith([report]))
+  } finally {
+    watcher.dispose()
+  }
+  const signals: Signal[] = receive.mock.calls[0]![0]
   for (const status of manualStatuses) {
-    const state = reconcileEmployee(owner, status, true, [signal], 1, true)
-    expect(state).toMatchObject({ origin: 'simulation', label: 'Rehearsal · Running' })
-    expect(deskActivity(47, 25, true, status, state)).toBe('work')
-    expect(reconcileEmployee(owner, status, true, [], 1, true).origin).toBe('demo')
+    const state = reconcileEmployee(owner, status, true, signals, 1)
+    expect(deskActivity(47, 25, false, status, state)).toBe(manualPose(status))
+    expect(deskActivity(47, 25, true, status, state)).toBe(sampleState(47, 25))
   }
-  const states = new Map([[owner, reconcileEmployee(owner, null, true, [signal], 1)]])
+  const state = reconcileEmployee(owner, null, true, signals, 1)
+  const states = new Map([[owner, state]])
   member.desk = 47
-  expect(occupiedDesks(team, states).get(47)?.state?.runId).toBe(signal.runId)
+  expect(occupiedDesks(team, states).get(47)?.state?.eventId).toBe(report.eventId)
+  expect(deskActivity(47, 25, false, null, state)).toBe('modelling')
   member.desk = null
-  expect([...occupiedDesks(team, states).values()].some((o) => o.state?.runId)).toBe(false)
-  expect(states.get(owner)?.runId).toBe(signal.runId)
+  expect([...occupiedDesks(team, states).values()].some((o) => o.state?.eventId)).toBe(false)
 })

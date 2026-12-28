@@ -1,4 +1,3 @@
-import { EmployeeRuntime } from './EmployeeRuntime'
 import { useState, useRef, useEffect } from 'react'
 import { Copy, FileCode2, Fingerprint, Gamepad2, Library, LockKeyhole } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -36,7 +35,7 @@ function Identity({ value, state }: { value: AgentIdentity; state: SkillsState }
         Agent identity
       </h4>
       <p className="skill-muted">
-        Shared across games. Saving validates this configuration. No runtime is connected.
+        These instructions apply to this employee across games.
       </p>
       <label>
         Agent ID
@@ -441,7 +440,6 @@ export function ProfileSkills({
       <SkillNotice state={state} />
       {snapshot && (
         <>
-          {member && <EmployeeRuntime key={projectId + employeeId} projectId={projectId} employeeId={employeeId} />}
           <Assignments snapshot={snapshot} member={member} state={state} employeeId={employeeId} />
           {identity ? (
             <Identity value={identity} state={state} />

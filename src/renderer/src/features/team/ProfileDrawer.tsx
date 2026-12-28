@@ -12,7 +12,7 @@ import {
   History,
   LocateFixed,
   Network,
-  Unplug,
+  Activity,
   X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -148,12 +148,9 @@ function ProfileDetails({
       <section>
         <div className="profile-activity">
           <h4>
-            <Unplug />
+            <Activity />
             Activity
           </h4>
-          <span className="profile-note" data-observed>
-            Agent runtime · Not connected
-          </span>
         </div>
         {member ? (
           <>
@@ -187,8 +184,7 @@ function ProfileDetails({
               </span>
             </div>
             <p className="profile-note text-xs" id="profile-status-note">
-              Manual status overrides reports. Active runs stay visible until confirmed
-              stopped. Choose Unset to follow reports.
+              Manual status overrides reports. Choose Unset to follow reports.
             </p>
             {error && (
               <p className="text-destructive" role="alert">
@@ -353,7 +349,7 @@ export function ProfileDrawer({ close, ...props }: DrawerProps) {
             disabled={busy}
             onClick={() => setView('runs')}
           >
-            Runs
+            History
           </button>
         )}
         {projectId && (

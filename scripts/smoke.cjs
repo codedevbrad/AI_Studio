@@ -39,8 +39,6 @@ app.once('browser-window-created', (_event, window) => {
       assert.equal(contents.getURL(), server ? new URL(server).href : 'studio://app/index.html')
       assert.equal(await evaluate("typeof require + '/' + typeof process"), 'undefined/undefined')
       assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
-        'provider',
-        'employeeRuntime',
         'executionBrief',
         'runs',
         'runTimeline',
@@ -350,10 +348,7 @@ app.once('browser-window-created', (_event, window) => {
 })
 
 try {
-  if (process.argv.includes('--offline-review')) {
-    assert.ok(process.argv.includes('--orchestration-only'))
-    require('../out/main/offline-review.cjs')
-  } else require('../out/main/index.js')
+  require('../out/main/index.js')
 } catch (error) {
   console.error(error)
   app.exit(1)

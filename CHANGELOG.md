@@ -1,5 +1,13 @@
 # Change history
 
+## Phase 10.1 · Architecture Cleanup
+
+- Retired provider launch, diagnostics, model settings and rehearsal scheduling from the desktop. Operations retains historical data and assigned tasks retain manual handoff. Moved simulation and protocol fixtures to test support.
+
+## Phase 10 · AI Orchestration Redesign
+
+- Planned [nine subphases](docs/roadmap/10-ai-orchestration-redesign.md) on `phase-ten`. The first batch covers cleanup, communication and session recovery.
+
 ## Phase 9 complete · Chat-led handoff
 
 - Closed Phase 9 under the revised workflow. The [authorised T-001 trial](docs/roadmap/09.10-live-codex.md#chat-led-trial) produced nine activity reports, a design submission and an independent review. The technical director retained final approval.

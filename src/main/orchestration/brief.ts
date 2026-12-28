@@ -1,8 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { BriefAction, BriefReply } from '../../shared/execution-brief'
 import type { ProjectDatabase } from '../projects/database'
-import { providerMode } from './provider'
-import { composeBrief, isBriefPath, maxBriefFiles } from './compose'
+import { composeBrief, isBriefPath, maxBriefFiles } from './compose.ts'
 
 function valid(action: unknown): action is BriefAction {
   if (!action || typeof action !== 'object' || Object.getPrototypeOf(action) !== Object.prototype)
@@ -34,6 +33,7 @@ export function prepareHandoff(
   action: unknown,
   copy: (text: string) => void,
   context?: ReturnType<ProjectDatabase['briefContext']>,
+  mode: 'conversation' | 'disabled' | 'manual' | 'codex' = 'conversation',
 ): BriefReply {
   if (!valid(action))
     return { ok: false, error: 'Choose a task and up to 32 safe relative paths in each list.' }
@@ -41,7 +41,6 @@ export function prepareHandoff(
   const current = context ?? db.briefContext(game, taskId)
   if (!current)
     return { ok: false, error: 'Choose an assigned task in this game with an owner and reviewer.' }
-  const mode = providerMode(db)
   const { sections, blockers, warnings } = composeBrief({
     ...current,
     mode,

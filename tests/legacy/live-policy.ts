@@ -1,6 +1,6 @@
 import { isAbsolute, normalize, win32 } from 'node:path'
-import { isModelId } from '../../shared/orchestration.ts'
-import { safeText } from '../../shared/skill-validation.ts'
+import { isModelId } from '../../src/shared/orchestration.ts'
+import { safeText } from '../../src/shared/skill-validation.ts'
 
 export type LiveInput = {
   model: string

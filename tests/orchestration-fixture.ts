@@ -1,5 +1,5 @@
 import { expect, onTestFinished, vi } from 'vitest'
-import { fixture, result, type ReviewFixture } from './team-fixture'
+import { fixture, result, type ReviewFixture } from './legacy/fixture'
 import type { TaskAction } from '../src/shared/tasks'
 
 export async function setup(file = ':memory:', live?: ReviewFixture) {

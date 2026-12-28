@@ -1,6 +1,6 @@
-import type { ProjectDatabase } from '../projects/database'
-import type { LiveAction, LivePreview, LiveReply } from '../../shared/live-review'
-import { isModelId } from '../../shared/orchestration'
+import type { ProjectDatabase } from '../../src/main/projects/database'
+import type { LiveAction, LivePreview, LiveReply } from '../../src/shared/live-review'
+import { isModelId } from '../../src/shared/orchestration'
 import type {
   LiveConfirm,
   LiveDriver,
@@ -9,9 +9,9 @@ import type {
   LiveInput,
   StartIssue,
 } from './live-types'
-import { validResult } from './live-store'
+import { validResult } from '../../src/main/orchestration/live-store'
 import type { ProviderController } from './provider'
-import { requireRun } from './ledger'
+import { requireRun } from '../../src/main/orchestration/ledger'
 import { reviewedScope } from './rehearsal'
 import { studioLimit } from './schedule'
 

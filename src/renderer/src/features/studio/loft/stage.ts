@@ -21,7 +21,6 @@ type Seat = ReturnType<typeof desks>[number] & {
   } | null | undefined
   activity: Activity
   report: ReportMode | null
-  execution: boolean
 }
 
 function sameLook(a: Employee, b: Employee) {
@@ -70,15 +69,14 @@ export async function createLoft() {
   const hardware = layer(520,182,c => furniture(c,seats))
   const mugs = layer(540,70,c => coffee(c,time,cups))
   const staff = layer(505,200,c => {
-    for (const {id,x,facing,occupant,activity,report,execution} of seats) {
-      const preview = simulated && !execution
-      if (!preview && report) reportBadge(c, x, report)
+    for (const {id,x,facing,occupant,activity,report} of seats) {
+      if (!simulated && report) reportBadge(c, x, report)
       c.save()
       c.translate(x-facing*20,598)
       c.scale(.88,.88)
       c.translate(0,-249)
       if (occupant === null) emptyChair(c,id)
-      else worker(c,id,time,preview ? sampleState(id,time) : activity,occupant?.look)
+      else worker(c,id,time,simulated ? sampleState(id,time) : activity,occupant?.look)
       c.restore()
     }
   })
@@ -106,7 +104,7 @@ export async function createLoft() {
         capacity = count
         floorRow = row
         seats = desks(count, row).map(desk => ({
-          ...desk, occupant: undefined, activity: 'idle', report: null, execution: false,
+          ...desk, occupant: undefined, activity: 'idle', report: null,
         }))
         cups = seats.filter(s => s.id%3 === 0).map(s => s.x+48)
       }
@@ -120,7 +118,6 @@ export async function createLoft() {
           seat.occupant = empty
           seat.activity = 'idle'
           seat.report = null
-          seat.execution = false
           continue
         }
         const { employee, department, status, state } = next
@@ -134,12 +131,8 @@ export async function createLoft() {
           workersChanged = true
         }
         const activity = deskActivity(seat.id, 0, false, status, state)
-        const execution = state?.origin === 'simulation' || state?.origin === 'live'
-        const report = state?.origin === 'report' || execution ? state?.mode ?? null : null
-        const changed = seat.activity !== activity || seat.report !== report
-        if (seat.execution !== execution || ((!preview || execution) && changed))
-          workersChanged = true
-        seat.execution = execution
+        const report = state?.origin === 'report' ? state.mode : null
+        if (!preview && (seat.activity !== activity || seat.report !== report)) workersChanged = true
         seat.activity = activity
         seat.report = report
       }

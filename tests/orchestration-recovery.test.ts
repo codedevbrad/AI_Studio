@@ -1,17 +1,17 @@
 import { randomUUID } from 'node:crypto'
-import { reviewedScope } from '../src/main/orchestration/rehearsal'
-import { schedule, studioLimit } from '../src/main/orchestration/schedule'
+import { reviewedScope } from './legacy/rehearsal'
+import { schedule, studioLimit } from './legacy/schedule'
 import { mkdtemp, realpath, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { DatabaseSync } from 'node:sqlite'
 import { expect, it, onTestFinished } from 'vitest'
-import { fixture } from './team-fixture'
+import { fixture } from './legacy/fixture'
 import { setup } from './orchestration-fixture'
 import { defaultRuntime } from '../src/shared/agent-runtime'
 import { ProjectDatabase } from '../src/main/projects/database'
 import { workspaceFolder } from '../src/main/orchestration/workspace'
-import { operations } from '../src/main/orchestration/operations'
+import { operations } from './legacy/operations'
 
 async function staged() {
   const dir = await realpath(await mkdtemp(join(tmpdir(), 'studio-recovery-')))

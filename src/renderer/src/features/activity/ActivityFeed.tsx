@@ -1,4 +1,3 @@
-import { RunLinks } from '@/features/operations/RunTimeline'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Activity, CheckCheck, CodeXml, File, Pause, Play, RefreshCw, Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -215,7 +214,6 @@ export function ActivityFeed({ project }: { project: ProjectView }) {
           <RefreshCw aria-hidden="true" />
         </Button>
       </div>
-      <RunLinks feed frozen={frozen} />
       {paused && (
         <p role="status" className="feed-notice">
           Paused · Resume to catch up.

@@ -1,5 +1,5 @@
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { isModelId, type ProviderCheck } from '../../shared/orchestration.ts'
+import { isModelId, type ProviderCheck } from '../../src/shared/orchestration.ts'
 
 const limit = 20
 const clientInfo = { name: 'ai_studio', title: 'AI Studio', version: '0.1.0' }

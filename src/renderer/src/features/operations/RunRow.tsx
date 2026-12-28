@@ -1,89 +1,67 @@
-import { RunDelivery } from './RunDelivery'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
-import { ArrowUpRight, ChevronDown, LocateFixed, Timer } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import { projectURL } from '@/features/projects/common'
 import type { RunRecord } from '../../../../shared/runs'
-import { RunScope, taskLabel } from './RunReview'
-
-function activeRun(state: string) {
-  return ['running', 'waiting', 'stopping', 'interrupted'].includes(state)
-}
-const stateLabel = {
-  proposed: 'Proposed',
-  queued: 'Queued',
-  running: 'Running',
-  waiting: 'Waiting',
-  stopping: 'Stop pending',
-  interrupted: 'State unknown',
-  cancelled: 'Cancelled',
-  'timed-out': 'Timed out',
-  failed: 'Failed',
-  delivered: 'Rehearsal finished',
-  declined: 'Declined',
-}
+import type { LiveRun } from '../../../../shared/live-review'
+import { RunDelivery } from './RunDelivery'
+import { RunScope, taskLabel, stateLabel } from './RunReview'
 
 function localTime(value: string) {
   return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' })
 }
 
-function RunTime({ run }: { run: RunRecord }) {
-  const active = ['running', 'waiting', 'stopping'].includes(run.state)
-  const [now, setNow] = useState(Date.now)
-  useEffect(() => {
-    if (!active) return
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
-  }, [active])
-  const elapsed = (active ? now : Date.parse(run.updatedAt)) - Date.parse(run.startedAt ?? '')
-  const seconds = Math.max(0, Math.floor(elapsed / 1000))
+function ReviewDetails({ run }: { run: LiveRun }) {
   return (
-    <span className="op-time" title="Elapsed time and run limit">
-      <Timer size={13} />
-      {active && seconds >= run.minutes * 60 && run.state !== 'stopping' && (
-        <span className="op-warning">Limit reached · check status</span>
-      )}
-      {run.state === 'interrupted'
-        ? 'Unknown / '
-        : Number.isFinite(seconds) &&
-          Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') + ' / '}
-      {run.minutes} min
-    </span>
+    <div className="op-detail">
+      <div className="min-w-0">
+        <h3>Recorded review</h3>
+        <dl className="op-scope">
+          <div><dt>Reviewer</dt><dd>{run.reviewer}</dd></div>
+          <div><dt>Model</dt><dd>{run.model}</dd></div>
+          <div><dt>Reasoning</dt><dd>{run.effort}</dd></div>
+          <div><dt>Progress events</dt><dd>{run.progress}</dd></div>
+          <div className="op-wide"><dt>Review ID</dt><dd><code>{run.id}</code></dd></div>
+        </dl>
+      </div>
+      <div className="min-w-0">
+        <h3>Codex response</h3>
+        {run.result ? (
+          <pre
+            data-live-result
+            tabIndex={0}
+            aria-label="Codex response"
+            className="max-h-80 overflow-auto rounded-md border bg-background p-3 text-foreground whitespace-pre-wrap wrap-anywhere"
+          >
+            {run.result}
+          </pre>
+        ) : <p>No response was recorded.</p>}
+      </div>
+    </div>
   )
 }
 
-function RunDetails({ run }: { run: RunRecord }) {
+function RehearsalDetails({ run }: { run: RunRecord }) {
   return (
     <div className="op-detail" data-run-details>
       <div className="min-w-0">
-        <h4>Rehearsal scope</h4>
+        <h3>Rehearsal scope</h3>
         <RunScope run={run} />
         {run.previousId && (
           <Link
             className="text-primary hover:underline"
             data-run-previous
-            to={'?run=' + run.previousId}
+            to={'?run=' + encodeURIComponent(run.previousId)}
           >
             Previous attempt · {run.previousId.slice(0, 8)}
           </Link>
         )}
-        <p className="mt-3">
-          Run <code>{run.id}</code>
-        </p>
-        {run.sessionId && (
-          <p>
-            Test session <code>{run.sessionId}</code>
-          </p>
-        )}
-        {run.turnId && (
-          <p>
-            Test turn <code>{run.turnId}</code>
-          </p>
-        )}
+        <p className="mt-3">Run <code>{run.id}</code></p>
+        {run.sessionId && <p>Test session <code>{run.sessionId}</code></p>}
+        {run.turnId && <p>Test turn <code>{run.turnId}</code></p>}
       </div>
       <div className="min-w-0">
-        <h4>Simulation history</h4>
+        <h3>Simulation history</h3>
         <ol>
           {run.events.map((event) => (
             <li key={event.sequence}>
@@ -99,62 +77,35 @@ function RunDetails({ run }: { run: RunRecord }) {
 }
 
 interface RowProps {
-  run: RunRecord
-  blocked: string
+  run: RunRecord | LiveRun
   open: boolean
-  checked: boolean
-  full: boolean
-  disabled: boolean
   onToggle: () => void
-  onSelect: () => void
-  onApprove: () => void
-  onReconcile: () => void
-  onStop: () => void
 }
 
-export function RunRow({
-  run,
-  blocked,
-  open,
-  checked,
-  full,
-  disabled,
-  onToggle,
-  onSelect,
-  onApprove,
-  onReconcile,
-  onStop,
-}: RowProps) {
+export function RunRow({ run, open, onToggle }: RowProps) {
   const button = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!open) return
     button.current?.focus({ preventScroll: true })
     button.current?.scrollIntoView({ block: 'nearest' })
   }, [open])
-  const proposed = run.state === 'proposed'
-  const canCancel = ['queued', 'running', 'waiting'].includes(run.state)
-  const warning =
-    blocked ||
-    (run.state === 'interrupted' &&
-      'Reconcile to verify the local session, preserve partial work and close this attempt as failed. Until then the slot stays reserved.')
+  const review = 'result' in run
   return (
-    <li data-run-id={run.id} data-state={run.state} data-source={run.source} className="op-row">
+    <li
+      className="op-row"
+      data-source={review ? 'live' : 'simulation'}
+      data-state={run.state}
+      data-run-id={review ? undefined : run.id}
+      data-live-id={review ? run.id : undefined}
+      data-live-state={review ? run.state : undefined}
+    >
       <div className="op-summary">
-        {proposed && (
-          <input
-            type="checkbox"
-            data-run-select
-            checked={checked}
-            disabled={disabled || !!blocked || (!checked && full)}
-            aria-label={'Select ' + taskLabel(run) + ' ' + run.title}
-            onChange={onSelect}
-          />
-        )}
         <button
           type="button"
           ref={button}
           className="op-toggle"
-          data-run-toggle
+          data-run-toggle={!review || undefined}
+          data-live-toggle={review || undefined}
           aria-expanded={open}
           onClick={onToggle}
         >
@@ -163,66 +114,23 @@ export function RunRow({
             <span className="op-controls">
               <span className="op-state">{stateLabel[run.state]}</span>
               <span>{run.owner}</span>
-              <RunTime run={run} />
               <time dateTime={run.updatedAt}>{localTime(run.updatedAt)}</time>
             </span>
             <strong>{run.title}</strong>
-            {warning && (
-              <span data-run-blocked className="op-warning">
-                {warning}
-              </span>
-            )}
-            {run.reason && run.reason !== warning && <span>{run.reason}</span>}
+            <span>{review ? run.message : run.reason}</span>
           </span>
         </button>
-        <div className="op-controls op-actions">
-          {activeRun(run.state) && (
-            <Link
-              data-run-follow
-              to={projectURL(run.projectId) + '/studio'}
-              state={{ followEmployee: run.employeeId }}
-            >
-              <LocateFixed size={14} />
-              Follow
-            </Link>
-          )}
+        <div className="op-actions">
           <Link
-            data-run-task
+            data-run-task={!review || undefined}
+            data-live-task={review || undefined}
             to={projectURL(run.projectId) + '/tasks?task=' + encodeURIComponent(run.taskId)}
           >
             {taskLabel(run)} <ArrowUpRight size={13} />
           </Link>
-          {proposed && (
-            <Button size="sm" data-run-approve disabled={disabled || !!blocked} onClick={onApprove}>
-              Review
-            </Button>
-          )}
-          {run.state === 'interrupted' && (
-            <Button
-              data-run-reconcile
-              size="sm"
-              variant="outline"
-              disabled={disabled}
-              onClick={onReconcile}
-            >
-              Reconcile
-            </Button>
-          )}
-          {(proposed || canCancel) && (
-            <Button
-              variant="outline"
-              size="sm"
-              data-run-decline={proposed || undefined}
-              data-run-cancel={canCancel || undefined}
-              disabled={disabled}
-              onClick={onStop}
-            >
-              {proposed ? 'Decline' : 'Cancel'}
-            </Button>
-          )}
         </div>
       </div>
-      {open && <RunDetails run={run} />}
+      {open && (review ? <ReviewDetails run={run} /> : <RehearsalDetails run={run} />)}
     </li>
   )
 }

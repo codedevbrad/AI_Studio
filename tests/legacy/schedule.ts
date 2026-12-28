@@ -1,7 +1,7 @@
-import type { RunRecord } from '../../shared/runs'
-import type { Membership, TeamSnapshot } from '../../shared/team'
-import type { TaskSnapshot } from '../../shared/tasks'
-import { unmetDependencies } from '../../shared/task-workflow.ts'
+import type { RunRecord } from '../../src/shared/runs'
+import type { Membership, TeamSnapshot } from '../../src/shared/team'
+import type { TaskSnapshot } from '../../src/shared/tasks'
+import { unmetDependencies } from '../../src/shared/task-workflow.ts'
 
 export const studioLimit = 2
 export const simulationLimit = 16

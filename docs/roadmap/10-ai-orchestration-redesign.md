@@ -6,9 +6,17 @@
 
 **Depends on** — Phase 07 assignments and approval, Phase 08 activity and Phase 09 review evidence. Branch `phase-ten`.
 
+## Delivery sequence
+
+- Batch 1 · [10.1 · Architecture Cleanup](10.1-cleanup.md), [10.2 · Studio Communication](10.2-communication.md), [10.3 · Work Sessions](10.3-sessions.md).
+- Batch 2 · [10.4 · Employee Orchestration](10.4-employees.md), [10.5 · Task Execution](10.5-tasks.md), [10.6 · Operations Redesign](10.6-operations.md).
+- Batch 3 · [10.7 · Live Studio Integration](10.7-studio.md), [10.8 · Settings Redesign](10.8-settings.md), [10.9 · Integration Testing](10.9-verification.md).
+
+Each subphase shares `phase-ten` and has its own verification and commit. See the [integration guide](../studio-communication.md).
+
 ## Starting point
 
-This is a plan. The [T-001 trial](09.10-live-codex.md#chat-led-trial) needed explicit updates from a coordinator. The task and activity history showed the work, but Operations had no corresponding entry. An open task could show its previous stage until refreshed.
+The [T-001 trial](09.10-live-codex.md#chat-led-trial) needed explicit updates from a coordinator. The task and activity history showed the work, but Operations had no corresponding entry. An open task could show its previous stage until refreshed.
 
 ## Deliverables
 

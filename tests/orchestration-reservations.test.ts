@@ -6,8 +6,8 @@ import { expect, it, onTestFinished } from 'vitest'
 import { setup } from './orchestration-fixture'
 import { defaultRuntime } from '../src/shared/agent-runtime'
 import { workspaceFolder } from '../src/main/orchestration/workspace'
-import { operations } from '../src/main/orchestration/operations'
-import { reviewedScope } from '../src/main/orchestration/rehearsal'
+import { operations } from './legacy/operations'
+import { reviewedScope } from './legacy/rehearsal'
 
 it('stages a linked file after approval, reserves the tool and detects external edits before completing', async () => {
   const dir = await realpath(await mkdtemp(join(tmpdir(), 'studio-run-check-')))

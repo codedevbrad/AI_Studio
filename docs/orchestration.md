@@ -1,5 +1,7 @@
 # Agent orchestration
 
+**Historical Phase 9 guide.** Phase 10.1 retired the execution controls, account diagnostics and provider trial scripts described here. Use [Studio communication](studio-communication.md) for current behaviour. The historical commands and UI below apply only on `phase-nine`.
+
 [Phase 9](roadmap/09-agent-orchestration.md) · [Employees](core-team.md) · [Skills](skills-library.md) · [Tasks](tasks.md) · [Activity](activity.md)
 
 ## Scope and authority

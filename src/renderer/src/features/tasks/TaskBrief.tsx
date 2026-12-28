@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { Copy, Files, RefreshCw } from 'lucide-react'
-import { projectURL } from '@/features/projects/common'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { LiveReviewRequest } from '@/features/operations/LiveReviewRequest'
 import type { Task } from '../../../../shared/tasks'
 import type { BriefAction, ExecutionBrief } from '../../../../shared/execution-brief'
 
@@ -20,13 +18,10 @@ export function TaskBrief({ task }: { task: Task }) {
 }
 
 function Review({ game, taskId }: { game: string; taskId: string }) {
-  const navigate = useNavigate()
   const [inputs, setInputs] = useState<string[]>([])
   const [output, setOutput] = useState('')
   const [brief, setBrief] = useState<ExecutionBrief>()
   const [pending, setPending] = useState(false)
-  const [livePending, setLivePending] = useState(false)
-  const busy = pending || livePending
   const [dirty, setDirty] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
@@ -36,8 +31,8 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
     setCopied(false)
     setError('')
   }
-  async function request(copy = false, propose = false) {
-    if (busy) return
+  async function request(copy = false) {
+    if (pending) return
     const scope = {
       taskId,
       inputs,
@@ -54,21 +49,6 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
     setError('')
     setCopied(false)
     try {
-      if (propose && brief) {
-        const planned = await window.studio.runs(game, {
-          ...scope,
-          type: 'propose',
-          revision: brief.revision,
-        })
-        if (!planned.ok) {
-          setError(planned.error)
-          setDirty(true)
-          return
-        }
-        const run = planned.snapshot.runs.find((r) => r.taskId === taskId)
-        navigate(projectURL(game) + '/operations' + (run ? '?run=' + run.id : ''))
-        return
-      }
       const reply = await window.studio.executionBrief(game, action)
       if (!reply.ok) {
         setError(reply.error)
@@ -92,7 +72,7 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
         type="button"
         aria-expanded={open}
         data-brief-toggle
-        disabled={busy}
+        disabled={pending}
         className="flex w-full cursor-pointer items-center gap-2 p-3 text-left font-semibold"
         onClick={() => {
           setOpen(!open)
@@ -100,18 +80,18 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
         }}
       >
         <Files size={16} className="text-primary" />
-        Execution brief{' '}
+        Task brief{' '}
         <span className="ml-auto text-xs font-normal text-muted-foreground">
-          {open ? 'Collapse' : 'Preview handoff'}
+          {open ? 'Collapse' : 'Preview brief'}
         </span>
       </button>
       {open && (
-        <div className="grid min-w-0 gap-3 border-t p-3" aria-busy={busy}>
+        <div className="grid min-w-0 gap-3 border-t p-3" aria-busy={pending}>
           <p className="text-sm text-muted-foreground">
-            Review the instructions before sharing. Only selected path names are included. No files
-            are opened or sent.
+            Review the assignment and skill instructions before copying the brief into chat.
+            File references include paths only.
           </p>
-          <fieldset className="grid min-w-0 gap-3" disabled={busy}>
+          <fieldset className="grid min-w-0 gap-3" disabled={pending}>
             {paths.length > 0 ? (
               <fieldset className="grid max-h-32 min-w-0 gap-1 overflow-auto">
                 <legend className="mb-1 text-sm font-medium">
@@ -162,7 +142,7 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
               type="button"
               variant="outline"
               data-brief-refresh
-              disabled={busy}
+              disabled={pending}
               onClick={() => void request()}
             >
               <RefreshCw />
@@ -172,21 +152,11 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
               size="sm"
               type="button"
               data-brief-copy
-              disabled={busy || dirty || !brief?.text || !!brief.blockers.length}
+              disabled={pending || dirty || !brief?.text || !!brief.blockers.length}
               onClick={() => void request(true)}
             >
               <Copy />
               Copy brief
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              data-propose-run
-              disabled={busy || dirty || !brief?.text || !!brief.blockers.length}
-              onClick={() => void request(false, true)}
-            >
-              Propose rehearsal
             </Button>
             <span role="status" className="text-xs text-muted-foreground">
               {pending
@@ -228,17 +198,6 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
                 >
                   {brief.text}
                 </pre>
-              )}
-              {!pending && brief.text && (
-                <LiveReviewRequest
-                  key={brief.revision}
-                  game={game}
-                  taskId={taskId}
-                  revision={brief.revision}
-                  blocked={!!brief.blockers.length}
-                  hasPaths={!!inputs.length || !!output.trim()}
-                  onBusy={setLivePending}
-                />
               )}
             </>
           )}

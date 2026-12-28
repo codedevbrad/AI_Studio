@@ -3,7 +3,7 @@ import { latestReview, noteLabels, reviewKind, reviewPolicy } from '../../../../
 import type { SubmissionLinks, Task, TaskEvent, TaskStatus } from '../../../../shared/tasks'
 import type { TaskItem } from './task-board'
 import { DeliveryLinks, DeliveryReports } from './DeliveryReports'
-import { RehearsalLink, RehearsalPicker } from './RehearsalLink'
+import { RehearsalLink } from './RehearsalLink'
 import './reviews.css'
 
 const hints = {
@@ -35,12 +35,6 @@ export function ReviewNote({
   setLinks: (links: SubmissionLinks) => void
 }) {
   const kind = reviewKind(task, to)
-  function update(reportIds: string[] = [], rehearsalRunId?: string) {
-    setLinks({
-      ...(reportIds.length ? { reportIds } : {}),
-      ...(rehearsalRunId ? { rehearsalRunId } : {}),
-    })
-  }
   const prior = kind && latestReview(history, task.id)
   const submission =
     prior && prior.review?.kind === 'Review passed'
@@ -83,18 +77,11 @@ export function ReviewNote({
         />
       </label>
       {kind === 'Submitted' && (
-        <>
-          <DeliveryReports
-            taskId={task.id}
-            selected={links.reportIds ?? []}
-            change={(ids) => update(ids, links.rehearsalRunId)}
-          />
-          <RehearsalPicker
-            task={task}
-            selected={links.rehearsalRunId ?? ''}
-            change={(runId) => update(links.reportIds, runId)}
-          />
-        </>
+        <DeliveryReports
+          taskId={task.id}
+          selected={links.reportIds ?? []}
+          change={(reportIds) => setLinks(reportIds.length ? { reportIds } : {})}
+        />
       )}
     </>
   )
