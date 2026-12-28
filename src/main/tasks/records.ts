@@ -29,14 +29,15 @@ export function log(
   message: string,
   reason: string,
   review?: TaskReview,
+  actor = 'Local user',
 ) {
   const record = review ? JSON.stringify(review) : null
   ensureTask(!record || record.length <= 2048, 'This review is too large. Attach fewer reports.')
   db.prepare(
     `INSERT INTO task_history
     (project_id,task_id,at,actor,message,reason,feature_title,milestone_title,review)
-    VALUES(?,?,?,'Local user',?,?,?,?,?)`,
-  ).run(game, id, at, message, reason, feature.title, feature.milestone, record)
+    VALUES(?,?,?,?,?,?,?,?,?)`,
+  ).run(game, id, at, actor, message, reason, feature.title, feature.milestone, record)
 }
 
 // Resolve only persisted IDs under this game. The Studio activity parser also

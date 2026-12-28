@@ -16,7 +16,7 @@ export interface BriefContext {
   team: TeamSnapshot
   skills: SkillSnapshot
   runtime: RuntimeProfile
-  mode: 'disabled' | 'manual' | 'codex'
+  mode: 'conversation' | 'disabled' | 'manual' | 'codex'
   taskId: string
   inputs: string[]
   outputs: string[]
@@ -99,7 +99,10 @@ export function composeBrief(context: BriefContext) {
   const milestone = build.milestones.find((item) => item.id === feature.milestoneId)
   if (feature.milestoneId !== null && !milestone) return stop('Refresh the missing milestone.')
   if (task.locked || milestone?.approvedAt) blockers.push('Reopen the approved milestone first.')
-  if (task.status !== 'Assigned' && task.status !== 'In progress')
+  const reviewing = mode === 'conversation' && task.status === 'Internal review'
+  if (mode === 'conversation' && task.status === 'Awaiting approval')
+    return stop('The technical director must decide whether to approve or return this work.')
+  if (task.status !== 'Assigned' && task.status !== 'In progress' && !reviewing)
     blockers.push('Choose an Assigned or In progress task.')
   if (!task.description.trim()) blockers.push('Add a task brief before sharing.')
   if (task.hold) blockers.push('Release the ' + task.hold.kind.toLowerCase() + ' hold first.')
@@ -119,10 +122,12 @@ export function composeBrief(context: BriefContext) {
   if (!reviewer || !reviewMember || ownerId === reviewerId)
     return stop('Choose a different active reviewer from this game.')
   const identity = skills.identities.find((item) => item.employeeId === ownerId)
-  if (!identity || runtime.employeeId !== ownerId)
-    return stop('Reload the current owner’s agent identity and runtime preferences.')
+  if (!identity?.agentId.trim() || runtime.employeeId !== ownerId)
+    return stop('Reload the current owner’s agent identity.')
+  const reviewIdentity = skills.identities.find((item) => item.employeeId === reviewerId)
+  const reviewDepartment = team.departments.find((d) => d.id === reviewMember.departmentId)
   const prefs = runtime.preferences
-  if (mode === 'disabled' || prefs.provider === 'disabled')
+  if (mode !== 'conversation' && (mode === 'disabled' || prefs.provider === 'disabled'))
     blockers.push('Enable manual handoff in Studio and employee settings before copying.')
   if (project.kind === 'plan') warnings.push('Planning only. There is no linked game workspace.')
   if (!task.criteria.length) warnings.push('No acceptance criteria are recorded.')
@@ -131,7 +136,7 @@ export function composeBrief(context: BriefContext) {
   const links = new Set(build.links.filter((l) => l.featureId === feature.id).map((l) => l.path))
   if (inputs.some((path) => !links.has(path)))
     return stop('An input is no longer linked to this feature. Refresh and select its files again.')
-  if (outputs.length && prefs.scope === 'read-only')
+  if (mode !== 'conversation' && outputs.length && prefs.scope === 'read-only')
     warnings.push('The employee requests read-only access. Outputs remain proposals.')
   if (outputs.length || inputs.length)
     warnings.push('References only. File existence, contents and permissions are unverified.')
@@ -185,15 +190,47 @@ export function composeBrief(context: BriefContext) {
     assignment.instructions && 'Task instructions · ' + assignment.instructions,
     task.hold ? task.hold.kind + ' · ' + task.hold.reason : 'No holds',
   )
-  section(
-    'Owner and reviewer',
-    'Owner · ' + [owner.name, member.role, department.name, identity.agentId].join(' · '),
-    'Employee ID · ' + owner.id,
-    'Reviewer · ' + reviewer.name + ' · ' + reviewMember.role,
-    owner.responsibilities,
-    identity.instructions,
-    identity.conventions && 'Conventions · ' + identity.conventions,
-  )
+  if (mode === 'conversation') {
+    if (
+      !reviewIdentity?.agentId.trim() ||
+      reviewIdentity.agentId.toLowerCase() === identity.agentId.toLowerCase() ||
+      (reviewMember.departmentId !== null && !reviewDepartment)
+    )
+      return stop('Refresh the independent reviewer’s profile and department in this game.')
+    section(
+      'Owner and reviewer',
+      'Owner · ' + [owner.name, member.role, department.name, identity.agentId].join(' · '),
+      'Owner ID · ' + owner.id,
+      'Independent reviewer · ' + [
+        reviewer.name, reviewMember.role, reviewDepartment?.name ?? 'No department', reviewIdentity.agentId,
+      ].join(' · '),
+      'Reviewer ID · ' + reviewer.id,
+    )
+    const employee = reviewing ? reviewer : owner
+    const agent = reviewing ? reviewIdentity : identity
+    section(
+      reviewing ? 'Reviewer handoff' : 'Owner handoff',
+      'Stage · ' + task.status,
+      'Employee ID · ' + employee.id,
+      'Agent · ' + agent.agentId,
+      reviewing
+        ? 'Check the evidence against the acceptance criteria. Request changes or pass the review to the technical director.'
+        : 'Report verified work and submit evidence for independent review.',
+      employee.responsibilities,
+      agent.instructions,
+      agent.conventions && 'Conventions · ' + agent.conventions,
+    )
+  } else {
+    section(
+      'Owner and reviewer',
+      'Owner · ' + [owner.name, member.role, department.name, identity.agentId].join(' · '),
+      'Employee ID · ' + owner.id,
+      'Reviewer · ' + reviewer.name + ' · ' + reviewMember.role,
+      owner.responsibilities,
+      identity.instructions,
+      identity.conventions && 'Conventions · ' + identity.conventions,
+    )
+  }
   section(
     'Checks',
     'Prerequisites',
@@ -216,17 +253,17 @@ export function composeBrief(context: BriefContext) {
     outputs.join('\n') || 'None proposed',
   )
 
-  // Current access determines eligibility. Only the revision captured when
-  // assigned supplies the workflow text and tool requirements.
+  // An owner pin must still be eligible, even after submission. Reviewers
+  // get only their own current guidance, never the owner's private override.
   if (
     skillIds.length > 20 ||
     skillIds.length !== assignment.skills.length ||
     new Set(skillIds).size !== skillIds.length
   )
     return stop('Refresh the assigned skill versions before sharing.')
-  if (!skillIds.length) warnings.push('No skills are pinned to this task.')
+  if (!skillIds.length && !reviewing) warnings.push('No skills are pinned to this task.')
   const available = effectiveSkills(skills, ownerId)
-  const required = new Set<string>()
+  const selected: ReturnType<typeof effectiveSkills> = []
   for (const [index, pin] of assignment.skills.entries()) {
     const item = available.find((s) => s.skill.id === pin.id)
     const version = item?.skill.versions.find((v) => v.version === pin.version)
@@ -241,37 +278,58 @@ export function composeBrief(context: BriefContext) {
       return stop(
         'A pinned skill is archived, unavailable or missing its version. Reassign the task.',
       )
+    if (!reviewing) selected.push({ ...item, version })
+  }
+  if (reviewing) {
+    selected.push(...effectiveSkills(skills, reviewerId))
+    if (!selected.length) warnings.push('No reviewer skills are assigned in this game.')
+  }
+  const required = new Set<string>()
+  for (const [index, item] of selected.entries()) {
+    const { version } = item
+    if (!version || !Number.isSafeInteger(version.version) || version.version < 1)
+      return stop('Refresh the current employee’s skill versions before sharing.')
     for (const tool of version.tools) required.add(tool)
     section(
-      'Pinned skill ' + (index + 1),
+      (reviewing ? 'Reviewer skill ' : 'Pinned skill ') + (index + 1),
       version.name + ' · v' + version.version,
-      'Skill ID · ' + pin.id,
+      'Skill ID · ' + item.skill.id,
       version.instructions,
       item.override && 'Game instructions take precedence over the shared skill',
       item.override,
     )
   }
-  const requested = new Set(prefs.tools.map(toolKey))
-  const missing = [...required].filter((tool) => !requested.has(toolKey(tool)))
-  if (missing.length) warnings.push('Some required tools are missing from the employee’s requests.')
-  if (task.effortMinutes && task.effortMinutes > prefs.minutes)
-    warnings.push('The effort estimate exceeds the requested time limit.')
-  section(
-    'Requests and estimates',
-    'Studio mode · ' + mode + ' · Employee preference · ' + prefs.provider,
-    'Requested model · ' + (prefs.model || 'Provider default') + ' · Effort · ' + prefs.effort,
-    'Requested scope · ' + prefs.scope,
-    prefs.approval === 'per-action'
-      ? 'Approval required for each action'
-      : 'Approval required before work',
-    'Requested time limit · ' + prefs.minutes + ' min',
-    'Task effort · ' + (task.effortMinutes ? task.effortMinutes + ' min' : 'Unknown'),
-    'Task token estimate · ' + (task.tokenEstimate ?? 'Unknown'),
-    'Required tools · ' + ([...required].join(', ') || 'None declared'),
-    'Requested tools · ' + (prefs.tools.join(', ') || 'None'),
-    missing.length ? 'Missing requests · ' + missing.join(', ') : '',
-    'Capabilities, availability, billing and enforcement of limits are unverified.',
-  )
+  if (mode === 'conversation') {
+    section(
+      'Handoff',
+      'Task effort · ' + (task.effortMinutes ? task.effortMinutes + ' min' : 'Unknown'),
+      'Task token estimate · ' + (task.tokenEstimate ?? 'Unknown'),
+      'Required tools · ' + ([...required].join(', ') || 'None declared'),
+      'Confirm access, permitted outputs and outstanding checks with the technical director.',
+    )
+  } else {
+    const requested = new Set(prefs.tools.map(toolKey))
+    const missing = [...required].filter((tool) => !requested.has(toolKey(tool)))
+    if (missing.length) warnings.push('Some required tools are missing from the employee’s requests.')
+    if (task.effortMinutes && task.effortMinutes > prefs.minutes)
+      warnings.push('The effort estimate exceeds the requested time limit.')
+    section(
+      'Requests and estimates',
+      'Studio mode · ' + mode + ' · Employee preference · ' + prefs.provider,
+      'Requested model · ' + (prefs.model || 'Provider default') + ' · Effort · ' + prefs.effort,
+      'Requested scope · ' + prefs.scope,
+      prefs.approval === 'per-action'
+        ? 'Approval required for each action'
+        : 'Approval required before work',
+      'Requested time limit · ' + prefs.minutes + ' min',
+      'Task effort · ' + (task.effortMinutes ? task.effortMinutes + ' min' : 'Unknown'),
+      'Task token estimate · ' + (task.tokenEstimate ?? 'Unknown'),
+      'Required tools · ' + ([...required].join(', ') || 'None declared'),
+      'Requested tools · ' + (prefs.tools.join(', ') || 'None'),
+      missing.length ? 'Missing requests · ' + missing.join(', ') : '',
+      'Capabilities, availability, billing and enforcement of limits are unverified.',
+    )
+  }
   if (bytes > budget) {
     sections.length = 0
     blockers.push('Shorten the instructions or file lists. The brief exceeds 64 KiB.')

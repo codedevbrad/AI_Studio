@@ -1,9 +1,10 @@
 import { liveReviewChannel } from '../shared/live-review'
+import { integrationChannel } from '../shared/integration'
+import { workChangedChannel, type WorkChange } from '../shared/work-change'
+import { sessionControlChannel, workSessionsChannel } from '../shared/work-sessions'
 import { runTimelineChannel } from '../shared/runs'
 import { runsChannel } from '../shared/runs'
 import { briefChannel } from '../shared/execution-brief'
-import { employeeRuntimeChannel } from '../shared/agent-runtime'
-import { providerChannel } from '../shared/orchestration'
 import { activitySearchChannel } from '../shared/activity-search'
 import { activitySignalsChannel, activityAlertsChannel, activityChannel, activityChangedChannel, activityReadChannel } from '../shared/activity'
 import { filesChannel } from '../shared/game-files'
@@ -23,8 +24,8 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { runtimeChannel, type StudioBridge } from '../shared/studio'
 
 const bridge: StudioBridge = {
-  provider: (action) => ipcRenderer.invoke(providerChannel, action),
-  employeeRuntime: (id, action) => ipcRenderer.invoke(employeeRuntimeChannel, id, action),
+  controlSession: (id, action) => ipcRenderer.invoke(sessionControlChannel, id, action),
+  workSessions: (id, query) => ipcRenderer.invoke(workSessionsChannel, id, query),
   executionBrief: (id, action) => ipcRenderer.invoke(briefChannel, id, action),
   runs: (id, action) => ipcRenderer.invoke(runsChannel, id, action),
   runTimeline: (id) => ipcRenderer.invoke(runTimelineChannel, id),
@@ -46,6 +47,11 @@ const bridge: StudioBridge = {
   activitySearch: (id, query) => ipcRenderer.invoke(activitySearchChannel, id, query),
   activityAlerts: (id, enabled) => ipcRenderer.invoke(activityAlertsChannel, id, enabled),
   activityRead: (id, through) => ipcRenderer.invoke(activityReadChannel, id, through),
+  onWorkChanged: (listener) => {
+    const update = (_: unknown, notice: WorkChange) => listener(notice)
+    ipcRenderer.on(workChangedChannel, update)
+    return () => { ipcRenderer.removeListener(workChangedChannel, update) }
+  },
   onActivityChanged: (listener) => {
     const update = (_: unknown, id: string) => listener(id)
     ipcRenderer.on(activityChangedChannel, update)
@@ -61,6 +67,7 @@ const bridge: StudioBridge = {
   getRoadmap: () => ipcRenderer.invoke(roadmapChannel),
   openRoadmapLink: (target) => ipcRenderer.invoke(roadmapLinkChannel, target),
   getRuntime: () => ipcRenderer.invoke(runtimeChannel),
+  integration: (action) => ipcRenderer.invoke(integrationChannel, action),
 }
 
 contextBridge.exposeInMainWorld('studio', bridge)

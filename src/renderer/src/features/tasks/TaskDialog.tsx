@@ -1,6 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import type { TaskChange } from '../../../../shared/tasks'
+
+export const TaskConflict = createContext(false)
 
 export type SaveTask = (change: TaskChange) => Promise<string | null>
 
@@ -27,6 +29,7 @@ export function TaskDialog({
   workflow = false,
   assignment = false,
 }: DialogProps) {
+  const stale = useContext(TaskConflict)
   const dialog = useRef<HTMLDialogElement>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -38,7 +41,7 @@ export function TaskDialog({
   }, [])
 
   async function submitForm() {
-    if (pending || disabled) return
+    if (pending || stale || disabled) return
     setPending(true)
     setError('')
     try {
@@ -74,6 +77,11 @@ export function TaskDialog({
         <div className="task-heading">
           <small className="gb-tag">{context}</small>
           <h2 id="task-heading">{title}</h2>
+          {stale && !pending && (
+            <p data-task-conflict role="alert" className="text-sm text-amber-200">
+              The task board changed. Copy your draft, then cancel and reopen the task to review the new version.
+            </p>
+          )}
         </div>
         <div className="task-scroll">
           <fieldset disabled={pending} className="gb-stack min-w-0">
@@ -92,7 +100,7 @@ export function TaskDialog({
             </Button>
             <Button
               type="submit"
-              disabled={pending || disabled}
+              disabled={pending || stale || disabled}
               data-save-task={(!assignment && !workflow) || undefined}
               data-save-workflow={workflow || undefined}
               data-save-assignment={assignment || undefined}

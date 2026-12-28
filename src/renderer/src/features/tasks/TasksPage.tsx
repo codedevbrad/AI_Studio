@@ -26,7 +26,7 @@ import { Filters } from './TaskFilters'
 import { TaskBoard } from './TaskBoard'
 import { TasksOverview } from './TasksOverview'
 import { TaskMoveDialog } from './TaskMoveDialog'
-import { emptyFilters, filteredTasks, taskItems, unchanged, type Move } from './task-board'
+import { emptyFilters, filteredTasks, taskItems, unchanged, type Move, type TaskItem } from './task-board'
 import '../game-build/build-pages.css'
 import './task-board.css'
 
@@ -56,7 +56,11 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
   const [readError, setReadError] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [dialog, setDialog] = useState<Move>()
+  const [dialog, setDialog] = useState<{
+    move: Move
+    items: TaskItem[]
+    snapshot: TaskSnapshot
+  }>()
   const [pending, setPending] = useState(false)
   const [retry, setRetry] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -72,7 +76,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
   useEffect(() => {
     if (current) return
     let active = true
-    setLoading(true)
+    setLoading(!snapshot)
     setReadError('')
     void window.studio
       .tasks(projectId, { type: 'read' })
@@ -81,7 +85,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
         if (!reply.ok) setReadError(reply.error)
         else if (reply.snapshot.projectId !== projectId || reply.snapshot.version !== version)
           setReadError('The game changed. Refresh to load its current tasks.')
-        else setSnapshot(reply.snapshot)
+        else setSnapshot(previous => previous && previous.version > reply.snapshot.version ? previous : reply.snapshot)
         setLoading(false)
       })
       .catch(() => {
@@ -92,7 +96,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
     return () => {
       active = false
     }
-  }, [current, projectId, version, retry])
+  }, [current, projectId, version, retry, snapshot])
 
   useEffect(() => {
     page.current?.closest('.game-content')?.scrollTo(0, 0)
@@ -151,7 +155,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
   }
 
   async function commit(move: Move, reason: string, links: SubmissionLinks = {}) {
-    if (disabled || move.item.locked || !snapshot) return
+    if (disabled || move.item.locked || !snapshot || (dialog && dialog.snapshot.version !== version)) return
     setError('')
     setNotice('')
     const { task, number } = move.item
@@ -174,7 +178,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
       if (reply.snapshot.projectId !== projectId) throw new Error('Wrong project')
       await refresh()
       focus.current = task.id
-      setSnapshot(reply.snapshot)
+      setSnapshot(previous => previous && previous.version > reply.snapshot.version ? previous : reply.snapshot)
       setLoading(false)
       setDialog(undefined)
       setNotice(number + (changed ? ' moved to ' : ' reordered in ') + move.to + '.')
@@ -186,7 +190,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
   }
 
   function move(change: Move, confirm: boolean) {
-    if (disabled || change.item.locked) return
+    if (disabled || change.item.locked || !snapshot) return
     setNotice('')
     setError('')
     const {
@@ -197,7 +201,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
       confirm ||
       (transitions(task).includes(to) && (needsReason(task, to) || to === 'Completed'))
     ) {
-      setDialog(change)
+      setDialog({ move: change, items, snapshot })
     } else void commit(change, '')
   }
 
@@ -369,12 +373,13 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
             )}
             {dialog && (
               <TaskMoveDialog
-                initial={dialog}
-                items={items}
-                tasks={snapshot.tasks}
-                history={snapshot.history}
+                initial={dialog.move}
+                items={dialog.items}
+                tasks={dialog.snapshot.tasks}
+                history={dialog.snapshot.history}
                 error={error}
-                pending={disabled}
+                pending={pending}
+                stale={dialog.snapshot.version !== version}
                 save={(change, reason, links) => void commit(change, reason, links)}
                 close={() => {
                   setDialog(undefined)
@@ -483,7 +488,7 @@ function TaskPageDetail({
       {locked && (
         <p className="gb-text">Reopen the approved milestone in Game Build to change this task.</p>
       )}
-      {feature && (!creatingNew || (creating && !locked)) && (
+      {feature && (!creatingNew || creating) && (
         <FeatureTasks
           key={feature.id}
           build={build}

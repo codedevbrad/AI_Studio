@@ -369,7 +369,7 @@ export function Directory({
                   />
                 )}
                 {member?.status && <StatusBadge status={member.status} />}
-                {member && (!member.status || activity.get(e.id)?.origin === 'simulation' || activity.get(e.id)?.origin === 'live') && (
+                {member && !member.status && (
                   <ActivityIndicator state={activity.get(e.id)} />
                 )}
                 {member && queues.board?.byEmployee.has(e.id) && (

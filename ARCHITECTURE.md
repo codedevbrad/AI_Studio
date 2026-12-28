@@ -1,10 +1,62 @@
 # AI Studio architecture
 
+## 10.9 · Verifying the handoff
+
+The [integration checks](docs/studio-verification.md) exercise independent command clients and Electron launches against temporary libraries. Progress writes validate the assignment and capture the resulting revision in one transaction. Progress changes only the last event on the attempt, so the writer can reuse the validated brief. Commands that change assignment data still read the resulting brief. Settings resolves the latest work event before reading its activity timestamp to avoid joining the full report history on every update.
+
+## 10.8 · Local Settings
+
+The single-argument `studio:integration` bridge limits requests to status, diagnostics and typed preferences. The main process checks the active game before and after workspace inspection. SQLite reads open attempts and the last worker report together. Local stop and release actions cannot refresh that timestamp. The manual check adds SQLite quick and foreign key checks, without invoking recovery or a provider.
+
+The desktop saves validated interface defaults under `studio:preferences:v1` in the library. The renderer merges edits made during startup, serializes updates and coalesces quick slider changes. This setting cannot change an assignment or grant execution or approval rights.
+
+## 10.7 · Live views
+
+A [window-scoped monitor](src/main/studio/work-monitor.ts) checks the selected SQLite game every 180 ms for build versions, new activity and session events, and stale sessions. The monitor also checks immediately after a filesystem report. It sends only the game ID and the affected views through the isolated preload. Focus, restore, a changed selection and recovery from a failed read trigger a fresh check. Closing the window disposes the timer.
+
+Views subscribe only while mounted. Task changes refresh the shared build version. Catalog refreshes preserve the current search and ignore old responses. A planning game can display session signals without a local game folder. Imported game paths still require connection checks. No report, animation or notification grants technical approval.
+
+## 10.6 · Operations
+
+SQLite version 26 adds a nullable stop timestamp and a per-task session index. Older command clients must upgrade before reporting. The [controller](src/main/studio/session-control.ts) validates game selection, session, last event and eligibility under the writer lock. Request and release records have no employee credit. A stop request updates the event pointer without refreshing the worker's timestamp or releasing any reservation. The next ordinary command is refused until the coordinator acknowledges the stop or the technical director confirms release. Only the confirmed attempt’s reservations are removed.
+
+Operations uses the [work view](src/main/studio/work-view.ts) for filtered session counts and detailed history. Opening it never starts a process. The historical provider and rehearsal routes remain read-only. See the [local workflow](docs/studio-communication.md#operations-and-stop-requests).
+
+## 10.5 · Task execution
+
+The [work view](src/main/studio/work-view.ts) supplies a bounded projection to `window.studio.workSessions`. The desktop checks the calling frame and selection. The shared service checks the game again while reading SQLite. It returns 25 attempts or 40 events at a time and omits assignment instructions. Each review decision uses its saved status so later decisions never relabel earlier rounds.
+
+The session journal ties delivery reports to the same game, task, owner and open attempt. A matching session ID on an imported activity alone cannot establish that link. Reviewer findings use the normal task review policy. Completion still requires the technical director’s desktop confirmation.
+
+## 10.4 · Employee handoffs
+
+The [employee resolver](src/main/studio/employees.ts) supplies game-specific owner and reviewer identities. The conversation brief uses the instructions for the active role. The owner uses the versions pinned on the assignment and the reviewer uses their own effective skills at handoff. Guidance, membership and the relevant game context contribute to the attempt fingerprint. A changed scope requires explicit release and a fresh session. An earlier 10.3 session without this fingerprint can be inspected and released.
+
+Task history identifies the work origin and employee. Activity uses the Codex source for coordinated and delegated reports and the tool source for manual and external entries. The original session retains the precise origin and role even after a transfer. These are reported credits and cannot establish that a separate process ran.
+
+## 10.3 · Work sessions
+
+SQLite version 25 adds `studio_sessions`, `studio_events` and `studio_reservations`. The [session service](src/main/studio/sessions.ts) uses the command transaction to bind reports to one employee and task, retain the pinned assignment and reserve declared files, Unreal packages and tools. Each session event points to one Activity record. A backup check verifies the session's last event, attribution and reservations. Recovery can release a departed employee's session with an uncredited Activity entry while preserving their original assignment.
+
+An open attempt protects its project from cleanup or removal. Reservations survive silence, interruption and restart. A missing update never triggers a new attempt or unlocks a resource. A confirmed release requires the matching session, last event, original employee and current assignment revision. The [command guide](docs/studio-communication.md) describes how to recover work.
+
+## 10.2 · Local command interface
+
+The [Studio CLI](scripts/studio.mjs) opens the current Windows profile’s existing library. It requires the schema shipped with this checkout. Only the desktop performs upgrades. Read commands use one consistent snapshot. Writes lock the selected assignment, call the shared task and activity stores and commit a retry receipt in one SQLite transaction. Migration 24 adds receipts scoped to a project and cleared on project removal. A command records a reported role, without proving a separate model executed it.
+
+## Phase 10 design
+
+The [communication plan](docs/studio-communication.md) keeps Electron and the local command line on the same project, assignment and SQLite workflow rules. A work session represents one reported attempt. The task owns review and approval. Reports alone cannot change a task stage.
+
 ## Chat-led work · Phase 9 handoff
 
 In the [T-001 trial](docs/roadmap/09.10-live-codex.md#chat-led-trial), the active Codex conversation coordinated the assigned owner and reviewer. The coordinator applied the [task workflow](src/main/tasks/store.ts) to the selected game with revision checks and submitted attributed [activity reports](docs/activity.md). The game retained the design file. The task submission referenced its delivery and verification reports.
 
 Reports update the feed and desk poses. A task transition requires a separate action. The existing workflow records those actions as local user changes, and an open Tasks view can require a refresh. No chat-led run is created in Operations. [Phase 10](docs/roadmap/10-ai-orchestration-redesign.md) proposes a supported way to report these changes together while preserving manual approval.
+
+## Phase 9 implementation history
+
+Phase 10.1 retired the launcher, connection probe and simulation controls. The following sections describe the previous system. The desktop only reads legacy attempts. Protocol fixtures under `tests/legacy` cannot launch a provider.
 
 ## Orchestration · 9.10
 
@@ -12,7 +64,7 @@ Migration 23 adds a separate live review table with a unique active slot and imm
 
 The desktop launcher first reads configuration on a separate connection with no task input. It converts bounded extension names into per-process disable switches. The review process rechecks the effective configuration before it can request a thread. Saved Codex settings are never edited.
 
-[Request builders](src/main/orchestration/live-protocol.ts) select a process-local permissions profile and an ephemeral thread with isolated tools and no environments. Both configuration reads reject inherited file or network grants. Studio checks the returned profile, empty workspace roots and instruction sources, model, working directory and read-only restrictions before sending the brief. The turn inherits the thread policy. Clients without the required isolation support fail before submission. The [offline protocol check](scripts/test-codex-offline.mjs) uses the same builders with an isolated local test provider.
+[Historical request builders](tests/legacy/live-protocol.ts) select a process-local permissions profile and an ephemeral thread with isolated tools and no environments. Both configuration reads reject inherited file or network grants. Studio checks the returned profile, empty workspace roots and instruction sources, model, working directory and read-only restrictions before sending the brief. The turn inherits the thread policy. Clients without the required isolation support fail before submission. The former offline protocol check uses the same builders with an isolated local test provider.
 
 ## Orchestration · 9.9
 

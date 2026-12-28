@@ -2,8 +2,8 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { EventEmitter, getEventListeners } from 'node:events'
 import { PassThrough } from 'node:stream'
 import { afterEach, expect, it, vi } from 'vitest'
-import { runLiveAdapter } from '../src/main/orchestration/live-adapter'
-import type { LiveEvent } from '../src/main/orchestration/live-types'
+import { runLiveAdapter } from './legacy/live-adapter'
+import type { LiveEvent } from './legacy/live-types'
 
 const cwd = 'C:\\StudioTemp\\empty'
 const input = { cwd, model: 'gpt-5', effort: 'medium' as const, brief: 'Review this plan.' }

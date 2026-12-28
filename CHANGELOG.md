@@ -1,5 +1,49 @@
 # Change history
 
+## Phase 10.9 · Integration Testing
+
+- Verify migration, concurrent clients, interruption and review across three Electron launches. Keep dependent work blocked until a human approves.
+- Add `npm run verify:chat` and [repeatable measurements](docs/studio-verification.md) for 1,000 sessions and 10,500 reports. Reduce the work needed to read the latest report and record progress.
+
+## Phase 10.8 · Settings Redesign
+
+- Show library availability, workspace health, open attempts, last report time and explicit diagnostic results separately. Link to Team and Skills Library.
+- Save workspace and workflow defaults in SQLite. Keep execution and approval outside the settings interface.
+
+## Phase 10.7 · Live Studio Integration
+
+- Added scoped SQLite notifications for Tasks, Activity, Operations, employee desks, Game Build and Game Files. Live views keep open reports and protect unsaved edits.
+
+## Phase 10.6 · Operations Redesign
+
+- Replaced the history-only Operations page with searchable sessions, attention and status filters, evidence and links to tasks and employee desks. Historical provider reviews and rehearsals remain separate.
+- Added durable stop requests, explicit acknowledgement and confirmed recovery without advancing the task. SQLite v26 protects pending requests against outdated command clients.
+
+## Phase 10.5 · Task Execution
+
+- Added expandable task sessions with progress, evidence, file and feature links, skills and round-specific review outcomes. Limited CLI submissions to current owner evidence. Approval remains a desktop action.
+
+## Phase 10.4 · Employee Orchestration
+
+- Added separate owner and reviewer instructions, recorded skill versions, reported work origins and immutable credit on each attempt.
+
+## Phase 10.3 · Work Sessions
+
+- Added work sessions for assigned owners and reviewers, scoped reports, exclusive employee, tool and declared path reservations, stale detection and explicit recovery.
+- Preserved original assignment details after a transfer and protected games with open sessions against cleanup and removal. See the [command and testing guide](docs/studio-communication.md).
+
+## Phase 10.2 · Studio Communication
+
+- Added the [Studio CLI](docs/studio-communication.md) with project-scoped context and reporting commands, a shared task workflow and SQLite receipts for safe retries. Technical approval stays in the desktop.
+
+## Phase 10.1 · Architecture Cleanup
+
+- Retired provider launch, diagnostics, model settings and rehearsal scheduling from the desktop. Operations retains historical data and assigned tasks retain manual handoff. Moved simulation and protocol fixtures to test support.
+
+## Phase 10 · AI Orchestration Redesign
+
+- Planned [nine subphases](docs/roadmap/10-ai-orchestration-redesign.md) on `phase-ten`. The first batch covers cleanup, communication and session recovery.
+
 ## Phase 9 complete · Chat-led handoff
 
 - Closed Phase 9 under the revised workflow. The [authorised T-001 trial](docs/roadmap/09.10-live-codex.md#chat-led-trial) produced nine activity reports, a design submission and an independent review. The technical director retained final approval.

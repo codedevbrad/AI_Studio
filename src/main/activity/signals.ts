@@ -15,6 +15,10 @@ const recent = `WITH candidates AS (
     json_extract(event,'$.taskId') AS task
   FROM activity_events
   WHERE project_id=? AND employee_name IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM studio_sessions s
+      WHERE s.project_id=activity_events.project_id AND s.ended IS NOT NULL
+        AND s.id=json_extract(activity_events.event,'$.sessionId')
+        AND s.employee_id=json_extract(activity_events.event,'$.employeeId'))
     AND received_at>? AND received_at<=? AND stamp>? AND stamp<=received_at
     AND json_extract(event,'$.type') IN ('work.started','work.progress','work.completed',
       'work.blocked','work.failed','test.failed','test.passed','delivery.reported')

@@ -2,7 +2,7 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { EventEmitter, getEventListeners } from 'node:events'
 import { PassThrough } from 'node:stream'
 import { afterEach, expect, it, vi } from 'vitest'
-import { probeCodex } from '../src/main/orchestration/probe'
+import { probeCodex } from './legacy/probe'
 
 afterEach(() => {
   vi.useRealTimers()

@@ -1,5 +1,6 @@
 import { RunLinks } from '@/features/operations/RunTimeline'
 import { TaskBrief } from './TaskBrief'
+import { TaskWorkSessions } from './TaskWorkSessions'
 import { CalendarDays, CheckSquare, Clock3, Coins, History, Square } from 'lucide-react'
 import { TaskActivity } from '@/features/activity/LinkedActivity'
 import { ReviewHistory } from './TaskReviews'
@@ -28,7 +29,16 @@ function Checks({ title, checks }: { title: string; checks: TaskCheck[] }) {
   )
 }
 
-export function TaskDetails({ task, events }: { task: Task; events: TaskEvent[] }) {
+interface Props {
+  game: string
+  version: number
+  task: Task
+  events: TaskEvent[]
+  focused: boolean
+  linked: boolean
+}
+
+export function TaskDetails({ task, game, version, events, focused, linked }: Props) {
   return (
     <>
       {task.description && <p className="gb-text">{task.description}</p>}
@@ -57,7 +67,14 @@ export function TaskDetails({ task, events }: { task: Task; events: TaskEvent[] 
           <Checks title="Acceptance criteria" checks={task.criteria} />
         </div>
       )}
-      {task.assignment && <TaskBrief key={task.id} task={task} />}
+      <TaskBrief task={task} version={version} />
+      <TaskWorkSessions
+        key={game + '/' + task.id}
+        game={game}
+        taskId={task.id}
+        focused={focused}
+        linked={linked}
+      />
       <RunLinks taskId={task.id} />
       <ReviewHistory task={task} events={events} />
       <TaskActivity taskId={task.id} />

@@ -57,7 +57,7 @@ module.exports = async ({ game, other, window, evaluate, click, until, snapshot,
   await click('nav a[href="/settings"]')
   await shown('[data-runtime=ready]')
   if (!(await evaluate('document.querySelector(".shell").dataset.reduced==="true"')))
-    await click('main label:last-child input')
+    await click('[data-pref=motion]')
   await shown('.shell[data-reduced="true"]')
   await click('nav a[href="/studio"]')
   await shown('.office canvas[data-playing="false"]')

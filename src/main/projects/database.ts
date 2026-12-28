@@ -1,3 +1,9 @@
+import { integrationStatus } from '../studio/integration.ts'
+import { workCursor, type WorkCursor } from '../studio/work-monitor.ts'
+import { controlSchema, controlSession } from '../studio/session-control.ts'
+import { workView } from '../studio/work-view.ts'
+import { sessionSchema, checkSessionSchema } from '../studio/session-schema.ts'
+import { commandSchema, checkCommandSchema } from '../studio/schema.ts'
 import { LiveStore, checkLiveSchema, liveSchema } from '../orchestration/live-store.ts'
 import { checkDeliverySchema, deliverySchema } from '../orchestration/evidence.ts'
 import { RunLedger, checkRunSchema, runSchema, workspaceSchema, checkWorkspaceSchema } from '../orchestration/ledger.ts'
@@ -54,7 +60,7 @@ import {
   validateStaffing,
   staffGame,
 } from '../team/store.ts'
-import type { Project, WorkspacePreferences } from '../../shared/projects'
+import type { Project, ProjectView, WorkspacePreferences } from '../../shared/projects'
 
 // Append migrations. PRAGMA user_version is the number applied successfully.
 const migrations = [
@@ -129,6 +135,9 @@ const migrations = [
   workspaceSchema,
   deliverySchema,
   liveSchema,
+  commandSchema,
+  sessionSchema,
+  controlSchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -216,8 +225,32 @@ function migrate(db: DatabaseSync, file: string) {
     checkWorkspaceSchema(db)
     checkDeliverySchema(db)
     checkLiveSchema(db)
+    checkCommandSchema(db)
+    checkSessionSchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
+}
+
+export function readProject(db: DatabaseSync, id: string): Project {
+  const row = db.prepare(query + ' WHERE id = ?').get(id)
+  if (!row) throw new Error('Project not found.')
+  return decode(row)
+}
+
+export function readAssignment(db: DatabaseSync, projectId: string, taskId: string) {
+  const read = { type: 'read' }
+  const tasks = applyTaskAction(db, projectId, read)
+  const task = tasks.tasks.find((item) => item.id === taskId)
+  if (!task?.assignment) return null
+  const employeeId = task.assignment.ownerId
+  return {
+    project: readProject(db, projectId),
+    tasks,
+    build: applyBuildAction(db, projectId, read),
+    team: applyTeamAction(db, projectId, read),
+    skills: applySkillAction(db, projectId, read),
+    runtime: applyRuntimeAction(db, projectId, { type: 'read', employeeId }),
+  }
 }
 
 export class ProjectDatabase {
@@ -292,6 +325,8 @@ export class ProjectDatabase {
       if (version >= 21) checkWorkspaceSchema(db)
       if (version >= 22) checkDeliverySchema(db)
       if (version >= 23) checkLiveSchema(db)
+      if (version >= 24) checkCommandSchema(db)
+      if (version >= 25) checkSessionSchema(db, version)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -306,9 +341,7 @@ export class ProjectDatabase {
   }
 
   get(id: string): Project {
-    const row = this.db.prepare(query + ' WHERE id = ?').get(id)
-    if (!row) throw new Error('Project not found.')
-    return decode(row)
+    return readProject(this.db, id)
   }
 
   workforce() {
@@ -328,8 +361,10 @@ export class ProjectDatabase {
   }
 
   private requireIdle(id: string) {
-    if (this.live.active()?.projectId === id || this.runs.active().some(slot => slot.projectId === id))
-      throw new Error('Finish or reconcile active runs in Operations before archiving or removing this game.')
+    // Retired attempts retain their original state as history. Only open work
+    // sessions, including interrupted ones, still own the game.
+    if (this.db.prepare('SELECT 1 FROM studio_sessions WHERE project_id=? AND ended IS NULL').get(id))
+      throw new Error('Finish or reconcile open work sessions before archiving or removing this game.')
   }
 
   private write(project: Project, mode: 'insert' | 'update', staffing?: StaffingPlan) {
@@ -449,6 +484,18 @@ export class ProjectDatabase {
     }
   }
 
+  integrationStatus(game: ProjectView | null, diagnose: boolean) {
+    return integrationStatus(this.db, game, schemaVersion(this.db), diagnose)
+  }
+
+  workCursor(previous?: WorkCursor) {
+    return workCursor(this.db, previous)
+  }
+
+  hasSessions(id: string) {
+    return !!this.db.prepare('SELECT 1 FROM studio_sessions WHERE project_id=? LIMIT 1').get(id)
+  }
+
   activitySignals(id: string) {
     return readSignals(this.db, id)
   }
@@ -492,22 +539,18 @@ export class ProjectDatabase {
     return transaction(this.db, () => appendActivity(this.db, id, rows, cursor))
   }
 
+  controlSession(projectId: string, input: unknown) {
+    return transaction(this.db, () => controlSession(this.db, projectId, input))
+  }
+
+  workSessions(projectId: string, query: unknown) {
+    return transaction(this.db, () => workView(this.db, projectId, query))
+  }
+
   // All records for one preview (or copy recheck) come from a single SQLite snapshot.
   briefContext(projectId: string, taskId: string) {
     return transaction(this.db, () => {
-      const read = { type: 'read' }
-      const tasks = applyTaskAction(this.db, projectId, read)
-      const task = tasks.tasks.find((item) => item.id === taskId)
-      if (!task?.assignment) return null
-      const employeeId = task.assignment.ownerId
-      return {
-        project: this.get(projectId),
-        tasks,
-        build: applyBuildAction(this.db, projectId, read),
-        team: applyTeamAction(this.db, projectId, read),
-        skills: applySkillAction(this.db, projectId, read),
-        runtime: applyRuntimeAction(this.db, projectId, { type: 'read', employeeId }),
-      }
+      return readAssignment(this.db, projectId, taskId)
     })
   }
 

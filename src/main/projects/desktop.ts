@@ -1,9 +1,11 @@
 import { liveReviewChannel } from '../../shared/live-review'
+import { integrationChannel } from '../../shared/integration'
+import { workChangedChannel } from '../../shared/work-change'
+import { monitorWork } from '../studio/work-monitor'
+import { sessionControlChannel, workSessionsChannel } from '../../shared/work-sessions'
 import { runTimelineChannel } from '../../shared/runs'
 import { runsChannel } from '../../shared/runs'
 import { briefChannel } from '../../shared/execution-brief'
-import { employeeRuntimeChannel } from '../../shared/agent-runtime'
-import { providerChannel } from '../../shared/orchestration'
 import { ActivityAlerts } from '../activity/alerts'
 import { activitySearchChannel } from '../../shared/activity-search'
 import { activitySignalsChannel, activityAlertsChannel, activityChannel, activityChangedChannel, activityReadChannel } from '../../shared/activity'
@@ -34,22 +36,6 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
   }
   return {
     folder: (title) => choose(title),
-    async confirmLive(details) {
-      const start=details.type==='start'
-      const result=await dialog.showMessageBox(window,{
-        type:'warning',title:'Codex live review',
-        message:start?'Send the reviewed brief to Codex now?':'Have you independently verified that this Codex session has ended?',
-        detail:[
-          details.game+' · #'+details.number+' '+details.title,
-          details.owner+' → '+details.reviewer,
-          details.model+' · '+details.effort+' effort · '+details.minutes+' min limit',
-          start?'One text review through the signed-in ChatGPT account. Sends the game description, task, employee and pinned skill instructions. No file access requested. May use your Codex allowance. No monetary cap is enforced.':'Release only after checking the provider. This records an unsuccessful attempt. It cannot cancel a remote turn or approve delivery.'
-        ].join('\n\n'),
-        buttons:['Cancel',start?'Send one live review':'Verified stopped · Release slot'],
-        defaultId:0,cancelId:0,noLink:true
-      })
-      return result.response===1
-    },
     async confirmTask(game, task, submission, review, note) {
       const result = await dialog.showMessageBox(window, {
         title: 'Technical approval',
@@ -154,6 +140,16 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
 export function registerProjects(window: BrowserWindow, page: string) {
   const contents = window.webContents
   let service: ProjectService | undefined
+  let library: ProjectDatabase | undefined
+  const work = monitorWork(cursor => library?.workCursor(cursor), change => {
+    if (contents.isDestroyed() || contents.getURL() !== page) return
+    contents.send(workChangedChannel, change)
+    if (change.activity) contents.send(activityChangedChannel, change.projectId)
+  })
+  window.on('focus', work.recover)
+  window.on('restore', work.recover)
+  contents.on('did-finish-load', work.recover)
+  contents.once('destroyed', work.close)
   const changed = () => {
     if (!contents.isDestroyed() && contents.getURL() === page) contents.send(changedChannel)
   }
@@ -163,13 +159,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
       checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
       try {
         service ??= new ProjectService(
-          new ProjectDatabase(join(app.getPath('userData'), 'studio.sqlite')),
+          library ??= new ProjectDatabase(join(app.getPath('userData'), 'studio.sqlite')),
           nativeDialogs(window),
           changed,
-          (id) => {
-            if (!contents.isDestroyed() && contents.getURL() === page)
-              contents.send(activityChangedChannel, id)
-          },
+          work.check,
           Notification.isSupported() ? new ActivityAlerts(() => {
             new Notification({
               title: 'AI Studio',
@@ -188,13 +181,17 @@ export function registerProjects(window: BrowserWindow, page: string) {
       return service.request(args[0])
     },
   )
-  contents.ipc.handle(providerChannel, (event, ...args: unknown[]) => {
+  contents.ipc.handle(integrationChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
-    return service?.provider(args[0]) ?? { ok: false, error: 'Open the studio library first.' }
+    return service?.integration(args[0]) ?? { ok: false, error: 'The local library is unavailable.' }
   })
-  contents.ipc.handle(employeeRuntimeChannel, (event, ...args: unknown[]) => {
+  contents.ipc.handle(sessionControlChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
-    return service?.employeeRuntime(args[0], args[1]) ?? { ok: false, error: 'Open the studio library first.' }
+    return service?.controlSession(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
+  })
+  contents.ipc.handle(workSessionsChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.workSessions(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
   })
   contents.ipc.handle(briefChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
@@ -292,6 +289,7 @@ export function registerProjects(window: BrowserWindow, page: string) {
   window.once('close', (event) => {
     if (!service) return
     event.preventDefault()
+    work.close()
     void service.close().finally(() => {
       if (!window.isDestroyed()) window.destroy()
     })

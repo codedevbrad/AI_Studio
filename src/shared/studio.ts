@@ -1,9 +1,10 @@
-import type { LiveAction, LiveReply } from './live-review'
+import type { IntegrationAction, IntegrationReply } from './integration'
+import type { WorkChange } from './work-change'
+import type { WorkQuery, WorkReply, SessionControl, ControlReply } from './work-sessions'
+import type { LiveReply } from './live-review'
 import type { TimelineReply } from './runs'
-import type { RunAction, RunReply } from './runs'
+import type { RunReply } from './runs'
 import type { BriefAction, BriefReply } from './execution-brief'
-import type { RuntimeAction, RuntimeReply } from './agent-runtime'
-import type { ProviderAction, ProviderReply } from './orchestration'
 import type { ActivitySearchReply, ActivitySearchQuery } from './activity-search'
 import type { ActivityReply, SignalsReply } from './activity'
 import type { TaskAction, TaskReply } from './tasks'
@@ -29,12 +30,12 @@ export interface RuntimeInfo {
 
 export interface StudioBridge {
   workforce(): Promise<WorkforceSnapshot | null>
-  provider(action: ProviderAction): Promise<ProviderReply>
-  employeeRuntime(id: string, action: RuntimeAction): Promise<RuntimeReply>
+  controlSession(id: string, action: SessionControl): Promise<ControlReply>
+  workSessions(id: string, query: WorkQuery): Promise<WorkReply>
   executionBrief(id: string, action: BriefAction): Promise<BriefReply>
-  runs(id: string, action: RunAction): Promise<RunReply>
+  runs(id: string, action: { type: 'read'; focusId?: string }): Promise<RunReply>
   runTimeline(id: string): Promise<TimelineReply>
-  liveReview(id:string, action:LiveAction):Promise<LiveReply>
+  liveReview(id:string, action: { type: 'read' }):Promise<LiveReply>
   projects(action: ProjectAction): Promise<ProjectReply>
   onProjectsChanged(listener: () => void): () => void
   skills(id: string, action: SkillAction): Promise<SkillReply>
@@ -45,6 +46,7 @@ export interface StudioBridge {
   activitySearch(id: string, query: ActivitySearchQuery): Promise<ActivitySearchReply>
   activityAlerts(id: string, enabled?: boolean): Promise<boolean | null>
   activityRead(id: string, through?: number): Promise<number | null>
+  onWorkChanged(listener: (notice: WorkChange) => void): () => void
   onActivityChanged(listener: (id: string) => void): () => void
   tasks(id: string, action: TaskAction): Promise<TaskReply>
   team(id: string, action: TeamAction): Promise<TeamReply>
@@ -54,4 +56,5 @@ export interface StudioBridge {
   getRoadmap(): Promise<RoadmapReply>
   openRoadmapLink(target: RoadmapTarget): Promise<RoadmapLinkReply>
   getRuntime(): Promise<RuntimeInfo>
+  integration(action: IntegrationAction): Promise<IntegrationReply>
 }

@@ -14,11 +14,11 @@ interface Props {
   onAccept: (featureId: string, entries: TaskFields[]) => Promise<string | null>
 }
 
-export function TaskPlanDialog({ build, initialFeatureId, onClose, onAccept }: Props) {
+export function TaskPlanDialog({ build: current, initialFeatureId, onClose, onAccept }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const prompt = useRef<HTMLTextAreaElement>(null)
   const submitting = useRef(false)
-  const [opening] = useState({ id: build.projectId, version: build.version })
+  const [build] = useState(current)
   const [id, setId] = useState(
     () =>
       build.features.find((f) => f.id === initialFeatureId && !lockedFeature(build, f))?.id ?? '',
@@ -29,7 +29,7 @@ export function TaskPlanDialog({ build, initialFeatureId, onClose, onAccept }: P
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [uncertain, setUncertain] = useState(false)
-  const stale = opening.id !== build.projectId || opening.version !== build.version
+  const stale = current.projectId !== build.projectId || current.version !== build.version
   const feature = build.features.find((f) => f.id === id && !lockedFeature(build, f))
   const groups = new Map(build.milestones.map((m) => [m.id, m.title]))
   const group = feature?.milestoneId ? (groups.get(feature.milestoneId) ?? null) : null
@@ -97,8 +97,8 @@ export function TaskPlanDialog({ build, initialFeatureId, onClose, onAccept }: P
           <h2 id="task-plan-heading">{entries ? 'Review proposed tasks' : 'Plan a feature'}</h2>
         </div>
         <div className="task-scroll">
-          <fieldset className="gb-stack min-w-0" disabled={pending || stale || uncertain}>
-            {stale ? null : entries ? (
+          <fieldset className="gb-stack min-w-0" disabled={pending || uncertain}>
+            {entries ? (
               <>
                 <div className="gb-between">
                   <div className="grid min-w-0 gap-1">
@@ -223,14 +223,14 @@ export function TaskPlanDialog({ build, initialFeatureId, onClose, onAccept }: P
         </div>
         <div className="task-footer">
           {!pending && (error || stale) && (
-            <p data-plan-error role="alert" className="text-sm text-destructive">
+            <p data-plan-error data-task-conflict={stale || undefined} role="alert" className="text-sm text-destructive">
               {stale
                 ? 'The game has changed. Close this plan and reopen it to review the current feature.'
                 : error}
             </p>
           )}
           <div className="gb-between">
-            {entries && !stale && !uncertain ? (
+            {entries && !uncertain ? (
               <Button
                 type="button"
                 variant="outline"

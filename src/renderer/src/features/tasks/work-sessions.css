@@ -1,0 +1,110 @@
+.task-work {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--background);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.task-work :is(button, a):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+.task-work svg {
+  flex: none;
+}
+.task-work [aria-expanded='false'] > svg:last-child {
+  transform: rotate(-90deg);
+}
+.work-attempt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 14px;
+  color: var(--muted-foreground);
+  text-align: left;
+  cursor: pointer;
+}
+.work-attempt:hover,
+.work-attempt[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--muted) 50%, transparent);
+}
+.work-attempt progress {
+  width: 84px;
+  height: 7px;
+  accent-color: var(--primary);
+}
+.work-state {
+  font-size: 12px;
+  font-weight: 600;
+  color: #a6cbf5;
+}
+.work-state[data-work-state='Finished'] {
+  color: var(--primary);
+}
+.work-state[data-work-state='Cancelled'] {
+  color: var(--muted-foreground);
+}
+.work-state:is([data-work-state='Interrupted'], [data-work-state='Blocked'], [data-stale='true']) {
+  color: #ffcf7d;
+}
+.work-reports {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+  color: var(--muted-foreground);
+}
+.work-reports a {
+  color: var(--primary);
+}
+.work-reports a:hover {
+  text-decoration: underline;
+}
+.work-reports dl {
+  display: grid;
+  grid-template-columns: minmax(72px, max-content) minmax(0, 1fr);
+  gap: 6px 16px;
+}
+.work-reports dd,
+.work-reports strong {
+  color: var(--foreground);
+}
+.work-reports code {
+  display: block;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.work-reports ol {
+  margin-left: 4px;
+  border-left: 1px solid var(--border);
+}
+.work-reports li {
+  position: relative;
+  padding: 0 0 14px 15px;
+}
+.work-reports li:last-child {
+  padding-bottom: 0;
+}
+.work-reports li::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+}
+.work-reports li:first-child::before {
+  background: var(--primary);
+}
+.task-work time {
+  font-size: 12px;
+}
+.task-work [role='alert'] {
+  color: var(--destructive);
+}

@@ -2,6 +2,10 @@
 
 [Phase 8 plan](roadmap/08-codex-activity.md) · [Tasks and reviews](tasks.md)
 
+## Assigned work from Codex
+
+For an authorised game assignment, follow the [Studio command guide](studio-communication.md). Check the selected game, task, employee and open session first. A command such as `submit` applies the normal task transition and saves its activity and receipt together. Do not send the same event again through the file reporter. A session end closes one attempt. Only the task status tells you whether delivery reached approval.
+
 ## What counts as evidence
 
 A saved file tells us that a path changed. A report says what a cooperating tool claims it did. A staff or task reference identifies context, without proving who performed the work. Only the existing task workflow can move a card or approve delivery. The technical director still runs Unreal and reviews work.
@@ -13,7 +17,7 @@ Open **Team** or an employee’s **Overview**. A manual status takes priority un
 - An attributed `work.started` or `work.progress` report can specify `payload.mode`. The default pose is typing. Report a specific mode only when the work supports it.
 - Use a consistent `sessionId` and `runId` across updates. Reports are grouped by game, employee, source and those two IDs. When both are absent, the task identifies the session. Reports without any of those IDs share one session per employee and source.
 - The newest reported timestamp wins within a session. Receipt order breaks ties. Blockers and failures need attention, deliveries wait for review, and `work.completed` or `test.passed` ends that session. Across sessions, attention comes first, then waiting, then the newest active report. A ten-minute job needs fresh progress reports to stay visible.
-- Signals expire five minutes after the reported time. Future-dated reports and older replays stay in history without driving a pose. With no evidence a connected employee is idle. If the game is disconnected, lacks a local folder or cannot be read, activity is unavailable. A manual label remains visible.
+- Signals expire five minutes after the reported time. Future-dated reports and older replays stay in history without driving a pose. With no evidence a connected employee is idle. Planning games can display reported work sessions without a game folder. Disconnected games and unreadable workspaces remain unavailable. A manual label remains visible.
 
 ## Following a desk
 
@@ -31,7 +35,7 @@ Select a game and open **Studio → Feed**. The newest 100 events are available 
 
 Open **Activity** in the game sidebar or **All activity** below the office feed. Use **Filters** to narrow the history by local date, file or preview, department, employee, milestone, feature or task. Search includes IDs and paths. ASCII searches ignore letter case. Department follows current membership. Reference menus list up to 500 recent choices per field, with the selected reference retained.
 
-The numbers above the timeline apply to all matching events. **Attention** includes reported blockers, failures and deliveries. A failed test appears under both Tests and Failures. Open a row to inspect details. **Newer** and **Older** use a stable set of 50 records per page. **Show latest** reloads from the beginning when more activity arrives.
+The numbers above the timeline apply to all matching events. **Attention** includes reported blockers, failures and deliveries. A failed test appears under both Tests and Failures. Open a row to inspect details. **Newer** and **Older** use a stable set of 50 records per page. Matching records appear automatically on the newest page. Pause, a focused filter field, an open report or older pages keep your place. Choose **Show latest** to return to current reports.
 
 **Desktop alerts** are off by default. Enabling them applies only to the selected game on this computer. While Studio is running, a newly imported attention report can trigger a silent, generic notice at most once per 30 seconds per game. Windows may suppress notifications. No names, paths or report content are included.
 
@@ -46,7 +50,7 @@ The numbers above the timeline apply to all matching events. **Attention** inclu
 
 The first batch adds local history, a reporting command and monitoring. SQLite owns the history. Managed games use `.ai-studio/local/activity.jsonl` for transport because existing workspace templates already exclude that directory from Git. This avoids changing existing game instructions and publication checks. Imports can be observed without writing support files into them. A project without a local root has no file activity.
 
-The Studio feed, Activity workspace, task evidence and employee poses all use that same history. [Integration checks](roadmap/08.9-handoff.md) cover the workflow across multiple games. Phase 9 covers rehearsals and the [chat-led trial](roadmap/09.10-live-codex.md#chat-led-trial). Phase 10 plans shared work tracking, Phase 11 covers usage and Phase 12 covers conversation access.
+The Studio feed, Activity workspace, task evidence and employee poses all use that same history. [Integration checks](roadmap/08.9-handoff.md) cover the workflow across multiple games. Phase 9 covers rehearsals and the [chat-led trial](roadmap/09.10-live-codex.md#chat-led-trial). Phase 10 adds shared work sessions, Phase 11 covers usage and Phase 12 covers conversation access.
 
 ## Local history
 

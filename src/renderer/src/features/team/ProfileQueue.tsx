@@ -120,7 +120,7 @@ export function ProfileQueue({ name, member, queues, queueFrom }: Props) {
         ) : (
           <span>Manual status · Unset</span>
         )}
-        <span data-observed>Observed execution · Not connected</span>
+        <span data-observed>Assignments show planned work. See Activity for reports.</span>
       </div>
       <p className="profile-note mt-3 text-sm">
         Planned work in this game · {member.allocation}% allocated

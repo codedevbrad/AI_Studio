@@ -39,8 +39,8 @@ app.once('browser-window-created', (_event, window) => {
       assert.equal(contents.getURL(), server ? new URL(server).href : 'studio://app/index.html')
       assert.equal(await evaluate("typeof require + '/' + typeof process"), 'undefined/undefined')
       assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
-        'provider',
-        'employeeRuntime',
+        'controlSession',
+        'workSessions',
         'executionBrief',
         'runs',
         'runTimeline',
@@ -56,6 +56,7 @@ app.once('browser-window-created', (_event, window) => {
         'activitySearch',
         'activityAlerts',
         'activityRead',
+        'onWorkChanged',
         'onActivityChanged',
         'tasks',
         'team',
@@ -65,8 +66,11 @@ app.once('browser-window-created', (_event, window) => {
         'getRoadmap',
         'openRoadmapLink',
         'getRuntime',
+        'integration',
       ])
       assert.equal(await evaluate('window.studio.activitySignals("no-game").then(r=>r.ok)'),false)
+      assert.equal(await evaluate('window.studio.controlSession("no-game",{}).then(r=>r.ok)'),false)
+      assert.equal(await evaluate('window.studio.workSessions("no-game",{type:"list"}).then(r=>r.ok)'),false)
       const info = await evaluate('window.studio.getRuntime()')
       assert.equal(info.app, require('../package.json').version)
       assert.equal(info.electron, process.versions.electron)
@@ -278,14 +282,17 @@ app.once('browser-window-created', (_event, window) => {
       await click('nav a[href="/settings"]')
       await until('!!document.querySelector("[data-runtime=ready]")')
       assert.deepEqual(
-        await evaluate('Array.from(document.querySelectorAll("dd"), el => el.textContent)'),
+        await evaluate('Array.from(document.querySelectorAll("[data-runtime] dd"), el => el.textContent)'),
         [info.electron, info.chromium, info.node, info.sqlite],
       )
       await click('[data-runtime] button')
       await until('!!document.querySelector("[data-runtime=ready]")')
-      assert.equal(await evaluate('document.querySelector("input").checked'), false)
-      await click('main section button')
-      await click('main label:last-child input')
+      await until('!!document.querySelector("[data-persistence=saved]")')
+      assert.equal(await evaluate('document.querySelector("[data-pref=feed]").checked'), false)
+      await click('[data-pref-reset]')
+      await until('!!document.querySelector("[data-pref=feed]:checked")')
+      await until('!!document.querySelector("[data-persistence=saved]")')
+      await click('[data-pref=motion]')
       await until('document.querySelector(".shell").dataset.reduced === "true"')
       window.setContentSize(1100, 920)
       await snapshot('settings')
@@ -350,10 +357,7 @@ app.once('browser-window-created', (_event, window) => {
 })
 
 try {
-  if (process.argv.includes('--offline-review')) {
-    assert.ok(process.argv.includes('--orchestration-only'))
-    require('../out/main/offline-review.cjs')
-  } else require('../out/main/index.js')
+  require('../out/main/index.js')
 } catch (error) {
   console.error(error)
   app.exit(1)

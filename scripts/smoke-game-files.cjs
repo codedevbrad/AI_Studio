@@ -34,6 +34,11 @@ module.exports = async ({
   await click('[data-file-tab="tree"]')
   await rendered('#file-query')
   await fill('file-query', 'noise.md')
+  // The selected workspace's watcher should refresh the inventory in place.
+  const added = 'Documentation/AmbientNoise.md'
+  writeFileSync(join(game.root, added), '# Ambient noise', { flag: 'wx' })
+  await rendered('[data-file="' + added + '"]')
+  assert.equal(await evaluate('document.getElementById("file-query").value'), 'noise.md')
   await rendered('[data-file="' + name + '"]')
   await click('[data-file="' + name + '"]')
   await rendered('#link-feature')

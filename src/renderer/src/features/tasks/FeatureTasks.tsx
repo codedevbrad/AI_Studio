@@ -10,7 +10,7 @@ import { TaskDetails } from './TaskDetails'
 import { ReportingContext } from './ReportingContext'
 import { AssignmentEditor, AssignmentSummary } from './AssignmentEditor'
 import { TaskEditor } from './TaskEditor'
-import { taskNumber, type SaveTask } from './TaskDialog'
+import { TaskConflict, taskNumber, type SaveTask } from './TaskDialog'
 import './tasks.css'
 
 interface Props {
@@ -56,11 +56,12 @@ export function FeatureTasks({
   const [retry, setRetry] = useState(0)
   const [loading, setLoading] = useState(true)
   const current = snapshot?.projectId === projectId && snapshot.version === version
+  const stale = !!editor && (editor.version !== version || locked)
 
   useEffect(() => {
     if (current) return
     let active = true
-    setLoading(true)
+    setLoading(!snapshot)
     setProblem('')
     void window.studio
       .tasks(projectId, { type: 'read' })
@@ -69,7 +70,7 @@ export function FeatureTasks({
         if (!reply.ok) setProblem(reply.error)
         else if (reply.snapshot.projectId !== projectId || reply.snapshot.version !== version) {
           setProblem('The game has changed. Refresh to load the current tasks.')
-        } else setSnapshot(reply.snapshot)
+        } else setSnapshot(previous => previous && previous.version > reply.snapshot.version ? previous : reply.snapshot)
         setLoading(false)
       })
       .catch(() => {
@@ -80,7 +81,7 @@ export function FeatureTasks({
     return () => {
       active = false
     }
-  }, [projectId, version, current, retry])
+  }, [projectId, version, current, retry, snapshot])
 
   async function reload() {
     setLoading(true)
@@ -97,7 +98,7 @@ export function FeatureTasks({
     if (!reply.ok) return reply.error
     if (reply.snapshot.projectId !== projectId) throw new Error('Wrong project')
     await refresh()
-    setSnapshot(reply.snapshot)
+    setSnapshot(previous => previous && previous.version > reply.snapshot.version ? previous : reply.snapshot)
     setLoading(false)
     if (change.type === 'save' && !change.id && onSaved) {
       const previous = new Set(snapshot.tasks.map((t) => t.id))
@@ -111,7 +112,8 @@ export function FeatureTasks({
     }
     return null
   }
-  const tasks = current
+  // Keep task rows and open session reports mounted while the next board revision loads.
+  const tasks = snapshot?.projectId === projectId
     ? snapshot.tasks.filter(
         (task) => task.featureId === feature.id && (!taskId || task.id === taskId),
       )
@@ -120,8 +122,12 @@ export function FeatureTasks({
     setEditor(undefined)
     if (createOnly && !submitted.current) onCloseNew?.()
   }
-  if (createOnly && current && !locked)
-    return <TaskEditor feature={feature} task={null} save={save} onClose={close} />
+  if (createOnly && snapshot)
+    return (
+      <TaskConflict.Provider value={stale}>
+        <TaskEditor feature={feature} task={null} save={save} onClose={close} />
+      </TaskConflict.Provider>
+    )
 
   return (
     <section className="gb-panel gb-stack task-panel" data-feature-tasks aria-label="Feature tasks">
@@ -186,7 +192,7 @@ export function FeatureTasks({
                 size="sm"
                 variant="outline"
                 data-edit-task={task.id}
-                disabled={locked || loading || !canEditTask(task)}
+                disabled={locked || !current || loading || !canEditTask(task)}
                 aria-label={'Edit ' + taskNumber(task.number)}
                 onClick={() => setEditor({ type: 'edit', task, version })}
               >
@@ -196,7 +202,7 @@ export function FeatureTasks({
                 size="sm"
                 variant="outline"
                 data-assign-task={task.id}
-                disabled={locked || loading || !canAssignTask(task) || !task.description.trim()}
+                disabled={locked || !current || loading || !canAssignTask(task) || !task.description.trim()}
                 aria-label={(task.assignment ? 'Reassign ' : 'Assign ') + taskNumber(task.number)}
                 onClick={() => setEditor({ type: 'assign', task, version })}
               >
@@ -207,35 +213,41 @@ export function FeatureTasks({
           <WorkflowSummary
             task={task}
             tasks={snapshot!.tasks}
-            locked={locked || loading}
+            locked={locked || !current || loading}
             onOpen={(operation) => setEditor({ type: 'workflow', task, operation, version })}
           />
           {task.status === 'Backlog' && !locked && <small>Add a brief to assign this task.</small>}
           {task.assignment && <AssignmentSummary assignment={task.assignment} />}
           <TaskDetails
             task={task}
+            game={projectId}
+            version={version}
+            focused={task.id === taskId}
+            linked={!!project?.root && project.status !== 'Disconnected'}
             events={snapshot?.history.filter((e) => e.taskId === task.id) ?? []}
           />
           {project && !loading && <ReportingContext project={project} task={task} />}
         </article>
       ))}
-      {editor?.type === 'workflow' && snapshot && !locked && (
-        <WorkflowEditor
-          task={editor.task}
-          tasks={snapshot.tasks}
-          features={build.features}
-          history={snapshot.history}
-          operation={editor.operation}
-          save={save}
-          onClose={close}
-        />
-      )}
-      {!createOnly && editor?.type === 'edit' && !locked && (
-        <TaskEditor feature={feature} task={editor.task} save={save} onClose={close} />
-      )}
-      {editor?.type === 'assign' && snapshot && !locked && (
-        <AssignmentEditor snapshot={snapshot} task={editor.task} save={save} onClose={close} />
-      )}
+      <TaskConflict.Provider value={stale}>
+        {editor?.type === 'workflow' && snapshot && (
+          <WorkflowEditor
+            task={editor.task}
+            tasks={snapshot.tasks}
+            features={build.features}
+            history={snapshot.history}
+            operation={editor.operation}
+            save={save}
+            onClose={close}
+          />
+        )}
+        {!createOnly && editor?.type === 'edit' && (
+          <TaskEditor feature={feature} task={editor.task} save={save} onClose={close} />
+        )}
+        {editor?.type === 'assign' && snapshot && (
+          <AssignmentEditor snapshot={snapshot} task={editor.task} save={save} onClose={close} />
+        )}
+      </TaskConflict.Provider>
     </section>
   )
 }

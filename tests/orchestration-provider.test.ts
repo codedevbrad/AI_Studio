@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { ProviderController, supportedDirectory } from '../src/main/orchestration/provider'
+import { ProviderController, supportedDirectory } from './legacy/provider'
 import { isModelId, type ProviderCheck } from '../src/shared/orchestration'
 
 const ready: ProviderCheck = {

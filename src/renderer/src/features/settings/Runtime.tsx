@@ -35,7 +35,7 @@ export function Runtime() {
 
   return (
     <div className="panel" data-runtime={result.state}>
-      <div className="flex items-center justify-between gap-4 border-b p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
         <div>
           <h2 className="text-lg font-semibold">Desktop runtime</h2>
           <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground" role="status">
@@ -59,13 +59,13 @@ export function Runtime() {
             )}
           </div>
         </div>
-        <Button type="button" disabled={checking} onClick={() => setResult({ state: 'checking' })}>
+        <Button type="button" size="sm" variant="outline" disabled={checking} onClick={() => setResult({ state: 'checking' })}>
           <RefreshCw /> Check again
         </Button>
       </div>
-      <dl className="divide-y px-6">
+      <dl className="divide-y px-5">
         {versions.map(([key, label]) => (
-          <div key={key} className="flex items-center justify-between py-3.5 text-sm">
+          <div key={key} className="flex items-center justify-between py-2.5 text-sm">
             <dt>{label}</dt>
             <dd className="font-mono text-muted-foreground">
               {result.state === 'ready' ? result.info[key] : '—'}

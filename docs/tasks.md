@@ -1,5 +1,13 @@
 # Tasks and assignments
 
+## Following an assignment
+
+Open a task and expand **Work sessions**. Each attempt shows its credited employee, role, origin, latest report and time. Open an attempt for individual updates, skills, the feature and file references. In a connected game, use Game Files to check referenced work. Open tasks follow saved stage and evidence changes. If your draft conflicts with newer work, keep its text, review the latest version and reopen the editor before submitting again.
+
+The owner confirms checklist items and reports delivery paths. Submission advances to Internal review. The reviewer starts a separate attempt and records findings. A request for changes returns work to In progress. A successful review waits for your approval. Original evidence and decisions remain visible after resubmission and completion.
+
+The [command guide](studio-communication.md) covers reporting, interruptions and recovery.
+
 [Dev Roadmap](roadmap/07-tasks.md) · [Game Build](game-build.md) · [Employees](core-team.md)
 
 ## Batch 1 scope

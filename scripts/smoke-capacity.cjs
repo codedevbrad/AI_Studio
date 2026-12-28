@@ -30,7 +30,7 @@ module.exports = async ({ team, other, evaluate, maya, click, select, page, unti
     await select('[data-manual-status]',status)
     await until('document.querySelector("[data-manual-status]:enabled")?.value===' + JSON.stringify(status))
     assert.equal(person(await team({type:'read'})).status,status)
-    assert.match(await profile(),/Not connected/i)
+    assert.match(await profile(),/Manual status/i)
   }
   await click('[data-close-profile]')
   await switchGame('Moon')

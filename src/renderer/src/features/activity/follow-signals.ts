@@ -1,5 +1,5 @@
 import type { StudioBridge } from '../../../../shared/studio'
-import type { DeskSignal } from '../../../../shared/activity-state'
+import type { Signal } from '../../../../shared/activity-state'
 
 type Source = Pick<StudioBridge, 'activitySignals' | 'onActivityChanged'>
 
@@ -7,7 +7,7 @@ type Source = Pick<StudioBridge, 'activitySignals' | 'onActivityChanged'>
 export function followSignals(
   id: string,
   source: Source,
-  receive: (signals: DeskSignal[] | null) => void,
+  receive: (signals: Signal[] | null) => void,
 ) {
   let active = true
   let pending = false
@@ -22,7 +22,10 @@ export function followSignals(
     do {
       pending = false
       const reply = await source.activitySignals(id).catch(() => null)
-      if (active) receive(reply?.ok ? reply.signals : null)
+      // Only employee reports can update a desk, even with an older bridge.
+      if (active) receive(reply?.ok
+        ? reply.signals.filter((s): s is Signal => s.source === 'codex' || s.source === 'tool')
+        : null)
     } while (active && pending)
     busy = false
   }

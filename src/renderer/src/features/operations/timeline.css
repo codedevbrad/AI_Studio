@@ -10,13 +10,6 @@
   overflow: auto;
   min-width: 0;
 }
-.run-links[data-run-links='feed'] {
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  max-height: 44%;
-  flex-shrink: 1;
-}
 .run-links h4,
 .run-links a {
   display: flex;

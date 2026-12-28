@@ -86,7 +86,7 @@ export function ActivityDetails({ record, links }: { record: ActivityRecord; lin
       <small>
         {observed
           ? 'Studio observed this file change. Authorship is unknown.'
-          : 'This report leaves task status and approvals unchanged.'}
+          : 'Check task history for stage changes and approvals.'}
       </small>
     </article>
   )

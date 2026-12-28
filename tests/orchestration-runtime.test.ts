@@ -12,7 +12,7 @@ import {
 } from '../src/main/orchestration/runtime'
 import { ProjectDatabase } from '../src/main/projects/database'
 import { defaultRuntime, runtimeTools, type RuntimePreferences } from '../src/shared/agent-runtime'
-import { fixture, profile } from './team-fixture'
+import { fixture, profile } from './legacy/fixture'
 
 const custom: RuntimePreferences = {
   provider: 'codex',

@@ -15,12 +15,17 @@ export function previewReferences(event: ActivityEvent) {
 
 type Selection = Pick<Library, 'projects' | 'activeId'>
 
-export function selectedRoot(library: Selection, id: string) {
-  if (library.activeId !== id) return null
+// A planning game can have recorded sessions without a local root (null).
+// Undefined means the game is unavailable, even for desk activity.
+export function activityScope(library: Selection, id: string) {
+  if (library.activeId !== id) return undefined
   const project = library.projects.find((p) => p.id === id)
-  if (!project || project.kind === 'plan' || project.archived || project.status === 'Disconnected')
-    return null
-  return project.root
+  if (!project || project.archived || project.status === 'Disconnected') return undefined
+  return project.kind === 'plan' ? null : project.root || undefined
+}
+
+export function selectedRoot(library: Selection, id: string) {
+  return activityScope(library, id) ?? null
 }
 
 export async function loadActivityPreview(

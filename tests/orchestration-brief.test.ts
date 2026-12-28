@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { result } from './team-fixture'
+import { result } from './legacy/fixture'
 import { defaultRuntime } from '../src/shared/agent-runtime'
 import { setup } from './orchestration-fixture'
 

@@ -202,7 +202,7 @@ const labels: Record<keyof TaskFields, string> = {
   criteria: 'acceptance criteria',
 }
 
-function save(db: DatabaseSync, game: string, action: Extract<TaskChange, { type: 'save' }>) {
+function save(db: DatabaseSync, game: string, action: Extract<TaskChange, { type: 'save' }>, actor?: string) {
   const { featureId, value } = action
   const feature = context(db, game, featureId)
   const current = action.id ? task(db, game, action.id) : null
@@ -260,7 +260,7 @@ function save(db: DatabaseSync, game: string, action: Extract<TaskChange, { type
     )
   }
   const reason = current ? 'Revised the plan for ' : 'Planned work for '
-  log(db, game, id, at, feature, message, action.reason || reason + feature.title + '.')
+  log(db, game, id, at, feature, message, action.reason || reason + feature.title + '.', undefined, actor)
 }
 
 type Assigned = NonNullable<Task['assignment']>
@@ -359,7 +359,7 @@ function assign(db: DatabaseSync, game: string, action: Extract<TaskChange, { ty
 
 // ProjectDatabase holds an immediate transaction across selection, version
 // comparison, task history and the resulting snapshot.
-export function applyTaskAction(db: DatabaseSync, projectId: string, input: unknown): TaskSnapshot {
+export function applyTaskAction(db: DatabaseSync, projectId: string, input: unknown, actor?: string): TaskSnapshot {
   ensureTask(typeof projectId === 'string', 'Open this game first.')
   const active = db.prepare(queries.selected).get(projectId)
   ensureTask(active, 'Open this game first.')
@@ -369,7 +369,7 @@ export function applyTaskAction(db: DatabaseSync, projectId: string, input: unkn
     .prepare('UPDATE build_state SET version=version+1 WHERE project_id=? AND version=?')
     .run(projectId, action.version)
   ensureTask(updated.changes, 'Game Build changed. Refresh before saving the task.')
-  if (action.type === 'save') save(db, projectId, action)
+  if (action.type === 'save') save(db, projectId, action, actor)
   else if (action.type === 'plan') {
     for (const value of action.entries) {
       save(db, projectId, {
@@ -381,6 +381,6 @@ export function applyTaskAction(db: DatabaseSync, projectId: string, input: unkn
       })
     }
   } else if (action.type === 'assign') assign(db, projectId, action)
-  else applyWorkflow(db, projectId, readTasks(db, projectId), action)
+  else applyWorkflow(db, projectId, readTasks(db, projectId), action, actor)
   return snapshot(db, projectId, action.version + 1)
 }

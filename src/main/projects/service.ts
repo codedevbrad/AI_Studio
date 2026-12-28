@@ -1,16 +1,13 @@
+import { fields, requireStudio, StudioError } from '../studio/input.ts'
+import { defaults, type IntegrationReply } from '../../shared/integration.ts'
+import { preferences, preferencesKey } from '../studio/integration.ts'
+import type { ControlReply, WorkReply } from '../../shared/work-sessions'
 import type { LiveReply } from '../../shared/live-review'
-import type { LiveConfirm, LiveDriver } from '../orchestration/live-types'
-import { LiveController } from '../orchestration/live-control'
-import { launchReview } from '../orchestration/live-launch'
 import type { TimelineReply } from '../../shared/runs'
-import { operations } from '../orchestration/operations'
 import { RunError } from '../orchestration/ledger'
 import type { RunReply } from '../../shared/runs'
 import type { BriefReply } from '../../shared/execution-brief'
 import { prepareHandoff } from '../orchestration/brief'
-import type { RuntimeReply } from '../../shared/agent-runtime'
-import { RuntimeError } from '../orchestration/runtime'
-import { ProviderController } from '../orchestration/provider'
 import type { ActivitySearchReply } from '../../shared/activity-search'
 import { ActivityAlerts } from '../activity/alerts'
 import { monitorActivity } from '../activity/record'
@@ -57,7 +54,6 @@ import { isPreference, parseAction } from './validation'
 import { ProjectMonitor } from './monitor'
 
 export interface ProjectDialogs extends SkillDialogs {
-  confirmLive?: LiveConfirm
   confirmTask?(
     game: string,
     task: Task,
@@ -98,34 +94,31 @@ function errorMessage(error: unknown) {
   }
 }
 
+function historyRequest(value: unknown, allowFocus: boolean) {
+  if (!value || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype ||
+      !Object.hasOwn(value, 'type') || !('type' in value) || value.type !== 'read') throw Error()
+  const keys = Object.keys(value)
+  if (keys.length === 1) return
+  if (allowFocus && keys.length === 2 && 'focusId' in value && typeof value.focusId === 'string' &&
+      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value.focusId)) return value.focusId
+  throw Error()
+}
+
 export class ProjectService {
   private monitor: ProjectMonitor
   private activityMonitor: ActivityMonitor
   private warning: string | null = null
-  private readonly live: LiveController
-
-  async provider(action: unknown) {
-    const reply = await this.providers.request(this.db, action)
-    if (reply.ok && reply.state.mode !== 'codex' && !this.closed) this.live.disable()
-    return reply
-  }
-
   private monitoring = ''
   private closed = false
   private pending = Promise.resolve()
 
   constructor(
-    private db: ProjectDatabase,
+    protected readonly db: ProjectDatabase,
     private dialogs: ProjectDialogs,
     notify: () => void,
-    private readonly onActivity: (id: string) => void = () => {},
+    onActivity: (id: string) => void = () => {},
     private alerts?: ActivityAlerts,
-    private readonly providers = new ProviderController(),
-    driver: LiveDriver = launchReview,
   ) {
-    // Only the desktop session owns simulations. Read-only tooling must not interrupt runs.
-    db.runs.interruptSessions()
-    this.live = new LiveController(db, providers, dialogs.confirmLive, onActivity, driver)
     this.activityMonitor = monitorActivity(
       db,
       (id, run) => this.withActive(id, run),
@@ -165,9 +158,7 @@ export class ProjectService {
       if (this.closed) return { ok: false, error: 'Library is closing.' }
       try {
         const action = parseAction(payload)
-        const before = this.db.active()
         const cancelled = await this.apply(action)
-        if (before !== this.db.active()) this.live.selectionChanged()
         return { ok: true, cancelled, library: await this.library() }
       } catch (error) {
         return { ok: false, error: errorMessage(error) }
@@ -185,14 +176,9 @@ export class ProjectService {
   async activitySignals(id: unknown): Promise<SignalsReply> {
     try {
       return await this.withActive<SignalsReply>(id, async (game) => {
-        const signals = this.db.activitySignals(game.id)
-        if (!game.root || game.kind === 'plan') {
-          const rehearsals = signals.filter(
-            (signal) => signal.source === 'simulation' || signal.source === 'live',
-          )
-          if (!rehearsals.length) throw Error('No local game.')
-          return { ok: true, signals: rehearsals }
-        }
+        if (game.kind === 'plan' ? !this.db.hasSessions(game.id) : !game.root)
+          throw Error('No local game or recorded work.')
+        const signals = this.db.activitySignals(game.id).filter(s => s.source !== 'simulation' && s.source !== 'live')
         return { ok: true, signals }
       })
     } catch {
@@ -310,15 +296,55 @@ export class ProjectService {
 
   async liveReview(id: unknown, action: unknown): Promise<LiveReply> {
     try {
-      return await this.selected(id, false, (game) => this.live.request(game.id, action))
-    } catch (error) {
-      return {
-        ok: false,
-        error:
-          error instanceof RunError
-            ? error.message
-            : 'Check the selected game and refresh live reviews.',
+      return await this.selected<LiveReply>(id, false, async (game) => {
+        historyRequest(action, false)
+        return { ok: true, projectId: game.id, runs: this.db.live.list(game.id), otherActive: false }
+      })
+    } catch {
+      return { ok: false, error: 'Choose a game to read its provider history.' }
+    }
+  }
+
+  async integration(input: unknown): Promise<IntegrationReply> {
+    try {
+      fields(input, ['type', 'preferences', 'projectId'])
+      if (input.type === 'preferences') {
+        fields(input, ['type'])
+        const saved = this.db.getSetting(preferencesKey)
+        return { ok: true, type: 'preferences', preferences: saved === null ? { ...defaults } : preferences(JSON.parse(saved)) }
       }
+      if (input.type === 'save') {
+        fields(input, ['type', 'preferences'])
+        const values = preferences(input.preferences)
+        this.db.setSetting(preferencesKey, JSON.stringify(values))
+        return { ok: true, type: 'preferences', preferences: values }
+      }
+      fields(input, ['type', 'projectId'])
+      requireStudio(input.type === 'status' || input.type === 'diagnose')
+      const id = this.db.active()
+      requireStudio(input.projectId === id, 'The selected game changed. Refresh Settings.')
+      const game = id ? await projectView(this.db.get(id)) : null
+      requireStudio(this.db.active() === id, 'The selected game changed. Refresh Settings.')
+      return { ok: true, type: 'status', status: this.db.integrationStatus(game, input.type === 'diagnose') }
+    } catch (error) {
+      return { ok: false, error: error instanceof StudioError ? error.message : 'Unable to access local Studio settings.' }
+    }
+  }
+
+  async controlSession(id: unknown, action: unknown): Promise<ControlReply> {
+    try {
+      return await this.selected<ControlReply>(id, false, async game => this.db.controlSession(game.id, action))
+    } catch (error) {
+      return { ok: false, error: error instanceof StudioError
+        ? error.message : 'Refresh Operations and check that this session is still open in this game.' }
+    }
+  }
+
+  async workSessions(id: unknown, input: unknown): Promise<WorkReply> {
+    try {
+      return await this.selected<WorkReply>(id, false, async (game) => this.db.workSessions(game.id, input))
+    } catch {
+      return { ok: false, error: 'Refresh work sessions and choose a task or attempt from this game.' }
     }
   }
 
@@ -343,16 +369,10 @@ export class ProjectService {
   async runs(id: unknown, input: unknown): Promise<RunReply> {
     try {
       return await this.selected<RunReply>(id, false, async (game) => {
-        const snapshot = await operations(this.db, game.id, input)
-        if (
-          input &&
-          typeof input === 'object' &&
-          'type' in input &&
-          input.type !== 'read' &&
-          !this.closed
-        )
-          this.onActivity(game.id)
-        return { ok: true, snapshot }
+        const focus = historyRequest(input, true)
+        const runs = this.db.runs.list(game.id)
+        if (focus && !runs.some(run => run.id === focus)) runs.push(this.db.runs.get(game.id, focus))
+        return { ok: true, snapshot: { projectId: game.id, runs, paused: true, limit: 0, otherActive: 0, waiting: {} } }
       })
     } catch (error) {
       return {
@@ -378,23 +398,6 @@ export class ProjectService {
       return {
         ok: false,
         error: 'Check the selected game and its current assignment, then refresh the brief.',
-      }
-    }
-  }
-
-  async employeeRuntime(id: unknown, action: unknown): Promise<RuntimeReply> {
-    try {
-      return await this.selected<RuntimeReply>(id, false, async (game) => ({
-        ok: true,
-        profile: this.db.employeeRuntime(game.id, action),
-      }))
-    } catch (error) {
-      return {
-        ok: false,
-        error:
-          error instanceof RuntimeError
-            ? error.message
-            : 'Open the selected game and check the employee.',
       }
     }
   }
@@ -526,7 +529,7 @@ export class ProjectService {
     ).catch(skillFailure)
   }
 
-  private async selected<T>(
+  protected async selected<T>(
     id: unknown,
     verifyFolder: boolean,
     run: (project: Project) => Promise<T>,
@@ -593,12 +596,10 @@ export class ProjectService {
 
   async close() {
     this.closed = true
-    this.providers.close()
-    const liveStopping = this.live.close()
     const stopping = this.activityMonitor.close()
     await this.pending
     try {
-      await Promise.all([liveStopping, stopping, this.monitor.close()])
+      await Promise.all([stopping, this.monitor.close()])
     } finally {
       this.db.close()
     }

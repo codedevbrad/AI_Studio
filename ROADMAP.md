@@ -24,7 +24,7 @@ The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan 
 
 **Phase 9 complete** — [Agent orchestration](docs/roadmap/09-agent-orchestration.md) covers rehearsals, recovery and the [authorised chat-led design review](docs/roadmap/09.10-live-codex.md#chat-led-trial). T-001 reached Awaiting approval. The [App Server provider](docs/orchestration.md#provider-readiness) remains unverified.
 
-**Phase 10 selected for planning** — [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) will make chat-led work visible across AI Studio and clarify Settings and Operations. Implementation has not started.
+**Phase 10 complete** — [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) connects an active Codex conversation to the selected game. Follow assignments in Studio, Tasks, Operations and Activity. [Settings](docs/roadmap/10.8-settings.md) shows the latest report and local diagnostics. The [integration checks](docs/studio-verification.md) cover recovery, independent review and manual approval. Next planned work is [Phase 11 · Usage](docs/roadmap/11-usage.md).
 
 | Sequence | Product outcome |
 | --- | --- |

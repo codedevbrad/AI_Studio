@@ -158,6 +158,7 @@ export function applyWorkflow(
   game: string,
   tasks: Task[],
   action: WorkflowAction,
+  actor?: string,
 ) {
   const current = tasks.find(task => task.id === action.id)
   ensureTask(current, 'Choose a task in the current game.')
@@ -190,5 +191,5 @@ export function applyWorkflow(
     if (rehearsalRunId) event.review.rehearsalRunId = rehearsalRunId
   }
   db.prepare('UPDATE tasks SET updated_at=? WHERE project_id=? AND id=?').run(at, game, action.id)
-  log(db, game, action.id, at, feature, event.message, event.reason, event.review)
+  log(db, game, action.id, at, feature, event.message, event.reason, event.review, actor)
 }

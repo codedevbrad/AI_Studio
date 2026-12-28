@@ -1,3 +1,4 @@
+import { loadPreferences } from '@/app/preferences'
 import { create } from 'zustand'
 import type { Library, ProjectAction } from '../../../../shared/projects'
 
@@ -34,6 +35,7 @@ export const useLibrary = create<State>((set, get) => ({
         set({ error: reply.error })
         return false
       }
+      if (!get().loaded) await loadPreferences()
       set({ ...reply.library, loaded: true })
       return !reply.cancelled
     } catch {

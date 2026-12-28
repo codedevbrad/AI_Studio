@@ -10,6 +10,10 @@ Open the game's own root for game work. Read its AGENTS file and current handoff
 
 [Phase 5.9](roadmap/05.9-skills.md) provides the [Skills Library](skills-library.md) for reusable employee workflows and project guidance. The repository workflows below are separate from game assignments. Using one does not change the roster or install files in games.
 
+## Using a game assignment
+
+The [Studio commands](studio-communication.md) read the selected game and track authorised sessions. Follow the task’s skill pins and the user’s requested scope. Before resuming, inspect the task and session together. Use the previous request ID only to retry an identical report. Keep technical approval and playtesting with the user.
+
 ## Project workflows
 
 | Invoke | Example |

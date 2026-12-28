@@ -9,8 +9,7 @@
   color: var(--muted-foreground);
   overflow-wrap: anywhere;
 }
-.operations :is(h1, h2, h3, h4, strong),
-.op-review :is(h2, h3) {
+.operations :is(h1, h2, h3, h4, strong) {
   color: var(--foreground);
   font-weight: 640;
 }
@@ -21,7 +20,6 @@
 }
 .op-controls,
 .op-badge,
-.op-time,
 .op-actions a,
 .op-group-head h2 {
   display: flex;
@@ -42,40 +40,12 @@
   border: 1px solid #414968;
   border-radius: 6px;
 }
-.op-capacity,
 .op-alert {
   padding: 13px 16px;
-  background: linear-gradient(110deg, #222b20, #181c1e 65%);
-  border: 1px solid #3c4937;
-  border-radius: 10px;
-  font-size: 12px;
-}
-.op-capacity p {
-  margin-top: 5px;
-}
-.op-capacity strong {
-  font-size: 13px;
-}
-.op-alert {
   background: #2c1c1b;
   color: var(--destructive);
-  border-color: #633735;
-}
-.op-slots {
-  display: flex;
-  gap: 3px;
-}
-.op-slots i {
-  width: 16px;
-  height: 10px;
-  border-radius: 2px;
-  background: #40483d;
-}
-.op-slots [data-used='true'] {
-  background: #9da6ae;
-}
-.op-slots [data-local='true'] {
-  background: var(--primary);
+  border: 1px solid #633735;
+  border-radius: 10px;
 }
 .op-empty {
   display: grid;
@@ -122,9 +92,6 @@
 .op-summary:hover {
   background: #212529;
 }
-.op-summary:has(:checked) {
-  background: #21291d;
-}
 .op-toggle {
   display: flex;
   align-items: center;
@@ -136,7 +103,7 @@
   cursor: pointer;
   scroll-margin-block: 18px;
 }
-.op-summary :is(svg, input) {
+.op-summary svg {
   flex: none;
 }
 .op-toggle[aria-expanded='false'] > svg {
@@ -154,15 +121,11 @@
 .op-description time {
   font-size: 11px;
 }
-.op-time {
-  gap: 4px;
-  font-variant-numeric: tabular-nums;
-}
 .op-state {
   font-weight: 650;
   color: #c0c7cf;
 }
-.op-row:is([data-state='delivered'], [data-state='running']) .op-state {
+.op-row:is([data-state='delivered'], [data-state='completed']) .op-state {
   color: var(--primary);
 }
 .op-row:is([data-state='proposed'], [data-state='queued']) .op-state {
@@ -192,7 +155,7 @@
   background: #141619;
   font-size: 12px;
 }
-.op-detail h4 {
+.op-detail :is(h3, h4) {
   margin-bottom: 10px;
   font-size: 13px;
 }
@@ -220,45 +183,6 @@
 .op-scope code {
   display: block;
   white-space: pre-wrap;
-}
-.op-review[open] {
-  display: flex;
-  flex-direction: column;
-  width: min(640px, 92vw);
-  max-height: 86vh;
-  border: 1px solid var(--border);
-  overflow-wrap: anywhere;
-  color: var(--muted-foreground);
-  font-size: 13px;
-}
-.op-review-head,
-.op-review-body section {
-  padding: 16px 20px;
-}
-.op-review-head h2 {
-  margin: 7px 0 3px;
-  font-size: 20px;
-}
-.op-review-body {
-  overflow: auto;
-  border-block: 1px solid var(--border);
-  background: #141619;
-}
-.op-review-body section + section {
-  border-top: 1px solid var(--border);
-}
-.op-review-body h3 {
-  margin-bottom: 10px;
-  font-size: 15px;
-}
-.op-review-body h3 span {
-  margin-right: 6px;
-  font: 600 13px monospace;
-  color: var(--primary);
-}
-.op-review-body:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
 }
 @container (width < 760px) {
   .op-summary {

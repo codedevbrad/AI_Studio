@@ -1,27 +1,20 @@
 const assert = require('node:assert/strict')
-module.exports = async ({ evaluate, click, until, snapshot, window, fill, action }) => {
-  const select = async (selector, value) =>
-    evaluate(
-      `(()=>{const el=document.querySelector(${JSON.stringify(selector)});el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('change',{bubbles:true}))})()`,
-    )
-  const show = (selector) => until('!!document.querySelector(' + JSON.stringify(selector) + ')')
+
+module.exports = async ({ profile, window, evaluate, click, until, snapshot, fill, action }) => {
+  const present = (selector) => '!!document.querySelector(' + JSON.stringify(selector) + ')'
+  const show = (selector) => until(present(selector))
+  const absent = async (selector) => assert.equal(await evaluate(present(selector)), false)
   await click('nav a[href="/settings"]')
-  await show('[data-agent-provider="disabled"]')
-  assert.equal(await evaluate("window.studio.provider({type:'run'}).then(r=>r.ok)"), false)
+  await show('[data-runtime=ready]')
+  await absent('[data-agent-provider],#studio-provider')
   assert.equal(
-    await evaluate("window.studio.provider({type:'set',mode:'codex'}).then(r=>r.ok)"),
-    false,
+    await evaluate("!('provider' in window.studio) && !('employeeRuntime' in window.studio)"),
+    true,
   )
-  await select('#studio-provider', 'manual')
-  await show('[data-agent-provider="manual"]')
-  await click('nav a[href="/projects"]')
-  await show('[data-projects]')
-  await click('nav a[href="/settings"]')
-  await show('[data-agent-provider="manual"]')
-  const state = await evaluate("window.studio.provider({type:'read'}).then(r=>r.state)")
-  assert.deepEqual(state, { mode: 'manual', dispatch: false, checking: false, last: null })
-  await snapshot('agent-provider')
-  console.log('Handoff settings passed without contacting a provider.')
+
+  await require('./smoke-settings.cjs').empty({
+    profile, window, evaluate, until, show, click, snapshot, action,
+  })
 
   await click('nav a[href="/projects"]')
   await show('a[href="/projects/new"]')
@@ -55,43 +48,13 @@ module.exports = async ({ evaluate, click, until, snapshot, window, fill, action
   const employeeId = owner.employeeId
   const opener = '[data-open-profile="' + employeeId + '"]'
   await show(opener)
-  const open = async (revision) => {
-    await click(opener)
-    await show('[data-profile-skills]')
-    await click('[data-profile-skills]')
-    await show('[data-employee-runtime="' + revision + '"]')
-    await click('[data-employee-runtime] > summary')
-  }
-  await open(0)
-  await select('#employee-provider', 'codex')
-  await show('[data-effective-mode="manual"]')
-  await fill('employee-minutes', '35')
-  await click('[data-tool="Blender"]')
-  await click('[data-runtime-save]')
-  await show('[data-employee-runtime="1"]')
-  window.setContentSize(1140, 920)
-  await evaluate(
-    'document.querySelector("[data-employee-runtime]").scrollIntoView({block:"start"})',
-  )
-  await snapshot('agent-runtime')
-  const readProfile = { type: 'read', employeeId }
-  assert.equal((await call('employeeRuntime', readProfile, 'other')).ok, false)
-  assert.equal(
-    (await call('employeeRuntime', { ...readProfile, employeeId: reviewer.employeeId })).profile
-      .custom,
-    false,
-  )
+  await click(opener)
+  await show('[data-profile-skills]')
+  await click('[data-profile-skills]')
+  await show('[data-profile-core]')
+  await show('[data-skill-brief]')
+  await absent('[data-employee-runtime],#employee-provider,[data-runtime-save]')
   await click('[aria-label="Close profile"]')
-  await open(1)
-  assert.equal(await evaluate('document.querySelector("#employee-minutes").value'), '35')
-  assert.deepEqual((await call('employeeRuntime', readProfile)).profile.preferences.tools, [
-    'Blender',
-  ])
-  await click('[data-runtime-reset]')
-  await show('[data-employee-runtime="2"]')
-  assert.equal((await call('employeeRuntime', readProfile)).profile.custom, false)
-  await click('[aria-label="Close profile"]')
-  console.log('Employee runtime preferences passed with isolated SQLite storage.')
 
   const { build } = await call('gameBuild')
   const { snapshot: library } = await call('skills')
@@ -158,7 +121,8 @@ module.exports = async ({ evaluate, click, until, snapshot, window, fill, action
   await show('[data-brief-copy]:enabled')
   assert.ok((await text()).includes('Documentation/Palette.md'))
   await evaluate('document.querySelector("[data-task-brief]").scrollIntoView({block:"start"})')
-  await snapshot('execution-brief')
+  await absent('[data-propose-run],[data-live-prepare],[data-live-start]')
+  await snapshot('manual-brief')
   // Replace the OS clipboard before any copy attempt and restore the method on exit.
   const { clipboard } = require('electron')
   const original = clipboard.writeText
@@ -167,126 +131,41 @@ module.exports = async ({ evaluate, click, until, snapshot, window, fill, action
   try {
     clipboard.writeText = stub
     assert.equal(clipboard.writeText, stub)
-    const reset = await call('employeeRuntime', { type: 'reset', employeeId, revision: 2 })
-    assert.equal(reset.ok, true)
-    await click('[data-brief-copy]')
-    await show('[data-task-brief] [role=alert]')
+    const stale = await call('executionBrief', {
+      type: 'copy',
+      taskId: task.id,
+      inputs: [],
+      outputs: ['Documentation/Palette.md'],
+      revision: '0'.repeat(64),
+    })
+    assert.equal(stale.ok, false)
     assert.deepEqual(copied, [])
-    await click('[data-brief-refresh]')
-    await show('[data-brief-copy]:enabled')
     const reviewed = await text()
     await click('[data-brief-copy]')
     await until(
       'document.querySelector("[data-task-brief] [role=status]")?.textContent.includes("Copied")',
     )
     assert.deepEqual(copied, [reviewed])
-    await evaluate("window.studio.provider({type:'set',mode:'disabled'})")
-    await click('[data-brief-refresh]')
-    await show('[data-brief-blockers]')
-    await show('[data-brief-copy]:disabled')
-    assert.deepEqual(copied, [reviewed])
   } finally {
     clipboard.writeText = original
   }
-  await evaluate("window.studio.provider({type:'set',mode:'manual'})")
-  await edit('')
-  await click('[data-brief-refresh]')
-  await show('[data-propose-run]:enabled')
-  await show('[data-live-prepare]:enabled')
-  await click('[data-live-prepare]')
-  await show('[data-live-error]')
-  assert.equal(await evaluate('!!document.querySelector("[data-live-start]")'), false)
-  assert.equal((await call('liveReview', { type: 'read' }, 'other')).ok, false)
-  assert.equal((await call('liveReview', { type: 'start', brief: 'no' })).ok, false)
-  await click('[data-propose-run]')
-  const row = (state) => '[data-run-id][data-state="' + state + '"]'
-  await show(row('proposed'))
-  await click('[data-run-pause]')
-  await show('[data-run-pause][aria-pressed=true]')
-  await click('[data-run-approve]')
-  await show('[data-run-confirm]')
-  await click('[data-run-confirm]')
-  await show(row('queued'))
-  await click('[data-run-pause]')
-  await show(row('running'))
-  await snapshot('operations')
-  await click('[data-run-follow]')
-  const seat =
-    '[data-origin="simulation"][data-occupant="' + employeeId + '"][data-run-state=running]'
-  await show(seat)
-  await until(
-    'document.querySelector("[data-follow-select]")?.value === ' + JSON.stringify(employeeId),
-  )
-  const key = await evaluate('document.querySelector(' + JSON.stringify(seat) + ').dataset.runId')
-  const related = (where) => '[data-run-links=' + where + '] [data-linked-run="' + key + '"]'
-  await show(related('feed'))
-  await snapshot('run-studio')
-  await page('team')
-  await show(opener)
-  await click(opener)
-  await show('[data-profile-runs]')
-  await click('[data-profile-runs]')
-  await show(related('employee'))
-  await snapshot('employee-runs')
-  await click(related('employee'))
-  await show('[data-run-task]')
-  await click('[data-run-task]')
-  await show(related('task'))
-  await click(related('task'))
-  await show('[data-run-cancel]')
-  console.log('Rehearsal ID matched across Operations, follow, desk, feed, profile and task.')
-  await click('[data-run-cancel]')
-  await show(row('stopping'))
-  await click('[data-run-advance]')
-  await show(row('cancelled'))
-  await show('[data-run-delivery][data-partial=true]')
-  await click('[data-delivery-task]')
-  await show('[data-brief-toggle]')
-  await click('[data-brief-toggle]')
-  await show('[data-propose-run]:enabled')
-  await click('[data-propose-run]')
-  await show(row('proposed'))
-  await click('[data-run-approve]')
-  await show('[data-run-confirm]')
-  await click('[data-run-confirm]')
-  await show(row('running'))
-  await click('[data-run-advance]')
-  await show(row('delivered'))
-  const delivered = row('delivered')
-  if (
-    await evaluate(
-      '!document.querySelector(' + JSON.stringify(delivered + ' [data-run-details]') + ')',
-    )
-  )
-    await click(delivered + ' [data-run-toggle]')
-  await show(delivered + ' [data-run-delivery][data-partial=false]')
-  await show('[data-evidence="missing"]')
-  await evaluate('document.querySelector("[data-run-delivery]").scrollIntoView({block:"center"})')
-  await snapshot('rehearsal-delivery')
-  await click('[data-run-previous]')
-  await show(row('cancelled') + ' [data-run-delivery][data-partial=true]')
-  console.log(
-    'Delivery passed with partial output, fresh approval, unverified checks and previous attempt.',
-  )
-  console.log('Operations passed: proposal, approval, queue pause, start and stop acknowledgement.')
-  assert.deepEqual((await call('tasks')).snapshot, before)
-  if (process.argv.includes('--offline-review')) {
-    await click('[data-run-task]')
-    await show('[data-brief-toggle]')
-    await click('[data-brief-toggle]')
-    await show('[data-brief-copy]:enabled')
-    await require('./smoke-live-review.cjs')({
-      call,
-      evaluate,
-      until,
-      click,
-      show,
-      employeeId,
-      snapshot,
-    })
-    assert.deepEqual((await call('tasks')).snapshot, before)
+
+  for (const method of ['runs', 'liveReview']) {
+    assert.equal((await call(method, { type: 'read' }, 'other')).ok, false)
   }
-  console.log(
-    'Execution brief passed with a test clipboard, pinned skill, reviewed output, stale revision and disabled mode.',
-  )
+  assert.equal((await call('runs', { type: 'pause', paused: true })).ok, false)
+  assert.equal((await call('liveReview', { type: 'prepare', taskId: task.id })).ok, false)
+  await page('operations')
+  await show('[data-work-history]')
+  await click('[data-work-history]')
+  await show('[data-history-empty]')
+  await absent('[data-run-pause],[data-run-advance],[data-run-approve],[data-run-cancel]')
+  await absent('[data-run-reconcile],[data-live-start],[data-live-stop],[data-live-resolve]')
+  assert.deepEqual((await call('tasks')).snapshot, before)
+  await snapshot('operations-history')
+  console.log('Manual briefs, skill guidance and read-only Operations passed.')
+  await require('./smoke-work-sessions.cjs')({
+    game, profile, task, employeeId, reviewerId: reviewer.employeeId, action, call, evaluate, until,
+    show, click, page, snapshot,
+  })
 }

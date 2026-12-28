@@ -11,6 +11,7 @@ interface Props {
   tasks: Task[]
   history: TaskEvent[]
   pending: boolean
+  stale: boolean
   error: string
   close: () => void
   save: (move: Move, reason: string, links: SubmissionLinks) => void
@@ -22,6 +23,7 @@ export function TaskMoveDialog({
   tasks,
   history,
   pending,
+  stale,
   error,
   close,
   save,
@@ -38,7 +40,7 @@ export function TaskMoveDialog({
   const required = changing && needsReason(task, to)
   const problem = changing ? transitionError(task, tasks, to, reason) : null
   const move = { item, to, beforeId }
-  const disabled = pending || !!problem || unchanged(items, move)
+  const disabled = pending || stale || !!problem || unchanged(items, move)
   useLayoutEffect(() => {
     const element = dialog.current!
     element.showModal()
@@ -66,6 +68,11 @@ export function TaskMoveDialog({
             {item.number} · {task.status}
           </small>
           <h2 id="tasks-move-heading">Move {task.title}</h2>
+          {stale && !pending && (
+            <p role="alert" data-task-conflict className="text-sm text-amber-200">
+              The task board changed. Copy any notes, then cancel and review the latest task before moving it.
+            </p>
+          )}
         </div>
         <div className="task-scroll">
           <fieldset className="gb-stack min-w-0" disabled={pending}>

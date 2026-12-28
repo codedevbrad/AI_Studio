@@ -5,19 +5,19 @@ import { performance } from 'node:perf_hooks'
 import { DatabaseSync } from 'node:sqlite'
 import { expect, it, onTestFinished } from 'vitest'
 import { ProjectDatabase } from '../src/main/projects/database'
-import { prepareHandoff } from '../src/main/orchestration/brief'
-import { operations } from '../src/main/orchestration/operations'
-import { reviewedScope, simulationStep } from '../src/main/orchestration/rehearsal'
+import { prepareHandoff } from './legacy/brief'
+import { operations } from './legacy/operations'
+import { reviewedScope, simulationStep } from './legacy/rehearsal'
 import {
   candidate,
   schedule,
   simulationLimit,
   studioLimit,
-} from '../src/main/orchestration/schedule'
+} from './legacy/schedule'
 import { resources, stageWorkspace } from '../src/main/orchestration/workspace'
 import type { BuildAction } from '../src/shared/game-build'
 import type { TaskAction, TaskChange } from '../src/shared/tasks'
-import { fixture, result } from './team-fixture'
+import { fixture, result } from './legacy/fixture'
 
 const read = { type: 'read' } as const
 const note = 'Compare against the private dusk reference.'

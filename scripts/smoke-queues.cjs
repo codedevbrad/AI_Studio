@@ -31,7 +31,7 @@ module.exports = async function queueSmoke({
     await click('nav a[href="/settings"]')
     await rendered('[data-runtime=ready]')
     if ((await evaluate('document.querySelector(".shell").dataset.reduced')) !== String(on))
-      await click('main label:last-child input')
+      await click('[data-pref=motion]')
     await until('document.querySelector(".shell").dataset.reduced==="' + on + '"')
     await click('nav a[href="/studio"]')
     await rendered('.office canvas')

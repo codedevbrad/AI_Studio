@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
 import type { ActivityRecord } from '../../../../shared/activity'
 import { projectURL } from '@/features/projects/common'
+import { useWorkChange } from './useWorkChange'
 import { ActivityDialog } from './ActivityDetails'
 import { eventLabels, sourceLabels } from './feed'
 import './linked.css'
@@ -15,6 +16,7 @@ export function LinkedActivity(target: Target) {
   const [records, setRecords] = useState<ActivityRecord[] | null>()
   const [selected, setSelected] = useState<ActivityRecord>()
   const [refresh, setRefresh] = useState(0)
+  useWorkChange(projectId, 'activity', () => setRefresh((n) => n + 1))
   useEffect(() => {
     if (!projectId || !id) return
     let live = true
