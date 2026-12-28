@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 10.5 · Task Execution
+
+- Added expandable task sessions with progress, evidence, file and feature links, skills and round-specific review outcomes. Limited CLI submissions to current owner evidence. Approval remains a desktop action.
+
 ## Phase 10.4 · Employee Orchestration
 
 - Added separate owner and reviewer instructions, recorded skill versions, reported work origins and immutable credit on each attempt.

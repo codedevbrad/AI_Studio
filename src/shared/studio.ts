@@ -1,3 +1,4 @@
+import type { WorkQuery, WorkReply } from './work-sessions'
 import type { LiveReply } from './live-review'
 import type { TimelineReply } from './runs'
 import type { RunReply } from './runs'
@@ -27,6 +28,7 @@ export interface RuntimeInfo {
 
 export interface StudioBridge {
   workforce(): Promise<WorkforceSnapshot | null>
+  workSessions(id: string, query: WorkQuery): Promise<WorkReply>
   executionBrief(id: string, action: BriefAction): Promise<BriefReply>
   runs(id: string, action: { type: 'read'; focusId?: string }): Promise<RunReply>
   runTimeline(id: string): Promise<TimelineReply>

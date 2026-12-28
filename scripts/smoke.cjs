@@ -39,6 +39,7 @@ app.once('browser-window-created', (_event, window) => {
       assert.equal(contents.getURL(), server ? new URL(server).href : 'studio://app/index.html')
       assert.equal(await evaluate("typeof require + '/' + typeof process"), 'undefined/undefined')
       assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
+        'workSessions',
         'executionBrief',
         'runs',
         'runTimeline',
@@ -65,6 +66,7 @@ app.once('browser-window-created', (_event, window) => {
         'getRuntime',
       ])
       assert.equal(await evaluate('window.studio.activitySignals("no-game").then(r=>r.ok)'),false)
+      assert.equal(await evaluate('window.studio.workSessions("no-game",{type:"list"}).then(r=>r.ok)'),false)
       const info = await evaluate('window.studio.getRuntime()')
       assert.equal(info.app, require('../package.json').version)
       assert.equal(info.electron, process.versions.electron)

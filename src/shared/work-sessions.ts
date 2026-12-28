@@ -1,0 +1,59 @@
+import type { Execution } from './execution'
+import type { TaskSkill, TaskStatus } from './tasks'
+
+export const workSessionsChannel = 'studio:work-sessions'
+
+export type WorkQuery =
+  | { type: 'list'; taskId?: string; offset?: number }
+  | { type: 'detail'; sessionId: string; before?: number }
+
+export interface WorkSummary {
+  id: string
+  projectId: string
+  taskId: string
+  number: number
+  title: string
+  taskStatus: TaskStatus
+  featureId: string
+  feature: string
+  employeeId: string
+  employee: string
+  department: string | null
+  role: 'Owner' | 'Reviewer'
+  execution: Execution
+  state: string
+  started: string
+  updated: string
+  ended: string | null
+  stale: boolean
+  lastEventId: string
+  command: string
+  summary: string
+  progress: number | null
+}
+
+export interface WorkEvent {
+  sequence: number
+  eventId: string
+  command: string
+  state: string
+  at: string
+  summary: string
+  progress: number | null
+  files: string[]
+}
+
+export interface WorkDetail {
+  session: WorkSummary
+  events: WorkEvent[]
+  older: boolean
+  inputs: string[]
+  outputs: string[]
+  tools: string[]
+  skills: TaskSkill[]
+}
+
+export type WorkReply =
+  | { ok: true; projectId: string; type: 'list'; sessions: WorkSummary[]; more: boolean }
+  | ({ ok: true; projectId: string; type: 'detail' } & WorkDetail)
+  | { ok: false; error: string }

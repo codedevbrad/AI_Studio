@@ -4,6 +4,7 @@ import { applyTeamAction } from '../team/store.ts'
 import { applySkillAction } from '../team/skills.ts'
 import { applyTaskAction } from '../tasks/store.ts'
 import { readAssignment } from '../projects/database.ts'
+import { isBriefPath } from '../orchestration/compose.ts'
 import { compileBrief } from '../orchestration/brief.ts'
 import type { Project } from '../../shared/projects'
 import { employees as resolveEmployees } from './employees.ts'
@@ -35,9 +36,24 @@ export function query(db: DatabaseSync, project: Project, name: string, body: Fi
     fields(body, ['projectId','taskId'])
     const { task, brief, current, revision, sessionId, handoff } = assignment(db, game, identifier(body.taskId))
     const feature = current.build.features.find(f => f.id === task.featureId)!
-    const history = current.tasks.history.filter(e => e.taskId === task.id).slice(0, 20)
+    const entries = current.tasks.history.filter(e => e.taskId === task.id)
+    const history = entries.slice(0, 20)
+    // A review always points to the latest submission for this task. Never
+    // infer the evidence from an adjacent activity or another feature.
+    const submitted = task.status === 'Internal review' || task.status === 'Awaiting approval'
+      ? entries.find(entry => entry.review?.kind === 'Submitted') : undefined
+    const report = db.prepare(`SELECT event FROM activity_events
+      WHERE project_id=? AND event_id=? AND json_extract(event,'$.taskId')=?`)
+    const submission = submitted ? {
+      at: submitted.at, note: submitted.reason,
+      reports: (submitted.review?.reportIds ?? []).map(eventId => {
+        const row = report.get(game, eventId, task.id)
+        const data = row && JSON.parse(String(row.event))
+        return { eventId, files: data?.payload?.files?.filter(isBriefPath) ?? [] }
+      }),
+    } : null
     return { projectId: game, feature: { id: feature.id, title: feature.title, milestoneId: feature.milestoneId },
-      task, brief, revision, sessionId, handoff, history }
+      task, brief, revision, sessionId, handoff, submission, history }
   }
   if (name === 'tasks') {
     fields(body, ['projectId','offset'])

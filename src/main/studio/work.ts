@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
+import { maxDeliveryReports } from '../../shared/tasks.ts'
 import type { Task, TaskCheck } from '../../shared/tasks'
 import { unmetDependencies } from '../../shared/task-workflow.ts'
 import { bindSession, executionFor, reportSession } from './sessions.ts'
@@ -110,6 +111,8 @@ export function updateWork(db: DatabaseSync, game: string, name: Action, body: F
     case 'checklist': {
       requireStudio(!reviewing)
       const value = marked(task, body)
+      requireStudio(value.subtasks.some((s,i) => s.done && !task.subtasks[i]!.done) ||
+        value.criteria.some((c,i) => c.done && !task.criteria[i]!.done), 'Choose an unchecked row to confirm.')
       change({ type: 'save', featureId: task.featureId, value })
       const all = [...value.subtasks, ...value.criteria]
       type = 'work.progress'
@@ -126,19 +129,26 @@ export function updateWork(db: DatabaseSync, game: string, name: Action, body: F
       change({ type: 'hold', hold: 'Blocked' })
       type = 'work.blocked'
       break
-    case 'submit':
-      requireStudio(!reviewing && Array.isArray(body.reportIds) && body.reportIds.length > 0,
-        'Submit at least one recorded delivery.')
+    case 'submit': {
+      requireStudio(!reviewing && Array.isArray(body.reportIds) && body.reportIds.length > 0 &&
+        body.reportIds.length <= maxDeliveryReports && new Set(body.reportIds).size === body.reportIds.length,
+        'Submit one to eight distinct recorded deliveries.')
+      // A file-import report can name any session. Only the atomic session
+      // journal establishes that this attempt actually reported the delivery.
+      const delivery = db.prepare(`SELECT a.event FROM studio_events e JOIN activity_events a
+        ON a.project_id=e.project_id AND a.event_id=e.event_id
+        WHERE e.project_id=? AND e.session_id=? AND e.event_id=? AND e.command='evidence'`)
       for (const id of body.reportIds) {
-        const report = db.prepare(`SELECT event FROM activity_events WHERE project_id=? AND event_id=?`).get(game, identifier(id))
+        const report = delivery.get(game, sessionId, identifier(id))
         const event = report && JSON.parse(String(report.event))
         requireStudio(event?.taskId === taskId && event.employeeId === employeeId &&
           event.type === 'delivery.reported' && event.payload.files?.length,
-          'Attach delivery evidence from this assignment.')
+          'Attach delivery evidence recorded by this owner in the current session.')
       }
       change({ type: 'transition', to: 'Internal review', reportIds: body.reportIds })
       type = 'work.completed'
       break
+    }
     case 'review':
       requireStudio(reviewing && (body.decision === 'pass' || body.decision === 'changes'),
         'Choose pass or changes during internal review.')

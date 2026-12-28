@@ -1,3 +1,4 @@
+import type { WorkReply } from '../../shared/work-sessions'
 import type { LiveReply } from '../../shared/live-review'
 import type { TimelineReply } from '../../shared/runs'
 import { RunError } from '../orchestration/ledger'
@@ -297,6 +298,14 @@ export class ProjectService {
       })
     } catch {
       return { ok: false, error: 'Choose a game to read its provider history.' }
+    }
+  }
+
+  async workSessions(id: unknown, input: unknown): Promise<WorkReply> {
+    try {
+      return await this.selected<WorkReply>(id, false, async (game) => this.db.workSessions(game.id, input))
+    } catch {
+      return { ok: false, error: 'Refresh work sessions and choose a task or attempt from this game.' }
     }
   }
 

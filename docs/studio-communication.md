@@ -31,10 +31,14 @@ Read context first. Every change requires `projectId`, `taskId`, `employeeId`, t
 | checklist | Supply one-based arrays of subtasks and/or criteria to mark verified items. Existing marks stay intact. |
 | evidence | Supply files as game-relative references to delivered work. The report does not verify file contents or existence. |
 | block | Put work on hold with the summary as the reason. Release the hold in Tasks. |
-| submit | Include reportIds from the owner's evidence receipts. Existing workflow rules enforce prerequisite and checklist completion. |
+| submit | Include one to eight distinct reportIds from the current owner session's evidence receipts. Existing workflow rules enforce prerequisite and checklist completion. |
 | review | Use decision `changes` or `pass` and record independent findings in the summary. Passing stops at Awaiting approval. |
 
 Only report actual work. The CLI accepts no approval, arbitrary SQL, command execution or file content. Activity and task changes persist even when the desktop is closed. Refresh open views if necessary until the live synchronisation work in 10.7.
+
+### Review rounds
+
+During Internal review and Awaiting approval, `context.submission` shows the latest submission note and linked report IDs with safe file references. Check the actual evidence before deciding. A `review` with decision `changes` sends work back for revision. Start a fresh owner attempt, check the findings in history and use new `evidence` receipts for resubmission. An imported activity or an earlier session’s receipt cannot be submitted through the CLI. A checklist update must confirm at least one unchecked row. Critical work requires an acceptance criterion and a verification subtask.
 
 ### Employee instructions and credit
 

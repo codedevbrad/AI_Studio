@@ -1,3 +1,4 @@
+import { workView } from '../studio/work-view.ts'
 import { sessionSchema, checkSessionSchema } from '../studio/session-schema.ts'
 import { commandSchema, checkCommandSchema } from '../studio/schema.ts'
 import { LiveStore, checkLiveSchema, liveSchema } from '../orchestration/live-store.ts'
@@ -523,6 +524,10 @@ export class ProjectDatabase {
   }
 
   // All records for one preview (or copy recheck) come from a single SQLite snapshot.
+  workSessions(projectId: string, query: unknown) {
+    return transaction(this.db, () => workView(this.db, projectId, query))
+  }
+
   briefContext(projectId: string, taskId: string) {
     return transaction(this.db, () => {
       return readAssignment(this.db, projectId, taskId)

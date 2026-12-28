@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 
-module.exports = async ({ evaluate, click, until, snapshot, fill, action }) => {
+module.exports = async ({ profile, evaluate, click, until, snapshot, fill, action }) => {
   const present = (selector) => '!!document.querySelector(' + JSON.stringify(selector) + ')'
   const show = (selector) => until(present(selector))
   const absent = async (selector) => assert.equal(await evaluate(present(selector)), false)
@@ -158,4 +158,8 @@ module.exports = async ({ evaluate, click, until, snapshot, fill, action }) => {
   assert.deepEqual((await call('tasks')).snapshot, before)
   await snapshot('operations-history')
   console.log('Manual briefs, skill guidance and read-only Operations passed.')
+  await require('./smoke-work-sessions.cjs')({
+    game, profile, task, employeeId, reviewerId: reviewer.employeeId, action, call, evaluate, until,
+    show, click, page, snapshot,
+  })
 }

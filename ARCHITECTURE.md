@@ -1,5 +1,11 @@
 # AI Studio architecture
 
+## 10.5 · Task execution
+
+The [work view](src/main/studio/work-view.ts) supplies a bounded projection to `window.studio.workSessions`. The desktop checks the calling frame and selection. The shared service checks the game again while reading SQLite. It returns 25 attempts or 40 events at a time and omits assignment instructions. Each review decision uses its saved status so later decisions never relabel earlier rounds.
+
+The session journal ties delivery reports to the same game, task, owner and open attempt. A matching session ID on an imported activity alone cannot establish that link. Reviewer findings use the normal task review policy. Completion still requires the technical director’s desktop confirmation.
+
 ## 10.4 · Employee handoffs
 
 The [employee resolver](src/main/studio/employees.ts) supplies game-specific owner and reviewer identities. The conversation brief uses the instructions for the active role. The owner uses the versions pinned on the assignment and the reviewer uses their own effective skills at handoff. Guidance, membership and the relevant game context contribute to the attempt fingerprint. A changed scope requires explicit release and a fresh session. An earlier 10.3 session without this fingerprint can be inspected and released.

@@ -214,6 +214,9 @@ export function FeatureTasks({
           {task.assignment && <AssignmentSummary assignment={task.assignment} />}
           <TaskDetails
             task={task}
+            game={projectId}
+            focused={task.id === taskId}
+            linked={!!project?.root && project.status !== 'Disconnected'}
             events={snapshot?.history.filter((e) => e.taskId === task.id) ?? []}
           />
           {project && !loading && <ReportingContext project={project} task={task} />}
