@@ -12,7 +12,7 @@ Open **Game Build** for milestones, features, categories and revision history. S
 
 For the [Phase 7 walkthrough](docs/tasks.md#verification), run `npm run verify:tasks`. It includes the complete desktop checks, a second Electron launch with saved review history and a 200-task board.
 
-Open an assigned task to review and copy its manual brief. [Studio communication](docs/studio-communication.md) describes chat-led work. Operations tracks work sessions, evidence and [stop requests](docs/studio-communication.md#operations-and-stop-requests). Earlier simulations and failed provider attempts remain read-only history. The desktop cannot start a provider or a rehearsal.
+Open an assigned task to review and copy its manual brief. [Studio communication](docs/studio-communication.md) describes chat-led work. Operations tracks work sessions, evidence and [stop requests](docs/studio-communication.md#operations-and-stop-requests). Earlier simulations and failed provider attempts remain read-only history. The desktop cannot start a provider or a rehearsal. Run `npm run verify:chat` to [replay the entire handoff](docs/studio-verification.md) using disposable data.
 
 Open [Settings](docs/studio-communication.md#local-settings) to check the selected workspace, see when work was last reported, run local diagnostics and manage workflow defaults. Panel preferences persist in this desktop library. Task approval stays with you.
 

@@ -16,11 +16,17 @@ Each subphase shares `phase-ten` and has its own verification and commit. See th
 
 ## Batch 1 handoff
 
-The desktop retains manual handoff and historical Operations. Use the [local commands](../studio-communication.md) to inspect the selected game, report actual work and reconcile a session. The CLI shares the task, activity and approval rules with the application. Automatic refresh across open views is planned for 10.7.
+The desktop retains manual handoff and historical Operations. Use the [local commands](../studio-communication.md) to inspect the selected game, report actual work and reconcile a session. The CLI shares the task, activity and approval rules with the application. Batch 3 adds automatic refresh across open views.
 
 ## Batch 2 handoff
 
-The owner and reviewer receive separate guidance. Open Tasks for the evidence and decision history, or Operations to filter work across the current game, inspect a session and request a stop. The [recovery guide](../studio-communication.md#operations-and-stop-requests) explains acknowledgement and confirmed release. Refresh open views after a command. No real game trial is included in this batch.
+The owner and reviewer receive separate guidance. Open Tasks for the evidence and decision history, or Operations to filter work across the current game, inspect a session and request a stop. The [recovery guide](../studio-communication.md#operations-and-stop-requests) explains acknowledgement and confirmed release. Use Refresh to recover missed updates. No real game trial is included in this batch.
+
+## Batch 3 handoff
+
+[Live updates](10.7-studio.md) now follow committed reports. [Settings](10.8-settings.md) shows workspace health, local diagnostics and the last report. A quiet or stale attempt needs an explicit decision. An active Codex conversation still coordinates the work.
+
+The [integration replay and scale results](../studio-verification.md) cover interruption, delivery, review, restart and the technical approval gate. The design was a disposable fixture. A real game trial needs separate authorisation. Approval and manual playtesting remain with the technical director.
 
 ## Starting point
 
@@ -35,7 +41,7 @@ The [T-001 trial](09.10-live-codex.md#chat-led-trial) needed explicit updates fr
 
 ## Exit checks
 
-- [ ] Replay the design handoff in a disposable game. Verify the owner, reviewer, skills, subtasks, evidence and live stage changes across all four views without a manual refresh.
-- [ ] Reject stale and cross-game updates. Replay duplicate reports and restart mid-task without losing evidence, starting another attempt or advancing unrelated work.
-- [ ] Verify that Settings and Operations distinguish chat-led work, local rehearsals and failed provider attempts. Show what happens when the conversation stops.
-- [ ] Stop at Awaiting approval after internal review. Confirm only the technical director can sign off and no dependent task, game build or playtest starts automatically.
+- [x] Replay the design handoff in a disposable game. Verify the owner, reviewer, skills, subtasks, evidence and live stage changes across all four views without a manual refresh.
+- [x] Reject stale and cross-game updates. Replay duplicate reports and restart mid-task without losing evidence, starting another attempt or advancing unrelated work.
+- [x] Verify that Settings and Operations distinguish chat-led work, local rehearsals and failed provider attempts. Show what happens when the conversation stops.
+- [x] Stop at Awaiting approval after internal review. Confirm only the technical director can sign off and no dependent task, game build or playtest starts automatically.

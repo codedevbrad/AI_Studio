@@ -6,7 +6,7 @@ import { bindSession, executionFor, reportSession } from './sessions.ts'
 import { currentSession } from './session-read.ts'
 import { applyTaskAction } from '../tasks/store.ts'
 import { isBriefPath } from '../orchestration/compose.ts'
-import { assignment } from './queries.ts'
+import { assignment, workRevision } from './queries.ts'
 import { fields, identifier, message, requireStudio, type Fields } from './input.ts'
 
 const options = {
@@ -162,6 +162,10 @@ export function updateWork(db: DatabaseSync, game: string, name: Action, body: F
       break
   }
   const receipt = reportSession(db, update, sessionId, reviewing, type, payload)
+  // A progress report only advances the session cursor. The same transaction
+  // validated the full brief above and did not edit the task or its inputs.
+  if (name === 'progress')
+    return { ...receipt, status: task.status, revision: workRevision(brief.revision, eventId) }
   const after = assignment(db, game, taskId)
   return { ...receipt, status: after.task.status, revision: after.revision }
 }

@@ -27,12 +27,11 @@ export function integrationStatus(
   const row = db.prepare(`SELECT count(*) AS open, count(*) FILTER (WHERE updated<=?) AS stale,
     count(*) FILTER (WHERE state IN ('Blocked','Interrupted')) AS blocked,
     count(stop_requested_at) AS pendingStops,
-    (SELECT a.received_at FROM studio_events e JOIN activity_events a
-      ON a.project_id=e.project_id AND a.event_id=e.event_id
-      WHERE e.project_id=? AND e.command NOT IN ('request-stop','release')
-      ORDER BY e.sequence DESC LIMIT 1) AS lastReportAt
+    (SELECT received_at FROM activity_events WHERE project_id=? AND event_id=(
+      SELECT event_id FROM studio_events WHERE project_id=? AND command NOT IN ('request-stop','release')
+      ORDER BY sequence DESC LIMIT 1)) AS lastReportAt
     FROM studio_sessions WHERE project_id=? AND ended IS NULL`)
-    .get(new Date(checkedAt.getTime() - signalTTL).toISOString(), id, id)!
+    .get(new Date(checkedAt.getTime() - signalTTL).toISOString(), id, id, id)!
   const diagnostics: IntegrationStatus['diagnostics'] = []
   if (diagnose) {
     const integrity = db.prepare('PRAGMA quick_check(1)').get()?.quick_check === 'ok'

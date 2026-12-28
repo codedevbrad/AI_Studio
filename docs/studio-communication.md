@@ -99,7 +99,7 @@ Open an assigned task and review the brief before copying it. Studio shares sele
 
 ## Testing in isolation
 
-Run `npm test -- tests/studio- --maxWorkers=3` from the checkout to exercise the commands, upgrade, reservations, recovery and review against temporary libraries. The tests set their own profile directories for command processes. The read-only examples above use the real selected game.
+Run `npm run test:chat` from the checkout to exercise the commands, upgrade, reservations, recovery and review against temporary libraries. The tests set their own profile directories for command processes. Use `npm run verify:chat` for the full [restart and scale checks](studio-verification.md). The read-only examples above use the real selected game.
 
 ## Local Settings
 

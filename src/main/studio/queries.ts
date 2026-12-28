@@ -13,6 +13,10 @@ import { fields, fingerprint, identifier, requireStudio, type Fields } from './i
 
 const read = { type: 'read' }
 
+export function workRevision(briefRevision: string, lastEvent: unknown) {
+  return fingerprint([briefRevision, lastEvent])
+}
+
 export function assignment(db: DatabaseSync, game: string, taskId: string) {
   const current = readAssignment(db, game, taskId)
   const task = current?.tasks.tasks.find(item => item.id === taskId)
@@ -20,7 +24,7 @@ export function assignment(db: DatabaseSync, game: string, taskId: string) {
   const brief = compileBrief(game, taskId, [], [], current, 'conversation')
   const latest = db.prepare(`SELECT last_event,ended,id,stop_requested_at FROM studio_sessions
     WHERE project_id=? AND task_id=? ORDER BY rowid DESC LIMIT 1`).get(game, taskId)
-  const revision = fingerprint([brief.revision, latest?.last_event])
+  const revision = workRevision(brief.revision, latest?.last_event)
   return { current, task, plan: task.assignment, brief, revision, ...resolveEmployees(current, task, task.assignment),
     stopRequestedAt: latest?.stop_requested_at ?? null, sessionId: latest && !latest.ended ? latest.id : null }
 }

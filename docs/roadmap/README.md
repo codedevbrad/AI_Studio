@@ -64,7 +64,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [09.8 · Delivery and recovery](09.8-recovery.md) | Reconcile interrupted work and preserve review evidence. | 09.7 | Complete | Inherit |
 | [09.9 · Integration and handoff](09.9-verification.md) | Prove orchestration safely at scale and document provider readiness. | 09.8 | Complete | Inherit |
 | [09.10 · Live Codex integration](09.10-live-codex.md) | Document live attempts and verify the chat-led design review. | 09.9 | Complete | Inherit |
-| [10 · AI Orchestration Redesign](10-ai-orchestration-redesign.md) | Coordinate work in Codex and follow it in Studio, Tasks, Activity and Operations | 07, 08, 09 | Current | `phase-ten` |
+| [10 · AI Orchestration Redesign](10-ai-orchestration-redesign.md) | Coordinate work in Codex and follow it in Studio, Tasks, Activity and Operations | 07, 08, 09 | Complete | `phase-ten` |
 | [10.1 · Architecture Cleanup](10.1-cleanup.md) | Retire active provider execution and simulations while preserving the library. | 09.10 | Complete | Inherit |
 | [10.2 · Studio Communication](10.2-communication.md) | Give Codex a supported, project-scoped interface to AI Studio. | 10.1 | Complete | Inherit |
 | [10.3 · Work Sessions](10.3-sessions.md) | Track real work attempts, interruptions and safe recovery. | 10.2 | Complete | Inherit |
@@ -73,7 +73,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [10.6 · Operations Redesign](10.6-operations.md) | Show active work, decisions, blockers and completed sessions. | 10.5 | Complete | Inherit |
 | [10.7 · Live Studio Integration](10.7-studio.md) | Keep task stages, activity and employee desks in sync. | 10.6 | Complete | Inherit |
 | [10.8 · Settings Redesign](10.8-settings.md) | Make integration status, workflow and recovery clear. | 10.7 | Complete | Inherit |
-| [10.9 · Integration Testing](10.9-verification.md) | Verify the complete chat-led workflow and document the handoff. | 10.8 | Current | Inherit |
+| [10.9 · Integration Testing](10.9-verification.md) | Verify the complete chat-led workflow and document the handoff. | 10.8 | Complete | Inherit |
 | [11 · Usage](11-usage.md) | Measured usage, labelled estimates and budgets | 08, 09, 10 | Planned | `phase-eleven` |
 | [12 · Codex Conversations](12-codex-conversations.md) | Search selected chats and link discussions to games, features and tasks | 03, 06, 07 | Planned | `phase-twelve` |
 | [13 · Windows release](13-windows-release.md) | Tested desktop distribution and recovery instructions | 01–12 | Planned | `phase-thirteen` |

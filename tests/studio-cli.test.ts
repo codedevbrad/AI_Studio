@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -19,17 +19,43 @@ async function library() {
   const ids = { projectId: app.game, taskId: app.scope.taskId }
 
   // Every invocation is a new client. Pass only disposable profile locations.
+  const env = {
+    SystemRoot: process.env.SystemRoot,
+    APPDATA: temp, LOCALAPPDATA: temp, USERPROFILE: temp, HOME: temp,
+    TEMP: temp, TMP: temp, XDG_CONFIG_HOME: temp,
+  }
+
+  function client(command: string, body: object): Promise<Record<string, unknown>> {
+    return new Promise((accept, reject) => {
+      const processClient = spawn(process.execPath, [resolve('scripts/studio.mjs'), command], {
+        env, windowsHide: true, timeout: 10000,
+      })
+      let stdout = ''
+      let stderr = ''
+      processClient.stdout.setEncoding('utf8').on('data', chunk => { stdout += chunk })
+      processClient.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk })
+      processClient.on('error', reject)
+      processClient.stdin.on('error', reject)
+      processClient.on('close', code => {
+        try {
+          const reply = JSON.parse(stdout)
+          expect(code, stderr).toBe(reply.ok ? 0 : 1)
+          accept(reply)
+        } catch (error) {
+          reject(error)
+        }
+      })
+      processClient.stdin.end(JSON.stringify(body))
+    })
+  }
+
   function run(command: string, body: object | string = '', ok = true) {
     const child = spawnSync(process.execPath, [resolve('scripts/studio.mjs'), command], {
       input: typeof body === 'string' ? body : JSON.stringify(body),
       encoding: 'utf8',
       timeout: 10000,
       windowsHide: true,
-      env: {
-        SystemRoot: process.env.SystemRoot,
-        APPDATA: temp, LOCALAPPDATA: temp, USERPROFILE: temp, HOME: temp,
-        TEMP: temp, TMP: temp, XDG_CONFIG_HOME: temp,
-      },
+      env,
     })
     if (child.error) throw child.error
     expect(child.status, child.stderr || child.stdout).toBe(ok ? 0 : 1)
@@ -50,8 +76,31 @@ async function library() {
   function session(sessionId: unknown) {
     return run('session', { projectId: app.game, sessionId })
   }
-  return { ...app, run, ids, file, request, within, session }
+  return { ...app, run, client, ids, file, request, within, session }
 }
+
+it('deduplicates concurrent clients and accepts just one update per assignment revision', async () => {
+  const { client, run, ids, request, within, session, db, game } = await library()
+  const start = request(run('context', ids).revision, 'Checking the cabin concept.')
+  const [owner, replay] = await Promise.all([client('start', start), client('start', start)])
+  expect(owner).toMatchObject({ ok: true, eventId: start.requestId, status: 'In progress' })
+  expect(replay).toEqual(owner)
+  expect(run('session', { projectId: game }).sessions).toHaveLength(1)
+
+  const work = within(owner.sessionId)
+  const first = work(owner, 'First sketch.')
+  const second = work(owner, 'Alternative sketch.')
+  const race = await Promise.all([client('progress', first), client('progress', second)])
+  const winner = race.find(reply => reply.ok)
+  expect(race.filter(reply => reply.ok)).toHaveLength(1)
+  expect(race.find(reply => !reply.ok)?.error).toMatch(/stale|changed|revision|refresh/i)
+  const accepted = first.requestId === winner?.eventId ? first : second
+  expect(run('progress', accepted)).toEqual(winner)
+  expect(run('context', ids).revision).toBe(winner?.revision)
+  expect(session(owner.sessionId).events).toHaveLength(2)
+  expect(db.activityPage(game).records.map(({ event }) => event.eventId))
+    .toEqual([accepted.requestId, start.requestId])
+}, 30000)
 
 it('reads the selected assignment and rejects malformed or cross-game commands', async () => {
   const { run, ids, game, db, createGame, owner, skill, tasks, request } = await library()

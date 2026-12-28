@@ -1,5 +1,9 @@
 # AI Studio architecture
 
+## 10.9 · Verifying the handoff
+
+The [integration checks](docs/studio-verification.md) exercise independent command clients and Electron launches against temporary libraries. Progress writes validate the assignment and capture the resulting revision in one transaction. Progress changes only the last event on the attempt, so the writer can reuse the validated brief. Commands that change assignment data still read the resulting brief. Settings resolves the latest work event before reading its activity timestamp to avoid joining the full report history on every update.
+
 ## 10.8 · Local Settings
 
 The single-argument `studio:integration` bridge limits requests to status, diagnostics and typed preferences. The main process checks the active game before and after workspace inspection. SQLite reads open attempts and the last worker report together. Local stop and release actions cannot refresh that timestamp. The manual check adds SQLite quick and foreign key checks, without invoking recovery or a provider.

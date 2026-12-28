@@ -1,5 +1,10 @@
 # Change history
 
+## Phase 10.9 · Integration Testing
+
+- Verify migration, concurrent clients, interruption and review across three Electron launches. Keep dependent work blocked until a human approves.
+- Add `npm run verify:chat` and [repeatable measurements](docs/studio-verification.md) for 1,000 sessions and 10,500 reports. Reduce the work needed to read the latest report and record progress.
+
 ## Phase 10.8 · Settings Redesign
 
 - Show library availability, workspace health, open attempts, last report time and explicit diagnostic results separately. Link to Team and Skills Library.

@@ -131,3 +131,5 @@ module.exports = async function workSessions({
   await operations.closed(owner, review, evidence, path)
   console.log('Task work sessions passed across independent clients, owner evidence and reviewer handoff.')
 }
+
+module.exports.reporter = reporter
