@@ -1,4 +1,5 @@
 import { liveReviewChannel } from '../../shared/live-review'
+import { integrationChannel } from '../../shared/integration'
 import { workChangedChannel } from '../../shared/work-change'
 import { monitorWork } from '../studio/work-monitor'
 import { sessionControlChannel, workSessionsChannel } from '../../shared/work-sessions'
@@ -180,6 +181,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
       return service.request(args[0])
     },
   )
+  contents.ipc.handle(integrationChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
+    return service?.integration(args[0]) ?? { ok: false, error: 'The local library is unavailable.' }
+  })
   contents.ipc.handle(sessionControlChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
     return service?.controlSession(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }

@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 
-module.exports = async ({ profile, evaluate, click, until, snapshot, fill, action }) => {
+module.exports = async ({ profile, window, evaluate, click, until, snapshot, fill, action }) => {
   const present = (selector) => '!!document.querySelector(' + JSON.stringify(selector) + ')'
   const show = (selector) => until(present(selector))
   const absent = async (selector) => assert.equal(await evaluate(present(selector)), false)
@@ -11,6 +11,10 @@ module.exports = async ({ profile, evaluate, click, until, snapshot, fill, actio
     await evaluate("!('provider' in window.studio) && !('employeeRuntime' in window.studio)"),
     true,
   )
+
+  await require('./smoke-settings.cjs').empty({
+    profile, window, evaluate, until, show, click, snapshot, action,
+  })
 
   await click('nav a[href="/projects"]')
   await show('a[href="/projects/new"]')

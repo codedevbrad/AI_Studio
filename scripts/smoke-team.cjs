@@ -157,7 +157,7 @@ module.exports = async ({
   assert.deepEqual(await team({ type: 'read' }), saved)
   await click('nav a[href="/settings"]')
   await rendered('[data-runtime=ready]')
-  await click('main label:last-child input')
+  await click('[data-pref=motion]')
   await until('document.querySelector(".shell").dataset.reduced === "true"')
   await click('nav a[href="/studio"]')
   await rendered('.game-pages')

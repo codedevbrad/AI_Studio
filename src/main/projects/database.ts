@@ -1,3 +1,4 @@
+import { integrationStatus } from '../studio/integration.ts'
 import { workCursor, type WorkCursor } from '../studio/work-monitor.ts'
 import { controlSchema, controlSession } from '../studio/session-control.ts'
 import { workView } from '../studio/work-view.ts'
@@ -59,7 +60,7 @@ import {
   validateStaffing,
   staffGame,
 } from '../team/store.ts'
-import type { Project, WorkspacePreferences } from '../../shared/projects'
+import type { Project, ProjectView, WorkspacePreferences } from '../../shared/projects'
 
 // Append migrations. PRAGMA user_version is the number applied successfully.
 const migrations = [
@@ -481,6 +482,10 @@ export class ProjectDatabase {
           : 'Unable to access Game Build. Refresh the project and try again.',
       }
     }
+  }
+
+  integrationStatus(game: ProjectView | null, diagnose: boolean) {
+    return integrationStatus(this.db, game, schemaVersion(this.db), diagnose)
   }
 
   workCursor(previous?: WorkCursor) {

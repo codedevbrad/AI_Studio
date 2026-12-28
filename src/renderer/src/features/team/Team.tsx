@@ -29,7 +29,7 @@ export function Team({ project }: { project: ProjectView }) {
   const [profile, setProfile] = useState<{ employeeId: string; queue: boolean }>()
   const queues = useEmployeeQueues(project.id)
   const [libraryKey, setLibraryKey] = useState(0)
-  const [tab, setTab] = useState<View | 'recruit'>('team')
+  const [tab, setTab] = useState<View | 'recruit'>(location.state?.tab === 'skills' ? 'skills' : 'team')
   const view = tab === 'recruit' ? 'directory' : tab
   const { team, busy, error, run, refresh, clearError } = useTeam(project.id)
   const activity = useEmployeeActivity(project.id, team)

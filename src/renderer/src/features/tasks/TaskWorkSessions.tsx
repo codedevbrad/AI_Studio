@@ -1,3 +1,4 @@
+import { usePreferences } from '@/app/preferences'
 import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router'
 import { useWorkChange } from '@/features/activity/useWorkChange'
@@ -14,7 +15,7 @@ type Page = { offset: number; sessions: WorkSummary[]; next: number | null }
 
 export function TaskWorkSessions({ focused, ...scope }: Scope & { focused: boolean }) {
   // A feature can display many task rows. Only fetch an opened row there.
-  const [open, setOpen] = useState(focused)
+  const [open, setOpen] = useState(() => focused && usePreferences.getState().expandWork)
   const [refresh, setRefresh] = useState(0)
   useWorkChange(open ? scope.game : undefined, 'sessions', () => setRefresh(n => n + 1))
   return (

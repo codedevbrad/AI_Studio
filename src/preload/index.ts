@@ -1,4 +1,5 @@
 import { liveReviewChannel } from '../shared/live-review'
+import { integrationChannel } from '../shared/integration'
 import { workChangedChannel, type WorkChange } from '../shared/work-change'
 import { sessionControlChannel, workSessionsChannel } from '../shared/work-sessions'
 import { runTimelineChannel } from '../shared/runs'
@@ -66,6 +67,7 @@ const bridge: StudioBridge = {
   getRoadmap: () => ipcRenderer.invoke(roadmapChannel),
   openRoadmapLink: (target) => ipcRenderer.invoke(roadmapLinkChannel, target),
   getRuntime: () => ipcRenderer.invoke(runtimeChannel),
+  integration: (action) => ipcRenderer.invoke(integrationChannel, action),
 }
 
 contextBridge.exposeInMainWorld('studio', bridge)

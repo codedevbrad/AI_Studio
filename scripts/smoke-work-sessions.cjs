@@ -89,6 +89,9 @@ module.exports = async function workSessions({
   assert.equal(active.sessions[0].employeeId, employeeId)
   assert.equal(active.sessions[0].execution, 'delegated')
   assert.equal(active.sessions[0].ended, null)
+  await require('./smoke-settings.cjs').active({
+    game, call, click, show, evaluate, until, snapshot,
+  })
   await operations.active(owner.sessionId, previous, send, live.rendered)
   const { evidence, review } = await live.taskFlow(send, owner, path)
   live.verify()

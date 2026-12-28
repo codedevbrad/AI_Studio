@@ -1,3 +1,4 @@
+import { usePreferences } from '@/app/preferences'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useWorkChange } from '@/features/activity/useWorkChange'
@@ -44,7 +45,9 @@ function useRoster(game: string) {
 export function Sessions({ game }: { game: string }) {
   const [params, navigate] = useSearchParams()
   const selected = params.get('session')
-  const [query, setQuery] = useState(first)
+  const [query, setQuery] = useState(() => selected ? first : {
+    ...first, filter: usePreferences.getState().operationsFilter,
+  })
   const [page, setPage] = useState<Page>()
   const [notice, setNotice] = useState('')
   const { filter, search, offset } = query

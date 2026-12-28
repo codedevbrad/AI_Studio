@@ -1,5 +1,11 @@
 # AI Studio architecture
 
+## 10.8 · Local Settings
+
+The single-argument `studio:integration` bridge limits requests to status, diagnostics and typed preferences. The main process checks the active game before and after workspace inspection. SQLite reads open attempts and the last worker report together. Local stop and release actions cannot refresh that timestamp. The manual check adds SQLite quick and foreign key checks, without invoking recovery or a provider.
+
+The desktop saves validated interface defaults under `studio:preferences:v1` in the library. The renderer merges edits made during startup, serializes updates and coalesces quick slider changes. This setting cannot change an assignment or grant execution or approval rights.
+
 ## 10.7 · Live views
 
 A [window-scoped monitor](src/main/studio/work-monitor.ts) checks the selected SQLite game every 180 ms for build versions, new activity and session events, and stale sessions. The monitor also checks immediately after a filesystem report. It sends only the game ID and the affected views through the isolated preload. Focus, restore, a changed selection and recovery from a failed read trigger a fresh check. Closing the window disposes the timer.

@@ -1,3 +1,4 @@
+import type { IntegrationAction, IntegrationReply } from './integration'
 import type { WorkChange } from './work-change'
 import type { WorkQuery, WorkReply, SessionControl, ControlReply } from './work-sessions'
 import type { LiveReply } from './live-review'
@@ -55,4 +56,5 @@ export interface StudioBridge {
   getRoadmap(): Promise<RoadmapReply>
   openRoadmapLink(target: RoadmapTarget): Promise<RoadmapLinkReply>
   getRuntime(): Promise<RuntimeInfo>
+  integration(action: IntegrationAction): Promise<IntegrationReply>
 }

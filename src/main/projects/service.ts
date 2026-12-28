@@ -1,4 +1,6 @@
-import { StudioError } from '../studio/input.ts'
+import { fields, requireStudio, StudioError } from '../studio/input.ts'
+import { defaults, type IntegrationReply } from '../../shared/integration.ts'
+import { preferences, preferencesKey } from '../studio/integration.ts'
 import type { ControlReply, WorkReply } from '../../shared/work-sessions'
 import type { LiveReply } from '../../shared/live-review'
 import type { TimelineReply } from '../../shared/runs'
@@ -300,6 +302,32 @@ export class ProjectService {
       })
     } catch {
       return { ok: false, error: 'Choose a game to read its provider history.' }
+    }
+  }
+
+  async integration(input: unknown): Promise<IntegrationReply> {
+    try {
+      fields(input, ['type', 'preferences', 'projectId'])
+      if (input.type === 'preferences') {
+        fields(input, ['type'])
+        const saved = this.db.getSetting(preferencesKey)
+        return { ok: true, type: 'preferences', preferences: saved === null ? { ...defaults } : preferences(JSON.parse(saved)) }
+      }
+      if (input.type === 'save') {
+        fields(input, ['type', 'preferences'])
+        const values = preferences(input.preferences)
+        this.db.setSetting(preferencesKey, JSON.stringify(values))
+        return { ok: true, type: 'preferences', preferences: values }
+      }
+      fields(input, ['type', 'projectId'])
+      requireStudio(input.type === 'status' || input.type === 'diagnose')
+      const id = this.db.active()
+      requireStudio(input.projectId === id, 'The selected game changed. Refresh Settings.')
+      const game = id ? await projectView(this.db.get(id)) : null
+      requireStudio(this.db.active() === id, 'The selected game changed. Refresh Settings.')
+      return { ok: true, type: 'status', status: this.db.integrationStatus(game, input.type === 'diagnose') }
+    } catch (error) {
+      return { ok: false, error: error instanceof StudioError ? error.message : 'Unable to access local Studio settings.' }
     }
   }
 

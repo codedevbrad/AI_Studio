@@ -101,6 +101,14 @@ Open an assigned task and review the brief before copying it. Studio shares sele
 
 Run `npm test -- tests/studio- --maxWorkers=3` from the checkout to exercise the commands, upgrade, reservations, recovery and review against temporary libraries. The tests set their own profile directories for command processes. The read-only examples above use the real selected game.
 
+## Local Settings
+
+Settings shows the selected game's workspace health separately from the local Studio interface. Check the **last report** time and the open attempts. A disconnected game can retain its history. A planning game can receive design work before Unreal is linked. Counts can overlap if a blocked attempt becomes stale or has a pending stop. See Operations for the individual attempts. A healthy local check establishes neither a live conversation nor provider access.
+
+Use the diagnostics button to inspect SQLite integrity, links between records and the selected workspace. No command, sign-in, repair, build or approval is issued. Use Team to configure employees and their skills. Older rehearsals and failed provider attempts remain in Operations history.
+
+Panel sizes, visibility, reduced motion, the initial Operations filter and whether a focused task opens its work history are saved across restarts for this desktop library. Changing these defaults leaves existing work and approvals intact.
+
 ## Design
 
 An active Codex conversation coordinates authorised work. Studio stores the selected game's assignments, reports and evidence. Opening Studio does not launch a worker. A session identifies an attempt, a task describes the assignment and a review records a decision. Missing reports cannot establish whether an external process is still working.

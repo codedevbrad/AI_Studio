@@ -14,6 +14,8 @@ For the [Phase 7 walkthrough](docs/tasks.md#verification), run `npm run verify:t
 
 Open an assigned task to review and copy its manual brief. [Studio communication](docs/studio-communication.md) describes chat-led work. Operations tracks work sessions, evidence and [stop requests](docs/studio-communication.md#operations-and-stop-requests). Earlier simulations and failed provider attempts remain read-only history. The desktop cannot start a provider or a rehearsal.
 
+Open [Settings](docs/studio-communication.md#local-settings) to check the selected workspace, see when work was last reported, run local diagnostics and manage workflow defaults. Panel preferences persist in this desktop library. Task approval stays with you.
+
 Selected games record [local activity](docs/activity.md). In a managed game's task details, use **Copy reporting context** to share the task and assignment IDs. Open **Studio → Feed** for recent reports and observed file changes. Pause updates, inspect an event or mark the game read. Open **Activity** for searchable history, attention filters and per-game desktop alerts.
 
 In Studio, [follow an employee](docs/activity.md#following-a-desk) across desks and floors. Open **Team** to see [employee activity](docs/activity.md#employee-activity). Open an employee’s **Activity** tab or a task’s **Reported activity** to inspect linked reports. [Attach evidence](docs/activity.md#delivery-and-review) when moving work into internal review. Run `npm run verify:activity` to exercise the workflow using disposable games.

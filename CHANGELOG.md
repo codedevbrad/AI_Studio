@@ -1,5 +1,10 @@
 # Change history
 
+## Phase 10.8 · Settings Redesign
+
+- Show library availability, workspace health, open attempts, last report time and explicit diagnostic results separately. Link to Team and Skills Library.
+- Save workspace and workflow defaults in SQLite. Keep execution and approval outside the settings interface.
+
 ## Phase 10.7 · Live Studio Integration
 
 - Added scoped SQLite notifications for Tasks, Activity, Operations, employee desks, Game Build and Game Files. Live views keep open reports and protect unsaved edits.
