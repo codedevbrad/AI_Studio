@@ -5,37 +5,36 @@ import { appendActivity } from '../activity/store.ts'
 import { currentSession, isStale } from './session-read.ts'
 import type { assignment } from './queries.ts'
 import type { Action } from './work.ts'
-import { fingerprint, identifier, requireStudio, type Fields } from './input.ts'
+import { isExecution, type Execution } from '../../shared/execution.ts'
+import { identifier, requireStudio, type Fields } from './input.ts'
 
 type Assignment = ReturnType<typeof assignment>
 type SessionUpdate = {
   game: string; name: Action; taskId: string; employeeId: string
-  eventId: string; body: Fields
+  eventId: string; body: Fields; execution: Execution
 }
 
-function scopeKey({ task, plan, current }: Assignment) {
-  // The rest of the board may change while this employee works. Preserve
-  // the actual assignment including its skill version pins and checklist text.
-  return fingerprint([plan, task.featureId, task.title, task.description, task.dependencies,
-    task.criteria.map(c => c.text), task.subtasks.map(c => c.text),
-    current.project.overview, current.project.description, current.project.root,
-    current.skills.identities.filter(i => [plan.ownerId,plan.reviewerId].includes(i.employeeId)),
-    current.skills.overrides.filter(o => o.employeeId === plan.ownerId && plan.skillIds.includes(o.skillId))])
+export function executionFor(db: DatabaseSync, game: string, taskId: string, name: Action, body: Fields) {
+  const active = name === 'start' ? null : currentSession(db, game, taskId)
+  const value: unknown = name === 'start'
+    ? (body.execution === undefined ? 'coordinated' : body.execution)
+    : active && JSON.parse(String(active.snapshot)).execution
+  requireStudio(isExecution(value), 'Choose a valid work origin and session.')
+  return value
 }
 
 function open(db: DatabaseSync, update: SessionUpdate, scope: Assignment) {
-  const { game, taskId, employeeId, body, eventId } = update
+  const { game, taskId, employeeId, body, eventId, execution } = update
   const { task, plan } = scope
-  const { inputs = [], outputs = [], tools = [], execution = 'coordinated' } = body
-  requireStudio(execution === 'coordinated' || execution === 'delegated')
+  const { inputs = [], outputs = [], tools = [] } = body
   requireStudio(Array.isArray(inputs) && Array.isArray(outputs) && Array.isArray(tools))
   const keys = resources(game, inputs, outputs, tools)
   const reviewing = task.status === 'Internal review'
   const role = reviewing ? 'Reviewer' : 'Owner'
-  const employee = reviewing ? plan.reviewerName : plan.ownerName
+  const employee = reviewing ? scope.handoff.reviewer.name : scope.handoff.owner.name
   const snapshot = JSON.stringify({
     title: task.title, number: task.number, featureId: task.featureId, employee, execution,
-    assignment: plan, scopeKey: scopeKey(scope), inputs, outputs, tools,
+    assignment: plan, handoff: scope.handoff, scopeKey: scope.scopeKey, inputs, outputs, tools,
   })
   requireStudio(!db.prepare('SELECT 1 FROM studio_sessions WHERE ended IS NULL AND (employee_id=? OR (project_id=? AND task_id=?))')
     .get(employeeId, game, taskId), 'This task or employee already has an open session.')
@@ -58,7 +57,7 @@ export function bindSession(db: DatabaseSync, update: SessionUpdate, scope: Assi
   const session = currentSession(db, game, taskId)
   requireStudio(session && session.id === identifier(body.sessionId) && session.employeeId === employeeId,
     'Choose the current employee session for this task.')
-  requireStudio(JSON.parse(String(session.snapshot)).scopeKey === scopeKey(scope) &&
+  requireStudio(JSON.parse(String(session.snapshot)).scopeKey === scope.scopeKey &&
     session.role === (scope.task.status === 'Internal review' ? 'Reviewer' : 'Owner'),
     'The assignment changed. Reconcile and release the previous attempt.')
   const stale = isStale(String(session.updated))
@@ -97,7 +96,7 @@ export function reportSession(db: DatabaseSync, update: SessionUpdate, sessionId
   const credit = !release || db.prepare(`SELECT 1 FROM memberships m JOIN employees e ON e.id=m.employee_id
     WHERE m.project_id=? AND m.employee_id=? AND e.archived=0`).get(game, employeeId)
   const input = { schemaVersion: 1, projectId: game, taskId, eventId, ...(credit ? { employeeId } : {}),
-    sessionId, runId: sessionId, timestamp: now, source: 'codex', type, payload }
+    sessionId, runId: sessionId, timestamp: now, source: update.execution === 'manual' || update.execution === 'external' ? 'tool' : 'codex', type, payload }
   requireStudio(appendActivity(db, game, [{ origin: 'report', input }]) === 1,
     'The linked activity report was rejected. No change was applied.')
   db.prepare(`INSERT INTO studio_events(project_id,session_id,event_id,command,state)
@@ -106,5 +105,5 @@ export function reportSession(db: DatabaseSync, update: SessionUpdate, sessionId
     WHERE id=? AND project_id=? AND ended IS NULL`).run(state, now, ended, eventId, sessionId, game)
   requireStudio(changed.changes === 1)
   if (ended) db.prepare('DELETE FROM studio_reservations WHERE session_id=?').run(sessionId)
-  return { projectId: game, taskId, employeeId, eventId, sessionId, state }
+  return { projectId: game, taskId, employeeId, eventId, sessionId, state, execution: update.execution }
 }

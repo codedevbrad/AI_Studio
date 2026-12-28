@@ -36,6 +36,21 @@ Read context first. Every change requires `projectId`, `taskId`, `employeeId`, t
 
 Only report actual work. The CLI accepts no approval, arbitrary SQL, command execution or file content. Activity and task changes persist even when the desktop is closed. Refresh open views if necessary until the live synchronisation work in 10.7.
 
+### Employee instructions and credit
+
+Read `context.handoff` for the owner, reviewer, departments, roles, agent names and skill versions. Follow the assigned person's scoped `brief.text` only within the authorised request. During Internal review, the reviewer receives their own guidance and effective skills. The owner’s pinned versions remain part of the assignment. Changes to applicable instructions require a fresh handoff. The assignment by itself creates no session.
+
+Choose the origin when starting an attempt. Later commands inherit it and cannot replace it.
+
+| execution | When to use | Task history |
+| --- | --- | --- |
+| coordinated | Codex carried out or coordinated the work in this conversation | Codex |
+| delegated | A separate worker actually received the handoff | Delegated |
+| manual | A person performed the work and it is being recorded here | Manual |
+| external | The report came from another tool or workflow | External |
+
+The role, original credit and skill version references remain available in the session detail. The two Codex origins use the Codex activity source. Manual and external reports use the tool source. None of these labels grant authority to run a tool or approve delivery.
+
 ### Work sessions
 
 A session belongs to one game, task and assigned person. Starting a session records work authorised in the active conversation. It does not call Codex, launch an employee or open a tool. Use `execution: "coordinated"` for work directed here (the default). Use `"delegated"` only when the work has actually been handed to a worker.

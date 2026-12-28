@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Task, TaskCheck } from '../../shared/tasks'
 import { unmetDependencies } from '../../shared/task-workflow.ts'
-import { bindSession, reportSession } from './sessions.ts'
+import { bindSession, executionFor, reportSession } from './sessions.ts'
 import { currentSession } from './session-read.ts'
 import { applyTaskAction } from '../tasks/store.ts'
 import { isBriefPath } from '../orchestration/compose.ts'
@@ -48,7 +48,8 @@ export function updateWork(db: DatabaseSync, game: string, name: Action, body: F
   const employeeId = identifier(body.employeeId)
   const eventId = identifier(body.requestId)
   const summary = message(body.summary)
-  const update = { game, taskId, employeeId, eventId, name, body }
+  const execution = executionFor(db, game, taskId, name, body)
+  const update = { game, taskId, employeeId, eventId, name, body, execution }
   // A reassignment or manual close can invalidate the old scope. Release only
   // that exact attempt, never change the new task, and require its last report.
   if (name === 'reconcile' && body.decision === 'release') {
@@ -67,7 +68,8 @@ export function updateWork(db: DatabaseSync, game: string, name: Action, body: F
   const { task, current, plan, brief } = scope
   requireStudio(body.revision === scope.revision, 'Assignment changed. Read context again.')
   const reviewing = task.status === 'Internal review'
-  const actor = reviewing ? plan.reviewerName : plan.ownerName
+  const credit = { coordinated: 'Codex', delegated: 'Delegated', manual: 'Manual', external: 'External' }
+  const actor = reviewing ? scope.handoff.reviewer.name : scope.handoff.owner.name
   requireStudio(employeeId === (reviewing ? plan.reviewerId : plan.ownerId),
     'Use the current assigned employee for this stage.')
   requireStudio(!task.locked && !task.hold && !unmetDependencies(task, current.tasks.tasks).length,
@@ -78,7 +80,7 @@ export function updateWork(db: DatabaseSync, game: string, name: Action, body: F
   const sessionId = bindSession(db, update, scope)
   const change = (action: Fields) => applyTaskAction(db, game, {
     ...action, id: taskId, version: current.tasks.version, reason: summary,
-  }, 'Codex · ' + actor)
+  }, credit[execution] + ' · ' + actor)
   const payload: Fields = { summary }
   let type: string
   switch (name) {

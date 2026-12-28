@@ -65,6 +65,11 @@ export function compileBrief(
   current: NonNullable<ReturnType<ProjectDatabase['briefContext']>>,
   mode: 'conversation' | 'disabled' | 'manual' | 'codex',
 ) {
+  if (game !== current.project.id || game !== current.tasks.projectId || game !== current.build.projectId)
+    return {
+      text: '', revision: '', references: [], warnings: [],
+      blockers: ['Reopen the selected game and review the assignment again.'],
+    }
   const { sections, blockers, warnings } = composeBrief({
     ...current,
     mode,

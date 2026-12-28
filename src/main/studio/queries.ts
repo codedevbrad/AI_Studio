@@ -6,6 +6,7 @@ import { applyTaskAction } from '../tasks/store.ts'
 import { readAssignment } from '../projects/database.ts'
 import { compileBrief } from '../orchestration/brief.ts'
 import type { Project } from '../../shared/projects'
+import { employees as resolveEmployees } from './employees.ts'
 import { sessionQuery } from './session-read.ts'
 import { fields, fingerprint, identifier, requireStudio, type Fields } from './input.ts'
 
@@ -19,7 +20,7 @@ export function assignment(db: DatabaseSync, game: string, taskId: string) {
   const latest = db.prepare(`SELECT last_event,ended,id FROM studio_sessions
     WHERE project_id=? AND task_id=? ORDER BY rowid DESC LIMIT 1`).get(game, taskId)
   const revision = fingerprint([brief.revision, latest?.last_event])
-  return { current, task, plan: task.assignment, brief, revision, sessionId: latest && !latest.ended ? latest.id : null }
+  return { current, task, plan: task.assignment, brief, revision, ...resolveEmployees(current, task, task.assignment), sessionId: latest && !latest.ended ? latest.id : null }
 }
 
 export function query(db: DatabaseSync, project: Project, name: string, body: Fields) {
@@ -32,11 +33,11 @@ export function query(db: DatabaseSync, project: Project, name: string, body: Fi
   if (name === 'session') return sessionQuery(db, game, body)
   if (name === 'context') {
     fields(body, ['projectId','taskId'])
-    const { task, brief, current, revision, sessionId } = assignment(db, game, identifier(body.taskId))
+    const { task, brief, current, revision, sessionId, handoff } = assignment(db, game, identifier(body.taskId))
     const feature = current.build.features.find(f => f.id === task.featureId)!
     const history = current.tasks.history.filter(e => e.taskId === task.id).slice(0, 20)
     return { projectId: game, feature: { id: feature.id, title: feature.title, milestoneId: feature.milestoneId },
-      task, brief, revision, sessionId, history }
+      task, brief, revision, sessionId, handoff, history }
   }
   if (name === 'tasks') {
     fields(body, ['projectId','offset'])

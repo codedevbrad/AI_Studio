@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 10.4 · Employee Orchestration
+
+- Added separate owner and reviewer instructions, recorded skill versions, reported work origins and immutable credit on each attempt.
+
 ## Phase 10.3 · Work Sessions
 
 - Added work sessions for assigned owners and reviewers, scoped reports, exclusive employee, tool and declared path reservations, stale detection and explicit recovery.

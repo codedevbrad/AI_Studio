@@ -1,5 +1,11 @@
 # AI Studio architecture
 
+## 10.4 · Employee handoffs
+
+The [employee resolver](src/main/studio/employees.ts) supplies game-specific owner and reviewer identities. The conversation brief uses the instructions for the active role. The owner uses the versions pinned on the assignment and the reviewer uses their own effective skills at handoff. Guidance, membership and the relevant game context contribute to the attempt fingerprint. A changed scope requires explicit release and a fresh session. An earlier 10.3 session without this fingerprint can be inspected and released.
+
+Task history identifies the work origin and employee. Activity uses the Codex source for coordinated and delegated reports and the tool source for manual and external entries. The original session retains the precise origin and role even after a transfer. These are reported credits and cannot establish that a separate process ran.
+
 ## 10.3 · Work sessions
 
 SQLite version 25 adds `studio_sessions`, `studio_events` and `studio_reservations`. The [session service](src/main/studio/sessions.ts) uses the command transaction to bind reports to one employee and task, retain the pinned assignment and reserve declared files, Unreal packages and tools. Each session event points to one Activity record. A backup check verifies the session's last event, attribution and reservations. Recovery can release a departed employee's session with an uncredited Activity entry while preserving their original assignment.
