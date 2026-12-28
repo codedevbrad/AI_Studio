@@ -1,4 +1,5 @@
-import type { WorkReply } from '../../shared/work-sessions'
+import { StudioError } from '../studio/input.ts'
+import type { ControlReply, WorkReply } from '../../shared/work-sessions'
 import type { LiveReply } from '../../shared/live-review'
 import type { TimelineReply } from '../../shared/runs'
 import { RunError } from '../orchestration/ledger'
@@ -298,6 +299,15 @@ export class ProjectService {
       })
     } catch {
       return { ok: false, error: 'Choose a game to read its provider history.' }
+    }
+  }
+
+  async controlSession(id: unknown, action: unknown): Promise<ControlReply> {
+    try {
+      return await this.selected<ControlReply>(id, false, async game => this.db.controlSession(game.id, action))
+    } catch (error) {
+      return { ok: false, error: error instanceof StudioError
+        ? error.message : 'Refresh Operations and check that this session is still open in this game.' }
     }
   }
 

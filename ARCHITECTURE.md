@@ -1,5 +1,11 @@
 # AI Studio architecture
 
+## 10.6 · Operations
+
+SQLite version 26 adds a nullable stop timestamp and a per-task session index. Older command clients must upgrade before reporting. The [controller](src/main/studio/session-control.ts) validates game selection, session, last event and eligibility under the writer lock. Request and release records have no employee credit. A stop request updates the event pointer without refreshing the worker's timestamp or releasing any reservation. The next ordinary command is refused until the coordinator acknowledges the stop or the technical director confirms release. Only the confirmed attempt’s reservations are removed.
+
+Operations uses the [work view](src/main/studio/work-view.ts) for filtered session counts and detailed history. Opening it never starts a process. The historical provider and rehearsal routes remain read-only. See the [local workflow](docs/studio-communication.md#operations-and-stop-requests).
+
 ## 10.5 · Task execution
 
 The [work view](src/main/studio/work-view.ts) supplies a bounded projection to `window.studio.workSessions`. The desktop checks the calling frame and selection. The shared service checks the game again while reading SQLite. It returns 25 attempts or 40 events at a time and omits assignment instructions. Each review decision uses its saved status so later decisions never relabel earlier rounds.

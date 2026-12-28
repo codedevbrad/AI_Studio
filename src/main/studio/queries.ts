@@ -18,10 +18,11 @@ export function assignment(db: DatabaseSync, game: string, taskId: string) {
   const task = current?.tasks.tasks.find(item => item.id === taskId)
   requireStudio(current && task?.assignment, 'Choose an assigned task in this game.')
   const brief = compileBrief(game, taskId, [], [], current, 'conversation')
-  const latest = db.prepare(`SELECT last_event,ended,id FROM studio_sessions
+  const latest = db.prepare(`SELECT last_event,ended,id,stop_requested_at FROM studio_sessions
     WHERE project_id=? AND task_id=? ORDER BY rowid DESC LIMIT 1`).get(game, taskId)
   const revision = fingerprint([brief.revision, latest?.last_event])
-  return { current, task, plan: task.assignment, brief, revision, ...resolveEmployees(current, task, task.assignment), sessionId: latest && !latest.ended ? latest.id : null }
+  return { current, task, plan: task.assignment, brief, revision, ...resolveEmployees(current, task, task.assignment),
+    stopRequestedAt: latest?.stop_requested_at ?? null, sessionId: latest && !latest.ended ? latest.id : null }
 }
 
 export function query(db: DatabaseSync, project: Project, name: string, body: Fields) {
@@ -34,7 +35,7 @@ export function query(db: DatabaseSync, project: Project, name: string, body: Fi
   if (name === 'session') return sessionQuery(db, game, body)
   if (name === 'context') {
     fields(body, ['projectId','taskId'])
-    const { task, brief, current, revision, sessionId, handoff } = assignment(db, game, identifier(body.taskId))
+    const { task, brief, current, revision, sessionId, handoff, stopRequestedAt } = assignment(db, game, identifier(body.taskId))
     const feature = current.build.features.find(f => f.id === task.featureId)!
     const entries = current.tasks.history.filter(e => e.taskId === task.id)
     const history = entries.slice(0, 20)
@@ -53,7 +54,7 @@ export function query(db: DatabaseSync, project: Project, name: string, body: Fi
       }),
     } : null
     return { projectId: game, feature: { id: feature.id, title: feature.title, milestoneId: feature.milestoneId },
-      task, brief, revision, sessionId, handoff, submission, history }
+      task, brief, revision, sessionId, stopRequestedAt, handoff, submission, history }
   }
   if (name === 'tasks') {
     fields(body, ['projectId','offset'])

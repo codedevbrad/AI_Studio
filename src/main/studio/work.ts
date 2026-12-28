@@ -12,6 +12,7 @@ import { fields, identifier, message, requireStudio, type Fields } from './input
 const options = {
   start: ['mode','preparing','inputs','outputs','tools','execution'],
   interrupt: [],
+  'acknowledge-stop': ['lastEventId'],
   reconcile: ['decision','lastEventId'],
   cancel: [],
   finish: [],
@@ -53,20 +54,24 @@ export function updateWork(db: DatabaseSync, game: string, name: Action, body: F
   const update = { game, taskId, employeeId, eventId, name, body, execution }
   // A reassignment or manual close can invalidate the old scope. Release only
   // that exact attempt, never change the new task, and require its last report.
-  if (name === 'reconcile' && body.decision === 'release') {
+  const acknowledgement = name === 'acknowledge-stop'
+  if (acknowledgement || (name === 'reconcile' && body.decision === 'release')) {
     const previous = currentSession(db, game, taskId)
     requireStudio(previous && previous.employeeId === employeeId && previous.id === identifier(body.sessionId) &&
       previous.lastEventId === identifier(body.lastEventId), 'Inspect the current session before releasing it.')
+    if (acknowledgement) requireStudio(previous.stopRequestedAt, 'There is no pending stop request.')
+    else requireStudio(!previous.stopRequestedAt, 'Acknowledge the pending stop before releasing this session.')
     const task = applyTaskAction(db, game, { type: 'read' }).tasks.find(t => t.id === taskId)
     const revision = task?.assignment ? assignment(db, game, taskId).revision : null
     requireStudio(task && body.revision === revision, 'Check the current assignment before release.')
     const result = reportSession(db, update, String(previous.id), previous.role === 'Reviewer',
-      'work.completed', { summary: ('Session released. ' + summary).slice(0, 500) })
+      'work.completed', { summary: ((acknowledgement ? 'Stop acknowledged. ' : 'Session released. ') + summary).slice(0, 500) })
     return { ...result, status: task.status,
       revision: revision === null ? null : assignment(db, game, taskId).revision }
   }
   const scope = assignment(db, game, taskId)
   const { task, current, plan, brief } = scope
+  requireStudio(!scope.stopRequestedAt, 'Stop requested. Inspect this session before acknowledging the stop.')
   requireStudio(body.revision === scope.revision, 'Assignment changed. Read context again.')
   const reviewing = task.status === 'Internal review'
   const credit = { coordinated: 'Codex', delegated: 'Delegated', manual: 'Manual', external: 'External' }

@@ -70,7 +70,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [10.3 · Work Sessions](10.3-sessions.md) | Track real work attempts, interruptions and safe recovery. | 10.2 | Complete | Inherit |
 | [10.4 · Employee Orchestration](10.4-employees.md) | Prepare employee instructions and distinguish delegated work from coordinated work. | 10.3 | Complete | Inherit |
 | [10.5 · Task Execution](10.5-tasks.md) | Connect work to checklist evidence, review and technical approval. | 10.4 | Complete | Inherit |
-| [10.6 · Operations Redesign](10.6-operations.md) | Show active work, decisions, blockers and completed sessions. | 10.5 | Current | Inherit |
+| [10.6 · Operations Redesign](10.6-operations.md) | Show active work, decisions, blockers and completed sessions. | 10.5 | Complete | Inherit |
 | [10.7 · Live Studio Integration](10.7-studio.md) | Keep task stages, activity and employee desks in sync. | 10.6 | Planned | Inherit |
 | [10.8 · Settings Redesign](10.8-settings.md) | Make integration status, workflow and recovery clear. | 10.7 | Planned | Inherit |
 | [10.9 · Integration Testing](10.9-verification.md) | Verify the complete chat-led workflow and document the handoff. | 10.8 | Planned | Inherit |

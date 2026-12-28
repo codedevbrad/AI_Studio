@@ -27,7 +27,13 @@ CREATE TABLE IF NOT EXISTS studio_reservations (
 CREATE INDEX IF NOT EXISTS studio_session_locks ON studio_reservations(session_id);`
 
 // Check links and reservations before accepting a migration or a restored backup.
-export function checkSessionSchema(db: DatabaseSync) {
+export function checkSessionSchema(db: DatabaseSync, version = 26) {
+  if (version >= 26 && db.prepare(`SELECT 1 FROM studio_sessions s
+      JOIN studio_events e ON e.session_id=s.id AND e.event_id=s.last_event
+      JOIN activity_events a ON a.project_id=e.project_id AND a.event_id=e.event_id
+      WHERE s.stop_requested_at IS NOT (CASE WHEN e.command='request-stop'
+        THEN json_extract(a.event,'$.timestamp') ELSE NULL END) LIMIT 1`).get())
+    throw Error('Invalid pending stop request.')
   const invalid = db.prepare(`SELECT 1 FROM studio_sessions s
     LEFT JOIN studio_events e ON e.project_id=s.project_id AND e.event_id=s.last_event
     WHERE e.session_id IS NOT s.id OR e.state IS NOT s.state OR e.sequence IS NOT
@@ -39,7 +45,10 @@ export function checkSessionSchema(db: DatabaseSync) {
     WHERE json_extract(a.event,'$.sessionId') IS NOT e.session_id
        OR json_extract(a.event,'$.taskId') IS NOT s.task_id
        OR (json_extract(a.event,'$.employeeId') IS NOT s.employee_id AND NOT (
-         e.command='reconcile' AND e.state='Cancelled' AND json_type(a.event,'$.employeeId') IS NULL
+         json_type(a.event,'$.employeeId') IS NULL AND (
+           (e.command IN ('reconcile','acknowledge-stop') AND e.state='Cancelled') OR
+           (e.command IN ('request-stop','release') AND json_extract(a.event,'$.source')='tool')
+         )
        )) LIMIT 1`).get()
   if (invalid || mismatched) throw Error('Invalid session history.')
   const held = db.prepare('SELECT resource FROM studio_reservations WHERE session_id=? ORDER BY resource')

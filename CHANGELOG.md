@@ -1,5 +1,10 @@
 # Change history
 
+## Phase 10.6 · Operations Redesign
+
+- Replaced the history-only Operations page with searchable sessions, attention and status filters, evidence and links to tasks and employee desks. Historical provider reviews and rehearsals remain separate.
+- Added durable stop requests, explicit acknowledgement and confirmed recovery without advancing the task. SQLite v26 protects pending requests against outdated command clients.
+
 ## Phase 10.5 · Task Execution
 
 - Added expandable task sessions with progress, evidence, file and feature links, skills and round-specific review outcomes. Limited CLI submissions to current owner evidence. Approval remains a desktop action.

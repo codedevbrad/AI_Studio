@@ -1,3 +1,4 @@
+import { controlSchema, controlSession } from '../studio/session-control.ts'
 import { workView } from '../studio/work-view.ts'
 import { sessionSchema, checkSessionSchema } from '../studio/session-schema.ts'
 import { commandSchema, checkCommandSchema } from '../studio/schema.ts'
@@ -134,6 +135,7 @@ const migrations = [
   liveSchema,
   commandSchema,
   sessionSchema,
+  controlSchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -322,7 +324,7 @@ export class ProjectDatabase {
       if (version >= 22) checkDeliverySchema(db)
       if (version >= 23) checkLiveSchema(db)
       if (version >= 24) checkCommandSchema(db)
-      if (version >= 25) checkSessionSchema(db)
+      if (version >= 25) checkSessionSchema(db, version)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -523,11 +525,15 @@ export class ProjectDatabase {
     return transaction(this.db, () => appendActivity(this.db, id, rows, cursor))
   }
 
-  // All records for one preview (or copy recheck) come from a single SQLite snapshot.
+  controlSession(projectId: string, input: unknown) {
+    return transaction(this.db, () => controlSession(this.db, projectId, input))
+  }
+
   workSessions(projectId: string, query: unknown) {
     return transaction(this.db, () => workView(this.db, projectId, query))
   }
 
+  // All records for one preview (or copy recheck) come from a single SQLite snapshot.
   briefContext(projectId: string, taskId: string) {
     return transaction(this.db, () => {
       return readAssignment(this.db, projectId, taskId)

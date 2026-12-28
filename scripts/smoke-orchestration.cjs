@@ -152,6 +152,8 @@ module.exports = async ({ profile, evaluate, click, until, snapshot, fill, actio
   assert.equal((await call('runs', { type: 'pause', paused: true })).ok, false)
   assert.equal((await call('liveReview', { type: 'prepare', taskId: task.id })).ok, false)
   await page('operations')
+  await show('[data-work-history]')
+  await click('[data-work-history]')
   await show('[data-history-empty]')
   await absent('[data-run-pause],[data-run-advance],[data-run-approve],[data-run-cancel]')
   await absent('[data-run-reconcile],[data-live-start],[data-live-stop],[data-live-resolve]')

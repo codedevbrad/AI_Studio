@@ -3,7 +3,7 @@ import { signalTTL } from '../../shared/activity-state.ts'
 import { fields, identifier, requireStudio, type Fields } from './input.ts'
 
 const columns = `id,project_id AS projectId,task_id AS taskId,employee_id AS employeeId,
-  role,state,started,updated,ended,last_event AS lastEventId`
+  role,state,started,updated,ended,last_event AS lastEventId,stop_requested_at AS stopRequestedAt`
 
 export function isStale(updated: string) {
   return Date.now() - Date.parse(updated) >= signalTTL

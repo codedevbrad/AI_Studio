@@ -12,7 +12,7 @@ Open **Game Build** for milestones, features, categories and revision history. S
 
 For the [Phase 7 walkthrough](docs/tasks.md#verification), run `npm run verify:tasks`. It includes the complete desktop checks, a second Electron launch with saved review history and a 200-task board.
 
-Open an assigned task to review and copy its manual brief. [Studio communication](docs/studio-communication.md) describes chat-led work. Operations retains earlier simulations and failed provider attempts as read-only history. The desktop cannot start a provider or a rehearsal.
+Open an assigned task to review and copy its manual brief. [Studio communication](docs/studio-communication.md) describes chat-led work. Operations tracks work sessions, evidence and [stop requests](docs/studio-communication.md#operations-and-stop-requests). Earlier simulations and failed provider attempts remain read-only history. The desktop cannot start a provider or a rehearsal.
 
 Selected games record [local activity](docs/activity.md). In a managed game's task details, use **Copy reporting context** to share the task and assignment IDs. Open **Studio → Feed** for recent reports and observed file changes. Pause updates, inspect an event or mark the game read. Open **Activity** for searchable history, attention filters and per-game desktop alerts.
 

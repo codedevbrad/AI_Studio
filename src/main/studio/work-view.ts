@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { WorkEvent, WorkReply, WorkSummary } from '../../shared/work-sessions'
+import { signalTTL } from '../../shared/activity-state.ts'
 import { isExecution } from '../../shared/execution.ts'
 import { active } from '../activity/store.ts'
 import { fields, identifier, requireStudio } from './input.ts'
@@ -19,7 +20,7 @@ const command = `CASE WHEN e.command='review' THEN
 const reports = `JOIN activity_events a ON a.project_id=e.project_id AND a.event_id=e.event_id
   LEFT JOIN studio_receipts r ON r.project_id=e.project_id AND r.request_id=e.event_id`
 const query = `SELECT s.id,s.project_id AS projectId,s.task_id AS taskId,s.employee_id AS employeeId,
-  s.role,s.state,s.started,s.updated,s.ended,s.last_event AS lastEventId,
+  s.role,s.state,s.started,s.updated,s.ended,s.stop_requested_at AS stopRequestedAt,s.last_event AS lastEventId,
   t.status AS taskStatus,t.feature_id AS featureId,f.title AS feature,
   json_extract(s.snapshot,'$.number') AS number,json_extract(s.snapshot,'$.title') AS title,
   json_extract(s.snapshot,'$.employee') AS employee,json_extract(s.snapshot,'$.execution') AS execution,
@@ -55,15 +56,39 @@ function offset(value: unknown, fallback: number) {
 // Return only the UI fields. Do not expose the raw assignment or instructions.
 export function workView(db: DatabaseSync, projectId: string, input: unknown): WorkReply {
   active(db, projectId)
-  fields(input, ['type','taskId','offset','sessionId','before'])
+  fields(input, ['type','taskId','offset','sessionId','before','filter','search'])
   if (input.type === 'list') {
-    fields(input, ['type','taskId','offset'])
+    fields(input, ['type','taskId','offset','filter','search'])
     const task = input.taskId === undefined ? null : identifier(input.taskId)
     if (task) requireStudio(db.prepare('SELECT 1 FROM tasks WHERE project_id=? AND id=?').get(projectId, task))
-    const rows = db.prepare(query + ` AND (? IS NULL OR s.task_id=?)
-      ORDER BY s.ended IS NULL DESC,s.updated DESC,s.rowid DESC LIMIT ? OFFSET ?`)
-      .all(projectId, task, task, pageSize + 1, offset(input.offset, 0))
-    return { ok: true, type: 'list', projectId, more: rows.length > pageSize,
+    const filter = input.filter === undefined ? 'all' : input.filter
+    requireStudio(filter === 'all' || filter === 'open' || filter === 'attention' || filter === 'closed')
+    const term = input.search === undefined ? '' : input.search
+    requireStudio(typeof term === 'string' && term.length <= 120 && !/\p{Cc}/u.test(term))
+    const needle = term.trim()
+    const cutoff = new Date(Date.now() - signalTTL).toISOString()
+    const attention = `s.ended IS NULL AND (s.state IN ('Blocked','Interrupted') OR
+      s.stop_requested_at IS NOT NULL OR s.updated<=?)`
+    // Search the requested game before pagination. Bind all user input as
+    // values so wildcard characters in employee and feature names are literal.
+    const match = ` AND (? IS NULL OR s.task_id=?) AND (?='' OR instr(lower(
+      json_extract(s.snapshot,'$.title') || ' ' || json_extract(s.snapshot,'$.employee')
+      || ' ' || f.title || ' ' || printf('T-%03d',t.number)),lower(?))>0)`
+    const params = [projectId, task, task, needle, needle]
+    const count = db.prepare(`SELECT count(*) AS total,
+      count(*) FILTER (WHERE s.ended IS NULL) AS active,
+      count(*) FILTER (WHERE ${attention}) AS attention
+      FROM studio_sessions s JOIN tasks t ON t.project_id=s.project_id AND t.id=s.task_id
+      JOIN build_features f ON f.project_id=t.project_id AND f.id=t.feature_id
+      WHERE s.project_id=?` + match).get(cutoff, ...params)!
+    const all = Number(count.total)
+    const open = Number(count.active)
+    const counts = { all, open, attention: Number(count.attention), closed: all - open }
+    const condition = { all: '1', open: 's.ended IS NULL', closed: 's.ended IS NOT NULL', attention }[filter]
+    const rows = db.prepare(query + match + ' AND ' + condition +
+      ' ORDER BY s.ended IS NULL DESC,coalesce(s.stop_requested_at,s.updated) DESC,s.rowid DESC LIMIT ? OFFSET ?')
+      .all(...params, ...(filter === 'attention' ? [cutoff] : []), pageSize + 1, offset(input.offset, 0))
+    return { ok: true, type: 'list', projectId, counts, more: rows.length > pageSize,
       sessions: rows.slice(0, pageSize).map(summary) }
   }
   fields(input, ['type','sessionId','before'])

@@ -74,14 +74,20 @@ module.exports = async function workSessions({
     })
     return receipt
   }
+  const operations = require('./smoke-operations.cjs')({
+    game, task, action, employeeId, call, evaluate, until, show, click, page, snapshot,
+  })
+  const previous = await operations.recovery(send, path)
+  receipt = command('context', scope)
   const owner = send('start', 'Comparing lighting.', { execution: 'delegated', outputs: [path] })
   send('progress', 'Checked dawn.', { progress: 45 })
   const active = await call('workSessions', list)
-  assert.equal(active.sessions.length, 1)
+  assert.equal(active.sessions.length, 2)
   assert.equal(active.sessions[0].progress, 45)
   assert.equal(active.sessions[0].employeeId, employeeId)
   assert.equal(active.sessions[0].execution, 'delegated')
   assert.equal(active.sessions[0].ended, null)
+  await operations.active(owner.sessionId, previous)
   send('checklist', 'The path was visible at dawn and dusk.', { criteria: [1] })
   const evidence = send('evidence', 'Recorded the comparison.', { files: [path] })
   send('submit', 'Submitted the palette review.', { reportIds: [evidence.eventId] })
@@ -97,7 +103,7 @@ module.exports = async function workSessions({
   assert.equal(history.session.role, 'Owner')
   assert.deepEqual(history.events.find(row => row.eventId === evidence.eventId).files, [path])
   const attempts = (await call('workSessions', list)).sessions
-  assert.equal(attempts.length, 2)
+  assert.equal(attempts.length, 3)
   assert.equal(attempts.find(row => row.role === 'Reviewer').employeeId, reviewerId)
 
   await page('tasks')
@@ -122,5 +128,6 @@ module.exports = async function workSessions({
   const saved = (await call('tasks')).snapshot.tasks.find(row => row.id === task.id)
   assert.equal(saved.status, 'Awaiting approval')
   assert.equal(saved.criteria[0].done, true)
+  await operations.closed(owner, review, evidence, path)
   console.log('Task work sessions passed across independent clients, owner evidence and reviewer handoff.')
 }

@@ -19,6 +19,9 @@ const labels: Record<string, string> = {
   cancel: 'Session cancelled',
   interrupt: 'Interrupted',
   reconcile: 'Reconciled',
+  'request-stop': 'Stop requested',
+  'acknowledge-stop': 'Stop acknowledged',
+  release: 'Session released',
 }
 
 export function reportLabel(command: string) {
@@ -35,16 +38,19 @@ export function ReportTime({ at }: { at: string }) {
 }
 
 type Page = WorkDetail & { cursor: number | undefined }
-type Props = { session: WorkSummary; linked: boolean }
+type Props = { session: WorkSummary; linked: boolean; initial?: WorkDetail | undefined }
 
-export function WorkReports({ session, linked }: Props) {
+export function WorkReports({ session, linked, initial }: Props) {
   const { id, projectId, featureId, taskId, lastEventId } = session
   const [before, setBefore] = useState<number>()
-  const [page, setPage] = useState<Page>()
+  const [page, setPage] = useState<Page | undefined>(() =>
+    initial ? { ...initial, events: initial.events.slice().reverse(), cursor: undefined } : undefined,
+  )
   const [problem, setProblem] = useState('')
   const pending = !problem && (!page || page.cursor !== before)
 
   useEffect(() => {
+    if (initial && before === undefined) return
     let active = true
     async function read() {
       try {
@@ -69,7 +75,7 @@ export function WorkReports({ session, linked }: Props) {
     }
     void read()
     return () => { active = false }
-  }, [projectId, taskId, id, before, lastEventId])
+  }, [projectId, taskId, id, before, lastEventId, initial])
 
   function files(paths: string[]) {
     return paths.map(path => (

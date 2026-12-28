@@ -79,7 +79,17 @@ Supply `projectId` and `sessionId` instead for the original assignment, reservat
 - Five minutes without an update marks an open attempt stale. Silence never confirms that a worker stopped. Use `interrupt` for a known interruption. A stale, blocked or interrupted attempt keeps its reservations across restarts.
 - Check the actual work and the last accepted report. Supply the session's `lastEventId` and `decision` with the normal change fields to `reconcile`. Choose `resume` only for the same attempt and assignment. Remove any task hold in Tasks first.
 - Once work has stopped, choose `release` to close that attempt as Cancelled and free its reservations. Use the original session's employee ID and the current assignment revision, even after reassignment. If Tasks shows the task has been unassigned, use `revision: null`. A release never changes the task or starts a replacement.
-- The Operations page currently shows historical attempts from Phase 9. Session inspection is available through these commands pending the Operations redesign in 10.6.
+
+### Operations and stop requests
+
+Open **Operations** for the selected game. Search by task number, title, employee or feature. Open includes every unfinished attempt. Attention includes stale, blocked, interrupted and stop-pending attempts. Closed keeps previous decisions and evidence. Expand an attempt to see the latest reported progress, work history, file references and navigation back to the task and desk. The history tab holds the older provider reviews and rehearsals. Use Refresh to see external updates.
+
+1. **Request stop** records your request in SQLite. The desktop cannot send a kill signal to this chat, Blender or Unreal. Tell the active conversation to stop as well. The session retains its last worker state and reservations.
+2. For active work, check `context.stopRequestedAt` or `session.stopRequestedAt` before each next step. A pending request prevents further ordinary reports and submissions. When it is safe to stop, verify the actual work has ceased and record what remains.
+3. Send `acknowledge-stop` with the normal change fields, fresh revision and the session's latest `lastEventId`. This closes only the attempt and frees its reservations. An unassigned task uses the original employee ID and a null revision. An interrupted conversation never automatically retries.
+4. If the conversation cannot respond, check that all work has stopped before confirming **Release** in Operations. This option is available for stale, blocked, interrupted or stop-pending work. Release keeps the task stage, holds, evidence and approval unchanged. A new attempt is always explicit.
+
+For a recoverable interruption with **no** pending stop, use the normal `reconcile` command above. The desktop never auto-resumes a worker.
 
 ## Manual handoff
 
@@ -95,4 +105,4 @@ Run `npm test -- tests/studio- --maxWorkers=3` from the checkout to exercise the
 
 An active Codex conversation coordinates authorised work. Studio stores the selected game's assignments, reports and evidence. Opening Studio does not launch a worker. A session identifies an attempt, a task describes the assignment and a review records a decision. Missing reports cannot establish whether an external process is still working.
 
-The first batch retires provider and rehearsal entry points, introduces a local command interface and records work sessions. The next two batches cover employee handoffs, task and Operations views, live synchronisation, settings and end-to-end verification. Approval stays with the technical director. Game assets and game repositories remain separate.
+The first two batches cover the local command interface, work sessions, employee handoffs, task evidence and Operations. Batch 3 covers live synchronisation, Settings and end-to-end verification. Approval stays with the technical director. Game assets and game repositories remain separate.

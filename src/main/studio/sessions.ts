@@ -75,7 +75,7 @@ export function bindSession(db: DatabaseSync, update: SessionUpdate, scope: Assi
 
 function nextState(name: Action, mode: unknown, body: Fields, reviewing: boolean) {
   if (name === 'submit' || name === 'review' || name === 'finish') return 'Finished'
-  if (name === 'cancel' || (name === 'reconcile' && body.decision === 'release')) return 'Cancelled'
+  if (name === 'acknowledge-stop' || name === 'cancel' || (name === 'reconcile' && body.decision === 'release')) return 'Cancelled'
   if (name === 'interrupt') return 'Interrupted'
   if (name === 'block' || mode === 'attention') return 'Blocked'
   if (name === 'evidence' || mode === 'waiting') return 'Waiting'
@@ -92,7 +92,7 @@ export function reportSession(db: DatabaseSync, update: SessionUpdate, sessionId
   const ended = state === 'Finished' || state === 'Cancelled' ? now : null
   // A historical owner can leave the roster after an unassignment. Keep their
   // session snapshot without crediting a new activity to a departed member.
-  const release = name === 'reconcile' && state === 'Cancelled'
+  const release = (name === 'acknowledge-stop' || name === 'reconcile') && state === 'Cancelled'
   const credit = !release || db.prepare(`SELECT 1 FROM memberships m JOIN employees e ON e.id=m.employee_id
     WHERE m.project_id=? AND m.employee_id=? AND e.archived=0`).get(game, employeeId)
   const input = { schemaVersion: 1, projectId: game, taskId, eventId, ...(credit ? { employeeId } : {}),
@@ -101,7 +101,7 @@ export function reportSession(db: DatabaseSync, update: SessionUpdate, sessionId
     'The linked activity report was rejected. No change was applied.')
   db.prepare(`INSERT INTO studio_events(project_id,session_id,event_id,command,state)
     VALUES(?,?,?,?,?)`).run(game, sessionId, eventId, name, state)
-  const changed = db.prepare(`UPDATE studio_sessions SET state=?,updated=?,ended=?,last_event=?
+  const changed = db.prepare(`UPDATE studio_sessions SET state=?,updated=?,ended=?,last_event=?,stop_requested_at=NULL
     WHERE id=? AND project_id=? AND ended IS NULL`).run(state, now, ended, eventId, sessionId, game)
   requireStudio(changed.changes === 1)
   if (ended) db.prepare('DELETE FROM studio_reservations WHERE session_id=?').run(sessionId)

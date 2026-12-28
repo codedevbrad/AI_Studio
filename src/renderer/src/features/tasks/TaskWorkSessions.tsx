@@ -1,5 +1,7 @@
 import { useEffect, useId, useState } from 'react'
-import { Activity, ChevronDown, RefreshCw } from 'lucide-react'
+import { Link } from 'react-router'
+import { Activity, ArrowUpRight, ChevronDown, RefreshCw } from 'lucide-react'
+import { projectURL } from '@/features/projects/common'
 import { Button } from '@/components/ui/button'
 import { executionLabels } from '../../../../shared/execution'
 import type { WorkSummary } from '../../../../shared/work-sessions'
@@ -117,13 +119,14 @@ function Attempt({ session, linked }: { session: WorkSummary; linked: boolean })
             </span>
             <span className="work-state" data-work-state={state} data-stale={stale}>
               {state}{stale && ' · Stale'}
+              {session.stopRequestedAt && !session.ended && ' · Stop requested'}
             </span>
           </span>
           <span className="line-clamp-2 text-foreground">
             {reportLabel(session.command)} · {session.summary}
           </span>
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-            <ReportTime at={session.updated} />
+            <ReportTime at={session.stopRequestedAt ?? session.updated} />
             {progress !== null && (
               <span className="inline-flex items-center gap-2">
                 <progress aria-label="Reported progress" max={100} value={progress} />
@@ -136,6 +139,13 @@ function Attempt({ session, linked }: { session: WorkSummary; linked: boolean })
       </button>
       {open && (
         <div id={id}>
+          <Link
+            className="mx-3 mt-3 inline-flex items-center gap-1 font-medium text-primary hover:underline"
+            data-work-session={session.id}
+            to={projectURL(session.projectId) + '/operations?session=' + encodeURIComponent(session.id)}
+          >
+            Open in Operations <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
           <WorkReports key={session.lastEventId} session={session} linked={linked} />
         </div>
       )}

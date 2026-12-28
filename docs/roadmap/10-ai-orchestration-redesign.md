@@ -16,7 +16,11 @@ Each subphase shares `phase-ten` and has its own verification and commit. See th
 
 ## Batch 1 handoff
 
-The desktop retains manual handoff and historical Operations. Use the [local commands](../studio-communication.md) to inspect the selected game, report actual work and reconcile a session. The CLI shares the task, activity and approval rules with the application. A new employee view, redesigned Operations and automatic refresh across open views are planned for later batches.
+The desktop retains manual handoff and historical Operations. Use the [local commands](../studio-communication.md) to inspect the selected game, report actual work and reconcile a session. The CLI shares the task, activity and approval rules with the application. Automatic refresh across open views is planned for 10.7.
+
+## Batch 2 handoff
+
+The owner and reviewer receive separate guidance. Open Tasks for the evidence and decision history, or Operations to filter work across the current game, inspect a session and request a stop. The [recovery guide](../studio-communication.md#operations-and-stop-requests) explains acknowledgement and confirmed release. Refresh open views after a command. No real game trial is included in this batch.
 
 ## Starting point
 

@@ -1,5 +1,5 @@
 import { liveReviewChannel } from '../shared/live-review'
-import { workSessionsChannel } from '../shared/work-sessions'
+import { sessionControlChannel, workSessionsChannel } from '../shared/work-sessions'
 import { runTimelineChannel } from '../shared/runs'
 import { runsChannel } from '../shared/runs'
 import { briefChannel } from '../shared/execution-brief'
@@ -22,6 +22,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { runtimeChannel, type StudioBridge } from '../shared/studio'
 
 const bridge: StudioBridge = {
+  controlSession: (id, action) => ipcRenderer.invoke(sessionControlChannel, id, action),
   workSessions: (id, query) => ipcRenderer.invoke(workSessionsChannel, id, query),
   executionBrief: (id, action) => ipcRenderer.invoke(briefChannel, id, action),
   runs: (id, action) => ipcRenderer.invoke(runsChannel, id, action),

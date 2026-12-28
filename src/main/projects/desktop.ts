@@ -1,5 +1,5 @@
 import { liveReviewChannel } from '../../shared/live-review'
-import { workSessionsChannel } from '../../shared/work-sessions'
+import { sessionControlChannel, workSessionsChannel } from '../../shared/work-sessions'
 import { runTimelineChannel } from '../../shared/runs'
 import { runsChannel } from '../../shared/runs'
 import { briefChannel } from '../../shared/execution-brief'
@@ -171,6 +171,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
       return service.request(args[0])
     },
   )
+  contents.ipc.handle(sessionControlChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
+    return service?.controlSession(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
+  })
   contents.ipc.handle(workSessionsChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 2)
     return service?.workSessions(args[0], args[1]) ?? { ok: false, error: 'Open a game first.' }
