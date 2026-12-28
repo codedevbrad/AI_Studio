@@ -71,19 +71,31 @@ module.exports = function liveChecks({ evaluate, click, show, until, snapshot, t
     if (!(await evaluate('!!document.querySelector(' + JSON.stringify(expanded) + ')')))
       await click(attempt(owner.sessionId))
     await show(event(checked.eventId))
+    // The checklist reports 100%. Record a later estimate that must remain
+    // in history without overriding the completed submission.
+    const estimate = send('progress', 'Writing up the comparison.', { progress: 96 })
     const evidence = send('evidence', 'Recorded the comparison.', { files: [path] })
     await rendered('task-evidence', evidence, [expanded], [event(evidence.eventId), path])
     const submission = send('submit', 'Submitted the palette review.', { reportIds: [evidence.eventId] })
-    await rendered('task-submission', submission, [stage('Internal review')], [row + '[data-review-kind="Submitted"]'])
-    const review = send('start', 'Reviewing both lighting conditions.', {}, reviewerId)
-    assert.notEqual(review.sessionId, owner.sessionId)
-    await rendered('task-reviewer', review, [attempt(review.sessionId), 'Reviewer'])
+    await rendered('task-submission', submission, [stage('Internal review')],
+      [row + '[data-review-kind="Submitted"]'], [attempt(owner.sessionId), '100%'])
+    const first = send('start', 'Reviewing both lighting conditions.', {}, reviewerId)
+    assert.notEqual(first.sessionId, owner.sessionId)
+    await rendered('task-reviewer', first, [attempt(first.sessionId), 'Reviewer'])
+    const changes = send('review', 'Clarify the dusk comparison.', { decision: 'changes' }, reviewerId)
+    assert.equal(changes.status, 'In progress')
+
+    // The second owner attempt submits evidence without any percentage.
+    send('start', 'Clarifying the comparison.')
+    const revised = send('evidence', 'Added the dusk comparison.', { files: [path] })
+    const resubmission = send('submit', 'Ready for another review.', { reportIds: [revised.eventId] })
+    const review = send('start', 'Reviewing the revision.', {}, reviewerId)
     const findings = 'Contrast meets the visibility criterion.'
     const pass = send('review', findings, { decision: 'pass' }, reviewerId)
     assert.equal(pass.status, 'Awaiting approval')
     await rendered('task-approval-gate', pass, [stage('Awaiting approval')],
       [row + '[data-review-kind="Review passed"]', findings], [attempt(review.sessionId), findings])
-    return { evidence, review }
+    return { evidence, review, changes, resubmission, estimate }
   }
 
   function verify() {

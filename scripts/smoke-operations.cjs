@@ -24,8 +24,17 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     await show('[data-op-task]')
   }
 
+  async function outcome(id, expected) {
+    const cell = row(id) + ' .ops-percent'
+    await show(cell + ' span')
+    assert.equal(await evaluate(find(cell + ' span') + '.innerText.trim()'), expected)
+    if (expected === '100%') await show(cell + ' progress[aria-label="Session completion"][value="100"]')
+    if (!expected.endsWith('%')) assert.equal(await evaluate('!!' + find(cell + ' progress')), false)
+  }
+
   async function recovery(send, output) {
     const { sessionId } = send('start', 'Compare palette options.', { outputs: [output] })
+    send('progress', 'Checked the first sample.', { progress: 31 })
     const paused = send('interrupt', 'Lost contact before confirming the palette.')
     const stop = { type: 'request-stop', sessionId, lastEventId: paused.eventId }
     assert.equal((await call('controlSession', stop, randomUUID())).ok, false)
@@ -34,6 +43,7 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     await filter('attention')
     await select(sessionId)
     await until(find(row(sessionId)) + '?.textContent.includes("Interrupted")')
+    await outcome(sessionId, '31%')
     await open('[data-op-stop]:enabled')
     await show('[data-op-pending]')
     const pending = await detail(sessionId)
@@ -57,6 +67,8 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     assert.equal(released.state, 'Cancelled')
     assert.ok(released.ended)
     assert.equal(released.taskStatus, 'In progress')
+    await show(row(sessionId) + ' [data-state="Cancelled"]')
+    await outcome(sessionId, '31%')
     return sessionId
   }
 
@@ -67,27 +79,7 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     await select(sessionId)
     await until(find(row(sessionId)) + '?.textContent.includes("45%")')
     assert.equal(await evaluate('!!' + find(row(previous))), false)
-    // The progress bar and its percentage must stay clear of the title
-    // at both the narrow and full-width container breakpoints.
-    const layout = await evaluate(`(() => {
-      const button = document.querySelector('${row(sessionId)}')
-      const parent = button.closest('[data-operations]')
-      const initial = parent.style.cssText
-      const sizes = []
-      try {
-        for (const width of [560, 860, 1120]) {
-          parent.style.containerType = 'inline-size'
-          parent.style.width = width + 'px'
-          const info = button.querySelector('.ops-work').getBoundingClientRect()
-          const percent = button.querySelector('.ops-percent').getBoundingClientRect()
-          const label = button.querySelector('.ops-percent span')
-          sizes.push((percent.left >= info.right || percent.top >= info.bottom) &&
-            label.offsetHeight < 28 && label.offsetWidth <= button.clientWidth)
-        }
-        return sizes
-      } finally { parent.style.cssText = initial }
-    })()`)
-    assert.deepEqual(layout, [true, true, true])
+    await checkLayout(sessionId)
     const progress = send('progress', 'Checked dusk.', { progress: 72 })
     await rendered('operations-progress', progress,
       [row(sessionId) + '[aria-expanded="true"]', '72%'], [report(progress.eventId), 'Checked dusk.'],
@@ -108,14 +100,44 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     // The task stays on screen for the owner's delivery and the reviewer's decision.
   }
 
-  async function closed(owner, review, evidence, path) {
+  // Keep both progress bars and the longest reviewer label clear of the task title.
+  async function checkLayout(sessionId) {
+    const layout = await evaluate(`(() => {
+      const button = document.querySelector('${row(sessionId)}')
+      const parent = button.closest('[data-operations]')
+      const initial = parent.style.cssText
+      const sizes = []
+      try {
+        for (const width of [560, 860, 1120]) {
+          parent.style.containerType = 'inline-size'
+          parent.style.width = width + 'px'
+          const info = button.querySelector('.ops-work').getBoundingClientRect()
+          const percent = button.querySelector('.ops-percent').getBoundingClientRect()
+          const label = button.querySelector('.ops-percent span')
+          sizes.push((percent.left >= info.right || percent.top >= info.bottom) &&
+            label.offsetHeight < 28 && label.scrollWidth <= percent.width + 1)
+        }
+        return sizes
+      } finally { parent.style.cssText = initial }
+    })()`)
+    assert.deepEqual(layout, [true, true, true])
+  }
+
+  async function closed(owner, { review, evidence, changes, resubmission, estimate }, path) {
     await open('[data-work-session="' + owner.sessionId + '"]')
     const evidenceText = find(report(evidence.eventId)) + '?.textContent.includes(' + JSON.stringify(path) + ')'
     await show('[data-op-task]')
     await until(evidenceText)
+    assert.ok(await evaluate(find(report(estimate.eventId)) + '?.textContent.includes("96%")'))
     await filter('closed')
-    await show(row(owner.sessionId))
-    await show(row(review.sessionId))
+    // Both review rounds are visible on the same task after it passes.
+    // The first decision must not follow the current task stage.
+    await outcome(owner.sessionId, '100%')
+    await outcome(resubmission.sessionId, '100%')
+    await outcome(changes.sessionId, 'Changes requested')
+    await outcome(review.sessionId, 'Passed')
+    await checkLayout(changes.sessionId)
+    await snapshot('operations-outcomes')
     await select(review.sessionId)
     await until(find('[data-operations]') + '?.textContent.includes("Contrast meets the visibility criterion.")')
     assert.equal((await detail(review.sessionId)).command, 'review-passed')

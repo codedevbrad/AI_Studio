@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, Blocks } from 'lucide-react'
+import { ArrowUpRight, Blocks, CircleCheck, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { featureURL, fileURL } from '@/features/game-build/GameFiles'
 import type { WorkDetail, WorkSummary } from '../../../../shared/work-sessions'
+import { sessionResult } from './session-result'
 
 const labels: Record<string, string> = {
   start: 'Started',
@@ -24,8 +25,35 @@ const labels: Record<string, string> = {
   release: 'Session released',
 }
 
-export function reportLabel(command: string) {
+function reportLabel(command: string) {
   return Object.hasOwn(labels, command) ? labels[command] : 'Report'
+}
+
+export function sessionSummary({ command, summary }: WorkSummary) {
+  if (command === 'review-passed' || command === 'changes-requested') return summary
+  return reportLabel(command) + ' · ' + summary
+}
+
+export function SessionResult({ session, empty }: { session: WorkSummary; empty?: string }) {
+  const result = sessionResult(session)
+  if (result === null) return empty ? <span>{empty}</span> : null
+  if (typeof result === 'number') {
+    const label = session.state === 'Finished' ? 'Session completion' : 'Last reported progress'
+    return (
+      <>
+        <progress aria-label={label} max={100} value={result} />
+        <span>{result}%</span>
+      </>
+    )
+  }
+  if (result === 'No decision') return <span>{result}</span>
+  const passed = result === 'Passed'
+  const Icon = passed ? CircleCheck : RotateCcw
+  return (
+    <span className={`inline-flex items-center gap-1.5 font-medium ${passed ? 'text-primary' : 'text-amber-200'}`}>
+      <Icon size={14} aria-hidden="true" /> {result}
+    </span>
+  )
 }
 
 export function ReportTime({ at }: { at: string }) {

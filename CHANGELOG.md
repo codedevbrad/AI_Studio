@@ -1,5 +1,10 @@
 # Change history
 
+## Operations · Session outcomes
+
+- Operations and Tasks show 100% for finished owner sessions and the decision for each completed review. A review that closes without a decision is labelled **No decision**.
+- Interrupted and cancelled sessions keep their last reported progress. Expanded reports preserve the original percentages. Task approval remains separate.
+
 ## Phase 10.9 · Integration Testing
 
 - Verify migration, concurrent clients, interruption and review across three Electron launches. Keep dependent work blocked until a human approves.
