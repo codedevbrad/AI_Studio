@@ -1,5 +1,11 @@
 # AI Studio architecture
 
+## 10.7 · Live views
+
+A [window-scoped monitor](src/main/studio/work-monitor.ts) checks the selected SQLite game every 180 ms for build versions, new activity and session events, and stale sessions. The monitor also checks immediately after a filesystem report. It sends only the game ID and the affected views through the isolated preload. Focus, restore, a changed selection and recovery from a failed read trigger a fresh check. Closing the window disposes the timer.
+
+Views subscribe only while mounted. Task changes refresh the shared build version. Catalog refreshes preserve the current search and ignore old responses. A planning game can display session signals without a local game folder. Imported game paths still require connection checks. No report, animation or notification grants technical approval.
+
 ## 10.6 · Operations
 
 SQLite version 26 adds a nullable stop timestamp and a per-task session index. Older command clients must upgrade before reporting. The [controller](src/main/studio/session-control.ts) validates game selection, session, last event and eligibility under the writer lock. Request and release records have no employee credit. A stop request updates the event pointer without refreshing the worker's timestamp or releasing any reservation. The next ordinary command is refused until the coordinator acknowledges the stop or the technical director confirms release. Only the confirmed attempt’s reservations are removed.

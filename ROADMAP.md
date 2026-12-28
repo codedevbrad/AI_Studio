@@ -24,7 +24,7 @@ The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan 
 
 **Phase 9 complete** — [Agent orchestration](docs/roadmap/09-agent-orchestration.md) covers rehearsals, recovery and the [authorised chat-led design review](docs/roadmap/09.10-live-codex.md#chat-led-trial). T-001 reached Awaiting approval. The [App Server provider](docs/orchestration.md#provider-readiness) remains unverified.
 
-**Phase 10 in progress** — [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) will make chat-led work visible across AI Studio and clarify Settings and Operations. Batch 1 is complete with [architecture cleanup](docs/roadmap/10.1-cleanup.md), [Studio communication](docs/roadmap/10.2-communication.md) and [work sessions](docs/roadmap/10.3-sessions.md). Batch 2 is complete with [employee orchestration](docs/roadmap/10.4-employees.md), [task execution](docs/roadmap/10.5-tasks.md) and [Operations](docs/roadmap/10.6-operations.md). Next is [live studio integration](docs/roadmap/10.7-studio.md).
+**Phase 10 in progress** — [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) will make chat-led work visible across AI Studio and clarify Settings and Operations. Batch 1 is complete with [architecture cleanup](docs/roadmap/10.1-cleanup.md), [Studio communication](docs/roadmap/10.2-communication.md) and [work sessions](docs/roadmap/10.3-sessions.md). Batch 2 is complete with [employee orchestration](docs/roadmap/10.4-employees.md), [task execution](docs/roadmap/10.5-tasks.md) and [Operations](docs/roadmap/10.6-operations.md). Batch 3 has completed [live studio integration](docs/roadmap/10.7-studio.md). Next is [Settings](docs/roadmap/10.8-settings.md).
 
 | Sequence | Product outcome |
 | --- | --- |

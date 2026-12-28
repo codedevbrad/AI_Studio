@@ -1,4 +1,5 @@
 import { liveReviewChannel } from '../shared/live-review'
+import { workChangedChannel, type WorkChange } from '../shared/work-change'
 import { sessionControlChannel, workSessionsChannel } from '../shared/work-sessions'
 import { runTimelineChannel } from '../shared/runs'
 import { runsChannel } from '../shared/runs'
@@ -45,6 +46,11 @@ const bridge: StudioBridge = {
   activitySearch: (id, query) => ipcRenderer.invoke(activitySearchChannel, id, query),
   activityAlerts: (id, enabled) => ipcRenderer.invoke(activityAlertsChannel, id, enabled),
   activityRead: (id, through) => ipcRenderer.invoke(activityReadChannel, id, through),
+  onWorkChanged: (listener) => {
+    const update = (_: unknown, notice: WorkChange) => listener(notice)
+    ipcRenderer.on(workChangedChannel, update)
+    return () => { ipcRenderer.removeListener(workChangedChannel, update) }
+  },
   onActivityChanged: (listener) => {
     const update = (_: unknown, id: string) => listener(id)
     ipcRenderer.on(activityChangedChannel, update)

@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 10.7 · Live Studio Integration
+
+- Added scoped SQLite notifications for Tasks, Activity, Operations, employee desks, Game Build and Game Files. Live views keep open reports and protect unsaved edits.
+
 ## Phase 10.6 · Operations Redesign
 
 - Replaced the history-only Operations page with searchable sessions, attention and status filters, evidence and links to tasks and employee desks. Historical provider reviews and rehearsals remain separate.

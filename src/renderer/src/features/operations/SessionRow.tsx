@@ -22,7 +22,8 @@ interface Props {
 
 function Controls({ row, onUpdated }: Pick<Props, 'row' | 'onUpdated'>) {
   const [busy, setBusy] = useState(false)
-  const [confirmed, setConfirmed] = useState(false)
+  const [confirmation, setConfirmation] = useState<string>()
+  const confirmed = confirmation === row.lastEventId
   const [error, setError] = useState('')
   const stop = row.stopRequestedAt
   const recoverable = !!stop || row.stale || row.state === 'Blocked' || row.state === 'Interrupted'
@@ -44,7 +45,7 @@ function Controls({ row, onUpdated }: Pick<Props, 'row' | 'onUpdated'>) {
     } catch {
       setError('Could not confirm the change. Refresh before trying again.')
     }
-    setConfirmed(false)
+    setConfirmation(undefined)
     setBusy(false)
   }
 
@@ -72,7 +73,7 @@ function Controls({ row, onUpdated }: Pick<Props, 'row' | 'onUpdated'>) {
           <label className="flex cursor-pointer items-start gap-2 text-foreground">
             <input
               type="checkbox" data-op-confirm className="mt-0.5 accent-primary"
-              checked={confirmed} disabled={busy} onChange={e => setConfirmed(e.target.checked)}
+              checked={confirmed} disabled={busy} onChange={e => setConfirmation(e.target.checked ? row.lastEventId : undefined)}
             />
             I’ve confirmed that {row.employee} has stopped work on this session.
           </label>
@@ -160,12 +161,12 @@ export function SessionRow({ row, employee, open, initial, linked, onToggle, onU
             {row.ended ? (
               <p>Session closed · <ReportTime at={row.ended} /></p>
             ) : (
-              <Controls key={row.lastEventId} row={row} onUpdated={onUpdated} />
+              <Controls row={row} onUpdated={onUpdated} />
             )}
           </aside>
           <div className="min-w-0">
             <h3>Reports &amp; evidence</h3>
-            <WorkReports key={row.lastEventId} session={row} initial={initial} linked={linked} />
+            <WorkReports session={row} initial={initial} linked={linked} />
           </div>
         </div>
       )}

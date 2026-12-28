@@ -1,4 +1,6 @@
 import { liveReviewChannel } from '../../shared/live-review'
+import { workChangedChannel } from '../../shared/work-change'
+import { monitorWork } from '../studio/work-monitor'
 import { sessionControlChannel, workSessionsChannel } from '../../shared/work-sessions'
 import { runTimelineChannel } from '../../shared/runs'
 import { runsChannel } from '../../shared/runs'
@@ -137,6 +139,16 @@ function nativeDialogs(window: BrowserWindow): ProjectDialogs {
 export function registerProjects(window: BrowserWindow, page: string) {
   const contents = window.webContents
   let service: ProjectService | undefined
+  let library: ProjectDatabase | undefined
+  const work = monitorWork(cursor => library?.workCursor(cursor), change => {
+    if (contents.isDestroyed() || contents.getURL() !== page) return
+    contents.send(workChangedChannel, change)
+    if (change.activity) contents.send(activityChangedChannel, change.projectId)
+  })
+  window.on('focus', work.recover)
+  window.on('restore', work.recover)
+  contents.on('did-finish-load', work.recover)
+  contents.once('destroyed', work.close)
   const changed = () => {
     if (!contents.isDestroyed() && contents.getURL() === page) contents.send(changedChannel)
   }
@@ -146,13 +158,10 @@ export function registerProjects(window: BrowserWindow, page: string) {
       checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
       try {
         service ??= new ProjectService(
-          new ProjectDatabase(join(app.getPath('userData'), 'studio.sqlite')),
+          library ??= new ProjectDatabase(join(app.getPath('userData'), 'studio.sqlite')),
           nativeDialogs(window),
           changed,
-          (id) => {
-            if (!contents.isDestroyed() && contents.getURL() === page)
-              contents.send(activityChangedChannel, id)
-          },
+          work.check,
           Notification.isSupported() ? new ActivityAlerts(() => {
             new Notification({
               title: 'AI Studio',
@@ -275,6 +284,7 @@ export function registerProjects(window: BrowserWindow, page: string) {
   window.once('close', (event) => {
     if (!service) return
     event.preventDefault()
+    work.close()
     void service.close().finally(() => {
       if (!window.isDestroyed()) window.destroy()
     })

@@ -63,12 +63,19 @@ module.exports = async ({
     }),
     make('test.failed', 'Side window has no blocking collision'),
   ]
-  append([...rows, ...example])
+  await click('[data-activity-pause]')
+  await shown('[data-activity-pause][aria-pressed="true"]')
+  append([rows[0]])
   await shown('[data-new-activity]')
   await count(19)
-  await click('[data-new-activity]')
+  await click('[data-activity-pause]')
+  await count(20)
+  assert.equal(await first(), rows[0].eventId)
+  append([...rows.slice(1), ...example])
+  await shown('[data-timeline-event="' + example.at(-1).eventId + '"]')
   await count(50)
   const newest = await first()
+  assert.equal(newest, example.at(-1).eventId)
   await fit(1330)
   await snapshot('activity-history')
   await click('[data-timeline-older]')
@@ -104,14 +111,26 @@ module.exports = async ({
   await evaluate('document.querySelector(' + JSON.stringify(selector) + ').focus()')
   await click(selector)
   await shown('[data-activity-details="' + found + '"]')
+  const matching = () =>
+    make('files.changed', 'Checked the lantern interaction', { files: ['Unreal/Lantern.cpp'] })
+  append([matching()])
+  await shown('[data-new-activity]')
+  await count(1)
+  assert.equal(await first(), found)
   await click('[data-activity-close]')
   await until('document.activeElement?.dataset.timelineEvent===' + JSON.stringify(found))
   await count(1)
+  await click('[data-new-activity]')
+  await count(2)
+  const live = matching()
+  append([live])
+  await count(3)
+  assert.equal(await first(), live.eventId)
   await fit(1300)
   await snapshot('activity-filters')
   await click('[data-clear-activity]')
   await count(50)
   console.log(
-    'Activity workspace passed: 126 records, stable paging, filtered history, focus, privacy and responsive layout',
+    'Activity workspace passed with 128 records, pause, live filters, stable paging, focus, privacy and responsive layout',
   )
 }

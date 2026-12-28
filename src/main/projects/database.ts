@@ -1,3 +1,4 @@
+import { workCursor, type WorkCursor } from '../studio/work-monitor.ts'
 import { controlSchema, controlSession } from '../studio/session-control.ts'
 import { workView } from '../studio/work-view.ts'
 import { sessionSchema, checkSessionSchema } from '../studio/session-schema.ts'
@@ -480,6 +481,14 @@ export class ProjectDatabase {
           : 'Unable to access Game Build. Refresh the project and try again.',
       }
     }
+  }
+
+  workCursor(previous?: WorkCursor) {
+    return workCursor(this.db, previous)
+  }
+
+  hasSessions(id: string) {
+    return !!this.db.prepare('SELECT 1 FROM studio_sessions WHERE project_id=? LIMIT 1').get(id)
   }
 
   activitySignals(id: string) {

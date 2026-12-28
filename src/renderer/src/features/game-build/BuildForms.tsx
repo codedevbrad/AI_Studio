@@ -33,6 +33,9 @@ function BuildDialog({
   children: ReactNode
   afterSave: () => void
 }) {
+  // The save function captures the version that supplied this draft. Keep
+  // that version even while the underlying build refreshes in the background.
+  const [saveDraft] = useState(() => save)
   const dialog = useRef<HTMLDialogElement>(null)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -47,7 +50,7 @@ function BuildDialog({
     setPending(true)
     setFailed(false)
     try {
-      if (await save(action)) {
+      if (await saveDraft(action)) {
         afterSave()
         onClose()
       } else setFailed(true)

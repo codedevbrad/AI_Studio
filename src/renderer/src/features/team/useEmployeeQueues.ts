@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useWorkChange } from '@/features/activity/useWorkChange'
 import { indexQueues } from './task-queues'
 
 type Result = { board: ReturnType<typeof indexQueues> } | { error: string }
@@ -7,6 +8,8 @@ type Result = { board: ReturnType<typeof indexQueues> } | { error: string }
 export function useEmployeeQueues(projectId?: string) {
   const [result, setResult] = useState<Result>()
   const [attempt, setAttempt] = useState(0)
+  // Keep the displayed queue and keyboard focus during background reads.
+  useWorkChange(projectId, 'tasks', () => setAttempt((value) => value + 1))
   useEffect(() => {
     if (!projectId) return
     let active = true

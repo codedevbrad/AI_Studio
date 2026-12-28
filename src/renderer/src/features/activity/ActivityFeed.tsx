@@ -234,10 +234,10 @@ export function ActivityFeed({ project }: { project: ProjectView }) {
           <Activity className="mb-3 size-8 text-muted-foreground" />
           <strong>No reports or file changes yet</strong>
           <p>
-            {!project.root
-              ? 'Link a workspace to see activity here.'
-              : project.kind === 'import'
-                ? 'File changes in this game will appear here.'
+            {project.status === 'Disconnected'
+              ? 'Reconnect the game folder to follow file changes.'
+              : project.kind === 'plan'
+                ? 'Work reports for this game will appear here.'
                 : 'Reports and file changes will appear here.'}
           </p>
         </div>

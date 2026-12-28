@@ -6,12 +6,12 @@ import {
   type Signal,
   type EmployeeState,
 } from '../../../../shared/activity-state'
-import { selectedRoot } from './preview-reference'
+import { activityScope } from './preview-reference'
 import { followSignals } from './follow-signals'
 
 interface Snapshot {
   project: string
-  root: string
+  scope: string | null
   signals: Signal[] | null
 }
 
@@ -21,14 +21,14 @@ export function useEmployeeActivity(
   project: string | undefined,
   team?: TeamSnapshot,
 ) {
-  const root = useLibrary((state) => project ? selectedRoot(state, project) : null)
+  const scope = useLibrary((state) => project ? activityScope(state, project) : undefined)
   const [snapshot, setSnapshot] = useState<Snapshot>()
   const [tick, setTick] = useState(0)
   useEffect(() => {
     setSnapshot(undefined)
-    if (!project || !root) return
+    if (!project || scope === undefined) return
     const { refresh, dispose } = followSignals(project, window.studio, (signals) =>
-      setSnapshot({ project, root, signals }),
+      setSnapshot({ project, scope, signals }),
     )
     const resume = () => {
       if (!document.hidden) {
@@ -41,9 +41,9 @@ export function useEmployeeActivity(
       document.removeEventListener('visibilitychange', resume)
       dispose()
     }
-  }, [project, root])
+  }, [project, scope])
   const current =
-    snapshot && snapshot.project === project && snapshot.root === root
+    snapshot && snapshot.project === project && snapshot.scope === scope
       ? snapshot.signals
       : undefined
   const states = useMemo(() => {
@@ -57,12 +57,12 @@ export function useEmployeeActivity(
         current ?? [],
         now,
       )
-      if (root && current === undefined && state.origin === 'unavailable')
+      if (scope !== undefined && current === undefined && state.origin === 'unavailable')
         state.label = 'Checking activity…'
       map.set(member.employeeId, state)
     }
     return map
-  }, [current, root, team, tick])
+  }, [current, scope, team, tick])
   useEffect(() => {
     let next = Infinity
     for (const state of states.values()) next = Math.min(next, state.expiresAt ?? Infinity)

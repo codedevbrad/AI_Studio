@@ -34,7 +34,7 @@ Read context first. Every change requires `projectId`, `taskId`, `employeeId`, t
 | submit | Include one to eight distinct reportIds from the current owner session's evidence receipts. Existing workflow rules enforce prerequisite and checklist completion. |
 | review | Use decision `changes` or `pass` and record independent findings in the summary. Passing stops at Awaiting approval. |
 
-Only report actual work. The CLI accepts no approval, arbitrary SQL, command execution or file content. Activity and task changes persist even when the desktop is closed. Refresh open views if necessary until the live synchronisation work in 10.7.
+Only report actual work. The CLI accepts no approval, arbitrary SQL, command execution or file content. Activity and task changes persist even when the desktop is closed. Open views follow committed changes for the selected game. Reopening a view reads the latest saved state. A paused feed or selected historical page keeps its position until you resume or choose the latest records.
 
 ### Review rounds
 
@@ -82,7 +82,7 @@ Supply `projectId` and `sessionId` instead for the original assignment, reservat
 
 ### Operations and stop requests
 
-Open **Operations** for the selected game. Search by task number, title, employee or feature. Open includes every unfinished attempt. Attention includes stale, blocked, interrupted and stop-pending attempts. Closed keeps previous decisions and evidence. Expand an attempt to see the latest reported progress, work history, file references and navigation back to the task and desk. The history tab holds the older provider reviews and rehearsals. Use Refresh to see external updates.
+Open **Operations** for the selected game. Search by task number, title, employee or feature. Open includes every unfinished attempt. Attention includes stale, blocked, interrupted and stop-pending attempts. Closed keeps previous decisions and evidence. Expand an attempt to see the latest reported progress, work history, file references and navigation back to the task and desk. The history tab holds the older provider reviews and rehearsals. The list follows local reports automatically. Refresh is also available for manual recovery.
 
 1. **Request stop** records your request in SQLite. The desktop cannot send a kill signal to this chat, Blender or Unreal. Tell the active conversation to stop as well. The session retains its last worker state and reservations.
 2. For active work, check `context.stopRequestedAt` or `session.stopRequestedAt` before each next step. A pending request prevents further ordinary reports and submissions. When it is safe to stop, verify the actual work has ceased and record what remains.

@@ -5,34 +5,44 @@ import { Button } from '@/components/ui/button'
 import type { Task } from '../../../../shared/tasks'
 import type { BriefAction, ExecutionBrief } from '../../../../shared/execution-brief'
 
-export function TaskBrief({ task }: { task: Task }) {
+export function TaskBrief({ task, version }: { task: Task; version: number }) {
   const { projectId } = useParams()
-  if (!projectId || !task.assignment) return null
+  if (!projectId) return null
   return (
     <Review
-      key={[projectId, task.id, task.updatedAt, task.assignment.ownerId, task.status].join('/')}
+      key={projectId + '/' + task.id}
+      assigned={!!task.assignment}
+      version={version}
       game={projectId}
       taskId={task.id}
     />
   )
 }
 
-function Review({ game, taskId }: { game: string; taskId: string }) {
+function Review({ game, taskId, version, assigned }: {
+  game: string
+  taskId: string
+  version: number
+  assigned: boolean
+}) {
   const [inputs, setInputs] = useState<string[]>([])
   const [output, setOutput] = useState('')
   const [brief, setBrief] = useState<ExecutionBrief>()
+  const [viewed, setViewed] = useState<number>()
   const [pending, setPending] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
   const [open, setOpen] = useState(false)
+  const stale = viewed !== undefined && viewed !== version
+  if (!assigned && !open && !output && !inputs.length) return null
   function changed() {
     setDirty(true)
     setCopied(false)
     setError('')
   }
   async function request(copy = false) {
-    if (pending) return
+    if (pending || !assigned || (copy && stale)) return
     const scope = {
       taskId,
       inputs,
@@ -55,6 +65,7 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
         setDirty(true)
         return
       }
+      setViewed(version)
       setBrief(reply.brief)
       setDirty(false)
       setCopied(reply.copied)
@@ -142,7 +153,7 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
               type="button"
               variant="outline"
               data-brief-refresh
-              disabled={pending}
+              disabled={pending || !assigned}
               onClick={() => void request()}
             >
               <RefreshCw />
@@ -152,7 +163,7 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
               size="sm"
               type="button"
               data-brief-copy
-              disabled={pending || dirty || !brief?.text || !!brief.blockers.length}
+              disabled={pending || stale || !assigned || dirty || !brief?.text || !!brief.blockers.length}
               onClick={() => void request(true)}
             >
               <Copy />
@@ -161,7 +172,11 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
             <span role="status" className="text-xs text-muted-foreground">
               {pending
                 ? 'Checking assignment…'
-                : copied
+                : !assigned
+                  ? 'This task no longer has an assignment.'
+                  : stale
+                    ? 'The task board changed. Refresh to review the new brief.'
+                    : copied
                   ? 'Copied to clipboard'
                   : dirty && !error
                     ? 'Refresh to review your changes.'
@@ -169,7 +184,7 @@ function Review({ game, taskId }: { game: string; taskId: string }) {
             </span>
           </div>
           {error && <p role="alert">{error}</p>}
-          {!dirty && brief && (
+          {assigned && !stale && !dirty && brief && (
             <>
               {brief.blockers.length > 0 && (
                 <ul

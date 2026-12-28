@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { useWorkChange } from '@/features/activity/useWorkChange'
 import { Activity, ArrowRight, CircleCheck, Inbox, ListFilter, RefreshCw, Search, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { projectURL } from '@/features/projects/common'
@@ -17,27 +18,8 @@ const filters = [
 
 type Query = { filter: WorkFilter; search: string; offset: number }
 type List = Extract<WorkReply, { type: 'list' }>
-type Page = { query: Query; list: List | null }
+type Page = { query: Query; list: List | null; extra?: WorkDetail | undefined }
 const first: Query = { filter: 'all', search: '', offset: 0 }
-
-// A direct link from a task may refer to a session beyond the first 25.
-function useLinkedSession(game: string, id: string | null, page: List | undefined | null) {
-  const [lookup, setLookup] = useState<{ id: string; page: List; item: WorkDetail | null }>()
-  useEffect(() => {
-    if (!id || !page) return
-    let active = true
-    async function read(target: string) {
-      const result = await window.studio.workSessions(game, { type: 'detail', sessionId: target })
-        .catch(() => null)
-      const valid = result?.ok && result.type === 'detail' && result.projectId === game &&
-        result.session.projectId === game && result.session.id === target
-      if (active && page) setLookup({ id: target, page, item: valid ? result : null })
-    }
-    void read(id)
-    return () => { active = false }
-  }, [game, id, page])
-  return lookup?.id === id && lookup.page === page ? lookup.item : undefined
-}
 
 function useRoster(game: string) {
   const [roster, setRoster] = useState<Map<string, Employee> | null>()
@@ -67,6 +49,8 @@ export function Sessions({ game }: { game: string }) {
   const [notice, setNotice] = useState('')
   const { filter, search, offset } = query
   const roster = useRoster(game)
+  const [refresh, setRefresh] = useState(0)
+  useWorkChange(game, 'sessions', () => setRefresh(n => n + 1))
   const linked = useLibrary(state => state.activeId === game &&
     state.projects.some(p => p.id === game && p.root && p.status !== 'Disconnected'))
 
@@ -79,18 +63,31 @@ export function Sessions({ game }: { game: string }) {
       if (!active) return
       const valid = result?.ok && result.type === 'list' && result.projectId === game &&
         result.sessions.every(s => s.projectId === game)
-      setPage({ query, list: valid ? result : null })
+      if (!valid) {
+        setPage({ query, list: null })
+        return
+      }
+      // A link from Tasks may target an older attempt. Read its detail before
+      // replacing the list so a background update never unmounts an open row.
+      let extra: WorkDetail | undefined
+      if (selected && !result.sessions.some(s => s.id === selected)) {
+        const detail = await window.studio.workSessions(game, { type: 'detail', sessionId: selected })
+          .catch(() => null)
+        if (detail?.ok && detail.type === 'detail' && detail.projectId === game &&
+          detail.session.projectId === game && detail.session.id === selected) extra = detail
+      }
+      if (active) setPage({ query, list: result, extra })
     }
-    const timer = window.setTimeout(() => void read(), search ? 180 : 0)
+    const timer = window.setTimeout(() => void read(), search ? 100 : 0)
     return () => {
       active = false
       window.clearTimeout(timer)
     }
-  }, [game, query, filter, search, offset])
+  }, [game, query, filter, search, offset, selected, refresh])
 
   const list = page?.query === query ? page.list : undefined
   const lookup = selected && list && !list.sessions.some(s => s.id === selected) ? selected : null
-  const extra = useLinkedSession(game, lookup, list)
+  const extra = lookup && page?.extra?.session.id === lookup ? page.extra : undefined
   const rows = extra && list ? [extra.session, ...list.sessions] : list?.sessions
   const filtered = filter !== 'all' || !!search.trim()
   function browse(next: Query) {
@@ -126,13 +123,13 @@ export function Sessions({ game }: { game: string }) {
         </label>
         <Button
           size="sm" variant="outline" data-op-refresh
-          onClick={() => { setNotice(''); setQuery({ ...query }) }}
+          onClick={() => { setNotice(''); setRefresh(n => n + 1) }}
         >
           <RefreshCw aria-hidden="true" /> Refresh
         </Button>
       </div>
       {notice && <p className="ops-notice" role="status">{notice}</p>}
-      {list === undefined || (lookup && extra === undefined) ? (
+      {list === undefined ? (
         <p role="status">Reading sessions…</p>
       ) : list === null ? (
         <p role="alert" className="op-alert">Could not read sessions. Refresh to try again.</p>

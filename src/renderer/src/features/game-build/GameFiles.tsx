@@ -1,3 +1,4 @@
+import { useWorkChange } from '@/features/activity/useWorkChange'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, FileText, Folder, Link2, RefreshCw } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -50,7 +51,8 @@ function FilesPage(props: Props) {
   const { project, build } = props
   const go = useNavigate()
   const [params, navigate] = useSearchParams()
-  const [catalog, setCatalog] = useState<GameCatalog>()
+  const [inventory, setInventory] = useState<{ root: Project['root']; catalog: GameCatalog }>()
+  const catalog = inventory?.root === project.root ? inventory?.catalog : undefined
   const [problem, setProblem] = useState('')
   const [refresh, setRefresh] = useState(0)
   const tab = params.get('tab') ?? 'guide'
@@ -60,11 +62,13 @@ function FilesPage(props: Props) {
   const needsFiles = tab !== 'decisions' || !!path
   const from = build.features.find((f) => f.id === params.get('for'))
   const heading = useRef<HTMLHeadingElement>(null)
+  useWorkChange(project.id, 'files', () => {
+    if (needsFiles && project.root) setRefresh(n => n + 1)
+  })
 
   useEffect(() => {
     if (!needsFiles) return
     let current = true
-    setCatalog(undefined)
     setProblem('')
     const failed = () => {
       if (current) setProblem('Game Files is unavailable. Refresh to retry.')
@@ -75,7 +79,7 @@ function FilesPage(props: Props) {
         .then((reply) => {
           if (!current) return
           if (!reply.ok) setProblem(reply.error)
-          else if (reply.type === 'catalog') setCatalog(reply.catalog)
+          else if (reply.type === 'catalog') setInventory({ root: project.root, catalog: reply.catalog })
           else failed()
         })
         .catch(failed)

@@ -25,7 +25,8 @@ async function childCommand() {
   const db = new DatabaseSync(file, { timeout: 3000, enableForeignKeyConstraints: true })
   try {
     const { name, body } = JSON.parse(readFileSync(0, 'utf8'))
-    process.stdout.write(JSON.stringify(studioCommand(db, name, body)))
+    const result = studioCommand(db, name, body)
+    process.stdout.write(JSON.stringify({ ...result, committedAtNs: process.hrtime.bigint().toString() }))
   } finally {
     db.close()
   }
@@ -74,6 +75,7 @@ module.exports = async function workSessions({
     })
     return receipt
   }
+  const live = require('./smoke-live-work.cjs')({ evaluate, click, show, until, snapshot, task, reviewerId })
   const operations = require('./smoke-operations.cjs')({
     game, task, action, employeeId, call, evaluate, until, show, click, page, snapshot,
   })
@@ -87,14 +89,9 @@ module.exports = async function workSessions({
   assert.equal(active.sessions[0].employeeId, employeeId)
   assert.equal(active.sessions[0].execution, 'delegated')
   assert.equal(active.sessions[0].ended, null)
-  await operations.active(owner.sessionId, previous)
-  send('checklist', 'The path was visible at dawn and dusk.', { criteria: [1] })
-  const evidence = send('evidence', 'Recorded the comparison.', { files: [path] })
-  send('submit', 'Submitted the palette review.', { reportIds: [evidence.eventId] })
-  const review = send('start', 'Reviewing both lighting conditions.', {}, reviewerId)
-  assert.notEqual(review.sessionId, owner.sessionId)
-  send('review', 'Contrast meets the visibility criterion.', { decision: 'pass' }, reviewerId)
-  assert.equal(receipt.status, 'Awaiting approval')
+  await operations.active(owner.sessionId, previous, send, live.rendered)
+  const { evidence, review } = await live.taskFlow(send, owner, path)
+  live.verify()
 
   const detail = { type: 'detail', sessionId: owner.sessionId }
   assert.equal((await call('workSessions', detail, randomUUID())).ok, false)

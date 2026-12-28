@@ -1,3 +1,4 @@
+import type { WorkChange } from './work-change'
 import type { WorkQuery, WorkReply, SessionControl, ControlReply } from './work-sessions'
 import type { LiveReply } from './live-review'
 import type { TimelineReply } from './runs'
@@ -44,6 +45,7 @@ export interface StudioBridge {
   activitySearch(id: string, query: ActivitySearchQuery): Promise<ActivitySearchReply>
   activityAlerts(id: string, enabled?: boolean): Promise<boolean | null>
   activityRead(id: string, through?: number): Promise<number | null>
+  onWorkChanged(listener: (notice: WorkChange) => void): () => void
   onActivityChanged(listener: (id: string) => void): () => void
   tasks(id: string, action: TaskAction): Promise<TaskReply>
   team(id: string, action: TeamAction): Promise<TeamReply>

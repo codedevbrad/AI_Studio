@@ -42,21 +42,23 @@ type Props = { session: WorkSummary; linked: boolean; initial?: WorkDetail | und
 
 export function WorkReports({ session, linked, initial }: Props) {
   const { id, projectId, featureId, taskId, lastEventId } = session
-  const [before, setBefore] = useState<number>()
+  const [range, setRange] = useState<{ eventId: string; before: number }>()
+  const before = range?.eventId === lastEventId ? range.before : undefined
   const [page, setPage] = useState<Page | undefined>(() =>
     initial ? { ...initial, events: initial.events.slice().reverse(), cursor: undefined } : undefined,
   )
   const [problem, setProblem] = useState('')
-  const pending = !problem && (!page || page.cursor !== before)
+  const pending = !problem && (!page || (before !== undefined && page.cursor !== before))
 
   useEffect(() => {
-    if (initial && before === undefined) return
     let active = true
     async function read() {
       try {
-        const result = await window.studio.workSessions(projectId, {
-          type: 'detail', sessionId: id, ...(before !== undefined && { before }),
-        })
+        const result = initial && before === undefined
+          ? { ...initial, ok: true as const, type: 'detail' as const, projectId }
+          : await window.studio.workSessions(projectId, {
+              type: 'detail', sessionId: id, ...(before !== undefined && { before }),
+            })
         if (!active) return
         if (!result.ok || result.type !== 'detail' || result.projectId !== projectId ||
           result.session.id !== id || result.session.projectId !== projectId ||
@@ -64,11 +66,25 @@ export function WorkReports({ session, linked, initial }: Props) {
           setProblem('This session may have changed. Refresh work sessions to see the latest reports.')
           return
         }
-        setPage(previous => ({
-          ...result, cursor: before,
-          // The bridge returns each page oldest first. Keep the latest evidence at the top.
-          events: [...(previous?.events ?? []), ...result.events.slice().reverse()],
-        }))
+        setProblem('')
+        setPage(previous => {
+          const events = result.events.slice().reverse()
+          if (!previous || previous.session.id !== id)
+            return { ...result, cursor: before, events }
+          if (before !== undefined)
+            return previous.cursor === before ? previous :
+              { ...result, cursor: before, events: [...previous.events, ...events] }
+          // Retain loaded history only if this page overlaps it. A burst of
+          // more than one page of reports must not leave an invisible gap.
+          const last = events.findIndex(event => event.eventId === previous.session.lastEventId)
+          if (last < 0) return { ...result, cursor: before, events }
+          const limit = Math.max(events.length, previous.events.length)
+          const merged = [...events.slice(0, last), ...previous.events]
+          return {
+            ...result, cursor: before, older: previous.older || merged.length > limit,
+            events: merged.slice(0, limit),
+          }
+        })
       } catch {
         if (active) setProblem('Could not read this session. Reopen it to try again.')
       }
@@ -131,7 +147,7 @@ export function WorkReports({ session, linked, initial }: Props) {
       {page?.older && !!page.events.length && !problem && (
         <Button
           type="button" size="sm" variant="outline" className="justify-self-start"
-          data-work-older={id} disabled={pending} onClick={() => setBefore(page.events.at(-1)?.sequence)}
+          data-work-older={id} disabled={pending} onClick={() => setRange({ eventId: lastEventId, before: page.events.at(-1)!.sequence })}
         >
           Show older reports
         </Button>

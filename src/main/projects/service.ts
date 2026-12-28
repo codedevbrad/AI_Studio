@@ -174,7 +174,8 @@ export class ProjectService {
   async activitySignals(id: unknown): Promise<SignalsReply> {
     try {
       return await this.withActive<SignalsReply>(id, async (game) => {
-        if (!game.root || game.kind === 'plan') throw Error('No local game.')
+        if (game.kind === 'plan' ? !this.db.hasSessions(game.id) : !game.root)
+          throw Error('No local game or recorded work.')
         const signals = this.db.activitySignals(game.id).filter(s => s.source !== 'simulation' && s.source !== 'live')
         return { ok: true, signals }
       })

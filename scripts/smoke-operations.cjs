@@ -43,7 +43,11 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     assert.equal(pending.state, 'Interrupted')
     const release = { type: 'release', sessionId, lastEventId: pending.lastEventId }
     assert.equal((await call('controlSession', release)).ok, false)
-    await open('[data-op-refresh]')
+    // Return from the historical tab to test catch-up when a view remounts.
+    await open('[data-work-history]')
+    await show('[data-history-empty]')
+    await open('[data-work-current]')
+    await select(sessionId)
     await show('[data-op-pending]')
     await snapshot('operations-pending')
     await open('[data-op-confirm]')
@@ -56,7 +60,7 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     return sessionId
   }
 
-  async function active(sessionId, previous) {
+  async function active(sessionId, previous, send, rendered) {
     await page('team')
     await page('operations')
     await filter('open')
@@ -84,16 +88,24 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
       } finally { parent.style.cssText = initial }
     })()`)
     assert.deepEqual(layout, [true, true, true])
+    const progress = send('progress', 'Checked dusk.', { progress: 72 })
+    await rendered('operations-progress', progress,
+      [row(sessionId) + '[aria-expanded="true"]', '72%'], [report(progress.eventId), 'Checked dusk.'],
+      ['[data-op-filter="open"][aria-pressed="true"]'])
     await snapshot('operations-active')
     await open('[data-op-desk]')
     await show('[data-occupant="' + employeeId + '"][aria-pressed="true"]')
+    // Commit while Operations is unmounted. The first render on return
+    // must include the missed update without a manual refresh.
+    const missed = send('progress', 'Compared both lighting passes.', { progress: 80 })
     await page('operations')
     await select(sessionId)
+    await show(report(missed.eventId))
+    await until(find(row(sessionId)) + '?.textContent.includes("80%")')
     await open('[data-op-task]')
     await show('[data-work-task="' + task.id + '"]')
     await show('[data-work-attempt="' + sessionId + '"]')
-    // Leave the task now. Reopen after both clients have posted the review.
-    await page('team')
+    // The task stays on screen for the owner's delivery and the reviewer's decision.
   }
 
   async function closed(owner, review, evidence, path) {

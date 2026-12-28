@@ -56,6 +56,7 @@ app.once('browser-window-created', (_event, window) => {
         'activitySearch',
         'activityAlerts',
         'activityRead',
+        'onWorkChanged',
         'onActivityChanged',
         'tasks',
         'team',

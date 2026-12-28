@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import {
   Activity,
@@ -14,6 +14,7 @@ import {
   FlaskConical,
   PackageCheck,
   PauseCircle,
+  Play,
   RefreshCw,
   Search,
   SlidersHorizontal,
@@ -27,6 +28,7 @@ import {
   type ActivityGroup,
   type ActivitySearchResult,
 } from '../../../../shared/activity-search'
+import { useWorkChange } from './useWorkChange'
 import { ActivityDialog } from './ActivityDetails'
 import { eventLabels, sourceLabels, initials } from './feed'
 import { activityFilters, activityQuery, emptyFilters, groupDays, type Filters } from './filters'
@@ -192,6 +194,7 @@ const blank = { departments: [], employees: [], milestones: [], features: [], ta
 interface Paging {
   anchors: number[]
   asOf?: number
+  background?: boolean
 }
 
 export function ActivityPage({ id }: { id: string }) {
@@ -203,18 +206,27 @@ export function ActivityPage({ id }: { id: string }) {
   const [paging, setPaging] = useState<Paging>({ anchors: [] })
   const [busy, setBusy] = useState(true)
   const [fresh, setFresh] = useState(false)
+  const [paused, setPaused] = useState(false)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState<ActivityRecord>()
   const timeline = useRef<HTMLElement>(null)
   const returnFocus = useRef<HTMLElement | null>(null)
   const scrollToStart = useRef(false)
-  useEffect(
-    () =>
-      window.studio.onActivityChanged((game) => {
-        if (game === id) setFresh(true)
-      }),
-    [id],
-  )
+  useWorkChange(id, 'activity', () => {
+    // Reuse the active search without disabling controls or moving focus.
+    setPaging((page) => ({ ...page, background: true }))
+  })
+  const receive = useEffectEvent((next: ActivitySearchResult) => {
+    setError('')
+    // Check again at receipt: a dialog or edit may have started during the read.
+    const editing = document.activeElement?.matches('.activity-workspace input, .activity-workspace select')
+    if (!busy && result && (paused || selected || editing || paging.anchors.length)) {
+      setFresh(next.latest > result.asOf)
+      return
+    }
+    setResult(next)
+    setFresh(next.latest > next.asOf)
+  })
   useEffect(() => {
     let live = true
     async function search() {
@@ -239,15 +251,15 @@ export function ActivityPage({ id }: { id: string }) {
           setError(reply.error)
           return
         }
-        setResult(reply.result)
-        if (reply.result.latest > reply.result.asOf) setFresh(true)
+        receive(reply.result)
       } catch {
         if (live) setError('Could not load activity. Check the game and refresh.')
       } finally {
         if (live) setBusy(false)
       }
     }
-    const timer = setTimeout(() => void search(), filters.text || filters.file ? 230 : 0)
+    const delay = !paging.background && (filters.text || filters.file) ? 230 : 0
+    const timer = setTimeout(() => void search(), delay)
     return () => {
       live = false
       clearTimeout(timer)
@@ -282,7 +294,7 @@ export function ActivityPage({ id }: { id: string }) {
     if (!last) return
     const anchors = older ? [...paging.anchors, last.sequence] : paging.anchors.slice(0, -1)
     scrollToStart.current = true
-    load({ anchors, asOf: result.asOf })
+    load(anchors.length ? { anchors, asOf: result.asOf } : { anchors })
   }
   const options = result?.options ?? blank
   const filtered = Object.keys(filters).filter(
@@ -300,6 +312,20 @@ export function ActivityPage({ id }: { id: string }) {
         <h1>Activity</h1>
         <div>
           <Alerts id={id} />
+          <Button
+            size="sm"
+            variant="outline"
+            data-activity-pause
+            aria-pressed={paused}
+            aria-label={paused ? 'Resume live activity' : 'Pause live activity'}
+            disabled={busy}
+            onClick={() => {
+              setPaused(!paused)
+              if (paused && !paging.anchors.length) load()
+            }}
+          >
+            {paused ? <Play /> : <PauseCircle />} {paused ? 'Resume' : 'Pause'}
+          </Button>
           <Button
             size="sm"
             variant="outline"

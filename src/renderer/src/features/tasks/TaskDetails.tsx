@@ -31,13 +31,14 @@ function Checks({ title, checks }: { title: string; checks: TaskCheck[] }) {
 
 interface Props {
   game: string
+  version: number
   task: Task
   events: TaskEvent[]
   focused: boolean
   linked: boolean
 }
 
-export function TaskDetails({ task, game, events, focused, linked }: Props) {
+export function TaskDetails({ task, game, version, events, focused, linked }: Props) {
   return (
     <>
       {task.description && <p className="gb-text">{task.description}</p>}
@@ -66,9 +67,9 @@ export function TaskDetails({ task, game, events, focused, linked }: Props) {
           <Checks title="Acceptance criteria" checks={task.criteria} />
         </div>
       )}
-      {task.assignment && <TaskBrief key={task.id} task={task} />}
+      <TaskBrief task={task} version={version} />
       <TaskWorkSessions
-        key={[game, task.id, task.updatedAt].join('/')}
+        key={game + '/' + task.id}
         game={game}
         taskId={task.id}
         focused={focused}

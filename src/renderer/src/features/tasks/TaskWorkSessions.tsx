@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router'
+import { useWorkChange } from '@/features/activity/useWorkChange'
 import { Activity, ArrowUpRight, ChevronDown, RefreshCw } from 'lucide-react'
 import { projectURL } from '@/features/projects/common'
 import { Button } from '@/components/ui/button'
@@ -15,6 +16,7 @@ export function TaskWorkSessions({ focused, ...scope }: Scope & { focused: boole
   // A feature can display many task rows. Only fetch an opened row there.
   const [open, setOpen] = useState(focused)
   const [refresh, setRefresh] = useState(0)
+  useWorkChange(open ? scope.game : undefined, 'sessions', () => setRefresh(n => n + 1))
   return (
     <section className="task-work" data-work-task={scope.taskId} aria-label="Work sessions">
       <div className="flex items-center justify-between gap-2 p-2">
@@ -40,16 +42,17 @@ export function TaskWorkSessions({ focused, ...scope }: Scope & { focused: boole
           </Button>
         )}
       </div>
-      {open && <SessionList key={refresh} {...scope} />}
+      {open && <SessionList refresh={refresh} {...scope} />}
     </section>
   )
 }
 
-function SessionList({ game, taskId, linked }: Scope) {
-  const [offset, setOffset] = useState(0)
+function SessionList({ game, taskId, linked, refresh }: Scope & { refresh: number }) {
+  const [request, setRequest] = useState({ offset: 0, refresh })
+  const offset = request.refresh === refresh ? request.offset : 0
   const [page, setPage] = useState<Page>()
   const [failed, setFailed] = useState(false)
-  const pending = !failed && page?.offset !== offset
+  const pending = !failed && (!page || (offset > 0 && page.offset !== offset))
 
   useEffect(() => {
     let active = true
@@ -62,12 +65,17 @@ function SessionList({ game, taskId, linked }: Scope) {
           setFailed(true)
           return
         }
+        setFailed(false)
         setPage(previous => {
-          const rows = [...(previous?.sessions ?? []), ...result.sessions]
+          // New attempts appear at the front. Keep the older, explicitly opened rows.
+          const prior = previous?.sessions ?? []
+          const ids = new Set(result.sessions.map(s => s.id))
+          const rest = prior.filter(s => !ids.has(s.id))
+          const sessions = offset ? [...rest, ...result.sessions] : [...result.sessions, ...rest]
+          const exhausted = !offset && previous?.next === null && prior.some(s => ids.has(s.id))
           return {
-            offset,
-            sessions: [...new Map(rows.map(row => [row.id, row])).values()],
-            next: result.more && result.sessions.length ? offset + result.sessions.length : null,
+            offset, sessions,
+            next: result.more && !exhausted && result.sessions.length ? sessions.length : null,
           }
         })
       } catch {
@@ -76,7 +84,7 @@ function SessionList({ game, taskId, linked }: Scope) {
     }
     void read()
     return () => { active = false }
-  }, [game, taskId, offset])
+  }, [game, taskId, offset, refresh])
 
   return (
     <>
@@ -91,7 +99,7 @@ function SessionList({ game, taskId, linked }: Scope) {
       {page?.next && !failed && (
         <Button
           type="button" size="sm" variant="outline" className="m-3"
-          data-work-more disabled={pending} onClick={() => setOffset(page.next!)}
+          data-work-more disabled={pending} onClick={() => setRequest({ offset: page.next!, refresh })}
         >
           Show more sessions
         </Button>
@@ -146,7 +154,7 @@ function Attempt({ session, linked }: { session: WorkSummary; linked: boolean })
           >
             Open in Operations <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
-          <WorkReports key={session.lastEventId} session={session} linked={linked} />
+          <WorkReports session={session} linked={linked} />
         </div>
       )}
     </div>
