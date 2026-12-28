@@ -1,3 +1,9 @@
+import { liveReviewChannel } from '../shared/live-review'
+import { runTimelineChannel } from '../shared/runs'
+import { runsChannel } from '../shared/runs'
+import { briefChannel } from '../shared/execution-brief'
+import { employeeRuntimeChannel } from '../shared/agent-runtime'
+import { providerChannel } from '../shared/orchestration'
 import { activitySearchChannel } from '../shared/activity-search'
 import { activitySignalsChannel, activityAlertsChannel, activityChannel, activityChangedChannel, activityReadChannel } from '../shared/activity'
 import { filesChannel } from '../shared/game-files'
@@ -17,6 +23,12 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { runtimeChannel, type StudioBridge } from '../shared/studio'
 
 const bridge: StudioBridge = {
+  provider: (action) => ipcRenderer.invoke(providerChannel, action),
+  employeeRuntime: (id, action) => ipcRenderer.invoke(employeeRuntimeChannel, id, action),
+  executionBrief: (id, action) => ipcRenderer.invoke(briefChannel, id, action),
+  runs: (id, action) => ipcRenderer.invoke(runsChannel, id, action),
+  runTimeline: (id) => ipcRenderer.invoke(runTimelineChannel, id),
+  liveReview: (id, action) => ipcRenderer.invoke(liveReviewChannel, id, action),
   projects: (action) => ipcRenderer.invoke(projectChannel, action),
   onProjectsChanged: (listener) => {
     const update = () => listener()

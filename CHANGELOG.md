@@ -1,5 +1,61 @@
 # Change history
 
+## Phase 9 complete · Chat-led handoff
+
+- Closed Phase 9 under the revised workflow. The [authorised T-001 trial](docs/roadmap/09.10-live-codex.md#chat-led-trial) produced nine activity reports, a design submission and an independent review. The technical director retained final approval.
+- Documented the later App Server retry. A turn was recorded but no design was delivered. Live provider readiness and usage remain unverified.
+- Scheduled [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) for Phase 10. Usage, Codex Conversations and Windows release move to Phases 11–13. This change updates the plan only.
+
+## Phase 9.10 · Live Codex integration
+
+- Reproduced the second trial’s start rejection offline. Replaced the retired per-turn read-access field with a verified, tool-free thread and a named permissions profile. Added `npm run test:codex-offline` to check the Windows App Server against a local fixture before requesting a live review.
+- Recorded the interrupted Maya Chen trial and added safe diagnostics for future failures before a turn is acknowledged. Uncertain reviews keep their slot.
+- Added support for the packaged client’s host skill switch and standard ChatGPT service route. Disable inherited extensions and notifications for the review process and recheck the resulting configuration.
+- Added a separately confirmed, one-turn Codex text review for an assigned employee. Studio uses the reviewed brief and pinned skills. Results remain advisory and all game files stay outside the requested scope.
+- Added SQLite migration 23 for live review records, single-slot ownership, stop handling, interrupted-session recovery and activity across Operations, the studio, the employee and task.
+- Added two-digit subphase support, mock protocol tests and an offline Electron review walkthrough. Real provider readiness remains unverified.
+
+## Phase 9.9 · Integration and handoff
+
+- Blocked game removal and archiving during unresolved sessions. A missing reservation cannot free a tool or file that the active scope still holds.
+- Added multi-game rehearsal load tests and a two-launch recovery walkthrough. The full orchestration check now includes task and activity stress tests. Documented timing results, provider limits and the Phase 10 handoff. A real trial requires separate authorisation.
+
+## Phase 9.8 · Delivery and recovery
+
+- Preserved partial deliveries and prior attempts, protected interrupted sessions until reconciliation, and added optional rehearsal links to independent task review.
+
+## Phase 9.7 · Live studio integration
+
+- Linked rehearsal state to Operations, the owner’s desk, the studio feed, task details and employee Runs. Follow an owner across floors or see an unseated status.
+
+## Phase 9.6 · Workspace and tool control
+
+- Isolated approved rehearsal inputs, reserved overlapping resources in SQLite, and added original-file conflict checks. No game write or tool launch is available.
+
+## Phase 9.5 · Scheduler and delegation
+
+- Added Operations with explicit rehearsal proposals, batch review, queue controls, lead routing and cross-game capacity limits.
+
+## Phase 9.4 · Agent runs and persistence
+
+- Added rehearsal proposals, versioned scope, approval and ordered SQLite run history.
+
+## Phase 9.3 · Execution briefs
+
+- Added execution brief previews for assigned tasks with exact skill versions, edited scope checks and a guarded manual clipboard action.
+
+## Phase 9.2 · Employee runtime profiles
+
+- Added studio-wide employee runtime preferences to Skills & agent with versioned saves, reset and effective manual restrictions.
+
+## Phase 9.1 · Provider foundation
+
+- Added Settings → Agent handoff, a disabled default, manual mode and a cancellable Codex metadata check.
+
+## Phase 9 · Plan
+
+- Added nine orchestration briefs and linked the prerequisites, delivery batches and exit checks in Dev Roadmap.
+
 ## Phase 8.9 · Integration and handoff
 
 - Reduced repeated desk and feed refreshes during large imports while preserving alert coverage and individual SQLite commits.
@@ -79,7 +135,7 @@
 
 ## Dev Roadmap update
 
-- Removed the planned Assets and reviews and Unreal playtesting phases. Scheduled [Codex Conversations](docs/roadmap/11-codex-conversations.md) for Phase 11 and moved Windows release to Phase 12. Existing app features are unchanged.
+- Removed the planned Assets and reviews and Unreal playtesting phases. Scheduled [Codex Conversations](docs/roadmap/12-codex-conversations.md) for Phase 11 and moved Windows release to Phase 12. Existing app features are unchanged.
 
 ## Phase 6 · Default game milestones and approval
 

@@ -94,6 +94,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
   const available = occupants ? groupLabels(occupants,v.row) : teams.slice(0,Math.ceil(seats.length/3))
   const selectedId = v.row * rowSize + v.desk
   const selected = v.desk < 0 ? undefined : occupants?.get(selectedId)
+  const focusedState = trackedState ?? selected?.state
   const detail = v.desk < 0 ? '' : ' · Desk ' + (selectedId+1) +
     (occupants ? ' · ' + (selected?.employee.name ?? 'Vacant') : '')
   const waiting = (team?.members.length ?? 0) - (occupants?.size ?? 0)
@@ -127,10 +128,19 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
     }
   })
   useEffect(() => {
+    if (!project || projectId !== project || !ready || !team) return
     const queue = location.state?.queueEmployee
     const employeeId = queue ?? location.state?.locate
-    if (!project || projectId !== project || !ready || !team || typeof employeeId !== 'string') return
-    locate(employeeId, typeof queue === 'string')
+    const requested = location.state?.followEmployee
+    if (typeof requested === 'string') {
+      // Following from Operations is a camera request, including for a
+      // member without a desk. Only explicit seating actions open a dialog.
+      const member = team.members.some((m) => m.employeeId === requested)
+      const active = team.employees.some((e) => e.id === requested && !e.archived)
+      follow(member && active ? requested : '')
+    } else if (typeof employeeId === 'string') {
+      locate(employeeId, typeof queue === 'string')
+    } else return
     void navigate(location.pathname, { replace: true, state: null })
   }, [project, projectId, ready, team, location, navigate])
 
@@ -268,17 +278,21 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
             if (cx<0 || cx>1 || cy<0 || cy>1) return null
             const occupant = occupants?.get(id)
             const count = queueSize(occupant && queues.board?.byEmployee.get(occupant.employee.id))
-            const label = demo ? 'Simulated preview' : occupant?.state?.label
-            const reporting = !demo && occupant?.state?.origin === 'report'
+            const state = occupant?.state
+            const execution = state?.origin === 'simulation' || state?.origin === 'live'
+            const preview = demo && !execution
+            const label = preview ? 'Simulated preview' : state?.label
+            const reporting = !preview && (state?.origin === 'report' || execution)
             const name = (occupant?.department ?? available[team]) + ' · Desk ' + (id+1) +
               (occupants ? ' · ' + (occupant?.employee.name ?? 'Vacant') : '') +
               (label ? ' · ' + label : '') + (count ? ' · Queue ' + count : '')
             return <button key={id} className="loft-seat" data-seat={id} data-occupant={occupant?.employee.id} title={name}
               data-queue-count={occupant && queues.board ? count : undefined}
               data-worker-status={occupant ? occupant.status ?? 'unknown' : undefined}
-              data-origin={demo ? 'demo' : occupant?.state?.origin} data-mode={demo ? undefined : occupant?.state?.mode ?? undefined}
-              data-event-id={demo ? undefined : occupant?.state?.eventId}
-              data-worker-pose={occupant ? demo ? 'preview' : deskActivity(id,0,false,occupant.status,occupant.state) : undefined}
+              data-origin={preview ? 'demo' : state?.origin} data-mode={preview ? undefined : state?.mode ?? undefined}
+              data-event-id={preview ? undefined : state?.eventId}
+              data-run-id={state?.runId} data-run-state={state?.runState}
+              data-worker-pose={occupant ? preview ? 'preview' : deskActivity(id,0,false,occupant.status,state) : undefined}
               aria-label={name} aria-pressed={v.desk === index}
               style={{left:cx*100+'%', top:cy*100+'%', width:5.9*v.zoom+'%',height:18*v.zoom+'%'}}
               aria-haspopup={occupant ? 'dialog' : undefined}
@@ -287,6 +301,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
                 if (occupant) setProfile({ employeeId: occupant.employee.id, queue: false })
               }}>
               {count > 0 && <b className="loft-queue" aria-hidden="true">{count > 99 ? '99+' : count}</b>}
+              {execution && <b className="loft-rehearsal" aria-hidden="true">{state.origin==='live'?'CODEX':'SIM'}</b>}
               <span>{occupant ? occupant.employee.name : occupants ? 'Vacant · '+(id+1) : v.zoom>2 ? 'Desk '+(id+1) : id+1}
                 {reporting && <small>{label}</small>}
               </span>
@@ -300,7 +315,8 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
                 <span className="block truncate">{title}</span>
                 {(selected || tracked) && (
                   <div className="loft-activity">
-                    {demo ? 'Simulated preview' : <ActivityIndicator state={trackedState ?? selected?.state} />}
+                    {demo && focusedState?.origin !== 'simulation' && focusedState?.origin !== 'live'
+                      ? 'Simulated preview' : <ActivityIndicator state={focusedState} />}
                     {trackedName && target === null && (
                       <button onClick={() => setSeating({ employeeId: following })}>Assign a desk</button>
                     )}

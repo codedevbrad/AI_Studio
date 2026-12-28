@@ -40,7 +40,7 @@ All nine subphases inherit `phase-five`. Each keeps its own brief, checklist and
 
 The studio owns employee profiles, permanent [profession skills](../core-team.md), optional specialist workflows and shared reviews. Each game owns its team membership, department structure, leads, desks, capacity allocations and project instructions. A change to a project assignment must leave other games intact. Employee profiles show actual recorded information and explicit empty states.
 
-The technical director reviews changes. Codex can assist with planning and handoff. Task ownership arrives in [Phase 7](07-tasks.md), recorded activity in [Phase 8](08-codex-activity.md), authorised execution in [Phase 9](09-agent-orchestration.md) and measured usage in [Phase 10](10-usage.md). An employee or skill record never starts an agent.
+The technical director reviews changes. Codex can assist with planning and handoff. Task ownership arrives in [Phase 7](07-tasks.md), recorded activity in [Phase 8](08-codex-activity.md), authorised execution in [Phase 9](09-agent-orchestration.md) and measured usage in [Phase 11](11-usage.md). An employee or skill record never starts an agent.
 
 ## Phase 5 handoff
 

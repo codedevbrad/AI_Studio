@@ -1,10 +1,10 @@
-# 10 · Token usage, limits and budgets
+# 11 · Token usage, limits and budgets
 
-[Roadmap](README.md) · [Next phase](11-codex-conversations.md)
+[Roadmap](README.md) · [Next phase](12-codex-conversations.md)
 
 **Goal** — Show what was measured, what was estimated and what remains unknown.
 
-**Depends on** — Phase 08 event identity and Phase 09 run and provider records.
+**Depends on** — Phase 08 event identity, Phase 09 provider records and Phase 10 chat-led work history.
 
 ## Deliverables
 

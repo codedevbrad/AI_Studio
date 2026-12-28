@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { dropSkillSchema } from './skill-schema-fixture'
 import { expect, it, onTestFinished } from 'vitest'
-import { ProjectDatabase } from '../src/main/projects/database'
+import { libraryVersion, ProjectDatabase } from '../src/main/projects/database'
 import type { Project } from '../src/shared/projects'
 import type { TeamReply } from '../src/shared/team'
 import { workforce } from '../src/shared/workforce'
@@ -131,7 +131,7 @@ it('upgrades the 4.5 library without losing camera, workspace, paths, selection 
   expect(state.revision).toBe(2)
   db.close()
   inspect(file, (sql) => {
-    expect(sql.prepare('PRAGMA user_version').get()?.user_version).toBe(18)
+    expect(sql.prepare('PRAGMA user_version').get()?.user_version).toBe(libraryVersion)
     expect(sql.prepare('PRAGMA foreign_key_check').all()).toEqual([])
   })
   inspect(backup(), (sql) => expect(sql.prepare('PRAGMA user_version').get()?.user_version).toBe(3))

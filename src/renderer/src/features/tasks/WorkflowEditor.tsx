@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AlertTriangle, ArrowRight, Link2, PauseCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { HoldKind, Task, TaskStatus, TaskChange, TaskEvent } from '../../../../shared/tasks'
+import type { HoldKind, SubmissionLinks, Task, TaskStatus, TaskChange, TaskEvent } from '../../../../shared/tasks'
 import type { Feature } from '../../../../shared/game-build'
 import {
   canEditTask,
@@ -134,14 +134,14 @@ export function WorkflowEditor({
   const [to, setTo] = useState<TaskStatus>(transitions(task)[0]!)
   const [kind, setKind] = useState<HoldKind | null>(task.hold ? null : 'Blocked')
   const [reason, setReason] = useState('')
-  const [reportIds, setReportIds] = useState<string[]>([])
+  const [links, setLinks] = useState<SubmissionLinks>({})
   const [ids, setIds] = useState(task.dependencies)
   const [search, setSearch] = useState('')
   const featureNames = new Map(features.map((f) => [f.id, f.title]))
   const base = { id: task.id, reason: reason.trim() }
   const action: TaskChange =
     operation === 'transition'
-      ? { ...base, type: operation, to, ...(reportIds.length ? { reportIds } : {}) }
+      ? { ...base, type: operation, to, ...links }
       : operation === 'hold'
         ? { ...base, type: operation, hold: kind }
         : { ...base, type: operation, dependencies: ids }
@@ -195,7 +195,7 @@ export function WorkflowEditor({
               onChange={(e) => {
                 setTo(e.target.value as TaskStatus)
                 setReason('')
-                setReportIds([])
+                setLinks({})
               }}
             >
               {transitions(task).map((status) => (
@@ -292,8 +292,8 @@ export function WorkflowEditor({
           value={reason}
           change={setReason}
           required={required}
-          reportIds={reportIds}
-          setReportIds={setReportIds}
+          links={links}
+          setLinks={setLinks}
         />
       ) : (
         <label>

@@ -368,7 +368,10 @@ export function Directory({
                     otherAllocation={member.otherAllocation}
                   />
                 )}
-                {member?.status ? <StatusBadge status={member.status} /> : member && <ActivityIndicator state={activity.get(e.id)} />}
+                {member?.status && <StatusBadge status={member.status} />}
+                {member && (!member.status || activity.get(e.id)?.origin === 'simulation' || activity.get(e.id)?.origin === 'live') && (
+                  <ActivityIndicator state={activity.get(e.id)} />
+                )}
                 {member && queues.board?.byEmployee.has(e.id) && (
                   <button
                     type="button"

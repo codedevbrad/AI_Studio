@@ -1,3 +1,4 @@
+import { phaseParts } from '../../shared/phase-groups'
 import type { RoadmapLinkReply, RoadmapReply } from '../../shared/roadmap'
 import { readBranches } from './git'
 import { PlanError, readPlans } from './plans'
@@ -23,7 +24,7 @@ export async function openRoadmapLink(
 ): Promise<RoadmapLinkReply> {
   let url = repository
   if (target !== 'repository') {
-    if (typeof target !== 'string' || !/^phase:\d{2}(?:\.\d)?$/.test(target))
+    if (typeof target !== 'string' || !target.startsWith('phase:') || !phaseParts(target.slice(6)))
       return { ok: false, error: 'Unknown roadmap destination.' }
     const reply = await getRoadmap(root)
     if (!reply.ok) return reply

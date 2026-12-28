@@ -46,7 +46,7 @@ The numbers above the timeline apply to all matching events. **Attention** inclu
 
 The first batch adds local history, a reporting command and monitoring. SQLite owns the history. Managed games use `.ai-studio/local/activity.jsonl` for transport because existing workspace templates already exclude that directory from Git. This avoids changing existing game instructions and publication checks. Imports can be observed without writing support files into them. A project without a local root has no file activity.
 
-The Studio feed, Activity workspace, task evidence and employee poses all use that same history. [Integration checks](roadmap/08.9-handoff.md) cover the workflow across multiple games. Execution belongs to Phase 9, usage to Phase 10 and conversation access to Phase 11.
+The Studio feed, Activity workspace, task evidence and employee poses all use that same history. [Integration checks](roadmap/08.9-handoff.md) cover the workflow across multiple games. Phase 9 covers rehearsals and the [chat-led trial](roadmap/09.10-live-codex.md#chat-led-trial). Phase 10 plans shared work tracking, Phase 11 covers usage and Phase 12 covers conversation access.
 
 ## Local history
 

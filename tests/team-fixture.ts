@@ -1,3 +1,5 @@
+import type { LiveConfirm, LiveDriver } from '../src/main/orchestration/live-types'
+import type { ProviderController } from '../src/main/orchestration/provider'
 import { randomUUID } from 'node:crypto'
 import type { Profile, TeamMutation, TeamReply } from '../src/shared/team'
 import { ProjectDatabase } from '../src/main/projects/database'
@@ -18,18 +20,22 @@ export function result(reply: TeamReply) {
   return reply.team
 }
 
-export function fixture(path = ':memory:') {
+export type ReviewFixture={confirm:LiveConfirm;driver:LiveDriver;controller:ProviderController;changed:(game:string)=>void}
+
+export function fixture(path = ':memory:',live?:ReviewFixture) {
   const db = new ProjectDatabase(path)
   const cancel = async () => null
   const service = new ProjectService(
     db,
     {
+      ...(live&&{confirmLive:live.confirm}),
       folder: cancel,
       descriptor: cancel,
       artwork: cancel,
       backup: cancel,
     },
     () => {},
+    live?.changed,undefined,live?.controller,live?.driver,
   )
   // Empty pre-staffing games exercise manual recruitment and backwards compatibility.
   // New-project tests use service.request to exercise real automatic staffing.

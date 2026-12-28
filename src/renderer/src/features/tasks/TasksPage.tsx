@@ -19,7 +19,7 @@ import { lockedFeature } from '@/features/game-build/build-views'
 import type { Project } from '../../../../shared/projects'
 import { reviewItems, TaskReviews } from './TaskReviews'
 import { TaskPlanDialog } from './TaskPlanDialog'
-import type { TaskFields, TaskSnapshot } from '../../../../shared/tasks'
+import type { SubmissionLinks, TaskFields, TaskSnapshot } from '../../../../shared/tasks'
 import { needsReason, transitionError, transitions } from '../../../../shared/task-workflow'
 import { FeatureTasks } from './FeatureTasks'
 import { Filters } from './TaskFilters'
@@ -150,7 +150,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
     return null
   }
 
-  async function commit(move: Move, reason: string, reportIds: string[] = []) {
+  async function commit(move: Move, reason: string, links: SubmissionLinks = {}) {
     if (disabled || move.item.locked || !snapshot) return
     setError('')
     setNotice('')
@@ -166,7 +166,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
         id: task.id,
         to: move.to,
         beforeId: move.beforeId,
-        ...(reportIds.length ? { reportIds } : {}),
+        ...links,
         reason: changed ? reason : '',
         version,
       })
@@ -375,7 +375,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
                 history={snapshot.history}
                 error={error}
                 pending={disabled}
-                save={(change, reason, ids) => void commit(change, reason, ids)}
+                save={(change, reason, links) => void commit(change, reason, links)}
                 close={() => {
                   setDialog(undefined)
                   setError('')

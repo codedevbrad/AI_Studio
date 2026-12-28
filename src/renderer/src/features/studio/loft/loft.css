@@ -37,6 +37,13 @@
   background:#17151f; border:1px solid #b9a7f4; color:#e4daff; border-radius:6px;
   font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; pointer-events:none;
 }
+.loft-rehearsal {
+  position:absolute; bottom:0; padding:0 4px; line-height:15px;
+  font-size:10px; letter-spacing:.04em; color:#b4eaff;
+  background:#121e2a; border:1px solid #75c8ff; border-radius:4px; pointer-events:none;
+}
+.loft-seat[data-origin="live"] .loft-rehearsal { background:#16240a; color:var(--primary); border-color:var(--primary); }
+.loft-seat[data-mode="attention"] .loft-rehearsal { color:#fcd48c; border-color:#f8bd58; }
 .loft-seat span {
   position:absolute; bottom:100%; font-size:11px; padding:2px 6px; border-radius:4px;
   background:#16141ce8; color:var(--primary); font-weight:650; white-space:nowrap;
@@ -86,7 +93,8 @@
 .loft-status, .loft-teams span, .loft-seat span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .loft-seat span { max-width:min(160px, 28cqw); }
 .loft-seat[aria-pressed=true] span { top:auto; bottom:100%; }
-.loft-seat[data-origin="report"] span { top:auto; bottom:110%; }
+.loft-seat:is([data-origin="report"],[data-origin="simulation"],[data-origin="live"]) span { top:auto; bottom:110%; }
+.loft-seat[data-origin="simulation"] span { color:#b4eaff; max-width:min(220px, 34cqw); }
 @container (height < 200px) {
   .loft-seat[aria-pressed=true] span { opacity:0; }
   .loft-status { padding:3px 6px; font-size:11px; }

@@ -1,5 +1,5 @@
 import type { StudioBridge } from '../../../../shared/studio'
-import type { Signal } from '../../../../shared/activity-state'
+import type { DeskSignal } from '../../../../shared/activity-state'
 
 type Source = Pick<StudioBridge, 'activitySignals' | 'onActivityChanged'>
 
@@ -7,7 +7,7 @@ type Source = Pick<StudioBridge, 'activitySignals' | 'onActivityChanged'>
 export function followSignals(
   id: string,
   source: Source,
-  receive: (signals: Signal[] | null) => void,
+  receive: (signals: DeskSignal[] | null) => void,
 ) {
   let active = true
   let pending = false

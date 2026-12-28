@@ -1,3 +1,16 @@
+import type { LiveReply } from '../../shared/live-review'
+import type { LiveConfirm, LiveDriver } from '../orchestration/live-types'
+import { LiveController } from '../orchestration/live-control'
+import { launchReview } from '../orchestration/live-launch'
+import type { TimelineReply } from '../../shared/runs'
+import { operations } from '../orchestration/operations'
+import { RunError } from '../orchestration/ledger'
+import type { RunReply } from '../../shared/runs'
+import type { BriefReply } from '../../shared/execution-brief'
+import { prepareHandoff } from '../orchestration/brief'
+import type { RuntimeReply } from '../../shared/agent-runtime'
+import { RuntimeError } from '../orchestration/runtime'
+import { ProviderController } from '../orchestration/provider'
 import type { ActivitySearchReply } from '../../shared/activity-search'
 import { ActivityAlerts } from '../activity/alerts'
 import { monitorActivity } from '../activity/record'
@@ -44,6 +57,7 @@ import { isPreference, parseAction } from './validation'
 import { ProjectMonitor } from './monitor'
 
 export interface ProjectDialogs extends SkillDialogs {
+  confirmLive?: LiveConfirm
   confirmTask?(
     game: string,
     task: Task,
@@ -88,6 +102,14 @@ export class ProjectService {
   private monitor: ProjectMonitor
   private activityMonitor: ActivityMonitor
   private warning: string | null = null
+  private readonly live: LiveController
+
+  async provider(action: unknown) {
+    const reply = await this.providers.request(this.db, action)
+    if (reply.ok && reply.state.mode !== 'codex' && !this.closed) this.live.disable()
+    return reply
+  }
+
   private monitoring = ''
   private closed = false
   private pending = Promise.resolve()
@@ -96,28 +118,39 @@ export class ProjectService {
     private db: ProjectDatabase,
     private dialogs: ProjectDialogs,
     notify: () => void,
-    onActivity: (id: string) => void = () => {},
+    private readonly onActivity: (id: string) => void = () => {},
     private alerts?: ActivityAlerts,
+    private readonly providers = new ProviderController(),
+    driver: LiveDriver = launchReview,
   ) {
-    this.activityMonitor = monitorActivity(db, (id, run) => this.withActive(id, run), () => {
-      if (!this.closed && !this.warning) {
-        this.warning = 'Activity monitoring is limited. Check the game and its local activity folder.'
-        notify()
-      }
-    }, (id, count) => {
-      if (this.closed || db.active() !== id) return
-      onActivity(id)
-      if (this.alerts && db.getSetting('activity:alerts:' + id) === '1') {
-        try {
-          this.alerts.announce(id, db.activityAttention(id, count))
-        } catch {
-          // A notification failure must never retry a committed file change.
-          this.alerts = undefined
-          this.warning = 'Desktop alerts are unavailable. Open Activity to review updates.'
+    // Only the desktop session owns simulations. Read-only tooling must not interrupt runs.
+    db.runs.interruptSessions()
+    this.live = new LiveController(db, providers, dialogs.confirmLive, onActivity, driver)
+    this.activityMonitor = monitorActivity(
+      db,
+      (id, run) => this.withActive(id, run),
+      () => {
+        if (!this.closed && !this.warning) {
+          this.warning =
+            'Activity monitoring is limited. Check the game and its local activity folder.'
           notify()
         }
-      }
-    })
+      },
+      (id, count) => {
+        if (this.closed || db.active() !== id) return
+        onActivity(id)
+        if (this.alerts && db.getSetting('activity:alerts:' + id) === '1') {
+          try {
+            this.alerts.announce(id, db.activityAttention(id, count))
+          } catch {
+            // A notification failure must never retry a committed file change.
+            this.alerts = undefined
+            this.warning = 'Desktop alerts are unavailable. Open Activity to review updates.'
+            notify()
+          }
+        }
+      },
+    )
     this.monitor = new ProjectMonitor(notify, () => {
       if (!this.warning) {
         this.warning = 'Live monitoring is limited. Use Refresh to verify paths.'
@@ -132,7 +165,9 @@ export class ProjectService {
       if (this.closed) return { ok: false, error: 'Library is closing.' }
       try {
         const action = parseAction(payload)
+        const before = this.db.active()
         const cancelled = await this.apply(action)
+        if (before !== this.db.active()) this.live.selectionChanged()
         return { ok: true, cancelled, library: await this.library() }
       } catch (error) {
         return { ok: false, error: errorMessage(error) }
@@ -150,11 +185,21 @@ export class ProjectService {
   async activitySignals(id: unknown): Promise<SignalsReply> {
     try {
       return await this.withActive<SignalsReply>(id, async (game) => {
-        if (!game.root || game.kind === 'plan') throw Error('No local game.')
-        return { ok: true, signals: this.db.activitySignals(game.id) }
+        const signals = this.db.activitySignals(game.id)
+        if (!game.root || game.kind === 'plan') {
+          const rehearsals = signals.filter(
+            (signal) => signal.source === 'simulation' || signal.source === 'live',
+          )
+          if (!rehearsals.length) throw Error('No local game.')
+          return { ok: true, signals: rehearsals }
+        }
+        return { ok: true, signals }
       })
     } catch {
-      return { ok: false, error: 'Employee activity is unavailable. Check the selected game folder.' }
+      return {
+        ok: false,
+        error: 'Employee activity is unavailable. Check the selected game folder.',
+      }
     }
   }
 
@@ -180,12 +225,16 @@ export class ProjectService {
 
   async activityRead(id: unknown, through?: unknown): Promise<number | null> {
     if (through !== undefined && typeof through !== 'number') return null
-    return this.selected(id, false, async (game) => this.db.activityRead(game.id, through))
-      .catch(() => null)
+    return this.selected(id, false, async (game) => this.db.activityRead(game.id, through)).catch(
+      () => null,
+    )
   }
 
   async activity(id: unknown, before?: unknown): Promise<ActivityReply> {
-    if (before !== undefined && (typeof before !== 'number' || !Number.isSafeInteger(before) || before < 1))
+    if (
+      before !== undefined &&
+      (typeof before !== 'number' || !Number.isSafeInteger(before) || before < 1)
+    )
       return { ok: false, error: 'Invalid activity page.' }
     try {
       return await this.selected<ActivityReply>(id, false, async (project) => ({
@@ -257,6 +306,97 @@ export class ProjectService {
       ok: false,
       error: 'Cannot reach this game folder. Check the connection in Project Settings.',
     }))
+  }
+
+  async liveReview(id: unknown, action: unknown): Promise<LiveReply> {
+    try {
+      return await this.selected(id, false, (game) => this.live.request(game.id, action))
+    } catch (error) {
+      return {
+        ok: false,
+        error:
+          error instanceof RunError
+            ? error.message
+            : 'Check the selected game and refresh live reviews.',
+      }
+    }
+  }
+
+  async runTimeline(id: unknown): Promise<TimelineReply> {
+    try {
+      return await this.selected<TimelineReply>(id, false, async (game) => ({
+        ok: true,
+        projectId: game.id,
+        runs: [...this.db.live.timeline(game.id), ...this.db.runs.timeline(game.id)].sort(
+          (a, b) => {
+            const busy = (state: string) =>
+              Number(['starting', 'running', 'waiting', 'interrupted', 'stopping'].includes(state))
+            return busy(b.state) - busy(a.state) || b.updatedAt.localeCompare(a.updatedAt)
+          },
+        ),
+      }))
+    } catch {
+      return { ok: false, error: 'Rehearsal history is unavailable for this game.' }
+    }
+  }
+
+  async runs(id: unknown, input: unknown): Promise<RunReply> {
+    try {
+      return await this.selected<RunReply>(id, false, async (game) => {
+        const snapshot = await operations(this.db, game.id, input)
+        if (
+          input &&
+          typeof input === 'object' &&
+          'type' in input &&
+          input.type !== 'read' &&
+          !this.closed
+        )
+          this.onActivity(game.id)
+        return { ok: true, snapshot }
+      })
+    } catch (error) {
+      return {
+        ok: false,
+        error:
+          error instanceof RunError
+            ? error.message
+            : 'Check the selected game and refresh Operations.',
+      }
+    }
+  }
+
+  async executionBrief(
+    id: unknown,
+    action: unknown,
+    copy: (text: string) => void,
+  ): Promise<BriefReply> {
+    try {
+      return await this.selected<BriefReply>(id, false, async (game) =>
+        prepareHandoff(this.db, game.id, action, copy),
+      )
+    } catch {
+      return {
+        ok: false,
+        error: 'Check the selected game and its current assignment, then refresh the brief.',
+      }
+    }
+  }
+
+  async employeeRuntime(id: unknown, action: unknown): Promise<RuntimeReply> {
+    try {
+      return await this.selected<RuntimeReply>(id, false, async (game) => ({
+        ok: true,
+        profile: this.db.employeeRuntime(game.id, action),
+      }))
+    } catch (error) {
+      return {
+        ok: false,
+        error:
+          error instanceof RuntimeError
+            ? error.message
+            : 'Open the selected game and check the employee.',
+      }
+    }
   }
 
   async tasks(id: unknown, action: unknown): Promise<TaskReply> {
@@ -453,10 +593,12 @@ export class ProjectService {
 
   async close() {
     this.closed = true
+    this.providers.close()
+    const liveStopping = this.live.close()
     const stopping = this.activityMonitor.close()
     await this.pending
     try {
-      await Promise.all([stopping, this.monitor.close()])
+      await Promise.all([liveStopping, stopping, this.monitor.close()])
     } finally {
       this.db.close()
     }

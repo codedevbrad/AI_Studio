@@ -1,5 +1,55 @@
 # AI Studio architecture
 
+## Chat-led work · Phase 9 handoff
+
+In the [T-001 trial](docs/roadmap/09.10-live-codex.md#chat-led-trial), the active Codex conversation coordinated the assigned owner and reviewer. The coordinator applied the [task workflow](src/main/tasks/store.ts) to the selected game with revision checks and submitted attributed [activity reports](docs/activity.md). The game retained the design file. The task submission referenced its delivery and verification reports.
+
+Reports update the feed and desk poses. A task transition requires a separate action. The existing workflow records those actions as local user changes, and an open Tasks view can require a refresh. No chat-led run is created in Operations. [Phase 10](docs/roadmap/10-ai-orchestration-redesign.md) proposes a supported way to report these changes together while preserving manual approval.
+
+## Orchestration · 9.10
+
+Migration 23 adds a separate live review table with a unique active slot and immutable approved scope. The main process owns one explicitly confirmed Codex App Server text review at a time. It resolves the selected game and employee, validates the reviewed revision and provider preferences and manages the child process. Only bounded status and reviewed output cross the bridge. The rehearsal scheduler cannot start a live turn. Persist attempt identity and unknown outcomes across restarts, and keep the provider trial separate from offline verification.
+
+The desktop launcher first reads configuration on a separate connection with no task input. It converts bounded extension names into per-process disable switches. The review process rechecks the effective configuration before it can request a thread. Saved Codex settings are never edited.
+
+[Request builders](src/main/orchestration/live-protocol.ts) select a process-local permissions profile and an ephemeral thread with isolated tools and no environments. Both configuration reads reject inherited file or network grants. Studio checks the returned profile, empty workspace roots and instruction sources, model, working directory and read-only restrictions before sending the brief. The turn inherits the thread policy. Clients without the required isolation support fail before submission. The [offline protocol check](scripts/test-codex-offline.mjs) uses the same builders with an isolated local test provider.
+
+## Orchestration · 9.9
+
+The production scheduler retains the two-slot cap. Both planning and transactional reservation check the union of the approved resource keys and surviving reservations. Game archive and removal operations check active ownership inside their write transaction. A disposable test harness exercises 16 simultaneous simulation reservations directly. The recovery check restarts the desktop process and verifies run and review continuity. Diagnostics, saved preferences and rehearsal approval cannot enable live execution. Future usage reporting must preserve the source of each observation and exclude simulations from measured totals.
+
+## Orchestration · 9.8
+
+Migration 22 adds immutable run evidence to the studio database. Run completion records its checks and outcome in the transaction that releases reservations. Desktop startup interrupts unresolved in-process simulations without dispatching work. Recovery verifies the simulation identity, workspace and held resources before closing the attempt. Submission links are scoped to the active task, owner and reviewer. Restored evidence is checked against the original scope.
+
+## Orchestration · 9.7
+
+A single project-scoped timeline reads open and 100 recent rehearsal summaries. It carries no prompts or workspace paths. A separate desk projection admits only started, approved simulation sessions. A manual override remains visible alongside a run. Unknown, overdue and stop-pending sessions keep their reservations.
+
+## Orchestration · 9.6
+
+Migration 21 persists per-attempt workspace manifests and unique reservations for files, Unreal packages and tools. The main process checks the game identity, creates private staging, rechecks eligibility, then atomically reserves each key before acknowledging the simulation. Terminal transitions release leases. Unknown and stop-pending attempts retain them. File checks compare original identities and content before accepting staged results. The application does not apply outputs or run external commands.
+
+## Orchestration · 9.5
+
+The selected project service validates each action and rechecks the reviewed scope before approval. The scheduler admits a stable queue within two studio slots and one per employee. It checks current lead, owner, reviewer, availability, dependencies and reservations. Other games expose only their occupied count. Pause and queue controls apply to the current game.
+
+## Orchestration · 9.4
+
+Migration 20 keeps an immutable brief and assignment snapshot per attempt. A partial unique index enforces one open attempt per task and one reservation per employee. Only the simulated adapter can acknowledge execution. Its session and step IDs stay separate from real provider identifiers. A timeout, stop request and interrupted session have distinct states.
+
+## Orchestration · 9.3
+
+The main process reads the selected task, Game Build, current team, owner preferences and skill library in one SQLite transaction. The preview contains quoted reference text and safe path names. The renderer submits IDs, proposed paths and a revision fingerprint. On copy, main rebuilds the brief, checks blockers and verifies the same revision before writing its own text to the clipboard. No native file, provider or approval operation is attached to this action.
+
+## Orchestration · 9.2
+
+SQLite migration 19 adds employee_runtime. Each revision belongs to a studio identity. Membership, selection, validation and compare-and-save run in one transaction. Reset retains the revision. Delete cascades with the employee. Requests are capability preferences, never permissions.
+
+## Orchestration · 9.1
+
+The window owns a ProviderController. Only the mode persists in SQLite. A check starts the Windows packaged Codex executable from a recognised installation, outside game folders with a reduced environment. Fixed messages read sign-in type and model IDs over bounded stdio. The bridge exposes no provider command, prompt, raw account information or model-turn API.
+
 ## Phase 8 · Game activity
 
 Migration 18 adds [activity events, diagnostics and import positions](src/main/activity/schema.ts) in the project library. The [store](src/main/activity/store.ts) checks the selected game inside a transaction. A saved event includes a bounded, versioned payload and a snapshot of the linked task, employee and Game Build IDs. Replaying the same event is safe. Conflicts preserve the original. Replacing a game root resets its import position. The typed `activity` bridge can only read a recent page for the selected game.

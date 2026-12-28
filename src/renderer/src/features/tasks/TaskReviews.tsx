@@ -1,8 +1,9 @@
 import { ClipboardCheck, ChevronRight } from 'lucide-react'
 import { latestReview, noteLabels, reviewKind, reviewPolicy } from '../../../../shared/task-review'
-import type { Task, TaskEvent, TaskStatus } from '../../../../shared/tasks'
+import type { SubmissionLinks, Task, TaskEvent, TaskStatus } from '../../../../shared/tasks'
 import type { TaskItem } from './task-board'
 import { DeliveryLinks, DeliveryReports } from './DeliveryReports'
+import { RehearsalLink, RehearsalPicker } from './RehearsalLink'
 import './reviews.css'
 
 const hints = {
@@ -20,8 +21,8 @@ export function ReviewNote({
   value,
   change,
   required,
-  reportIds,
-  setReportIds,
+  links,
+  setLinks,
 }: {
   task: Task
   history: TaskEvent[]
@@ -30,10 +31,16 @@ export function ReviewNote({
   value: string
   change: (value: string) => void
   required: boolean
-  reportIds: string[]
-  setReportIds: (ids: string[]) => void
+  links: SubmissionLinks
+  setLinks: (links: SubmissionLinks) => void
 }) {
   const kind = reviewKind(task, to)
+  function update(reportIds: string[] = [], rehearsalRunId?: string) {
+    setLinks({
+      ...(reportIds.length ? { reportIds } : {}),
+      ...(rehearsalRunId ? { rehearsalRunId } : {}),
+    })
+  }
   const prior = kind && latestReview(history, task.id)
   const submission =
     prior && prior.review?.kind === 'Review passed'
@@ -49,6 +56,12 @@ export function ReviewNote({
           <p className="whitespace-pre-wrap">{prior.reason}</p>
           {submission?.review?.reportIds && (
             <DeliveryLinks links={false} taskId={task.id} ids={submission.review.reportIds} />
+          )}
+          {submission?.review?.rehearsalRunId && (
+            <small data-review-context>
+              Rehearsal {submission.review.rehearsalRunId.slice(0, 8)} · Simulation only.
+              Verify the actual work separately.
+            </small>
           )}
         </div>
       )}
@@ -70,7 +83,18 @@ export function ReviewNote({
         />
       </label>
       {kind === 'Submitted' && (
-        <DeliveryReports taskId={task.id} selected={reportIds} change={setReportIds} />
+        <>
+          <DeliveryReports
+            taskId={task.id}
+            selected={links.reportIds ?? []}
+            change={(ids) => update(ids, links.rehearsalRunId)}
+          />
+          <RehearsalPicker
+            task={task}
+            selected={links.rehearsalRunId ?? ''}
+            change={(runId) => update(links.reportIds, runId)}
+          />
+        </>
       )}
     </>
   )
@@ -109,6 +133,7 @@ export function ReviewHistory({ task, events }: { task: Task; events: TaskEvent[
           <strong>{review!.kind}</strong> · {review!.policy}
           <p>{reason}</p>
           {review!.reportIds && <DeliveryLinks taskId={task.id} ids={review!.reportIds} />}
+          {review!.rehearsalRunId && <RehearsalLink id={review!.rehearsalRunId} />}
           <small>
             {review!.ownerName} → {review!.reviewerName} · Recorded by {actor} ·{' '}
             <time dateTime={at}>{new Date(at).toLocaleString()}</time>

@@ -1,4 +1,4 @@
-import { parentPhase } from '../../shared/phase-groups'
+import { parentPhase, phaseParts } from '../../shared/phase-groups'
 import { lstat, open, realpath } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { PhasePlan } from '../../shared/roadmap'
@@ -56,10 +56,11 @@ function cells(line: string): string[] {
 type Entry = Omit<PhasePlan, 'goal' | 'deliverables' | 'checks'>
 
 function nextPhase(previous: string | undefined, next: string) {
-  const prior = Number(previous ?? 0)
-  const n = Number(next)
-  if (!next.includes('.')) return n === Math.floor(prior) + 1
-  return prior >= 1 && n > prior && Math.floor(n) === Math.floor(prior)
+  const prior = previous ? phaseParts(previous) : { phase: 0, child: 0 }
+  const current = phaseParts(next)
+  if (!prior || !current) return false
+  if (current.child === 0) return current.phase === prior.phase + 1
+  return current.phase === prior.phase && current.child > prior.child
 }
 
 function parseIndex(lines: string[]): Entry[] {
@@ -78,14 +79,13 @@ function parseIndex(lines: string[]): Entry[] {
     const row = cells(line)
     const [phase, outcome, dependsOn, status, ref] = row
     const [, number, title, file] =
-      /^\[(\d{2}(?:\.\d)?)\s*·\s*(\S[^\]]*)\]\((\d{2}(?:\.\d)?-[a-z0-9-]+\.md)\)$/.exec(phase ?? '') ?? []
+      /^\[([\d.]+)\s*·\s*(\S[^\]]*)\]\((\1-[a-z0-9-]+\.md)\)$/.exec(phase ?? '') ?? []
     if (
       row.length !== 5 ||
       !title ||
       !number ||
       !file ||
       file.length > 100 ||
-      !file.startsWith(number + '-') ||
       !nextPhase(entries.at(-1)?.number, number) ||
       !outcome ||
       !dependsOn ||
@@ -155,7 +155,7 @@ export async function readPlans(root: string): Promise<PhasePlan[]> {
   }
   const entries = parseIndex(await readDocument(folder, indexName))
   const plans: PhasePlan[] = []
-  // Numbered milestones may include one decimal place. Read one bounded file at a time.
+  // Read one bounded file at a time in the verified index order.
   for (const entry of entries) plans.push(parseBrief(entry, await readDocument(folder, entry.file)))
   return plans
 }

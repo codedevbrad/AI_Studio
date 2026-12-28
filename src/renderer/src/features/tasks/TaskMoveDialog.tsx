@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ReviewNote } from './TaskReviews'
 import { Button } from '@/components/ui/button'
-import type { Task, TaskEvent, TaskStatus } from '../../../../shared/tasks'
+import type { SubmissionLinks, Task, TaskEvent, TaskStatus } from '../../../../shared/tasks'
 import { needsReason, transitionError, transitions } from '../../../../shared/task-workflow'
 import { laneItems, unchanged, type Move, type TaskItem } from './task-board'
 
@@ -13,7 +13,7 @@ interface Props {
   pending: boolean
   error: string
   close: () => void
-  save: (move: Move, reason: string, reportIds: string[]) => void
+  save: (move: Move, reason: string, links: SubmissionLinks) => void
 }
 
 export function TaskMoveDialog({
@@ -30,7 +30,7 @@ export function TaskMoveDialog({
   const [to, setTo] = useState(initial.to)
   const [beforeId, setBeforeId] = useState(initial.beforeId)
   const [reason, setReason] = useState('')
-  const [reportIds, setReportIds] = useState<string[]>([])
+  const [links, setLinks] = useState<SubmissionLinks>({})
   const { item } = initial
   const { task } = item
   const targets = laneItems(items, to).filter((entry) => entry.task.id !== task.id)
@@ -58,7 +58,7 @@ export function TaskMoveDialog({
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          if (!disabled) save(move, reason.trim(), reportIds)
+          if (!disabled) save(move, reason.trim(), links)
         }}
       >
         <div className="task-heading">
@@ -78,7 +78,7 @@ export function TaskMoveDialog({
                   setTo(e.target.value as TaskStatus)
                   setBeforeId(null)
                   setReason('')
-                  setReportIds([])
+                  setLinks({})
                 }}
               >
                 {[task.status, ...transitions(task)].map((stage) => (
@@ -119,8 +119,8 @@ export function TaskMoveDialog({
                 value={reason}
                 change={setReason}
                 required={required}
-                reportIds={reportIds}
-                setReportIds={setReportIds}
+                links={links}
+                setLinks={setLinks}
               />
             )}
             {problem && (

@@ -53,14 +53,25 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [08.7 · Employee activity](08.7-state.md) | Reconcile reported sessions with availability and manual status. | 08.6 | Complete | Inherit |
 | [08.8 · Animated office activity](08.8-office.md) | Reflect supported employee activity at the right desk. | 08.7 | Complete | Inherit |
 | [08.9 · Integration and handoff](08.9-handoff.md) | Verify the complete reporting and office workflow at scale. | 08.8 | Complete | Inherit |
-| [09 · Agent orchestration](09-agent-orchestration.md) | Controlled execution through supported agent interfaces | 07, 08 | Current | `phase-nine` |
-| [10 · Usage](10-usage.md) | Measured usage, labelled estimates and budgets | 08, 09 | Planned | `phase-ten` |
-| [11 · Codex Conversations](11-codex-conversations.md) | Search selected chats and link discussions to games, features and tasks | 03, 06, 07 | Planned | `phase-eleven` |
-| [12 · Windows release](12-windows-release.md) | Tested desktop distribution and recovery instructions | 01–11 | Planned | `phase-twelve` |
+| [09 · Agent orchestration](09-agent-orchestration.md) | Rehearsals, provider trials and a verified chat-led handoff | 07, 08 | Complete | `phase-nine` |
+| [09.1 · Provider foundation](09.1-providers.md) | Inspect Codex access and choose a safe handoff mode. | 08.9 | Complete | Inherit |
+| [09.2 · Employee runtime profiles](09.2-runtime.md) | Give employees reusable execution preferences and tool requirements. | 09.1 | Complete | Inherit |
+| [09.3 · Execution briefs](09.3-briefs.md) | Inspect a scoped task handoff with pinned skills before any execution. | 09.2 | Complete | Inherit |
+| [09.4 · Agent runs and persistence](09.4-runs.md) | Track each authorised execution separately from the assignment. | 09.3 | Complete | Inherit |
+| [09.5 · Scheduler and delegation](09.5-scheduler.md) | Coordinate approved single tasks, batches and swarms across departments. | 09.4 | Complete | Inherit |
+| [09.6 · Workspace and tool control](09.6-workspaces.md) | Isolate agent writes and reserve shared tools and files. | 09.5 | Complete | Inherit |
+| [09.7 · Live studio integration](09.7-studio.md) | Show confirmed execution alongside reports and manual availability. | 09.6 | Complete | Inherit |
+| [09.8 · Delivery and recovery](09.8-recovery.md) | Reconcile interrupted work and preserve review evidence. | 09.7 | Complete | Inherit |
+| [09.9 · Integration and handoff](09.9-verification.md) | Prove orchestration safely at scale and document provider readiness. | 09.8 | Complete | Inherit |
+| [09.10 · Live Codex integration](09.10-live-codex.md) | Document live attempts and verify the chat-led design review. | 09.9 | Complete | Inherit |
+| [10 · AI Orchestration Redesign](10-ai-orchestration-redesign.md) | Coordinate work in Codex and follow it in Studio, Tasks, Activity and Operations | 07, 08, 09 | Current | `phase-ten` |
+| [11 · Usage](11-usage.md) | Measured usage, labelled estimates and budgets | 08, 09, 10 | Planned | `phase-eleven` |
+| [12 · Codex Conversations](12-codex-conversations.md) | Search selected chats and link discussions to games, features and tasks | 03, 06, 07 | Planned | `phase-twelve` |
+| [13 · Windows release](13-windows-release.md) | Tested desktop distribution and recovery instructions | 01–12 | Planned | `phase-thirteen` |
 
 ## How to use these plans
 
-The Dev Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. Inherit follows the numbered parent, so 05.1–05.9 use `phase-five`, 06.1–06.9 use `phase-six`, 07.1–07.9 use `phase-seven` and 08.1–08.9 use `phase-eight`. Phase 04.5 keeps `phase-four-five`. GitHub links depend on the local remote-tracking refs for AI Studio.
+The Dev Roadmap tab reads this table and the linked briefs. Branch names describe the intended work branches. Inherit follows the numbered parent, so 05.1–05.9 use `phase-five`, 06.1–06.9 use `phase-six`, 07.1–07.9 use `phase-seven`, 08.1–08.9 use `phase-eight` and 09.1–09.10 use `phase-nine`. Phase 04.5 keeps `phase-four-five`. GitHub links depend on the local remote-tracking refs for AI Studio.
 
 1. Open the active phase. Check its prerequisites against the repository and choose the next deliverable.
 2. Work in small, testable increments. Keep features whose prerequisites are missing out of the active UI.

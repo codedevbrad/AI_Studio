@@ -63,13 +63,16 @@ export interface Task extends TaskFields {
   createdAt: string
   updatedAt: string
 }
-export interface TaskReview {
+// Optional, immutable references on one submission. Neither grants approval.
+export interface SubmissionLinks {
+  reportIds?: string[]
+  rehearsalRunId?: string
+}
+export interface TaskReview extends SubmissionLinks {
   kind: 'Submitted' | 'Changes requested' | 'Review passed' | 'Rejected' | 'Approved'
   policy: 'Routine' | 'Significant' | 'Critical'
   ownerName: string
   reviewerName: string
-  // Immutable links on this submission. Reports never confer approval.
-  reportIds?: string[]
 }
 export interface TaskEvent {
   review?: TaskReview
@@ -89,8 +92,8 @@ export interface TaskSnapshot {
 }
 export type TaskChange =
   | { type: 'plan'; featureId: string; entries: TaskFields[] }
-  | { type: 'move'; id: string; to: TaskStatus; beforeId: string | null; reason: string; reportIds?: string[] }
-  | { type: 'transition'; id: string; to: TaskStatus; reason: string; reportIds?: string[] }
+  | ({ type: 'move'; id: string; to: TaskStatus; beforeId: string | null; reason: string } & SubmissionLinks)
+  | ({ type: 'transition'; id: string; to: TaskStatus; reason: string } & SubmissionLinks)
   | { type: 'dependencies'; id: string; dependencies: string[]; reason: string }
   | { type: 'hold'; id: string; hold: HoldKind | null; reason: string }
   | { type: 'save'; id: string | null; featureId: string; value: TaskFields; reason: string }

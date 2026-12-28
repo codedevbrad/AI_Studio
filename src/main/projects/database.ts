@@ -1,3 +1,7 @@
+import { LiveStore, checkLiveSchema, liveSchema } from '../orchestration/live-store.ts'
+import { checkDeliverySchema, deliverySchema } from '../orchestration/evidence.ts'
+import { RunLedger, checkRunSchema, runSchema, workspaceSchema, checkWorkspaceSchema } from '../orchestration/ledger.ts'
+import { applyRuntimeAction, runtimeSchema, checkRuntimeSchema } from '../orchestration/runtime.ts'
 import { parseOverview } from '../../shared/overview.ts'
 import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync } from 'node:fs'
@@ -120,6 +124,11 @@ const migrations = [
   addTaskOrder,
   addTaskReviews,
   activitySchema,
+  runtimeSchema,
+  runSchema,
+  workspaceSchema,
+  deliverySchema,
+  liveSchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -200,8 +209,13 @@ function migrate(db: DatabaseSync, file: string) {
       else step(db, version)
     }
     checkBuildSchema(db)
-    checkTaskSchema(db)
+    checkTaskSchema(db,migrations.length)
     checkActivitySchema(db)
+    checkRuntimeSchema(db)
+    checkRunSchema(db)
+    checkWorkspaceSchema(db)
+    checkDeliverySchema(db)
+    checkLiveSchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
 }
@@ -209,12 +223,16 @@ function migrate(db: DatabaseSync, file: string) {
 export class ProjectDatabase {
   private readonly db: DatabaseSync
 
+  readonly live: LiveStore
+  readonly runs: RunLedger
   readonly file: string
 
   constructor(file: string) {
     this.file = file
     if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true })
     this.db = new DatabaseSync(file, { enableForeignKeyConstraints: true, timeout: 3000 })
+    this.live = new LiveStore(this.db)
+    this.runs = new RunLedger(this.db)
     try {
       migrate(this.db, file)
       transaction(this.db, () => {
@@ -269,6 +287,11 @@ export class ProjectDatabase {
       if (version >= 12) checkBuildSchema(db, version)
       if (version >= 14) checkTaskSchema(db, version)
       if (version >= 18) checkActivitySchema(db)
+      if (version >= 19) checkRuntimeSchema(db)
+      if (version >= 20) checkRunSchema(db)
+      if (version >= 21) checkWorkspaceSchema(db)
+      if (version >= 22) checkDeliverySchema(db)
+      if (version >= 23) checkLiveSchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -304,8 +327,14 @@ export class ProjectDatabase {
     this.write(project, 'update')
   }
 
+  private requireIdle(id: string) {
+    if (this.live.active()?.projectId === id || this.runs.active().some(slot => slot.projectId === id))
+      throw new Error('Finish or reconcile active runs in Operations before archiving or removing this game.')
+  }
+
   private write(project: Project, mode: 'insert' | 'update', staffing?: StaffingPlan) {
     transaction(this.db, () => {
+      if (project.archived) this.requireIdle(project.id)
       // Archiving or restoring a game changes the capacity seen by its other teams.
       const prior = mode === 'update'
         ? this.db.prepare('SELECT archived,root_key FROM projects WHERE id=?').get(project.id)
@@ -381,9 +410,10 @@ export class ProjectDatabase {
 
   remove(id: string) {
     transaction(this.db, () => {
+      this.requireIdle(id)
       if (!this.db.prepare('DELETE FROM projects WHERE id = ?').run(id).changes)
         throw new Error('Project not found.')
-      this.db.prepare('DELETE FROM settings WHERE key IN (?,?,?)').run('loft:' + id, 'activity:read:' + id, 'activity:alerts:' + id)
+      this.db.prepare('DELETE FROM settings WHERE key IN (?,?,?,?)').run('runs:pause:' + id, 'loft:' + id, 'activity:read:' + id, 'activity:alerts:' + id)
       bumpTeamRevision(this.db)
     })
   }
@@ -460,6 +490,29 @@ export class ProjectDatabase {
     cursor?: { expected: ActivityCursor | null; next: ActivityCursor },
   ): number {
     return transaction(this.db, () => appendActivity(this.db, id, rows, cursor))
+  }
+
+  // All records for one preview (or copy recheck) come from a single SQLite snapshot.
+  briefContext(projectId: string, taskId: string) {
+    return transaction(this.db, () => {
+      const read = { type: 'read' }
+      const tasks = applyTaskAction(this.db, projectId, read)
+      const task = tasks.tasks.find((item) => item.id === taskId)
+      if (!task?.assignment) return null
+      const employeeId = task.assignment.ownerId
+      return {
+        project: this.get(projectId),
+        tasks,
+        build: applyBuildAction(this.db, projectId, read),
+        team: applyTeamAction(this.db, projectId, read),
+        skills: applySkillAction(this.db, projectId, read),
+        runtime: applyRuntimeAction(this.db, projectId, { type: 'read', employeeId }),
+      }
+    })
+  }
+
+  employeeRuntime(projectId: string, action: unknown) {
+    return transaction(this.db, () => applyRuntimeAction(this.db, projectId, action))
   }
 
   tasks(projectId: string, action: unknown): TaskReply {

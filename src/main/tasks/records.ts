@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import { parseActivity } from '../../shared/activity.ts'
 import { reviewKind, reviewPolicy } from '../../shared/task-review.ts'
 import type { Task, TaskReview, TaskStatus } from '../../shared/tasks'
-import { deliveryReportIds, ensureTask } from './validation.ts'
+import { ensureTask, submissionLinks } from './validation.ts'
 
 export function context(db: DatabaseSync, game: string, featureId: string) {
   const row = db
@@ -54,6 +54,27 @@ export function checkDeliveryReports(db: DatabaseSync, game: string, taskId: str
   }
 }
 
+// A rehearsal is supporting context only. Compare assignment IDs at submission,
+// never against a future assignment when restoring earlier review history.
+export function checkRehearsal(
+  db: DatabaseSync,
+  game: string,
+  taskId: string,
+  runId: string,
+  assignment?: NonNullable<Task['assignment']>,
+) {
+  const row = db.prepare(`SELECT r.employee_id, json_extract(r.snapshot,'$.reviewerId') AS reviewer
+    FROM agent_runs r JOIN run_deliveries d ON d.run_id=r.id
+    WHERE r.project_id=? AND r.task_id=? AND r.id=? AND r.state='delivered'
+      AND json_type(d.evidence,'$.partial')='false'
+      AND json_type(d.evidence,'$.conflicts')='array' AND json_array_length(d.evidence,'$.conflicts')=0`)
+    .get(game, taskId, runId)
+  ensureTask(
+    row && (!assignment || (row.employee_id === assignment.ownerId && row.reviewer === assignment.reviewerId)),
+    'Choose a delivered rehearsal for this task, owner and reviewer, or remove the link.',
+  )
+}
+
 const kinds = ['Submitted', 'Changes requested', 'Review passed', 'Rejected', 'Approved']
 const policies = ['Routine', 'Significant', 'Critical']
 
@@ -61,18 +82,17 @@ export function readReview(value: unknown): TaskReview {
   const invalid = 'Check your backup. A task review record is incomplete or unsupported.'
   ensureTask(typeof value === 'string' && value.length <= 2048, invalid)
   const review: TaskReview = JSON.parse(value)
+  ensureTask(review && typeof review === 'object', invalid)
+  const keys = Object.keys(submissionLinks(review))
   ensureTask(
-    review && Object.keys(review).length === (Object.hasOwn(review, 'reportIds') ? 5 : 4) &&
+    Object.keys(review).length === 4 + keys.length &&
+    (!keys.length || review.kind === 'Submitted') &&
       kinds.includes(review.kind) && policies.includes(review.policy) &&
       [review.ownerName, review.reviewerName].every(
         name => typeof name === 'string' && name.trim() && name.length <= 80,
       ),
     invalid,
   )
-  if (Object.hasOwn(review, 'reportIds')) {
-    ensureTask(review.kind === 'Submitted', invalid)
-    deliveryReportIds(review.reportIds)
-  }
   return review
 }
 

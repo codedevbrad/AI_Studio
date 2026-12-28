@@ -42,6 +42,7 @@ async function library() {
     instructions: 'Golden trees',
     revision: direct.revision,
   })
+  f.db.setSetting('orchestration:mode', 'manual')
   f.db.setSetting('loft:' + b, 'camera')
   f.db.setSetting('gamesRoot', folder)
   await f.service.close()
@@ -151,6 +152,7 @@ it('clears assignments or settings without deleting the directory', async () => 
   expect(count('skill_overrides')).toBe(0)
   expect(count('skills')).toBe(skillTemplates.length)
   apply('settings')
+  expect(count('settings', 'key=?', 'orchestration:mode')).toBe(0)
   expect(count('settings', "key='gamesRoot' OR key LIKE 'loft:%'")).toBe(0)
   expect(count('selection', 'project_id IS NOT NULL')).toBe(0)
   expect(count('employees')).toBe(17)
