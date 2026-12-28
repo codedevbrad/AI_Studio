@@ -86,7 +86,7 @@
 }
 .ops-select {
   display: grid;
-  grid-template-columns: 38px minmax(130px, .85fr) minmax(0, 2fr) minmax(120px, auto) 90px 18px;
+  grid-template-columns: 38px minmax(130px, .85fr) minmax(0, 2fr) minmax(120px, auto) 136px 18px;
   align-items: center;
   gap: 14px;
   width: 100%;
@@ -144,12 +144,13 @@
   font-variant-numeric: tabular-nums;
 }
 .ops-percent progress {
-  width: 100%;
+  width: min(90px, 100%);
   height: 7px;
   accent-color: var(--primary);
 }
 .ops-percent span:only-child {
   grid-column: 1 / -1;
+  white-space: normal;
 }
 .ops-percent progress, .work-attempt progress {
   appearance: none;
@@ -229,6 +230,9 @@
     grid-template-columns: 66px auto;
     justify-content: start;
     align-items: center;
+  }
+  .ops-percent:has(span:only-child) {
+    grid-template-columns: auto;
   }
   .ops-filters {
     flex-basis: 100%;

@@ -3,7 +3,7 @@ import { ArrowUpRight, ChevronDown, LocateFixed, OctagonPause, UserRound } from 
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { projectURL } from '@/features/projects/common'
-import { ReportTime, WorkReports, reportLabel } from '@/features/tasks/WorkReports'
+import { ReportTime, SessionResult, WorkReports, sessionSummary } from '@/features/tasks/WorkReports'
 import { taskNumber } from '@/features/tasks/TaskDialog'
 import { Portrait } from '@/features/team/Portrait'
 import { executionLabels } from '../../../../shared/execution'
@@ -119,19 +119,14 @@ export function SessionRow({ row, employee, open, initial, linked, onToggle, onU
         </span>
         <span className="ops-work">
           <strong><span>{taskNumber(row.number)}</span> {row.title}</strong>
-          <span>{reportLabel(row.command)} · {row.summary}</span>
+          <span>{sessionSummary(row)}</span>
         </span>
         <span className="ops-latest">
           <span className="ops-status" data-state={row.state}>{state}</span>
           <ReportTime at={row.stopRequestedAt ?? row.updated} />
         </span>
         <span className="ops-percent">
-          {row.progress !== null ? (
-            <>
-              <progress aria-label="Last reported progress" max={100} value={row.progress} />
-              <span>{row.progress}%</span>
-            </>
-          ) : <span>Unreported</span>}
+          <SessionResult session={row} empty="Unreported" />
         </span>
         <ChevronDown size={17} aria-hidden="true" />
       </button>

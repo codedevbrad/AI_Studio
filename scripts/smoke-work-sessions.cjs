@@ -93,7 +93,8 @@ module.exports = async function workSessions({
     game, call, click, show, evaluate, until, snapshot,
   })
   await operations.active(owner.sessionId, previous, send, live.rendered)
-  const { evidence, review } = await live.taskFlow(send, owner, path)
+  const flow = await live.taskFlow(send, owner, path)
+  const { evidence, review } = flow
   live.verify()
 
   const detail = { type: 'detail', sessionId: owner.sessionId }
@@ -103,7 +104,7 @@ module.exports = async function workSessions({
   assert.equal(history.session.role, 'Owner')
   assert.deepEqual(history.events.find(row => row.eventId === evidence.eventId).files, [path])
   const attempts = (await call('workSessions', list)).sessions
-  assert.equal(attempts.length, 3)
+  assert.equal(attempts.length, 5)
   assert.equal(attempts.find(row => row.role === 'Reviewer').employeeId, reviewerId)
 
   await page('tasks')
@@ -128,7 +129,7 @@ module.exports = async function workSessions({
   const saved = (await call('tasks')).snapshot.tasks.find(row => row.id === task.id)
   assert.equal(saved.status, 'Awaiting approval')
   assert.equal(saved.criteria[0].done, true)
-  await operations.closed(owner, review, evidence, path)
+  await operations.closed(owner, flow, path)
   console.log('Task work sessions passed across independent clients, owner evidence and reviewer handoff.')
 }
 

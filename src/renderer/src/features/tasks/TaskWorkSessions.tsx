@@ -7,7 +7,7 @@ import { projectURL } from '@/features/projects/common'
 import { Button } from '@/components/ui/button'
 import { executionLabels } from '../../../../shared/execution'
 import type { WorkSummary } from '../../../../shared/work-sessions'
-import { WorkReports, reportLabel, ReportTime } from './WorkReports'
+import { ReportTime, SessionResult, WorkReports, sessionSummary } from './WorkReports'
 import './work-sessions.css'
 
 type Scope = { game: string; taskId: string; linked: boolean }
@@ -112,7 +112,7 @@ function SessionList({ game, taskId, linked, refresh }: Scope & { refresh: numbe
 function Attempt({ session, linked }: { session: WorkSummary; linked: boolean }) {
   const [open, setOpen] = useState(false)
   const id = useId()
-  const { progress, stale, state } = session
+  const { stale, state } = session
   return (
     <div className="border-t">
       <button
@@ -132,16 +132,13 @@ function Attempt({ session, linked }: { session: WorkSummary; linked: boolean })
             </span>
           </span>
           <span className="line-clamp-2 text-foreground">
-            {reportLabel(session.command)} · {session.summary}
+            {sessionSummary(session)}
           </span>
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
             <ReportTime at={session.stopRequestedAt ?? session.updated} />
-            {progress !== null && (
-              <span className="inline-flex items-center gap-2">
-                <progress aria-label="Reported progress" max={100} value={progress} />
-                {progress}%
-              </span>
-            )}
+            <span className="inline-flex items-center gap-2 empty:hidden">
+              <SessionResult session={session} />
+            </span>
           </span>
         </span>
         <ChevronDown size={16} aria-hidden="true" />
