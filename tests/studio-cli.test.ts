@@ -42,7 +42,15 @@ async function library() {
   function request(revision: unknown, summary: string, employeeId = app.owner) {
     return { ...ids, revision, summary, employeeId, requestId: randomUUID() }
   }
-  return { ...app, run, ids, file, request }
+  function within(sessionId: unknown, employeeId = app.owner) {
+    return (receipt: Record<string, unknown>, summary: string) => ({
+      ...request(receipt.revision, summary, employeeId), sessionId,
+    })
+  }
+  function session(sessionId: unknown) {
+    return run('session', { projectId: app.game, sessionId })
+  }
+  return { ...app, run, ids, file, request, within, session }
 }
 
 it('reads the selected assignment and rejects malformed or cross-game commands', async () => {
@@ -76,12 +84,12 @@ it('reads the selected assignment and rejects malformed or cross-game commands',
 }, 30000)
 
 it('replays one write exactly once and rejects stale, conflicting and misattributed writes', async () => {
-  const { run, ids, db, game, tasks, request, reviewer, owner } = await library()
+  const { run, ids, db, game, tasks, request, reviewer, owner, within, session } = await library()
   const first = request(run('context', ids).revision, 'Started checking the palette.')
   run('start', { ...first, employeeId: reviewer }, false)
   const started = run('start', first)
   expect(started).toMatchObject({
-    status: 'In progress', eventId: expect.any(String), employeeId: owner, taskId: ids.taskId,
+    status: 'In progress', sessionId: expect.any(String), eventId: expect.any(String), employeeId: owner, taskId: ids.taskId,
   })
   const snapshot = tasks()
   expect(snapshot.tasks[0]?.status).toBe('In progress')
@@ -90,38 +98,63 @@ it('replays one write exactly once and rejects stale, conflicting and misattribu
   expect(page.records.filter(({ event }) => event.eventId === started.eventId)).toHaveLength(1)
   expect(page.records[0]?.event).toMatchObject({ ...ids, employeeId: owner, eventId: started.eventId })
 
-  expect(run('start', first)).toMatchObject({ eventId: started.eventId, revision: started.revision })
+  const active = session(started.sessionId)
+  expect(active.events).toEqual([expect.objectContaining({ eventId: started.eventId })])
+  expect(run('start', first)).toEqual(started)
   run('start', { ...first, summary: 'Conflicting reuse of the same identifier.' }, false)
   run('start', { ...first, employeeId: reviewer }, false)
-  run('progress', request(first.revision, 'This client still has the old revision.'), false)
-  run('progress', request(started.revision, 'Wrong employee.', reviewer), false)
+  const work = within(started.sessionId)
+  run('progress', request(started.revision, 'Missing session.'), false)
+  run('progress', { ...work(started, 'Unknown session.'), sessionId: randomUUID() }, false)
+  run('progress', work(first, 'This client still has the old revision.'), false)
+  run('progress', { ...work(started, 'Wrong employee.'), employeeId: reviewer }, false)
+  expect(session(started.sessionId)).toEqual(active)
   expect(tasks()).toEqual(snapshot)
   expect(db.activityPage(game)).toEqual(page)
 }, 30000)
 
 it('keeps evidence and reviewer credit across reopening and leaves technical approval to the user', async () => {
-  const { run, ids, request, reviewer, game, db, service, file, tasks } = await library()
+  const { run, ids, request, reviewer, game, db, service, file, tasks, within, session } = await library()
   const started = run('start', request(run('context', ids).revision, 'Comparing lighting.'))
-  const progress = run('progress', {
-    ...request(started.revision, 'Compared daylight against dusk.'), mode: 'typing',
-  })
+  const work = within(started.sessionId)
+  const update = { ...work(started, 'Compared daylight against dusk.'), mode: 'typing' }
+  const progress = run('progress', update)
+  expect(progress.revision).not.toEqual(started.revision)
+  run('progress', work(started, 'Stale progress.'), false)
   const checked = run('checklist', {
-    ...request(progress.revision, 'The route remained readable.'), criteria: [1],
+    ...work(progress, 'The route remained readable.'), criteria: [1],
   })
   expect(tasks().tasks[0]?.criteria[0]?.done).toBe(true)
   const evidence = run('evidence', {
-    ...request(checked.revision, 'Recorded the palette comparison.'), files: ['Documentation/example.md'],
+    ...work(checked, 'Recorded the palette comparison.'),
+    files: ['Documentation/example.md'],
   })
   const submitted = run('submit', {
-    ...request(evidence.revision, 'Ready to review.'), reportIds: [evidence.eventId],
+    ...work(evidence, 'Ready to review.'), reportIds: [evidence.eventId],
   })
   expect(submitted.status).toBe('Internal review')
-  run('review', { ...request(submitted.revision, 'Self review.'), decision: 'pass' }, false)
+  const production = session(started.sessionId)
+  expect(production.session).toMatchObject({ id: started.sessionId, role: 'Owner', state: 'Finished' })
+  expect(production.events).toHaveLength(5)
+  expect(production.events).toContainEqual(expect.objectContaining({ eventId: evidence.eventId }))
+  expect(run('progress', update)).toEqual(progress)
+  run('start', request(submitted.revision, 'Attempted self review.'), false)
+  const reviewStart = run('start', request(submitted.revision, 'Independent review.', reviewer))
+  expect(reviewStart.sessionId).not.toEqual(started.sessionId)
+  const review = within(reviewStart.sessionId, reviewer)
+  run('review', {
+    ...review(reviewStart, 'Wrong employee.'), employeeId: started.employeeId, decision: 'pass',
+  }, false)
   const passed = run('review', {
-    ...request(submitted.revision, 'Colour contrast is sufficient.', reviewer), decision: 'pass',
+    ...review(reviewStart, 'Colour contrast is sufficient.'), decision: 'pass',
   })
   expect(passed.status).toBe('Awaiting approval')
-  run('approve', request(passed.revision, 'Attempted technical approval.', reviewer), false)
+  run('approve', review(passed, 'Attempted technical approval.'), false)
+  expect(session(started.sessionId)).toEqual(production)
+  expect(session(reviewStart.sessionId).session).toMatchObject({
+    id: reviewStart.sessionId, role: 'Reviewer', state: 'Finished',
+  })
+  expect(run('session', { projectId: game }).sessions).toHaveLength(2)
   const saved = tasks()
   expect(saved.tasks[0]?.status).toBe('Awaiting approval')
   expect(saved.history[0]).toMatchObject({
@@ -140,4 +173,26 @@ it('keeps evidence and reviewer credit across reopening and leaves technical app
   } finally {
     reopened.close()
   }
+}, 30000)
+
+it('releases an interrupted session only after confirming the latest event', async () => {
+  const { run, ids, request, within, session } = await library()
+  const started = run('start', request(run('context', ids).revision, 'Inspecting shadows.'))
+  const work = within(started.sessionId)
+  const interrupted = run('interrupt', work(started, 'Lost contact with the worker.'))
+  const paused = session(started.sessionId)
+  expect(paused.session).toMatchObject({ state: 'Interrupted' })
+  const release = {
+    ...work(interrupted, 'Confirmed the worker has stopped.'),
+    decision: 'release', lastEventId: interrupted.eventId,
+  }
+  run('reconcile', { ...release, revision: started.revision }, false)
+  run('reconcile', { ...release, lastEventId: started.eventId }, false)
+  expect(session(started.sessionId)).toEqual(paused)
+  const reconciled = run('reconcile', release)
+  expect(run('reconcile', release)).toEqual(reconciled)
+  const closed = session(started.sessionId)
+  expect(closed.session).toMatchObject({ state: 'Cancelled' })
+  expect(closed.events).toHaveLength(3)
+  expect(closed.events).toContainEqual(expect.objectContaining({ eventId: interrupted.eventId }))
 }, 30000)

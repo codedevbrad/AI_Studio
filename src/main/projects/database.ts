@@ -1,3 +1,4 @@
+import { sessionSchema, checkSessionSchema } from '../studio/session-schema.ts'
 import { commandSchema, checkCommandSchema } from '../studio/schema.ts'
 import { LiveStore, checkLiveSchema, liveSchema } from '../orchestration/live-store.ts'
 import { checkDeliverySchema, deliverySchema } from '../orchestration/evidence.ts'
@@ -131,6 +132,7 @@ const migrations = [
   deliverySchema,
   liveSchema,
   commandSchema,
+  sessionSchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -219,6 +221,7 @@ function migrate(db: DatabaseSync, file: string) {
     checkDeliverySchema(db)
     checkLiveSchema(db)
     checkCommandSchema(db)
+    checkSessionSchema(db)
     db.exec('PRAGMA user_version = ' + migrations.length)
   })
 }
@@ -318,6 +321,7 @@ export class ProjectDatabase {
       if (version >= 22) checkDeliverySchema(db)
       if (version >= 23) checkLiveSchema(db)
       if (version >= 24) checkCommandSchema(db)
+      if (version >= 25) checkSessionSchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -352,8 +356,10 @@ export class ProjectDatabase {
   }
 
   private requireIdle(id: string) {
-    if (this.live.active()?.projectId === id || this.runs.active().some(slot => slot.projectId === id))
-      throw new Error('Finish or reconcile active runs in Operations before archiving or removing this game.')
+    // Retired attempts retain their original state as history. Only open work
+    // sessions, including interrupted ones, still own the game.
+    if (this.db.prepare('SELECT 1 FROM studio_sessions WHERE project_id=? AND ended IS NULL').get(id))
+      throw new Error('Finish or reconcile open work sessions before archiving or removing this game.')
   }
 
   private write(project: Project, mode: 'insert' | 'update', staffing?: StaffingPlan) {

@@ -66,6 +66,9 @@ const counts = [
   'task_holds',
   'task_dependencies',
   'studio_receipts',
+  'studio_sessions',
+  'studio_events',
+  'studio_reservations',
   'live_reviews',
   'run_deliveries',
   'run_workspaces',
@@ -299,6 +302,14 @@ export function manageLibrary(file: string, args: string[]) {
     try {
       db.exec('BEGIN IMMEDIATE')
       verify(db)
+      // Check under the writer lock, before making a backup or cascading any deletes.
+      if (command === 'projects' || command === 'empty' || command === 'reset') {
+        const projectId = id && id !== 'all' ? id : null
+        const open = db.prepare(
+          'SELECT 1 FROM studio_sessions WHERE ended IS NULL AND (? IS NULL OR project_id=?)',
+        ).get(projectId, projectId)
+        if (open) throw Error('Finish or reconcile open work sessions before removing their projects.')
+      }
       const before = totals(db)
       const backup = file + '.before-' + command + '-' + randomUUID() + '.sqlite'
       // A second, read-only connection snapshots the committed state under our writer lock.

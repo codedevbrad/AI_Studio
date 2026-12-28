@@ -14,6 +14,10 @@
 
 Each subphase shares `phase-ten` and has its own verification and commit. See the [integration guide](../studio-communication.md).
 
+## Batch 1 handoff
+
+The desktop retains manual handoff and historical Operations. Use the [local commands](../studio-communication.md) to inspect the selected game, report actual work and reconcile a session. The CLI shares the task, activity and approval rules with the application. A new employee view, redesigned Operations and automatic refresh across open views are planned for later batches.
+
 ## Starting point
 
 The [T-001 trial](09.10-live-codex.md#chat-led-trial) needed explicit updates from a coordinator. The task and activity history showed the work, but Operations had no corresponding entry. An open task could show its previous stage until refreshed.

@@ -1,5 +1,11 @@
 # AI Studio architecture
 
+## 10.3 · Work sessions
+
+SQLite version 25 adds `studio_sessions`, `studio_events` and `studio_reservations`. The [session service](src/main/studio/sessions.ts) uses the command transaction to bind reports to one employee and task, retain the pinned assignment and reserve declared files, Unreal packages and tools. Each session event points to one Activity record. A backup check verifies the session's last event, attribution and reservations. Recovery can release a departed employee's session with an uncredited Activity entry while preserving their original assignment.
+
+An open attempt protects its project from cleanup or removal. Reservations survive silence, interruption and restart. A missing update never triggers a new attempt or unlocks a resource. A confirmed release requires the matching session, last event, original employee and current assignment revision. The [command guide](docs/studio-communication.md) describes how to recover work.
+
 ## 10.2 · Local command interface
 
 The [Studio CLI](scripts/studio.mjs) opens the current Windows profile’s existing library. It requires the schema shipped with this checkout. Only the desktop performs upgrades. Read commands use one consistent snapshot. Writes lock the selected assignment, call the shared task and activity stores and commit a retry receipt in one SQLite transaction. Migration 24 adds receipts scoped to a project and cleared on project removal. A command records a reported role, without proving a separate model executed it.

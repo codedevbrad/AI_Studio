@@ -5,7 +5,7 @@ import { query } from './queries.ts'
 import { updateWork, writes, type Action } from './work.ts'
 
 export { StudioError } from './input.ts'
-export const commands = ['project', 'tasks', 'context', 'employees', 'skills', ...writes]
+export const commands = ['project', 'tasks', 'context', 'employees', 'skills', 'session', ...writes]
 
 export function studioCommand(db: DatabaseSync, name: string, body: unknown) {
   requireStudio(commands.includes(name), 'Unknown Studio command.')

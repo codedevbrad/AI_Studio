@@ -10,7 +10,8 @@ Run `npm run --silent studio -- project` in the AI Studio checkout to identify t
 | tasks | projectId, optional offset | Up to 100 tasks in the selected game |
 | employees | projectId | Project members and departments |
 | skills | projectId, employeeId | Effective professional skills and project overrides |
-| context | projectId, taskId | Current assignment, brief, revision and recent task history |
+| context | projectId, taskId | Current assignment, brief, revision, open session ID and recent task history |
+| session | projectId with optional filters or a sessionId | Attempts or one attempt and its history |
 
 In PowerShell, for a read-only example using the selected game, run
 
@@ -35,11 +36,41 @@ Read context first. Every change requires `projectId`, `taskId`, `employeeId`, t
 
 Only report actual work. The CLI accepts no approval, arbitrary SQL, command execution or file content. Activity and task changes persist even when the desktop is closed. Refresh open views if necessary until the live synchronisation work in 10.7.
 
+### Work sessions
+
+A session belongs to one game, task and assigned person. Starting a session records work authorised in the active conversation. It does not call Codex, launch an employee or open a tool. Use `execution: "coordinated"` for work directed here (the default). Use `"delegated"` only when the work has actually been handed to a worker.
+
+1. Read `context`. Use its **top-level** `revision` for `start`. Omit `sessionId` on start. Supply `preparing: true` if preparation is still under way.
+2. Store the returned `sessionId` and include it in every later change, with the latest top-level revision and a new request ID. The receipt's `eventId` identifies the report. Replaying a request returns its original receipt, so check fresh context before continuing after a lost response.
+3. Report completed steps, progress and evidence. When the owner submits, that attempt closes. During Internal review the **reviewer** starts a separate session. A review requesting changes closes the review attempt and returns work to the owner for a new attempt. A pass leaves the task at Awaiting approval.
+4. Use `finish` to close a work session without submitting or approving the task. Use `cancel` to record a stopped attempt. Both free reservations and leave the current task stage intact.
+
+Declare the necessary game-relative file paths in `inputs` and `outputs`, and exclusive tool names in `tools` on start. All three are optional arrays. Studio coordinates declared resources between participating sessions. External tools and undeclared paths remain outside these reservations. Two sessions cannot share an employee, task, declared file, split Unreal package or exclusive tool. Tool names are Blender, Python, Mesh validation, Image tools, Audio tools, Build tools, Unreal tools and Automated tests.
+
+### Inspecting and recovering a session
+
+Run `npm run --silent studio -- session` with `projectId` and optionally `taskId` and `offset` to list 100 attempts at a time, open attempts first. For example, after the read-only project command above, run
+
+```powershell
+@{projectId=$game.project.id} | ConvertTo-Json -Compress | npm run --silent studio -- session
+```
+
+Supply `projectId` and `sessionId` instead for the original assignment, reservations requested, current state and latest 50 reports. Use the earliest returned sequence as `before` for the preceding page.
+
+- Five minutes without an update marks an open attempt stale. Silence never confirms that a worker stopped. Use `interrupt` for a known interruption. A stale, blocked or interrupted attempt keeps its reservations across restarts.
+- Check the actual work and the last accepted report. Supply the session's `lastEventId` and `decision` with the normal change fields to `reconcile`. Choose `resume` only for the same attempt and assignment. Remove any task hold in Tasks first.
+- Once work has stopped, choose `release` to close that attempt as Cancelled and free its reservations. Use the original session's employee ID and the current assignment revision, even after reassignment. If Tasks shows the task has been unassigned, use `revision: null`. A release never changes the task or starts a replacement.
+- The Operations page currently shows historical attempts from Phase 9. Session inspection is available through these commands pending the Operations redesign in 10.6.
+
 ## Manual handoff
 
 Open an assigned task and review the brief before copying it. Studio shares selected relative path names in the brief. The clipboard action does not read the files or grant permission to act. Review previous provider attempts and simulations under Operations. They cannot dispatch work or animate an active desk.
 
 [Phase 10](roadmap/10-ai-orchestration-redesign.md) · [Tasks](tasks.md) · [Activity](activity.md)
+
+## Testing in isolation
+
+Run `npm test -- tests/studio- --maxWorkers=3` from the checkout to exercise the commands, upgrade, reservations, recovery and review against temporary libraries. The tests set their own profile directories for command processes. The read-only examples above use the real selected game.
 
 ## Design
 

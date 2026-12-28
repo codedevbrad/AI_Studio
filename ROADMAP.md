@@ -24,7 +24,7 @@ The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan 
 
 **Phase 9 complete** — [Agent orchestration](docs/roadmap/09-agent-orchestration.md) covers rehearsals, recovery and the [authorised chat-led design review](docs/roadmap/09.10-live-codex.md#chat-led-trial). T-001 reached Awaiting approval. The [App Server provider](docs/orchestration.md#provider-readiness) remains unverified.
 
-**Phase 10 in progress** — [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) will make chat-led work visible across AI Studio and clarify Settings and Operations. Completed [architecture cleanup](docs/roadmap/10.1-cleanup.md). [Studio communication](docs/roadmap/10.2-communication.md) is available. Next are [work sessions](docs/roadmap/10.3-sessions.md). Six later subphases cover employee coordination through verification.
+**Phase 10 in progress** — [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) will make chat-led work visible across AI Studio and clarify Settings and Operations. Batch 1 is complete with [architecture cleanup](docs/roadmap/10.1-cleanup.md), [Studio communication](docs/roadmap/10.2-communication.md) and [work sessions](docs/roadmap/10.3-sessions.md). Next is [employee orchestration](docs/roadmap/10.4-employees.md).
 
 | Sequence | Product outcome |
 | --- | --- |

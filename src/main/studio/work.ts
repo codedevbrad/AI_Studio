@@ -1,14 +1,19 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Task, TaskCheck } from '../../shared/tasks'
 import { unmetDependencies } from '../../shared/task-workflow.ts'
-import { appendActivity } from '../activity/store.ts'
+import { bindSession, reportSession } from './sessions.ts'
+import { currentSession } from './session-read.ts'
 import { applyTaskAction } from '../tasks/store.ts'
 import { isBriefPath } from '../orchestration/compose.ts'
 import { assignment } from './queries.ts'
 import { fields, identifier, message, requireStudio, type Fields } from './input.ts'
 
 const options = {
-  start: ['mode'],
+  start: ['mode','preparing','inputs','outputs','tools','execution'],
+  interrupt: [],
+  reconcile: ['decision','lastEventId'],
+  cancel: [],
+  finish: [],
   progress: ['mode', 'progress'],
   checklist: ['subtasks', 'criteria'],
   evidence: ['files'],
@@ -38,13 +43,29 @@ function marked(task: Task, body: Fields) {
 // The caller holds BEGIN IMMEDIATE across assignment validation, task history,
 // activity insertion and receipt. Reports cannot invoke arbitrary task actions.
 export function updateWork(db: DatabaseSync, game: string, name: Action, body: Fields) {
-  fields(body, ['projectId','taskId','employeeId','revision','requestId','summary', ...options[name]])
+  fields(body, ['projectId','taskId','employeeId','revision','requestId','summary', ...(name === 'start' ? [] : ['sessionId']), ...options[name]])
   const taskId = identifier(body.taskId)
   const employeeId = identifier(body.employeeId)
   const eventId = identifier(body.requestId)
   const summary = message(body.summary)
-  const { task, current, plan, brief } = assignment(db, game, taskId)
-  requireStudio(body.revision === brief.revision, 'Assignment changed. Read context again.')
+  const update = { game, taskId, employeeId, eventId, name, body }
+  // A reassignment or manual close can invalidate the old scope. Release only
+  // that exact attempt, never change the new task, and require its last report.
+  if (name === 'reconcile' && body.decision === 'release') {
+    const previous = currentSession(db, game, taskId)
+    requireStudio(previous && previous.employeeId === employeeId && previous.id === identifier(body.sessionId) &&
+      previous.lastEventId === identifier(body.lastEventId), 'Inspect the current session before releasing it.')
+    const task = applyTaskAction(db, game, { type: 'read' }).tasks.find(t => t.id === taskId)
+    const revision = task?.assignment ? assignment(db, game, taskId).revision : null
+    requireStudio(task && body.revision === revision, 'Check the current assignment before release.')
+    const result = reportSession(db, update, String(previous.id), previous.role === 'Reviewer',
+      'work.completed', { summary: ('Session released. ' + summary).slice(0, 500) })
+    return { ...result, status: task.status,
+      revision: revision === null ? null : assignment(db, game, taskId).revision }
+  }
+  const scope = assignment(db, game, taskId)
+  const { task, current, plan, brief } = scope
+  requireStudio(body.revision === scope.revision, 'Assignment changed. Read context again.')
   const reviewing = task.status === 'Internal review'
   const actor = reviewing ? plan.reviewerName : plan.ownerName
   requireStudio(employeeId === (reviewing ? plan.reviewerId : plan.ownerId),
@@ -54,13 +75,27 @@ export function updateWork(db: DatabaseSync, game: string, name: Action, body: F
   requireStudio(!brief.blockers.length && brief.text, 'Refresh the task and resolve its blockers first.')
   requireStudio(task.status === 'In progress' || reviewing || (name === 'start' && task.status === 'Assigned'),
     'Start assigned work first. Closed and pending approval tasks cannot be modified.')
+  const sessionId = bindSession(db, update, scope)
   const change = (action: Fields) => applyTaskAction(db, game, {
     ...action, id: taskId, version: current.tasks.version, reason: summary,
   }, 'Codex · ' + actor)
   const payload: Fields = { summary }
   let type: string
   switch (name) {
+    case 'finish':
+    case 'cancel':
+      type = 'work.completed'
+      if (name === 'cancel') payload.summary = ('Session cancelled. ' + summary).slice(0, 500)
+      break
+    case 'interrupt':
+      type = 'work.blocked'
+      break
+    case 'reconcile':
+      type = 'work.started'
+      payload.mode = reviewing ? 'testing' : 'typing'
+      break
     case 'start':
+      requireStudio(body.preparing === undefined || typeof body.preparing === 'boolean')
       if (task.status === 'Assigned') change({ type: 'transition', to: 'In progress' })
       type = 'work.started'
       payload.mode = body.mode ?? (reviewing ? 'testing' : 'typing')
@@ -109,10 +144,7 @@ export function updateWork(db: DatabaseSync, game: string, name: Action, body: F
       type = 'work.completed'
       break
   }
-  const input = { schemaVersion: 1, projectId: game, taskId, eventId, employeeId,
-    timestamp: new Date().toISOString(), source: 'codex', type, payload }
-  requireStudio(appendActivity(db, game, [{ origin: 'report', input }]) === 1,
-    'The linked activity report was rejected. No change was applied.')
+  const receipt = reportSession(db, update, sessionId, reviewing, type, payload)
   const after = assignment(db, game, taskId)
-  return { projectId: game, taskId, employeeId, eventId, status: after.task.status, revision: after.brief.revision }
+  return { ...receipt, status: after.task.status, revision: after.revision }
 }

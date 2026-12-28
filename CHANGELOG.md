@@ -1,5 +1,10 @@
 # Change history
 
+## Phase 10.3 · Work Sessions
+
+- Added work sessions for assigned owners and reviewers, scoped reports, exclusive employee, tool and declared path reservations, stale detection and explicit recovery.
+- Preserved original assignment details after a transfer and protected games with open sessions against cleanup and removal. See the [command and testing guide](docs/studio-communication.md).
+
 ## Phase 10.2 · Studio Communication
 
 - Added the [Studio CLI](docs/studio-communication.md) with project-scoped context and reporting commands, a shared task workflow and SQLite receipts for safe retries. Technical approval stays in the desktop.

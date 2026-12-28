@@ -41,6 +41,16 @@ export class LegacyService extends ProjectService {
   }
 
   override async request(payload: unknown) {
+    // Only this test service can run the legacy adapters. Protect their open
+    // attempts here so historical records never lock a production project.
+    if (
+      payload && typeof payload === 'object' && 'type' in payload && 'id' in payload &&
+      (payload.type === 'archive' || payload.type === 'remove') &&
+      (this.db.live.active()?.projectId === payload.id ||
+        this.db.runs.active().some(slot => slot.projectId === payload.id))
+    ) {
+      return { ok: false, error: 'Finish or reconcile active runs before archiving or removing this game.' } as const
+    }
     const before = this.db.active()
     const result = await super.request(payload)
     if (before !== this.db.active()) this.live.selectionChanged()

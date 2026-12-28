@@ -6,7 +6,8 @@ import { applyTaskAction } from '../tasks/store.ts'
 import { readAssignment } from '../projects/database.ts'
 import { compileBrief } from '../orchestration/brief.ts'
 import type { Project } from '../../shared/projects'
-import { fields, identifier, requireStudio, type Fields } from './input.ts'
+import { sessionQuery } from './session-read.ts'
+import { fields, fingerprint, identifier, requireStudio, type Fields } from './input.ts'
 
 const read = { type: 'read' }
 
@@ -15,7 +16,10 @@ export function assignment(db: DatabaseSync, game: string, taskId: string) {
   const task = current?.tasks.tasks.find(item => item.id === taskId)
   requireStudio(current && task?.assignment, 'Choose an assigned task in this game.')
   const brief = compileBrief(game, taskId, [], [], current, 'conversation')
-  return { current, task, plan: task.assignment, brief }
+  const latest = db.prepare(`SELECT last_event,ended,id FROM studio_sessions
+    WHERE project_id=? AND task_id=? ORDER BY rowid DESC LIMIT 1`).get(game, taskId)
+  const revision = fingerprint([brief.revision, latest?.last_event])
+  return { current, task, plan: task.assignment, brief, revision, sessionId: latest && !latest.ended ? latest.id : null }
 }
 
 export function query(db: DatabaseSync, project: Project, name: string, body: Fields) {
@@ -25,13 +29,14 @@ export function query(db: DatabaseSync, project: Project, name: string, body: Fi
     const { id, name: title, description, overview, kind } = project
     return { project: { id, name: title, description, overview, kind } }
   }
+  if (name === 'session') return sessionQuery(db, game, body)
   if (name === 'context') {
     fields(body, ['projectId','taskId'])
-    const { task, brief, current } = assignment(db, game, identifier(body.taskId))
+    const { task, brief, current, revision, sessionId } = assignment(db, game, identifier(body.taskId))
     const feature = current.build.features.find(f => f.id === task.featureId)!
     const history = current.tasks.history.filter(e => e.taskId === task.id).slice(0, 20)
     return { projectId: game, feature: { id: feature.id, title: feature.title, milestoneId: feature.milestoneId },
-      task, brief, revision: brief.revision, history }
+      task, brief, revision, sessionId, history }
   }
   if (name === 'tasks') {
     fields(body, ['projectId','offset'])

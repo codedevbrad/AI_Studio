@@ -2,6 +2,10 @@
 
 [Phase 8 plan](roadmap/08-codex-activity.md) · [Tasks and reviews](tasks.md)
 
+## Assigned work from Codex
+
+For an authorised game assignment, follow the [Studio command guide](studio-communication.md). Check the selected game, task, employee and open session first. A command such as `submit` applies the normal task transition and saves its activity and receipt together. Do not send the same event again through the file reporter. A session end closes one attempt. Only the task status tells you whether delivery reached approval.
+
 ## What counts as evidence
 
 A saved file tells us that a path changed. A report says what a cooperating tool claims it did. A staff or task reference identifies context, without proving who performed the work. Only the existing task workflow can move a card or approve delivery. The technical director still runs Unreal and reviews work.
@@ -46,7 +50,7 @@ The numbers above the timeline apply to all matching events. **Attention** inclu
 
 The first batch adds local history, a reporting command and monitoring. SQLite owns the history. Managed games use `.ai-studio/local/activity.jsonl` for transport because existing workspace templates already exclude that directory from Git. This avoids changing existing game instructions and publication checks. Imports can be observed without writing support files into them. A project without a local root has no file activity.
 
-The Studio feed, Activity workspace, task evidence and employee poses all use that same history. [Integration checks](roadmap/08.9-handoff.md) cover the workflow across multiple games. Phase 9 covers rehearsals and the [chat-led trial](roadmap/09.10-live-codex.md#chat-led-trial). Phase 10 plans shared work tracking, Phase 11 covers usage and Phase 12 covers conversation access.
+The Studio feed, Activity workspace, task evidence and employee poses all use that same history. [Integration checks](roadmap/08.9-handoff.md) cover the workflow across multiple games. Phase 9 covers rehearsals and the [chat-led trial](roadmap/09.10-live-codex.md#chat-led-trial). Phase 10 adds shared work sessions, Phase 11 covers usage and Phase 12 covers conversation access.
 
 ## Local history
 
