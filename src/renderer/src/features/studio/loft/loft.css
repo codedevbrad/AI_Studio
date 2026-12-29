@@ -16,9 +16,9 @@
   user-select:none;
 }
 .loft-frame:active { cursor:grabbing; }
-.loft-frame:focus-visible, .caption select:focus-visible { outline:2px solid var(--primary); outline-offset:-2px; }
+.loft-frame:focus-visible { outline:2px solid var(--primary); outline-offset:-2px; }
 :is(.loft-layers,.loft-outgoing) { transform-origin:top left; }
-.loft-frame[data-travelling] .loft-seat { visibility:hidden; }
+.loft-frame[data-travelling] .loft-seat { opacity:0; pointer-events:none; }
 .loft-outgoing, .loft-outgoing img, .loft-outgoing canvas,
 .loft-layers, .loft-layers img, .loft-layers canvas { position:absolute; max-width:none; max-height:none; pointer-events:none; }
 .loft-outgoing img, .loft-outgoing canvas,
@@ -31,7 +31,7 @@
 }
 .loft-seat[aria-pressed=true] span { bottom:auto; top:6%; }
 .loft-seat:focus-visible span { bottom:auto; top:6%; }
-.office button, .caption select { cursor:pointer; }
+.office button { cursor:pointer; }
 .office button { display:flex; align-items:center; justify-content:center; gap:6px; }
 .office button:disabled { opacity:.45; cursor:default; }
 .office svg { width:16px; height:16px; }
@@ -76,11 +76,6 @@
 .loft-actions, .loft-options { display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
 .loft-seat small { display:block; overflow:hidden; text-overflow:ellipsis; color:#eee; }
 .loft-activity button { color:var(--primary); text-decoration:underline; }
-.loft-follow { display:flex; gap:4px; align-items:center; max-width:100%; }
-.loft-follow select { width:clamp(108px,17cqw,170px); text-overflow:ellipsis; }
-.loft-follow[data-tracking=true] select { color:var(--primary); border-color:color-mix(in srgb,var(--primary) 60%,transparent); }
-.loft-follow option { color:var(--foreground); background:#202126; }
-.loft-follow button { padding-inline:5px; }
 .loft-options [data-open-seating] { color:var(--primary); }
 .loft-status { max-width:calc(100% - 135px); display:block; }
 .loft-activity { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:2px; color:var(--muted-foreground); }
@@ -102,7 +97,7 @@
   .loft-options { display:contents; }
   .loft-actions { margin-left:auto; }
 }
-.caption select,.caption button {
+.caption button {
   background:#202126; border:1px solid #ffffff21; padding:0 8px; border-radius:5px;
   font-size:12px; font-weight:550; height:30px;
 }
@@ -110,7 +105,7 @@
 @container (width < 550px) {
   .loft-teams button { padding:5px 7px; font-size:11px; }
   .loft-teams svg, .caption b { display:none; }
-  .caption button,.caption select { padding:0 4px; font-size:11px; }
+  .caption button { padding:0 4px; font-size:11px; }
   .office .caption { padding:5px; flex-wrap:wrap; }
 }
 @container (height < 265px) {

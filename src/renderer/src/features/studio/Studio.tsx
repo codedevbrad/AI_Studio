@@ -1,6 +1,9 @@
-import { useActiveWorkers } from './ActiveWorkers'
+import { useRef } from 'react'
+import type { ProjectView } from '../../../../shared/projects'
+import { useTeam } from '../team/useTeam'
+import { ActiveWorkers, useActiveWorkers } from './ActiveWorkers'
 import './studio.css'
-import { Loft } from './loft/Loft'
+import { Loft, type LoftControls } from './loft/Loft'
 import { ActivityFeed } from '@/features/activity/ActivityFeed'
 import { Health } from '@/features/projects/common'
 import { useLibrary } from '@/features/projects/store'
@@ -9,8 +12,14 @@ import { usePreferences } from '@/app/preferences'
 import { Button } from '@/components/ui/button'
 
 export function Studio() {
-  const { workers, feed, checklist, width, height, update } = usePreferences()
   const active = useLibrary((state) => state.projects.find((p) => p.id === state.activeId))
+  return <Workspace key={active?.id ?? 'preview'} active={active} />
+}
+
+function Workspace({ active }: { active: ProjectView | undefined }) {
+  const { workers, feed, checklist, width, height, update } = usePreferences()
+  const roster = useTeam(active?.id)
+  const camera = useRef<LoftControls>(null)
   const work = useActiveWorkers(active?.id)
   const count = work.loading || work.error ? '–' : work.active
   const sidebar = workers || feed
@@ -44,7 +53,8 @@ export function Studio() {
             gridTemplateRows: checklist ? 'minmax(220px,1fr) max(144px, ' + height + '%)' : '1fr',
           }}
         >
-          <Loft key={active?.id ?? "preview"} project={active?.id} />
+          <Loft ref={camera} project={active?.id} roster={roster}
+            active={new Set(work.sessions.slice(0, work.active).map(s => s.employeeId))} />
           {checklist && (
             <section className="panel pane">
               <div className="bar">
@@ -68,43 +78,45 @@ export function Studio() {
           )}
         </div>
         {sidebar && <div className="studio-side" data-both={workers && feed} data-idle={!work.sessions.length}>
-        {workers && (
-          <section className="panel pane" aria-label="Active workers">
-            <div className="bar">
-              <button aria-label="Collapse active workers" aria-expanded onClick={() => update({ workers: false })}>
-                <Users /> Active workers <strong>{count}</strong> <ChevronUp />
-              </button>
-            </div>
-            <div className="studio-workers">{work.sessions.map(item => <p key={item.id}>{item.employee}</p>)}</div>
-          </section>
-        )}
-        {feed && (
-          <aside className="panel pane" aria-label="Studio feed">
-            <div className="bar">
-              <button aria-label="Collapse studio feed" aria-expanded onClick={() => update({ feed: false })}>
-                <Activity /> Studio feed <ChevronUp />
-              </button>
-              <input
-                type="range"
-                title="Feed width"
-                aria-label="Feed width"
-                min={28}
-                max={42}
-                value={width}
-                onChange={(event) => update({ width: event.target.valueAsNumber })}
-              />
-            </div>
-            {active ? (
-              <ActivityFeed key={active.id} project={active} />
-            ) : (
-              <div className="empty">
-                <Activity className="mb-4 size-9 text-muted-foreground" />
-                <strong>No activity yet</strong>
-                <p>Project updates and build results will appear here.</p>
+          {workers && (
+            <section className="panel pane" aria-label="Active workers">
+              <div className="bar">
+                <button aria-label="Collapse active workers" aria-expanded onClick={() => update({ workers: false })}>
+                  <Users /> Active workers <strong>{count}</strong> <ChevronUp />
+                </button>
               </div>
-            )}
-          </aside>
-        )}
+              <ActiveWorkers work={work} team={roster.team}
+                focus={id => camera.current?.focus(id)}
+                profile={id => camera.current?.profile(id)} />
+            </section>
+          )}
+          {feed && (
+            <aside className="panel pane" aria-label="Studio feed">
+              <div className="bar">
+                <button aria-label="Collapse studio feed" aria-expanded onClick={() => update({ feed: false })}>
+                  <Activity /> Studio feed <ChevronUp />
+                </button>
+                <input
+                  type="range"
+                  title="Feed width"
+                  aria-label="Feed width"
+                  min={28}
+                  max={42}
+                  value={width}
+                  onChange={(event) => update({ width: event.target.valueAsNumber })}
+                />
+              </div>
+              {active ? (
+                <ActivityFeed key={active.id} project={active} />
+              ) : (
+                <div className="empty">
+                  <Activity className="mb-4 size-9 text-muted-foreground" />
+                  <strong>No activity yet</strong>
+                  <p>Project updates and build results will appear here.</p>
+                </div>
+              )}
+            </aside>
+          )}
         </div>}
       </div>
     </div>

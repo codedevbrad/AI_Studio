@@ -110,7 +110,7 @@ export function ActiveWorkers({ work, team, focus, profile }: Props) {
                     aria-label={'Focus desk for ' + employee}>{employee}</button>
                   <span data-worker-state={reason ?? state} data-attention={!!reason}>{reason ?? state}</span>
                 </div>
-                <p>{session.department ?? 'No department'} · {session.role}{member && !seated && ' · Unseated'}</p>
+                <p>{session.department ?? 'No department'} · {member?.role && member.role + ' · '}{session.role}{member && !seated && ' · Unseated'}</p>
               </div>
               <div className="worker-detail">
                 <Link data-worker-task={taskId} to={base + '/tasks?task=' + encodeURIComponent(taskId)}>

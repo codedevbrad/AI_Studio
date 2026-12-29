@@ -5,13 +5,13 @@ import { deskActivity } from './motion'
 import { DepartmentsBar } from './DepartmentsBar'
 import { cycleOccupied, deskGroup, officeDepartments } from './departments'
 import { ProfileDrawer } from '../../team/ProfileDrawer'
-import { useTeam } from '../../team/useTeam'
+import type { useTeam } from '../../team/useTeam'
 import { useEmployeeQueues } from '../../team/useEmployeeQueues'
 import { queueSize } from '../../team/task-queues'
 import { SeatingDialog } from './SeatingDialog'
 import { groupLabels, occupiedDesks } from './occupancy'
 import { requiredDesks, rowSize } from '../../../../../shared/seating'
-import { useMemo, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useImperativeHandle, type Ref, useMemo, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Scan, Users } from 'lucide-react'
 import { usePreferences } from '@/app/preferences'
 import { camera, cycle, defaultView, desks, focus, rowTravel, teams, width, type LoftView } from './layout'
@@ -52,7 +52,19 @@ function useView(id?: string) {
   return {view, update, error, ready}
 }
 
-export function Loft({ project }: { project: string | undefined }) {
+export interface LoftControls {
+  focus: (employeeId: string) => void
+  profile: (employeeId: string) => void
+}
+
+interface LoftProps {
+  project: string | undefined
+  roster: ReturnType<typeof useTeam>
+  active: ReadonlySet<string>
+  ref: Ref<LoftControls>
+}
+
+export function Loft({ project, roster, active, ref }: LoftProps) {
   const host = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDialogElement>(null)
@@ -64,39 +76,23 @@ export function Loft({ project }: { project: string | undefined }) {
   const [stage, setStage] = useState<Stage>()
   const [failed, setFailed] = useState(false)
   const demo = !project
-  const {view,update:saveView,error,ready} = useView(project)
-  const [following, follow] = useState('')
-  // Follow is temporary. An explicit camera move takes back control.
-  function update(next: LoftView, save = true) {
-    follow('')
-    saveView(next, save)
-  }
+  const {view,update,error,ready} = useView(project)
   const location = useLocation()
   const navigate = useNavigate()
   const { projectId } = useParams()
   const [profile, setProfile] = useState<{ employeeId: string; queue: boolean }>()
   const queues = useEmployeeQueues(project)
   const pendingFocus = useRef<number | null>(null)
-  const { team, run, refresh, busy, error: rosterError } = useTeam(project)
+  const { team, run, refresh, busy, error: rosterError } = roster
   const [seating, setSeating] = useState<{ employeeId?: string } | null>(null)
   const activity = useEmployeeActivity(project, team)
   const occupants = useMemo(() => project ? occupiedDesks(team, activity) : undefined, [team,project,activity])
-  const tracked = team?.members.find(m => m.employeeId === following)
-  const trackedName = tracked && team?.employees.find(p => p.id === following && !p.archived)?.name
-  const trackedState = tracked && activity.get(following)
-  useEffect(() => {
-    if (team && following && !trackedName) follow('')
-  }, [team, following, trackedName])
   const capacity = project ? (team ? requiredDesks(team) : view.count) : 2 * rowSize
-  const base = view.row * rowSize >= capacity
+  const v = view.row * rowSize >= capacity
     ? { ...defaultView, count: capacity }
     : { ...view, count: capacity }
-  const target = tracked?.desk
-  const v = target === undefined ? base : target === null ? focus(base, -1)
-    : focus({...base, row:Math.floor(target/rowSize)}, Math.floor(target%rowSize/3), target%rowSize)
   const crossing = useRef<ReturnType<typeof rowTravel>>(null)
   const departments = useMemo(() => team ? officeDepartments(team) : [], [team])
-  const active = new Set([...activity].filter(([,s]) => s.origin === 'report' && s.sessions > 0).map(([id]) => id))
   function goTo(next: LoftView) {
     crossing.current = rowTravel(v,next)
     update(next)
@@ -108,20 +104,26 @@ export function Loft({ project }: { project: string | undefined }) {
   const available = occupants ? groupLabels(occupants,v.row) : teams.slice(0,Math.ceil(seats.length/3))
   const selectedId = v.row * rowSize + v.desk
   const selected = v.desk < 0 ? undefined : occupants?.get(selectedId)
-  const focusedState = trackedState ?? selected?.state
+  const focusedState = selected?.state
   const detail = v.desk < 0 ? '' : ' · Desk ' + (selectedId+1) +
     (occupants ? ' · ' + (selected?.employee.name ?? 'Vacant') : '')
   const waiting = (team?.members.length ?? 0) - (occupants?.size ?? 0)
   const overview = occupants ? occupants.size + ' seated' + (waiting ? ' · ' + waiting + ' unseated' : '') : 'All teams'
-  const title = trackedName && target === null ? trackedName + ' · Unseated' :
-    !v.count ? 'Empty studio' : v.team < 0 ? overview : (selected && v.desk >= 0 ? selected.department : available[v.team]) + detail
+  const title = !v.count ? 'Empty studio' : v.team < 0 ? overview : (selected && v.desk >= 0 ? selected.department : available[v.team]) + detail
   function focusDesk(desk: number) {
-    const local = desk % rowSize
-    update(focus({...v, row: Math.floor(desk / rowSize)}, Math.floor(local / 3), local))
+    goTo(deskGroup(v, desk, true))
     pendingFocus.current = desk
     setSeating(null)
     setProfile(undefined)
   }
+
+  useImperativeHandle(ref, () => ({
+    focus(employeeId) {
+      const desk = team?.members.find(m => m.employeeId === employeeId)?.desk
+      if (desk != null) focusDesk(desk)
+    },
+    profile(employeeId) { setProfile({ employeeId, queue: false }) },
+  }))
 
   // The route is keyed by game. Read the saved view and this game's roster
   // before applying a one-time request from Team or returning from a task.
@@ -322,7 +324,7 @@ export function Loft({ project }: { project: string | undefined }) {
               style={{left:cx*100+'%', top:cy*100+'%', width:5.9*v.zoom+'%',height:18*v.zoom+'%'}}
               aria-haspopup={occupant ? 'dialog' : undefined}
               onClick={() => {
-                if (id !== target) update(focus(v,team,index))
+                update(focus(v,team,index))
                 if (occupant) setProfile({ employeeId: occupant.employee.id, queue: false })
               }}>
               {count > 0 && <b className="loft-queue" aria-hidden="true">{count > 99 ? '99+' : count}</b>}
@@ -337,13 +339,10 @@ export function Loft({ project }: { project: string | undefined }) {
             !stage || (project && !team) ? 'Loading…' : (
               <>
                 <span className="block truncate">{title}</span>
-                {(selected || tracked) && (
+                {selected && (
                   <div className="loft-activity">
                     {demo
                       ? 'Simulated preview' : <ActivityIndicator state={focusedState} />}
-                    {trackedName && target === null && (
-                      <button onClick={() => setSeating({ employeeId: following })}>Assign a desk</button>
-                    )}
                   </div>
                 )}
               </>
