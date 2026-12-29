@@ -2,6 +2,30 @@
 
 Open **this repository root** as the Codex workspace. Keep the project guidance and skills versioned with the app. Starting a new session here gives Codex the appropriate project context. No global skills or provider credentials are required.
 
+## Save a Dev idea
+
+With this AI Studio checkout open in Codex, describe the suggestion and say or type **“Add that to Dev Ideas.”** Open AI Studio once to initialise the local library. After that, Codex can save while Studio is closed. Find the record in **Dev → Ideas → Inbox** under **General**. Reopen Ideas to refresh if needed.
+
+Codex should capture only on an explicit request. If “that” is ambiguous, clarify which suggestion to save. Summarise the proposal and why it matters in your own words. Never include transcripts, credentials, private file paths or unrelated conversation. Use the actual chat title and date when known. Otherwise use a short descriptive topic and the capture date. Include the local thread UUID when available, using the original chat ID if working on a handoff.
+
+From the repository root, pipe one UTF-8 JSON object to `npm run --silent studio -- idea`. This PowerShell example **writes a real record**. Replace the example text before use.
+
+```powershell
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$source = @{ title = 'Planning faster search'; date = Get-Date -Format 'yyyy-MM-dd' }
+if ($env:CODEX_THREAD_ID) { $source.threadId = $env:CODEX_THREAD_ID }
+@{
+  title = 'Remember the last search'
+  summary = 'Restore the search when returning to a view.'
+  rationale = 'Avoid retyping the same query while comparing results.'
+  source = $source
+} | ConvertTo-Json -Compress | npm run --silent studio -- idea
+```
+
+Both titles are required and limited to 160 characters. The source date uses `YYYY-MM-DD`. Summary and rationale each allow up to 1,000 characters and may be omitted if unknown. A [local chat link](https://learn.chatgpt.com/docs/app/commands) needs a thread ID and a compatible desktop app on the same profile. Use the title and date to find the chat if the link is unavailable.
+
+Confirm the save only after exit code 0 and a JSON receipt with `ok: true` and `ideaId`. If the outcome is uncertain, check Inbox before retrying because a second capture creates a separate record. Report failures plainly. Saving creates no game task, implementation request or roadmap progress.
+
 ## Planning a game
 
 Open the game's own root for game work. Read its AGENTS file and current handoff. Use **Copy Codex context** in Project Settings for the current game brief. Keep AI Studio milestones in [the application index](roadmap/README.md).

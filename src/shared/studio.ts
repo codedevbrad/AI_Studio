@@ -1,3 +1,4 @@
+import type { IdeasCommand, IdeasReply, IdeaSourceReply } from './ideas'
 import type { IntegrationAction, IntegrationReply } from './integration'
 import type { WorkChange } from './work-change'
 import type { WorkQuery, WorkReply, SessionControl, ControlReply } from './work-sessions'
@@ -29,6 +30,8 @@ export interface RuntimeInfo {
 }
 
 export interface StudioBridge {
+  ideas(command: IdeasCommand): Promise<IdeasReply>
+  openIdeaSource(id: string): Promise<IdeaSourceReply>
   workforce(): Promise<WorkforceSnapshot | null>
   controlSession(id: string, action: SessionControl): Promise<ControlReply>
   workSessions(id: string, query: WorkQuery): Promise<WorkReply>

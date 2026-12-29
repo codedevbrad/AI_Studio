@@ -29,6 +29,10 @@ export function Shell() {
     main.current?.scrollTo(0, 0)
   }, [pathname])
   useEffect(() => {
+    if (pathname === routes.ideas) {
+      document.title = 'Dev Ideas · AI Studio'
+      return
+    }
     if (pathname === routes.roadmap) {
       document.title = 'Development roadmap · AI Studio'
       return
@@ -78,9 +82,10 @@ export function Shell() {
             <Folder />
             Projects
           </NavLink>
-          <NavLink title="Dev Roadmap" to={routes.roadmap}>
+          <NavLink title="Dev" to={routes.ideas}
+            className={({ isActive }) => isActive || pathname === routes.roadmap ? 'active' : ''}>
             <Milestone />
-            Dev Roadmap
+            Dev
           </NavLink>
           <NavLink title="Settings" to={routes.settings}>
             <Settings2 />

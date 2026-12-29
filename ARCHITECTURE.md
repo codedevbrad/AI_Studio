@@ -1,5 +1,13 @@
 # AI Studio architecture
 
+## Dev
+
+[Dev](src/renderer/src/features/DevHeader.tsx) groups Ideas at `/ideas` and the existing Roadmap at `/roadmap`. Neither route requires a game. An idea can reference a phase number. Main verifies new links against local plans. The phase view filters a separate snapshot for backlinks. Only the Markdown plans supply progress. Open plan resolves a known phase to the file on GitHub’s develop branch.
+
+The [Ideas store](src/main/studio/ideas.ts) shares a bounded SQLite setting (`studio:ideas:v1`) between the desktop and the [capture command](docs/codex.md#save-a-dev-idea). Both take a write lock before reading. Desktop writes check a snapshot revision. Category order comes from filtering the saved array and Board further filters by status. The most recent deletion stays in memory for Undo. The store accepts up to 100 categories, 1,000 ideas and 4 MiB of serialized data.
+
+The [bridge](src/shared/ideas.ts) accepts validated commands. Only CLI capture supplies source metadata. Opening a chat accepts an idea ID, resolves the saved UUID in main and constructs a fixed Codex thread URL. Neither the renderer nor imported text supplies an external URL.
+
 ## Application navigation
 
 [SessionRouter](src/renderer/src/app/SessionRouter.tsx) supplies React Router with one renderer-only history for links, redirects and keyboard travel. Entries contain internal paths, query selections and route state. Changing the active game resets the trail. No navigation entries are written to disk. The saved workspace page still determines where a game opens.

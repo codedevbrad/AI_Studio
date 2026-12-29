@@ -20,7 +20,9 @@ Selected games record [local activity](docs/activity.md). In a managed game's ta
 
 In Studio, [follow an employee](docs/activity.md#following-a-desk) across desks and floors. Open **Team** to see [employee activity](docs/activity.md#employee-activity). Open an employee’s **Activity** tab or a task’s **Reported activity** to inspect linked reports. [Attach evidence](docs/activity.md#delivery-and-review) when moving work into internal review. Run `npm run verify:activity` to exercise the workflow using disposable games.
 
-Open **Dev Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
+Open **Dev → Ideas** (`/ideas`) to collect studio-wide suggestions. Type a title and press Enter or [ask Codex to save one](docs/codex.md#save-a-dev-idea). Use the category menu to create or filter categories. Drag a card or focus its grip and press Up or Down to rank it within its category. Board shows the four stages, and List lets you rank across stages. Open a card to edit, link a phase or delete. Undo restores the most recent deletion while the page remains open.
+
+Open **Dev → Roadmap** (`/roadmap`) to track AI Studio development, with or without a game selected. Choose a phase to review its deliverables and progress. Filter its exit checks by **All**, **To do** or **Done**. This read-only view reloads the [phase plans](docs/roadmap/README.md) when you open it, return focus to the app or select **Refresh**.
 
 Open the [animated studio](docs/roadmap/04-animated-studio.md) to explore four teams of three. Choose a desk or team, cycle with Left and Right, and use Home to reset. Workers are simulated. A selected project starts in Idle and remembers its desk layout and camera.
 
