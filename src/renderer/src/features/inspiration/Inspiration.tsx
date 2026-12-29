@@ -8,7 +8,10 @@ import { AddMedia } from './AddMedia'
 import { Direction, initialDirection } from './Direction'
 import { Generate } from './Generate'
 import { Organise } from './Organise'
+import { CategoryBrowser } from './CategoryBrowser'
 import './inspiration.css'
+
+const tabs = ['Discover', 'Categories', 'Art direction', 'Collections', 'Favourites'] as const
 
 export function Inspiration() {
   const state = useInspiration()
@@ -16,10 +19,11 @@ export function Inspiration() {
   const [files, setFiles] = useState<File[] | null>(null)
   const [generate, setGenerate] = useState(false)
   const [choice, setChoice] = useState(initialDirection)
-  const [tab, setTab] = useState<'Discover' | 'Art direction' | 'Collections' | 'Favourites'>('Discover')
+  const [tab, setTab] = useState<typeof tabs[number]>('Discover')
+  const [category, setCategory] = useState('')
   const selected = tab === 'Art direction'
     ? { ...metadata(''), categories: ['Art Direction'], styles: [choice.style], themes: choice.theme ? [choice.theme] : [] }
-    : metadata('')
+    : category ? { ...metadata(''), categories: [category] } : metadata('')
   const [over, setOver] = useState(false)
 
   const paste = useEffectEvent((event: ClipboardEvent) => {
@@ -60,12 +64,16 @@ export function Inspiration() {
       {files && <AddMedia initial={selected} state={state} close={() => setFiles(null)} files={files} />}
       <LibraryFeedback state={state} />
       <div className="ins-tabs" role="group" aria-label="Library view">
-        {(['Discover', 'Art direction', 'Collections', 'Favourites'] as const).map(name =>
-          <button key={name} data-ins-tab={name} aria-pressed={name === tab} onClick={() => { setFiles(null); setTab(name) }}>{name}</button>)}
+        {tabs.map(name =>
+          <button key={name} data-ins-tab={name} aria-pressed={name === tab}
+            onClick={() => { setFiles(null); setCategory(''); setTab(name) }}>{name}</button>)}
       </div>
       {library && (tab === 'Art direction'
         ? <Direction library={library} edit={state.edit} choice={choice} change={setChoice} add={() => setFiles([])} />
-        : <Organise key={tab} library={library} edit={state.edit} tab={tab} />)}
+        : tab === 'Categories'
+          ? <CategoryBrowser library={library} edit={state.edit} category={category}
+              choose={name => { setFiles(null); setCategory(name) }} />
+          : <Organise key={tab} library={library} edit={state.edit} tab={tab} />)}
     </div>
   )
 }

@@ -178,7 +178,10 @@ function Boards({ library, edit, selected, choose }: Context & { selected: strin
   )
 }
 
-export function Organise({ library, edit, tab }: Context & { tab: 'Discover' | 'Collections' | 'Favourites' }) {
+export function Organise({ library, edit, tab, category }: Context & {
+  tab: 'Discover' | 'Collections' | 'Favourites' | 'Categories'
+  category?: string
+}) {
   const [filters, filter] = useState<Filters>({})
   const [query, search] = useState('')
   const [expanded, expand] = useState(false)
@@ -187,8 +190,9 @@ export function Organise({ library, edit, tab }: Context & { tab: 'Discover' | '
     tags: useMemo(() => uniqueNames(library.items.flatMap(item => item.tags)).sort(), [library.items]),
   }
   const active = facets.filter(key => filters[key])
-  const items = useMemo(() => references(library.items, filters, query, tab === 'Favourites'),
-    [library.items, filters, query, tab])
+  const items = useMemo(() => references(library.items,
+    category ? { ...filters, categories: category } : filters, query, tab === 'Favourites'),
+    [library.items, filters, category, query, tab])
   return (
     <div className="ins-organise">
       {tab === 'Collections' && <Boards library={library} edit={edit} selected={filters.collections ?? ''}
@@ -203,7 +207,7 @@ export function Organise({ library, edit, tab }: Context & { tab: 'Discover' | '
           onClick={() => { search(''); filter({}) }}>Clear all</Button>}
       </div>
       {expanded && <div className="ins-facets">
-        {facets.map(key => (
+        {facets.filter(key => !category || key !== 'categories').map(key => (
           <select aria-label={labels[key]} key={key} data-ins-filter={key} value={filters[key] ?? ''}
             onChange={e => filter({ ...filters, [key]: e.target.value })}>
             <option value="">All {labels[key].toLowerCase()}</option>

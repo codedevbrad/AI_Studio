@@ -2,6 +2,8 @@
 
 ## Inspiration Library
 
+- Browse 17 category cards with icons, descriptions and live counts. Open a category to search its references or add new ones with the category preselected.
+
 - 14.1 Add global navigation and the art direction vocabulary.
 
 - 14.2 Persist studio references and collection memberships in a dedicated SQLite catalogue.

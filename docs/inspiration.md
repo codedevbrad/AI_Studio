@@ -2,7 +2,9 @@
 
 [Phase 14](roadmap/14-library.md) · Branch `feature/inspiration-library`
 
-Open Inspiration from the global navigation, even with an empty Projects library. Discover, Art Direction, Collections and Favourites belong to the studio. References are independent of game projects. The project wizard and M01 stay unchanged.
+Open Inspiration from the global navigation, even with an empty Projects library. Discover, Categories, Art Direction, Collections and Favourites belong to the studio. References are independent of game projects. The project wizard and M01 stay unchanged.
+
+Open **Categories** to browse all 17 cards. Each reference counts once in each category it belongs to. Select a card to search within that category. **Clear all** resets the search and additional filters. **All categories** returns to the cards. Add media and Generate with Codex start with the open category selected. The Art Direction card shows saved references, while the Art direction tab explores visual styles.
 
 ## Library design
 
