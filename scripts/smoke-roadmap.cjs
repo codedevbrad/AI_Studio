@@ -60,12 +60,17 @@ module.exports = async function checkRoadmap(window, { evaluate, click, until, s
     const invalid = await evaluate('window.studio.openRoadmapLink("https://example.invalid")')
     assert.equal(invalid.ok, false)
     assert.equal(opened.length, 0)
-    await click('.road-head button[aria-label*="GitHub"]')
+    // Plan and branch links re-read the roadmap and Git refs asynchronously.
+    const checkLink = async (selector, expected) => {
+      const index = opened.length
+      await click(selector)
+      for (let tries = 0; tries < 100 && opened.length === index; tries++) await wait(50)
+      assert.deepEqual(opened.slice(index), [expected])
+    }
     const repository = 'https://github.com/codedevbrad/AI_Studio'
-    assert.deepEqual(opened, [repository])
-    await click('.road-head button:last-child')
+    await checkLink('.road-head button[aria-label*="GitHub"]', repository)
     const brief = roadmap.plans.find(plan => plan.number === '09.10')
-    assert.equal(opened[1], repository + '/blob/develop/docs/roadmap/' + brief.file)
+    await checkLink('.road-head button:last-child', repository + '/blob/develop/docs/roadmap/' + brief.file)
     let checkedLink = false
     for (const [i, plan] of roadmap.plans.entries()) {
       await click('[data-phase="' + plan.number + '"]')
@@ -83,10 +88,7 @@ module.exports = async function checkRoadmap(window, { evaluate, click, until, s
       const tracked = roadmap.git.branches[plan.branch].tracked
       assert.equal(await evaluate('!!document.querySelector("button.road-branch")'), tracked)
       if (tracked && (!checkedLink || plan.number === '09.10')) {
-        const index = opened.length
-        await click('button.road-branch')
-        for (let tries = 0; tries < 100 && opened.length === index; tries++) await wait(50)
-        assert.equal(opened[index], repository + '/tree/' + plan.branch)
+        await checkLink('button.road-branch', repository + '/tree/' + plan.branch)
         checkedLink = true
       }
     }

@@ -8,6 +8,7 @@
 
 ### Acceptance checks
 
+- The Electron check waits for repository, plan and branch links to resolve and verifies each GitHub destination.
 - Run `npm test` for capture receipts, rejected input, source destinations, concurrent writes, game switching, restart persistence and unchanged phase checks.
 - After building, run `npm run smoke` for quick entry, category creation and filtering, keyboard and drag ranking, editing, List, Undo, round-trip links and comparison with the local roadmap files.
 - For a live chat check, explicitly save a suggestion from a local Codex thread and use **Open chat** in the idea. Confirm that the original conversation opens.
