@@ -44,6 +44,14 @@ module.exports = function chatViews({ evaluate, scope, ownerId, reviewerId, desi
 
     const row = data('task-row', scope.taskId)
     await show(row + ' [data-task-status="Awaiting approval"]')
+    // History remembers the report's source. The Tasks ancestor leads to the list.
+    await click('header button[aria-label="Back"]:enabled')
+    await show(data('activity-workspace', scope.projectId))
+    await click('header button[aria-label="Forward"]:enabled')
+    await show(row)
+    await click('nav[aria-label="Breadcrumb"] a[href$="/tasks?tab=list"]')
+    await show(data('task-list-row', scope.taskId))
+    await click('header button[aria-label="Back"]:enabled')
     await show(row + ' [data-review-kind="Review passed"]', 'Frame and leaf are distinct.')
     await show(row + ' [data-review-kind="Submitted"] ' + data('delivery-report', evidence.eventId))
     await show(row + ' ' + data('work-attempt', pass.sessionId), 'Alex Morgan')

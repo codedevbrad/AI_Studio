@@ -1,5 +1,11 @@
 # AI Studio architecture
 
+## Application navigation
+
+[SessionRouter](src/renderer/src/app/SessionRouter.tsx) supplies React Router with one renderer-only history for links, redirects and keyboard travel. Entries contain internal paths, query selections and route state. Changing the active game resets the trail. No navigation entries are written to disk. The saved workspace page still determines where a game opens.
+
+[Shell](src/renderer/src/app/Shell.tsx) builds the hierarchy separately from history. Mounted pages publish validated selection labels. Editors register whether they have a draft and retain the draft contents locally. Native modal dialogs keep keyboard control while open.
+
 ## 10.9 · Verifying the handoff
 
 The [integration checks](docs/studio-verification.md) exercise independent command clients and Electron launches against temporary libraries. Progress writes validate the assignment and capture the resulting revision in one transaction. Progress changes only the last event on the attempt, so the writer can reuse the validated brief. Commands that change assignment data still read the resulting brief. Settings resolves the latest work event before reading its activity timestamp to avoid joining the full report history on every update.

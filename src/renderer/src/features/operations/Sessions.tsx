@@ -1,3 +1,4 @@
+import { useSelection } from '@/app/selection'
 import { usePreferences } from '@/app/preferences'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -92,6 +93,7 @@ export function Sessions({ game }: { game: string }) {
   const lookup = selected && list && !list.sessions.some(s => s.id === selected) ? selected : null
   const extra = lookup && page?.extra?.session.id === lookup ? page.extra : undefined
   const rows = extra && list ? [extra.session, ...list.sessions] : list?.sessions
+  useSelection(rows?.find(row => row.id === selected)?.title)
   const filtered = filter !== 'all' || !!search.trim()
   function browse(next: Query) {
     setNotice('')
@@ -150,7 +152,7 @@ export function Sessions({ game }: { game: string }) {
                   employee={roster?.get(row.employeeId)}
                   onToggle={() => {
                     setNotice('')
-                    navigate(selected === row.id ? {} : { session: row.id }, { replace: true })
+                    navigate(selected === row.id ? {} : { session: row.id })
                   }}
                   onUpdated={updated}
                 />

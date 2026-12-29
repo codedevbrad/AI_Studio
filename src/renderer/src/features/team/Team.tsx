@@ -1,7 +1,8 @@
 import { Departments } from './Departments'
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { projectURL } from '@/features/projects/common'
+import { confirmLeave } from '@/app/drafts'
 import { ProfileDrawer } from './ProfileDrawer'
 import { Archive, Network, BookUser, Library, RefreshCw, Users } from 'lucide-react'
 import { useEmployeeActivity } from '@/features/activity/useEmployeeActivity'
@@ -29,7 +30,9 @@ export function Team({ project }: { project: ProjectView }) {
   const [profile, setProfile] = useState<{ employeeId: string; queue: boolean }>()
   const queues = useEmployeeQueues(project.id)
   const [libraryKey, setLibraryKey] = useState(0)
-  const [tab, setTab] = useState<View | 'recruit'>(location.state?.tab === 'skills' ? 'skills' : 'team')
+  const [params, setParams] = useSearchParams()
+  const selected = params.get('tab')
+  const tab = selected === 'recruit' ? selected : tabs.find(([key]) => key === selected)?.[0] ?? 'team'
   const view = tab === 'recruit' ? 'directory' : tab
   const { team, busy, error, run, refresh, clearError } = useTeam(project.id)
   const activity = useEmployeeActivity(project.id, team)
@@ -46,7 +49,7 @@ export function Team({ project }: { project: ProjectView }) {
   }, [location, navigate, team])
   function openTab(next: View | 'recruit') {
     clearError()
-    setTab(next)
+    setParams(next === 'team' ? {} : { tab: next })
   }
   const counts = {
     team: team?.members.length,
@@ -70,7 +73,10 @@ export function Team({ project }: { project: ProjectView }) {
           aria-label="Refresh team"
           title="Refresh team"
           onClick={() => {
-            if (view === 'skills') setLibraryKey((key) => key + 1)
+            if (view === 'skills') {
+              if (!confirmLeave()) return
+              setLibraryKey((key) => key + 1)
+            }
             queues.refresh()
             refresh()
           }}

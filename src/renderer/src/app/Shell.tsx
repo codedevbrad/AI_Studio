@@ -1,5 +1,10 @@
-import { useEffect, useRef } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Navigation } from './Navigation'
+import { useAvailability } from './SessionRouter'
+import { breadcrumbs, sections } from './crumbs'
+import { Selection } from './selection'
+import { confirmLeave } from './drafts'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Folder, LayoutDashboard, Milestone, Settings2, X } from 'lucide-react'
 import { routes } from './routes'
 import { usePreferences } from './preferences'
@@ -7,11 +12,16 @@ import { observeLibrary, useLibrary } from '@/features/projects/store'
 import { projectURL } from '@/features/projects/common'
 
 export function Shell() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const { back, forward } = useAvailability()
+  const navigate = useNavigate()
+  const [selection, setSelection] = useState('')
   const main = useRef<HTMLElement>(null)
   const motion = usePreferences((state) => state.motion)
   const { projects, activeId, busy, loaded, error, run, warning } = useLibrary()
   const active = projects.find((p) => p.id === activeId)
+  const project = projects.find(p => encodeURIComponent(p.id) === pathname.split('/')[2])
+  const crumbs = breadcrumbs(pathname, search, project?.name, selection)
   const isStudio = pathname === routes.studio || pathname.endsWith('/studio')
   useEffect(observeLibrary, [])
   useEffect(() => {
@@ -24,24 +34,9 @@ export function Shell() {
       return
     }
     const section = pathname.split('/')[3]
-    const title =
-      section === 'team'
-        ? 'Team'
-        : isStudio
-          ? 'Studio'
-          : pathname === routes.settings
-            ? 'Settings'
-            : section === 'operations' ? 'Operations'
-            : section === 'activity' ? 'Activity'
-            : section === 'tasks' ? 'Tasks'
-            : section === 'game-files' ? 'Game Files'
-            : section === 'game-build'
-              ? 'Game Build'
-              : section === 'source-control'
-                ? 'Source Control'
-                : section === 'settings'
-                  ? 'Project Settings'
-                  : 'Projects'
+    const title = section
+      ? sections[section]
+      : isStudio ? 'Studio' : pathname === routes.settings ? 'Settings' : 'Projects'
     document.title = (active ? active.name + ' · ' : '') + title + ' · AI Studio'
   }, [pathname, isStudio, active])
   return (
@@ -64,14 +59,14 @@ export function Shell() {
         </strong>
         <nav aria-label="Workspace">
           <NavLink
-            to={routes.studio}
+            title="Studio" to={routes.studio}
             className={({ isActive }) => (isActive || isStudio ? 'active' : '')}
           >
             <LayoutDashboard />
             Studio
           </NavLink>
           <NavLink
-            to={routes.projects}
+            title="Projects" to={routes.projects}
             className={() =>
               pathname === routes.projects ||
               pathname === routes.newProject ||
@@ -83,11 +78,11 @@ export function Shell() {
             <Folder />
             Projects
           </NavLink>
-          <NavLink to={routes.roadmap}>
+          <NavLink title="Dev Roadmap" to={routes.roadmap}>
             <Milestone />
             Dev Roadmap
           </NavLink>
-          <NavLink to={routes.settings}>
+          <NavLink title="Settings" to={routes.settings}>
             <Settings2 />
             Settings
           </NavLink>
@@ -107,12 +102,17 @@ export function Shell() {
               aria-label="Close active project"
               title="Close active project"
               disabled={busy}
-              onClick={() => void run({ type: 'close' })}
+              onClick={() => { if (confirmLeave()) void run({ type: 'close' }) }}
             >
               <X className="size-4" />
             </button>
           )}
         </div>
+        <Navigation
+          crumbs={crumbs}
+          back={back ? () => navigate(-1) : undefined}
+          forward={forward ? () => navigate(1) : undefined}
+        />
       </header>
       <main ref={main} tabIndex={-1}>
         {warning && (
@@ -125,7 +125,7 @@ export function Shell() {
             {error} Open library
           </Link>
         )}
-        <Outlet />
+        <Selection.Provider value={setSelection}><Outlet /></Selection.Provider>
       </main>
     </div>
   )

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { routes } from '@/app/routes'
+import { useDraft } from '@/app/drafts'
 import { Button } from '@/components/ui/button'
 import { Feedback, LibraryLink, ProjectName, modes, projectURL } from './common'
 import { useLibrary, type GameOverview, type Project, type SetupOptions } from './store'
@@ -50,9 +51,8 @@ export function NewProject() {
   const navigate = useNavigate()
   const [search] = useSearchParams()
   const selected = search.get('mode')
-  const [kind, setKind] = useState<Project['kind']>(
-    selected === 'plan' || selected === 'import' ? selected : 'workspace',
-  )
+  const initialKind = selected === 'plan' || selected === 'import' ? selected : 'workspace'
+  const [kind, setKind] = useState<Project['kind']>(initialKind)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [overview, setOverview] = useState<GameOverview>(emptyOverview)
@@ -67,6 +67,10 @@ export function NewProject() {
     remote: kind === 'workspace' ? 'create' : 'later',
   }))
   const [step, setStep] = useState(0)
+  const markSaved = useDraft(
+    !!name || !!description || cover || kind !== initialKind || step > 0 || !!plan ||
+    Object.values(overview).some(Boolean),
+  )
   const [problem, setProblem] = useState('')
   const { gamesRoot, busy, loaded, run, clearError } = useLibrary()
   const heading = useRef<HTMLHeadingElement>(null)
@@ -147,6 +151,7 @@ export function NewProject() {
         setup: options,
       })
       if (!saved) return
+      markSaved()
       const id = useLibrary.getState().activeId
       if (cover && id) await run({ type: 'artwork', id })
       navigate(id ? projectURL(id) : routes.projects, { replace: true })

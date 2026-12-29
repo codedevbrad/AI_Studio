@@ -21,4 +21,12 @@
 
 ## Verification
 
+### Shared navigation acceptance
+
+Use the production desktop smoke check to verify that Back and Forward start disabled, repeated visits take one step, a new destination clears Forward, and switching games clears both directions. At 640, 768, 1024 and 1440 pixels, verify branding, icons, labels and the project switcher stay above a full-width history and breadcrumb row without overflow. At 640 pixels, check that the current location fits and the parent menu supports Enter, arrow keys and Escape. Decline navigation from a new project and verify the edited name remains.
+
+Use `npm run smoke:chat-restart` to open a task from Activity, return with Back, revisit it with Forward, then use the Tasks breadcrumb to open the list. Check that Back restores the same task. The [history tests](../../tests/navigation.test.ts) also cover a deleted task falling back to its list.
+
+### Original shell verification
+
 The development and production Electron smoke tests exercised Studio and Settings, keyboard navigation, artwork preview, toggles, reset, reduced motion, diagnostic retry and keyboard resizing. Checked widths from 680 to 1440, simulated long labels and repeated the production test with a 125% device scale factor. No project or Unreal installation was used. The office remains static and both panels are empty pending real project data.

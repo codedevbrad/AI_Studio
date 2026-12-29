@@ -111,7 +111,7 @@ export function OperationsHistory({ id }: { id: string }) {
   const extra = older?.id === lookup ? older?.record : undefined
   const empty = !live && !focus && page?.reviews?.length === 0 && page.rehearsals?.length === 0
   function toggle(key: 'live' | 'run', value: string) {
-    setParams(params.get(key) === value ? { tab: 'history' } : { [key]: value }, { replace: true })
+    setParams(params.get(key) === value ? { tab: 'history' } : { [key]: value })
   }
   return (
     <>

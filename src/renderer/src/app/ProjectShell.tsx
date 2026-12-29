@@ -1,3 +1,4 @@
+import { confirmLeave } from './drafts'
 import { RunTimelineProvider } from '@/features/operations/RunTimeline'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, useLocation, useNavigate, useParams } from 'react-router'
@@ -127,7 +128,7 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
 
   async function switchTo(next: string) {
     chooser.current?.close()
-    if (id === next) return
+    if (id === next || !confirmLeave()) return
     setSwitching(true)
     if (await run({ type: 'select', id: next })) navigate('/', { replace: true })
     else setSwitching(false)

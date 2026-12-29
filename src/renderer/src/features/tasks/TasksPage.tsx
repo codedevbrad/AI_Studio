@@ -1,3 +1,4 @@
+import { useSelection } from '@/app/selection'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -50,7 +51,8 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
   const [params, setParams] = useSearchParams()
   const taskId = params.get('task')
   const [plan, setPlan] = useState<BuildSession['build']>()
-  const [view, setView] = useState<(typeof views)[number][0]>('overview')
+  const view = views.find(([key]) => key === params.get('tab'))?.[0] ?? 'overview'
+  const setView = (tab: typeof view) => setParams(tab === 'overview' ? {} : { tab })
   const [filters, setFilters] = useState(emptyFilters)
   const [snapshot, setSnapshot] = useState<TaskSnapshot>()
   const [readError, setReadError] = useState('')
@@ -67,6 +69,11 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
   const page = useRef<HTMLElement>(null)
   const focus = useRef<string | null>(null)
   const current = snapshot?.projectId === projectId && snapshot.version === version
+  const selected = snapshot?.tasks.find(task => task.id === taskId)
+  useSelection(selected?.title)
+  useEffect(() => {
+    if (current && taskId && taskId !== 'new' && !selected) setParams({ tab: 'list' }, { replace: true })
+  }, [current, taskId, selected, setParams])
   const items = useMemo(() => taskItems(build, snapshot?.tasks ?? []), [build, snapshot])
   const scoped = view === 'reviews' && snapshot ? reviewItems(items, snapshot.history) : items
   const visible = filteredTasks(scoped, filters)
@@ -116,7 +123,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
     setNotice('')
     setError('')
     focus.current = id
-    setParams({ task: id })
+    setParams(view === 'overview' ? { task: id } : { tab: view, task: id })
   }
 
   async function reload() {
@@ -407,7 +414,7 @@ function TaskPageDetail({
 }) {
   const [choice, setChoice] = useState(featureId ?? '')
   const [creating, setCreating] = useState(false)
-  const [, setParams] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const { state } = useLocation()
   const origin = state?.queueFrom
@@ -432,7 +439,7 @@ function TaskPageDetail({
             <ArrowLeft aria-hidden="true" /> Back to employee
           </Button>
         ) : (
-          <Button size="sm" variant="outline" data-tasks-back onClick={() => setParams({})}>
+          <Button size="sm" variant="outline" data-tasks-back onClick={() => setParams(params.has('tab') ? { tab: params.get('tab')! } : {})}>
             <ArrowLeft aria-hidden="true" /> Back to tasks
           </Button>
         )}

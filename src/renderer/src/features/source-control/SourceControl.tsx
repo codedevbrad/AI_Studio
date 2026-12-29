@@ -11,6 +11,7 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useDraft } from '@/app/drafts'
 import type { ProjectView } from '../../../../shared/projects'
 import type { RepositoryAction, RepositoryInfo } from '../../../../shared/repositories'
 import './source-control.css'
@@ -27,14 +28,18 @@ function RepositoryPanel({ project }: { project: ProjectView }) {
   const [mode, setMode] = useState<'create' | 'connect'>('connect')
   const [repo, setRepo] = useState('')
   const [owner, setOwner] = useState('')
-  const [name, setName] = useState(
-    project.name
-      .trim()
-      .replace(/[^a-z\d_.-]+/gi, '-')
-      .slice(0, 100),
-  )
+  const initialName = project.name.trim().replace(/[^a-z\d_.-]+/gi, '-').slice(0, 100)
+  const [name, setName] = useState(initialName)
   const [isPublic, setPublic] = useState(false)
   const [account, setAccount] = useState<string | null>(null)
+  const [connected, setConnected] = useState('')
+  const [created, setCreated] = useState<{ owner: string; name: string; isPublic: boolean }>()
+  useDraft(
+    repo.trim() !== connected ||
+    owner.trim() !== (created?.owner ?? account ?? '') ||
+    name.trim() !== (created?.name ?? initialName) ||
+    isPublic !== (created?.isPublic ?? false),
+  )
   const revision = useRef(0)
 
   const request = useCallback(
@@ -51,6 +56,14 @@ function RepositoryPanel({ project }: { project: ProjectView }) {
           return
         }
         const { info: data } = reply
+        if (!reply.cancelled && action.type === 'connect') setConnected(action.repo)
+        if (!reply.cancelled && action.type === 'create') {
+          setCreated({
+            owner: action.owner,
+            name: action.name,
+            isPublic: action.visibility === 'public',
+          })
+        }
         if (action.type !== 'account' && action.type !== 'check') setInfo(data)
         if (data.cli !== null) {
           setAccount(data.account)
