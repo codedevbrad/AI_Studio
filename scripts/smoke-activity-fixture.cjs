@@ -157,12 +157,11 @@ module.exports = async function run({ stage, profile, window }) {
     await loaded
   }
   await shown(selector('game', game.id))
-  await shown('[data-follow-select]')
+  await shown('.loft-frame[data-capacity="24"]')
   await shown('[data-seat="0"]' + selector('occupant', people[0].employeeId))
   await shown('.office canvas')
-  if (await evaluate('!!document.querySelector(\'[aria-label="Play animation"]\')'))
-    await click('[aria-label="Play animation"]')
-  await shown('.office canvas[data-playing=true]')
+  const reduced = await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches')
+  await shown('.office canvas[data-playing=' + !reduced + ']')
   const { snapshot: tasks } = await invoke('tasks')
   assert.equal(tasks.tasks.length, 200)
   assert.equal((await invoke('gameBuild')).build.features.length, 50)
@@ -179,7 +178,7 @@ module.exports = async function run({ stage, profile, window }) {
     assert.ok(colour)
     const rendered = `(() => {
       const seat = ${query(target)}
-      const canvas = document.querySelector('.office canvas[data-playing=true]')
+      const canvas = document.querySelector('.loft-layers canvas')
       if (!seat?.checkVisibility() || !canvas) return false
       const rect = seat.getBoundingClientRect()
       const frame = seat.closest('.loft-frame').getBoundingClientRect()
@@ -249,7 +248,7 @@ module.exports = async function run({ stage, profile, window }) {
     assert.equal((await search(game)).options.tasks.length, 200)
     const one = progress(game, first, 'typing', 1)
     const single = await measure([one])
-    await moving()
+    if (!reduced) await moving()
     const modes = ['typing', 'modelling', 'testing', 'waiting']
     const batch = Array.from({ length: 500 }, (_, i) => {
       const index = (i + 13) % 16 // the 500th report belongs to desk zero
@@ -267,25 +266,17 @@ module.exports = async function run({ stage, profile, window }) {
       assert.equal(signal.sessionId, row.sessionId)
       assert.equal(signal.mode, row.payload.mode)
     }
-    const follow = async (member) => {
-      const id = member?.employeeId ?? ''
-      await evaluate(`(() => {
-        const select = document.querySelector('[data-follow-select]')
-        select.value = ${json(id)}
-        select.dispatchEvent(new Event('change', { bubbles: true }))
-      })()`)
-      await until('following selected employee', () =>
-        evaluate(query('[data-follow-select]') + '.value===' + json(id)),
-      )
-      if (member) {
-        const signal = signals.find((s) => s.employeeId === id)
-        await shown(selector('seat', member.desk) + selector('event-id', signal.eventId))
-      }
-    }
+    // Raw reports animate desks but never invent work sessions.
+    await until('empty worker panel', () => evaluate(
+      'document.querySelector("[data-active-workers] [role=status]")?.textContent.includes("No active workers")',
+    ))
+    assert.equal(await evaluate('document.querySelectorAll("[data-worker-session]").length'), 0)
     assert.ok(people.at(-1).desk >= 12)
-    await follow(people.at(-1))
-    await follow(first)
-    await follow(null)
+    for (const member of [people.at(-1), first]) {
+      await click(selector('department', member.departmentId))
+      const signal = signals.find(s => s.employeeId === member.employeeId)
+      await shown(selector('seat', member.desk) + selector('event-id', signal.eventId))
+    }
     await click('[aria-label="Reset view"]')
     const task = tasks.tasks.find(
       (t) => t.status === 'In progress' && t.assignment.ownerId === people[2].employeeId,
@@ -372,7 +363,7 @@ module.exports = async function run({ stage, profile, window }) {
   appendFileSync(path, Buffer.concat([fragments(pending)[1], lines([delivery, resumed])]))
   await newest(game, resumed, 10506)
   await shown(desk(resumed))
-  await moving()
+  if (!reduced) await moving()
   assert.deepEqual((await search(game, { eventId: pending.eventId })).records[0].event, pending)
   assert.equal((await search(game, { eventId: earliest })).records.length, 1)
   const review = tasks.history.find((h) => h.taskId === taskId && h.review?.kind === 'Submitted')
@@ -407,7 +398,7 @@ module.exports = async function run({ stage, profile, window }) {
         json(project.name) +
         ').click()',
     )
-    await shown(selector('game', project.id) + ' [data-follow-select]')
+    await shown(selector('game', project.id) + ' .loft-frame[data-capacity="24"]')
   }
   // Identical employee and event IDs in different games must remain isolated.
   const second = { ...progress(other, first, 'testing', 3), eventId: resumed.eventId }

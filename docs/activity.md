@@ -12,18 +12,24 @@ A saved file tells us that a path changed. A report says what a cooperating tool
 
 ## Employee activity
 
-Open **Team** or an employee’s **Overview**. A manual status takes priority until you set it to **Unset**. The office’s optional simulation is a local preview. Neither a task assignment nor a file save identifies someone working. Reports never change availability, allocation, task history or approval.
+Open **Team** or an employee’s **Overview**. A manual status takes priority until you set it to **Unset**. The office’s demo runs only without a project. Neither a task assignment nor a file save identifies someone working. Reports never change availability, allocation, task history or approval.
 
 - An attributed `work.started` or `work.progress` report can specify `payload.mode`. The default pose is typing. Report a specific mode only when the work supports it.
 - Use a consistent `sessionId` and `runId` across updates. Reports are grouped by game, employee, source and those two IDs. When both are absent, the task identifies the session. Reports without any of those IDs share one session per employee and source.
 - The newest reported timestamp wins within a session. Receipt order breaks ties. Blockers and failures need attention, deliveries wait for review, and `work.completed` or `test.passed` ends that session. Across sessions, attention comes first, then waiting, then the newest active report. A ten-minute job needs fresh progress reports to stay visible.
 - Signals expire five minutes after the reported time. Future-dated reports and older replays stay in history without driving a pose. With no evidence a connected employee is idle. Planning games can display reported work sessions without a game folder. Disconnected games and unreadable workspaces remain unavailable. A manual label remains visible.
 
-## Following a desk
+## Active workers and desks
 
-In **Studio**, choose **Follow employee**. The camera follows the person across teams, rows and floors for this visit. **Seating** lets you move them. An unseated employee stays in the picker with an **Assign a desk** action. **Stop following** returns to your saved view. Panning, zooming or picking another team takes back camera control. With the studio focused, Left and Right cycle teams and Home resets the view.
+In **Studio**, **Active workers** shows the selected game's open work sessions. The count excludes stale, interrupted, blocked and stop-pending sessions, which appear under **Needs attention**. Closed sessions remain available in **Operations**. An assigned task by itself does not count as live work.
 
-A keyboard indicates typing, a cube indicates modelling, a controller indicates testing, an hourglass indicates waiting and an exclamation mark indicates attention. Focus a desk or open its profile to read the status. **Preview poses** temporarily simulates movement without altering anyone’s saved status or reports. Pause or use reduced motion to keep the scene still while new reports change the pose. Feed pause controls the list independently.
+Choose a name to jump to its desk, a portrait to open the profile, or a task or operation link to inspect the work. Use **Team** to find anyone without an active session or assign a desk. The office sizes itself to fit the highest occupied desk.
+
+The department strip shows active workers over total members. Scroll it independently or choose a department to focus its first desk. Departments without desks stay visible. Left and Right in the office cycle occupied groups across rows. Home resets the current view. Zoom with the wheel or plus and minus.
+
+Click either panel heading to collapse it and use the toolbar to reopen it. Closing both gives the office the whole width. Studio remembers these choices between visits.
+
+A keyboard indicates typing, a cube indicates modelling, a controller indicates testing, an hourglass indicates waiting and an exclamation mark indicates attention. Focus a desk or open its profile to read the status. Use reduced motion to keep the scene still while new reports change the pose. Feed pause controls the list independently.
 
 ## Studio feed
 
@@ -109,9 +115,9 @@ A missing or mismatched workspace suspends monitoring. Restore the original fold
 
 ### Manual checks
 
-1. Open a disposable managed game. Choose **Studio → Follow employee**. Open the profile and set the manual status to **Unset**. Save a source file in the game. Confirm the feed lists a file change without assigning it to a person.
+1. Open a disposable managed game. In **Studio**, select an occupied desk and set the manual status to **Unset**. Save a source file in the game. Confirm the feed lists a file change without assigning it to a person.
 2. When an employee is actually involved, use **Copy reporting context** in the task and the [reporting command](#report-a-change). Use the confirmed IDs, an accurate summary and a consistent session ID. Check that **Team**, the employee’s desk and the task agree. Verify an unassigned report stays anonymous.
-3. Pause the office, leave the feed running and report a real change in work. Look for a new static pose. Move the employee in **Seating**, then switch to another game. Check the new game shows only its own evidence.
+3. Enable reduced motion, leave the feed running and report a real change in work. Look for a new static pose. Move the employee from **Team**, then switch to another game. Check the new game shows only its own evidence.
 4. Return to the first game. Check that a completed session settles back to idle, or let the last update expire. Inspect a report on the task. A delivery still needs an explicit submission and review.
 
 ## Privacy

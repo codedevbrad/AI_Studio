@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 
-module.exports = async ({ team, evaluate, maya, click, select, page, until, rendered, reload, switchGame, snapshot, fill }) => {
+module.exports = async ({ team, evaluate, maya, click, page, until, rendered, reload, switchGame, snapshot, fill }) => {
   const opener = '[data-employee-id="' + maya + '"] [data-edit-employee]'
   await rendered(opener)
   await click(opener)
@@ -46,17 +46,21 @@ module.exports = async ({ team, evaluate, maya, click, select, page, until, rend
   await reload()
   await page('studio')
   await rendered('.office canvas')
-  const floor = '[aria-label="Floor and row"]'
-  await rendered(floor+' option[value="3"]')
-  if (await evaluate('!!document.querySelector("[aria-label=\'Pause animation\']")'))
-    await click('[aria-label="Pause animation"]')
-  await rendered('[data-motion=false]')
-  for (let row=0;row<4;row++) {
-    await select(floor,String(row))
-    await rendered('[data-seat="'+(12*row)+'"]')
+  await rendered('.loft-frame[data-capacity="48"][data-motion=false]')
+  // Previous from the overview jumps to the last group in the preceding row.
+  const rows = new Set()
+  for (let i = 0; i < 4; i++) {
+    await click('[aria-label="Reset view"]')
+    await until('document.querySelectorAll("[data-seat]").length===12')
+    const row = await evaluate('Number(document.querySelector(".loft-frame").dataset.row)')
+    rows.add(row)
     const expected = seated.filter(m => Math.floor(m.desk/12) === row).sort((a,b) => a.desk-b.desk)
     assert.deepEqual(await evaluate('Array.from(document.querySelectorAll("[data-seat][data-occupant]"),e=>e.dataset.occupant)'), expected.map(m=>m.employeeId))
+    if (i === 3) break
+    await click('[aria-label="Previous team"]')
+    await rendered('.loft-frame[data-row="' + (row + 3) % 4 + '"]')
   }
+  assert.equal(rows.size, 4)
   await snapshot('full-floor')
   for (const name of ['Moon','Hollow Keep','Moon','Hollow Keep']) {
     await rendered('.office canvas')

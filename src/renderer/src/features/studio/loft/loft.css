@@ -1,5 +1,6 @@
 .office {
   display:grid;
+  grid-template-columns:minmax(0,1fr);
   grid-template-rows:minmax(0,1fr) auto;
   overflow:hidden;
   background:#100e16;
@@ -76,7 +77,6 @@
 .loft-actions, .loft-options { display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
 .loft-seat small { display:block; overflow:hidden; text-overflow:ellipsis; color:#eee; }
 .loft-activity button { color:var(--primary); text-decoration:underline; }
-.loft-options [data-open-seating] { color:var(--primary); }
 .loft-status { max-width:calc(100% - 135px); display:block; }
 .loft-activity { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:2px; color:var(--muted-foreground); }
 .loft-teams { max-width:calc(100% - 16px); }
@@ -93,8 +93,6 @@
 @container (width < 710px) {
   .loft-teams svg, .caption b {display:none;}
   .loft-teams button {padding-inline:7px;}
-  .office .caption {flex-wrap:wrap;justify-content:flex-start;}
-  .loft-options { display:contents; }
   .loft-actions { margin-left:auto; }
 }
 .caption button {
@@ -106,7 +104,7 @@
   .loft-teams button { padding:5px 7px; font-size:11px; }
   .loft-teams svg, .caption b { display:none; }
   .caption button { padding:0 4px; font-size:11px; }
-  .office .caption { padding:5px; flex-wrap:wrap; }
+  .office .caption { padding:5px; }
 }
 @container (height < 265px) {
   .loft-teams { bottom:2px; }
@@ -115,7 +113,7 @@
 }
 .office .caption { flex-wrap:nowrap; }
 .office .loft-options { display:flex; flex:1; min-width:0; }
-.dept-bar { display:flex; width:100%; gap:4px; align-items:center; }
+.dept-bar { display:flex; width:100%; min-width:0; gap:4px; align-items:center; }
 .dept-strip { position:relative; display:flex; flex:1; min-width:0; overflow-x:auto; scrollbar-width:none; gap:5px; }
 .dept-bar button { flex:none; white-space:nowrap; gap:6px; }
 .dept-bar button:disabled { opacity:.5; }

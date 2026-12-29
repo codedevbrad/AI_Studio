@@ -17,6 +17,10 @@
 .studio-side .bar button svg:last-child { margin-left:auto; width:15px; color:var(--muted-foreground); }
 .studio-side .bar strong { color:var(--primary); background:#303d20; padding:1px 7px; border-radius:5px; font-size:12px; }
 .studio-side .bar input { width:clamp(46px,5vw,78px); }
+@container (width < 860px) {
+  .game-content .studio-side { height:360px; }
+  .game-content .studio-side[data-both=true] { height:560px; }
+}
 @media (max-width:900px) {
   .studio-side { height:360px; }
   .studio-side[data-both=true] { height:560px; }

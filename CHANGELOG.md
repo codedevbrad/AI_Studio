@@ -2,6 +2,7 @@
 
 ## Studio redesign
 
+- Keep the department strip within compact windows. Desktop tests exercise panel persistence, desk links, live progress, attention states and project isolation.
 - Jump from a worker to their desk, profile, task or operation. Department activity counts follow the same live sessions as the worker list.
 - Remember worker and feed visibility independently. The playtest checklist starts collapsed for new profiles. Existing preferences are preserved.
 - Added a project-scoped Active Workers list using open work sessions, with blocked, interrupted, stale and stop-pending attempts grouped separately.

@@ -33,8 +33,6 @@ module.exports = async ({producer, page, click, rendered, until, evaluate, snaps
   await click('[data-locate-profile]')
   await rendered('[data-seat="47"][aria-pressed=true][data-occupant="' + producer + '"]')
   await rendered('.office canvas')
-  if (await evaluate('!!document.querySelector("[aria-label=\'Pause animation\']")'))
-    await click('[aria-label="Pause animation"]')
   await focus('[data-seat="47"]')
   await key('Space')
   await rendered(drawer)
@@ -49,6 +47,8 @@ module.exports = async ({producer, page, click, rendered, until, evaluate, snaps
   window.setContentSize(1440,900)
   await wait(150)
   assert.deepEqual(await layout(),previous)
+  await page('team')
+  await rendered('[data-open-seating]:enabled')
   await click('[data-open-seating]')
   await rendered('[data-seat-select="' + producer + '"]')
   await evaluate(`(() => {
