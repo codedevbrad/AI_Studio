@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDraft } from '@/app/drafts'
 import { Button } from '@/components/ui/button'
 import type { SkillDraft } from '../../../../shared/skills'
 
@@ -45,6 +46,13 @@ export function SkillEditor({
   const [review, setReview] = useState(restore !== null)
   const [draft, update] = useState(initial)
   const [tools, setTools] = useState(initial.tools.join(', '))
+  useDraft(
+    draft.name !== initial.name ||
+    draft.description !== initial.description ||
+    draft.discipline !== initial.discipline ||
+    draft.instructions !== initial.instructions ||
+    tools !== initial.tools.join(', '),
+  )
   const editing = affected !== null
   const heading =
     restore !== null ? 'Restore version ' + restore : editing ? 'Revise skill' : 'New skill'

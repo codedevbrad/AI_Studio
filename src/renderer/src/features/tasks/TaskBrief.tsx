@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDraft } from '@/app/drafts'
 import { Copy, Files, RefreshCw } from 'lucide-react'
 import { useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -34,6 +35,7 @@ function Review({ game, taskId, version, assigned }: {
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
   const [open, setOpen] = useState(false)
+  useDraft(!copied && (!!output || inputs.length > 0))
   const stale = viewed !== undefined && viewed !== version
   if (!assigned && !open && !output && !inputs.length) return null
   function changed() {

@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
+import { useDraft } from '@/app/drafts'
 import { routes } from '@/app/routes'
 import { Button } from '@/components/ui/button'
 import { Cover } from './Cover'
@@ -121,6 +122,11 @@ function EditProject({ project, finish }: { project: ProjectView; finish: () => 
   const [name, setName] = useState(project.name)
   const [description, setDescription] = useState(project.description)
   const [overview, setOverview] = useState(project.overview ?? emptyOverview)
+  useDraft(
+    name !== project.name ||
+    description !== project.description ||
+    JSON.stringify(overview) !== JSON.stringify(project.overview ?? emptyOverview),
+  )
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (
@@ -253,6 +259,10 @@ function Locations({ project, initialize }: { project: ProjectView; initialize: 
 
 export function ProjectDetails() {
   const { projectId } = useParams()
+  return <Details key={projectId} projectId={projectId} />
+}
+
+function Details({ projectId }: { projectId: string | undefined }) {
   const { projects, busy, loaded, run, clearError } = useLibrary()
   const [editing, setEditing] = useState(false)
   const [action, setAction] = useState<Confirmation | null>(null)

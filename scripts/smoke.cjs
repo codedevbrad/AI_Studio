@@ -157,6 +157,16 @@ app.once('browser-window-created', (_event, window) => {
       await until('!!document.querySelector("#project-name")')
       await snapshot('new-project')
       await fill('project-name', 'Northbound')
+      await evaluate(`window.savedConfirm = window.confirm
+        window.confirm = () => { window.declined = true; return false }
+        true`)
+      try {
+        await click('header button[aria-label="Back"]:enabled')
+        assert.equal(await evaluate('window.declined'), true)
+        assert.equal(await evaluate('document.querySelector("#project-name")?.value'), 'Northbound')
+      } finally {
+        await evaluate('window.confirm = window.savedConfirm; delete window.savedConfirm; delete window.declined')
+      }
       await click('input[value="plan"]')
       await click('[data-next-step]')
       await fill('project-description', 'A winter exploration game')
@@ -339,7 +349,7 @@ app.once('browser-window-created', (_event, window) => {
         )
       }
       await snapshot('compact')
-      await evaluate(`document.querySelector('header .truncate').textContent = 'LongProject'.repeat(50)
+      await evaluate(`document.querySelector('.project-switcher a').textContent = 'LongProject'.repeat(50)
         document.querySelector('aside p').textContent = 'LongEntry'.repeat(100)`)
       contents.setZoomFactor(1.25)
       await wait(250)

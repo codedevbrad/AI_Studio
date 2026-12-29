@@ -1,3 +1,4 @@
+import { useSelection } from '@/app/selection'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Pencil } from 'lucide-react'
 import { useSearchParams } from 'react-router'
@@ -43,6 +44,15 @@ function BuildPages(props: Props) {
     navigate({ ...Object.fromEntries(params), revision: String(number) })
   const selected = params.get('milestone') ?? build.milestones[0]?.id ?? null
   const feature = build.features.find((f) => f.id === params.get('feature'))
+  const milestone = build.milestones.find(m => m.id === selected)
+  useSelection(feature?.title ?? milestone?.title)
+  useEffect(() => {
+    const next = new URLSearchParams(params)
+    if (!revision) next.delete('revision')
+    if (!feature) next.delete('feature')
+    if (!milestone && selected) next.delete('milestone')
+    if (next.size !== params.size) navigate(next, { replace: true })
+  }, [revision, feature, milestone, selected, params, navigate])
   const openFeature = (id: string) => {
     const next = new URLSearchParams(params)
     next.set('feature', id)

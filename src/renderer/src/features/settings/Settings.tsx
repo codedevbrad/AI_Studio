@@ -101,7 +101,7 @@ function Employees({ game }: { game: string | null }) {
               <Link to={team} data-settings-team><Users /> Project team</Link>
             </Button>
             <Button size="sm" variant="outline" asChild>
-              <Link to={team} state={{ tab: 'skills' }} data-settings-skills><BookOpen /> Skills Library</Link>
+              <Link to={team + '?tab=skills'} data-settings-skills><BookOpen /> Skills Library</Link>
             </Button>
           </>
         ) : (

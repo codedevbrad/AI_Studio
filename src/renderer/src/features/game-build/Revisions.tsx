@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDraft } from '@/app/drafts'
 import { ArrowLeft, ArrowRight, GitCommitHorizontal, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { projectURL } from '@/features/projects/common'
@@ -194,6 +195,11 @@ function RevisionForm({
   const [evidence, setEvidence] = useState<Evidence>({ employeeId: null, commit: null })
   const [paths, setPaths] = useState<string[]>([])
   const [pending, setPending] = useState(false)
+  useDraft(
+    !!title || !!reason || !!verification || kind !== feature.kind ||
+    independent !== !feature.milestoneId || !!evidence.employeeId || !!evidence.commit ||
+    paths.length > 0,
+  )
   const links = build.links.filter((l) => l.featureId === feature.id)
   async function submit() {
     if (pending) return

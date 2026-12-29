@@ -1,5 +1,11 @@
 # Change history
 
+## App navigation
+
+- The shared header shows Back, Forward and a clickable path. Use Alt+Left and Alt+Right to revisit screens. Narrow windows group intermediate links under **Show parent locations**.
+- Back follows the route you took. Opening a task from Activity and choosing **Tasks** instead takes you to the task list. Switching games starts a fresh history.
+- Editors with unsaved changes ask before leaving. Missing tasks return to the list and removed projects drop out of history.
+
 ## Operations · Session outcomes
 
 - Operations and Tasks show 100% for finished owner sessions and the decision for each completed review. A review that closes without a decision is labelled **No decision**.

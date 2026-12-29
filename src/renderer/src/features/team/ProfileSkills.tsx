@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { useDraft } from '@/app/drafts'
 import { Copy, FileCode2, Fingerprint, Gamepad2, Library, LockKeyhole } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,6 +23,7 @@ function Identity({ value, state }: { value: AgentIdentity; state: SkillsState }
     draft.agentId !== value.agentId ||
     draft.instructions !== value.instructions ||
     draft.conventions !== value.conventions
+  useDraft(dirty)
   let issue = ''
   try {
     validateIdentity(draft)
@@ -135,6 +137,7 @@ function Assignments({
   const instructions = effective.filter((item) => item.override)
   const current = available.find((skill) => skill.id === active)
   const applied = selected.get(active)
+  useDraft(!!active && text !== (applied?.override ?? ''))
   function edit(skillId: string) {
     setActive(skillId)
     setText(selected.get(skillId)?.override ?? '')

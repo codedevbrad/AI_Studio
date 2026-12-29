@@ -161,6 +161,7 @@ async function exercise(window, profile, step) {
   assert.equal(dependent(recorded.tasks).status, 'Assigned')
   assert.deepEqual(dependent(recorded.tasks), dependent(paused.recorded.tasks))
   assert.deepEqual(await state(), recorded)
+  window.setContentSize(1440, 900)
   await views.reviewed(evidence, pass)
   // Opening all views must not retry work, approve the task or start its dependent.
   await wait(300)

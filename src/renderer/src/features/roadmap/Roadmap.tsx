@@ -1,3 +1,5 @@
+import { useSelection } from '@/app/selection'
+import { useSearchParams } from 'react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, BookMarked, CircleAlert, FileText, GitBranch, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -63,7 +65,8 @@ function PhaseDetails({ plan, git, open }: { plan: PhasePlan; git: BranchReport;
 
 export function Roadmap() {
   const [data, setData] = useState<RoadmapReply>()
-  const [selected, setSelected] = useState('')
+  const [params, setParams] = useSearchParams()
+  const selected = params.get('phase')
   const [loading, setLoading] = useState(false)
   const [linkError, setLinkError] = useState('')
   const request = useRef<symbol | null>(null)
@@ -106,6 +109,7 @@ export function Roadmap() {
     plans.find((p) => p.status === 'Current') ??
     plans.find((p) => p.status !== 'Complete' || doneCount(p) < p.checks.length) ??
     plans[0]
+  useSelection(selected && plan ? 'Phase ' + plan.number : undefined)
   return (
     <div className="road-page">
       <div className="road-head">
@@ -150,7 +154,7 @@ export function Roadmap() {
               plans={plans}
               selected={plan.number}
               select={(id) => {
-                setSelected(id)
+                setParams({ phase: id })
                 setLinkError('')
               }}
             />

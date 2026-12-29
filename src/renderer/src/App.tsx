@@ -1,5 +1,6 @@
 import { Projects, NewProject, ProjectDetails } from '@/features/projects/Projects'
-import { MemoryRouter, Navigate, Route, Routes } from 'react-router'
+import { SessionRouter } from '@/app/SessionRouter'
+import { Navigate, Route, Routes } from 'react-router'
 import { Shell } from '@/app/Shell'
 import { routes } from '@/app/routes'
 import { ProjectShell, StudioEntry } from '@/app/ProjectShell'
@@ -8,7 +9,7 @@ import { Settings } from '@/features/settings/Settings'
 
 export function App() {
   return (
-    <MemoryRouter initialEntries={['/']}>
+    <SessionRouter>
       <Routes>
         <Route element={<Shell />}>
           <Route index element={<StudioEntry resume />} />
@@ -30,6 +31,6 @@ export function App() {
           <Route path="*" element={<Navigate to={routes.studio} replace />} />
         </Route>
       </Routes>
-    </MemoryRouter>
+    </SessionRouter>
   )
 }

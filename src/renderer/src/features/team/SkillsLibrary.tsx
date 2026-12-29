@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { useSelection } from '@/app/selection'
+import { useEffect, useState } from 'react'
 import { Archive, ArchiveRestore, FileInput, Files, Pencil, Plus, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { TeamSnapshot } from '../../../../shared/team'
@@ -240,9 +242,16 @@ export function SkillsLibrary({ team, projectId }: { team: TeamSnapshot; project
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<Category>('all')
   const [discipline, setDiscipline] = useState('')
-  const [archived, setArchived] = useState(false)
-  const [selected, setSelected] = useState('')
+  const [params, navigate] = useSearchParams()
+  const archived = params.has('archived')
+  const selected = params.get('skill')
+  const [savedName, setSavedName] = useState('')
   const [editor, setEditor] = useState<Editor & { revision: number }>()
+  const [previousSelection, setPreviousSelection] = useState(selected)
+  if (previousSelection !== selected) {
+    setPreviousSelection(selected)
+    setEditor(undefined)
+  }
   const [target, setTarget] = useState('')
   const members = team.employees.filter(
     (person) => !person.archived && team.members.some((m) => m.employeeId === person.id),
@@ -258,7 +267,15 @@ export function SkillsLibrary({ team, projectId }: { team: TeamSnapshot; project
       (!discipline || item.versions[0]!.discipline === discipline) &&
       skillMatches(item, search),
   )
-  const skill = filtered.find((s) => s.versions[0]!.name === selected) ?? filtered[0]
+  const skill = filtered.find((s) => s.id === selected) ?? filtered[0]
+  useSelection(selected && skill?.id === selected ? skill.versions[0]?.name : undefined)
+  // Wait for the saved editor to close before switching the selection.
+  useEffect(() => {
+    if (!savedName) return
+    const saved = snapshot?.skills.find(s => s.versions[0]?.name === savedName)
+    if (saved) navigate({ tab: 'skills', skill: saved.id }, { replace: true })
+    setSavedName('')
+  }, [savedName, snapshot, navigate])
   const disabled = busy || !!editor
 
   function edit(next?: Editor) {
@@ -274,12 +291,11 @@ export function SkillsLibrary({ team, projectId }: { team: TeamSnapshot; project
       'Saved ' + draft.name + '.',
     )
     if (!ok) return
-    setSelected(draft.name)
+    setSavedName(draft.name)
     setEditor(undefined)
     setSearch('')
     setCategory('all')
     setDiscipline('')
-    setArchived(false)
   }
   async function importDraft() {
     const reply = await request({ type: 'import' })
@@ -371,7 +387,7 @@ export function SkillsLibrary({ team, projectId }: { team: TeamSnapshot; project
                   checked={archived}
                   onChange={(event) => {
                     setDiscipline('')
-                    setArchived(event.target.checked)
+                    navigate(event.target.checked ? { tab: 'skills', archived: '1' } : { tab: 'skills' })
                   }}
                 />
                 Archived only
@@ -392,7 +408,7 @@ export function SkillsLibrary({ team, projectId }: { team: TeamSnapshot; project
                     aria-pressed={!editor && item.id === skill?.id}
                     onClick={() => {
                       reset()
-                      setSelected(v.name)
+                      navigate({ ...Object.fromEntries(params), skill: item.id })
                     }}
                   >
                     <strong>{v.name}</strong>
