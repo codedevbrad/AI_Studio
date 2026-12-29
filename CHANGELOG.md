@@ -2,6 +2,7 @@
 
 ## Studio redesign
 
+- Added a project-scoped Active Workers list using open work sessions, with blocked, interrupted, stale and stop-pending attempts grouped separately.
 - Keep all project departments in one scrollable strip. Arrows follow occupied desk groups across every row.
 - Size the office automatically from assigned desks and manage seating from Team. Preserve saved desk assignments when rows change.
 - Removed the reference image, playback, simulated pose and zoom buttons. Use the wheel or keyboard to zoom. Studio respects system and application motion preferences.
