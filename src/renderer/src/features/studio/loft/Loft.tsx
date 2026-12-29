@@ -2,7 +2,8 @@ import { useLocation, useNavigate, useParams } from 'react-router'
 import { ActivityIndicator } from '../../activity/ActivityIndicator'
 import { useEmployeeActivity } from '../../activity/useEmployeeActivity'
 import { deskActivity } from './motion'
-import { FollowPicker } from './FollowPicker'
+import { DepartmentsBar } from './DepartmentsBar'
+import { cycleOccupied, deskGroup, officeDepartments } from './departments'
 import { ProfileDrawer } from '../../team/ProfileDrawer'
 import { useTeam } from '../../team/useTeam'
 import { useEmployeeQueues } from '../../team/useEmployeeQueues'
@@ -94,10 +95,14 @@ export function Loft({ project }: { project: string | undefined }) {
   const v = target === undefined ? base : target === null ? focus(base, -1)
     : focus({...base, row:Math.floor(target/rowSize)}, Math.floor(target%rowSize/3), target%rowSize)
   const crossing = useRef<ReturnType<typeof rowTravel>>(null)
-  function stepTeam(direction: number) {
-    const next = cycle(v,direction)
+  const departments = useMemo(() => team ? officeDepartments(team) : [], [team])
+  const active = new Set([...activity].filter(([,s]) => s.origin === 'report' && s.sessions > 0).map(([id]) => id))
+  function goTo(next: LoftView) {
     crossing.current = rowTravel(v,next)
     update(next)
+  }
+  function stepTeam(direction: number) {
+    goTo(occupants ? cycleOccupied(v, [...occupants.keys()], direction) : cycle(v, direction))
   }
   const seats = desks(v.count,v.row)
   const available = occupants ? groupLabels(occupants,v.row) : teams.slice(0,Math.ceil(seats.length/3))
@@ -347,11 +352,11 @@ export function Loft({ project }: { project: string | undefined }) {
         <div className="loft-tools">
           <button title="Reset view (Home)" aria-label="Reset view" onClick={() => update(focus(v,-1))}><Scan/></button>
         </div>
-        {v.count>3 && <>
+        {(occupants ? occupants.size > 0 : v.count > 3) && <>
           <button className="loft-prev" aria-label="Previous team" onClick={() => stepTeam(-1)}><ChevronLeft/></button>
           <button className="loft-next" aria-label="Next team" onClick={() => stepTeam(1)}><ChevronRight/></button>
         </>}
-        {available.length>0 && <div className="loft-teams" role="group" aria-label="Teams">
+        {!project && available.length>0 && <div className="loft-teams" role="group" aria-label="Teams">
           {available.map((name,i) => <button key={i} data-team={i} title={name}
             aria-pressed={v.team===i} onClick={() => update(focus(v,v.team===i ? -1 : i))}>
             <Users/><span>{name}</span>
@@ -360,7 +365,8 @@ export function Loft({ project }: { project: string | undefined }) {
       </div>
       <div className="caption">
         <div className="loft-options">
-          {team && team.members.length>0 && <FollowPicker team={team} states={activity} value={following} follow={follow} />}
+          {team && <DepartmentsBar departments={departments} active={active} reduced={paused} view={v}
+            select={desk => goTo(desk === null ? focus(v,-1) : deskGroup(v,desk,true))} />}
           {rosterError && <button onClick={refresh}>Retry team</button>}
         </div>
         <div className="loft-actions">

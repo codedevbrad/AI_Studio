@@ -118,4 +118,13 @@
   .loft-teams button { padding:3px 6px; }
   .loft-status,.loft-tools { top:3px; }
 }
+.office .caption { flex-wrap:nowrap; }
+.office .loft-options { display:flex; flex:1; min-width:0; }
+.dept-bar { display:flex; width:100%; gap:4px; align-items:center; }
+.dept-strip { position:relative; display:flex; flex:1; min-width:0; overflow-x:auto; scrollbar-width:none; gap:5px; }
+.dept-bar button { flex:none; white-space:nowrap; gap:6px; }
+.dept-bar button:disabled { opacity:.5; }
+.dept-strip button[aria-pressed=true] { background:#303d20; color:var(--primary); border-color:#89bc32; }
+.dept-strip span { font-size:11px; font-variant-numeric:tabular-nums; color:var(--muted-foreground); }
+.dept-strip span[data-active=true] { color:var(--primary); }
 dialog.office { width:100vw; height:100dvh; max-width:none; max-height:none; border:none; border-radius:0; }
