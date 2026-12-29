@@ -5,7 +5,7 @@ import { Selection } from './selection'
 import { confirmLeave } from './drafts'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { Folder, LayoutDashboard, Milestone, Settings2, X } from 'lucide-react'
+import { Images, Folder, LayoutDashboard, Milestone, Settings2, X } from 'lucide-react'
 import { routes } from './routes'
 import { usePreferences } from './preferences'
 import { observeLibrary, useLibrary } from '@/features/projects/store'
@@ -29,6 +29,10 @@ export function Shell() {
     main.current?.scrollTo(0, 0)
   }, [pathname])
   useEffect(() => {
+    if (pathname === routes.inspiration) {
+      document.title = 'Inspiration · AI Studio'
+      return
+    }
     if (pathname === routes.ideas) {
       document.title = 'Dev Ideas · AI Studio'
       return
@@ -81,6 +85,10 @@ export function Shell() {
           >
             <Folder />
             Projects
+          </NavLink>
+          <NavLink title="Inspiration" to={routes.inspiration}>
+            <Images />
+            Inspiration
           </NavLink>
           <NavLink title="Dev" to={routes.ideas}
             className={({ isActive }) => isActive || pathname === routes.roadmap ? 'active' : ''}>

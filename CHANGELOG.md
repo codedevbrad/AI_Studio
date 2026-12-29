@@ -1,5 +1,9 @@
 # Change history
 
+## Inspiration Library
+
+- 14.1 Add global navigation and the art direction vocabulary.
+
 ## Studio redesign
 
 - Fixed unread Studio feed entries extending the application window with blank scroll space.
