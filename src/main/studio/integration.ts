@@ -6,8 +6,11 @@ import { fields, requireStudio } from './input.ts'
 
 export const preferencesKey = 'studio:preferences:v1'
 
-export function preferences(input: unknown): StudioPreferences {
+export function preferences(input: unknown, stored = false): StudioPreferences {
   fields(input, Object.keys(defaults))
+  // Libraries saved before the worker panel have no workers key.
+  const workers = stored && !Object.hasOwn(input, 'workers') ? defaults.workers : input.workers
+  requireStudio(typeof workers === 'boolean')
   const { feed, checklist, motion, width, height, expandWork, operationsFilter } = input
   requireStudio(typeof feed === 'boolean' && typeof checklist === 'boolean' &&
     typeof motion === 'boolean' && typeof expandWork === 'boolean')
@@ -15,7 +18,7 @@ export function preferences(input: unknown): StudioPreferences {
   requireStudio(typeof height === 'number' && Number.isInteger(height) && height >= 23 && height <= 42)
   requireStudio(operationsFilter === 'all' || operationsFilter === 'attention' ||
     operationsFilter === 'closed' || operationsFilter === 'open')
-  return { feed, checklist, motion, width, height, expandWork, operationsFilter }
+  return { workers, feed, checklist, motion, width, height, expandWork, operationsFilter }
 }
 
 export function integrationStatus(

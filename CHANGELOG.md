@@ -1,5 +1,21 @@
 # Change history
 
+## Studio redesign
+
+- Fixed unread Studio feed entries extending the application window with blank scroll space.
+
+- Keep the department strip within compact windows. Desktop tests exercise panel persistence, desk links, live progress, attention states and project isolation.
+- Jump from a worker to their desk, profile, task or operation. Department activity counts follow the same live sessions as the worker list.
+- Remember worker and feed visibility independently. The playtest checklist starts collapsed for new profiles. Existing preferences are preserved.
+- Added a project-scoped Active Workers list using open work sessions, with blocked, interrupted, stale and stop-pending attempts grouped separately.
+- Keep all project departments in one scrollable strip. Arrows follow occupied desk groups across every row.
+- Size the office automatically from assigned desks and manage seating from Team. Preserve saved desk assignments when rows change.
+- Removed the reference image, playback, simulated pose and zoom buttons. Use the wheel or keyboard to zoom. Studio respects system and application motion preferences.
+
+## Studio camera prototype
+
+- The Studio arrows and keyboard now pan across adjoining rows. Moving beyond the final group returns the camera to the beginning. Paused and reduced-motion views switch immediately.
+
 ## Dev
 
 - **Dev → Ideas** collects suggestions across games. Add a title, create categories and rank cards by dragging or using the arrow keys on a grip. Board and List share one local collection. Undo restores the last deletion while Ideas stays open.

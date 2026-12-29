@@ -69,6 +69,7 @@ module.exports = async ({
   await reload()
   await rendered('[data-new-employee]')
   await page('studio')
+  await rendered('.loft-frame[data-capacity="12"][data-row="0"]')
   await until('document.querySelector(".loft-status")?.textContent==="0 seated"')
   assert.equal(await evaluate('document.querySelectorAll("[data-occupant]").length'), 0)
   await page('team')
@@ -228,7 +229,7 @@ module.exports = async ({
     team, other, evaluate, maya, click, select, page, until, rendered, reload, switchGame, snapshot,
   })
   await require('./smoke-team-integration.cjs')({
-    team, evaluate, maya, click, select, page, until, rendered, reload, switchGame, snapshot, fill,
+    team, evaluate, maya, click, page, until, rendered, reload, switchGame, snapshot, fill,
   })
   console.log(
     'Team smoke passed including creation, filtering, archive, recruitment and project isolation',

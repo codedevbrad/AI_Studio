@@ -1,0 +1,90 @@
+.studio-workers {
+  container-type: inline-size;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-workers article + article { border-top: 1px solid var(--border); }
+.studio-workers h3 {
+  padding: 6px 14px;
+  background: #f7bd6210;
+  color: #ffcb79;
+  font-weight: 600;
+}
+.worker-message {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 10px;
+}
+
+.worker-item {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 7px 10px;
+  padding: 12px 14px;
+}
+.worker-face {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--muted);
+}
+.worker-face .emp-portrait { width: 100%; height: auto; }
+.worker-item button:enabled { cursor: pointer; }
+.worker-item .worker-name {
+  min-width: 0;
+  font-size: 14px;
+  text-align: left;
+  font-weight: 640;
+  color: var(--foreground);
+}
+.worker-item [data-worker-state] { color: var(--primary); font-weight: 600; }
+.worker-item [data-worker-state='Reviewing'], .worker-item [data-worker-state='Testing'] { color: #b5c9ff; }
+.worker-item [data-worker-state='Waiting'], .worker-item [data-attention='true'] { color: #ffcb79; }
+.worker-item [data-worker-state='Blocked'] { color: #ff9f96; }
+.worker-detail {
+  grid-column: 2;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.worker-detail [data-worker-task] { color: var(--foreground); }
+.worker-item .worker-name:enabled:hover, .worker-detail a:hover { color: var(--primary); }
+.worker-item a:focus-visible, .worker-item button:focus-visible, .worker-face:enabled:hover {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.worker-report {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+.worker-report svg { flex: none; align-self: center; }
+.worker-meta { display: flex; align-items: center; gap: 7px; }
+.worker-meta time { margin-left: auto; }
+.worker-meta progress {
+  appearance: none;
+  min-width: 0;
+  width: 40%;
+  height: 5px;
+}
+.worker-meta progress::-webkit-progress-bar { background: var(--muted); border-radius: 5px; }
+.worker-meta progress::-webkit-progress-value { background: var(--primary); border-radius: 5px; }
+
+@container (width < 330px) {
+  .worker-detail { grid-column: 1 / -1; }
+  .worker-item { padding: 10px; }
+}

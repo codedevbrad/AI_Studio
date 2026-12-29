@@ -12,6 +12,7 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     await show(selector)
     await click(selector)
   }
+  const worker = id => '[data-active-workers] [data-worker-session="' + id + '"]'
   const filter = value => open('[data-op-filter="' + value + '"]')
   const detail = async sessionId => {
     const reply = await call('workSessions', { type: 'detail', sessionId })
@@ -56,6 +57,9 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     // Return from the historical tab to test catch-up when a view remounts.
     await open('[data-work-history]')
     await show('[data-history-empty]')
+    await page('studio')
+    await show(worker(sessionId) + ' [data-worker-state="Stop pending"]')
+    await page('operations')
     await open('[data-work-current]')
     await select(sessionId)
     await show('[data-op-pending]')
@@ -73,7 +77,19 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
   }
 
   async function active(sessionId, previous, send, rendered) {
-    await page('team')
+    await page('studio')
+    const current = worker(sessionId)
+    await show(current + ' [data-worker-state="Working"]')
+    await until(find(current) + '?.textContent.includes("45%")')
+    assert.equal(await evaluate('!!' + find(worker(previous))), false)
+    await open(current + ' [data-worker-focus="' + employeeId + '"]:enabled')
+    await show('[data-occupant="' + employeeId + '"][aria-pressed=true]')
+    await open(current + ' [data-worker-profile="' + employeeId + '"]:enabled')
+    await show('[data-profile="' + employeeId + '"]')
+    await open('[data-close-profile]')
+    await snapshot('active-worker')
+    await open(current + ' [data-worker-task="' + task.id + '"]')
+    await show('[data-task-row="' + task.id + '"]')
     await page('operations')
     await filter('open')
     await select(sessionId)
@@ -90,8 +106,9 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     // Commit while Operations is unmounted. The first render on return
     // must include the missed update without a manual refresh.
     const missed = send('progress', 'Compared both lighting passes.', { progress: 80 })
-    await page('operations')
-    await select(sessionId)
+    await rendered('studio-worker-progress', missed, [current, '80%'], [current, 'Compared both lighting passes.'])
+    await open(current + ' [data-worker-operation="' + sessionId + '"]')
+    await show(row(sessionId) + '[aria-expanded=true]')
     await show(report(missed.eventId))
     await until(find(row(sessionId)) + '?.textContent.includes("80%")')
     await open('[data-op-task]')
@@ -123,6 +140,38 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     assert.deepEqual(layout, [true, true, true])
   }
 
+  async function checkStudioScroll() {
+    const [window] = require('electron').BrowserWindow.getAllWindows()
+    const original = window.getContentSize()
+    const checklist = '.toolbar button[aria-pressed]'
+    await show('[data-feed-event][data-unread=true] .sr-only')
+    try {
+      for (const [width, height] of [[1280, 820], [680, 640], [1104, 720]]) {
+        window.setContentSize(width, height)
+        await until('Math.abs(innerWidth - ' + width + ') <= 1')
+        if (width === 1104) await open(checklist + '[aria-pressed="false"]')
+        // Unread labels below the fold must not push out the document.
+        // The compact game workspace may scroll to reveal its stacked panes.
+        const checkFrame = async () => {
+          const frame = await evaluate(`[document.scrollingElement, document.querySelector('main')]
+            .map(el => [el.clientHeight, el.scrollHeight, el.scrollTop, el.scrollWidth - el.clientWidth])`)
+          for (const [visible, total, y, xOverflow] of frame)
+            assert.ok(total <= visible + 1 && y === 0 && xOverflow <= 1, width + 'px Studio ' + JSON.stringify(frame))
+        }
+        await evaluate('document.querySelector("[data-feed-list]").scrollTop = 0')
+        await checkFrame()
+        await evaluate('document.querySelector("[data-feed-event]").focus()')
+        for (const type of ['keyDown', 'keyUp']) window.webContents.sendInputEvent({ type, keyCode: 'End' })
+        await until('document.activeElement === Array.from(document.querySelectorAll("[data-feed-event]")).at(-1)')
+        await until('document.querySelector("[data-feed-list]").scrollTop > 0')
+        await checkFrame()
+      }
+      await open(checklist + '[aria-pressed="true"]')
+    } finally {
+      window.setContentSize(...original)
+    }
+  }
+
   async function closed(owner, { review, evidence, changes, resubmission, estimate }, path) {
     await open('[data-work-session="' + owner.sessionId + '"]')
     const evidenceText = find(report(evidence.eventId)) + '?.textContent.includes(' + JSON.stringify(path) + ')'
@@ -143,6 +192,11 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     assert.equal((await detail(review.sessionId)).command, 'review-passed')
     assert.equal(await evaluate('!!' + find('[data-op-stop]')), false)
     await snapshot('operations-closed')
+    await page('studio')
+    await until(find('[data-active-workers] [role=status]') + '?.textContent.includes("No active workers")')
+    assert.equal(await evaluate('!!document.querySelector("[data-worker-session]")'), false)
+    await checkStudioScroll()
+    await page('operations')
     await open('[data-work-history]')
     await show('[data-history-empty]')
     assert.equal(await evaluate('!!' + find(row(owner.sessionId))), false)

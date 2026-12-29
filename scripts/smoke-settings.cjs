@@ -7,7 +7,7 @@ const { tmpdir } = require('node:os')
 const { dialog } = require('electron')
 
 const defaults = {
-  feed: true, checklist: true, motion: false, width: 32, height: 26,
+  feed: true, workers: true, checklist: false, motion: false, width: 32, height: 26,
   expandWork: true, operationsFilter: 'all',
 }
 const query = input => 'window.studio.integration(' + JSON.stringify(input) + ')'
@@ -46,6 +46,8 @@ async function empty({ profile, window, evaluate, until, show, click, snapshot, 
     { type: 'save', preferences: { ...defaults, operationsFilter: 'unknown' } },
   ]) assert.equal((await evaluate(query(input))).ok, false)
   assert.deepEqual(await prefs(), defaults)
+  await click('[data-pref=workers]')
+  await check('workers', false)
   await click('[data-pref=expandWork]')
   await check('expandWork', false)
   await click('[data-pref=motion]')
@@ -58,10 +60,11 @@ async function empty({ profile, window, evaluate, until, show, click, snapshot, 
   await check('operationsFilter', 'attention')
   await reload()
   await show('[data-pref=motion]:checked')
+  await show('[data-pref=workers]:not(:checked)')
   await show('[data-pref=expandWork]:not(:checked)')
   await show('.shell[data-reduced=true]')
   assert.equal(await evaluate(find('[data-pref=operationsFilter]') + '.value'), 'attention')
-  assert.deepEqual(await prefs(), { ...defaults, expandWork: false, motion: true, operationsFilter: 'attention' })
+  assert.deepEqual(await prefs(), { ...defaults, workers: false, expandWork: false, motion: true, operationsFilter: 'attention' })
   await click('[data-pref-reset]')
   await check('motion', false)
   assert.deepEqual(await prefs(), defaults)

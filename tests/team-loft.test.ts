@@ -6,6 +6,25 @@ import { occupiedDesks, groupLabels } from '../src/renderer/src/features/studio/
 import { deskActivity, pose, sampleState } from '../src/renderer/src/features/studio/loft/motion'
 import { cycle, defaultView } from '../src/renderer/src/features/studio/loft/layout'
 
+import { officeDepartments, cycleOccupied } from '../src/renderer/src/features/studio/loft/departments'
+
+it('keeps one department per ID and skips empty banks across both floors', () => {
+  const team = roster(6)
+  ;[0,1,12,13,14,47].forEach((desk,i) => { team.members[i]!.desk = desk })
+  const groups = officeDepartments(team)
+  expect(groups[0]?.desks).toEqual([0,1,12,13])
+  expect(groups[1]?.desks).toEqual([14,47])
+  const desks = groups.flatMap(g => g.desks)
+  const first = cycleOccupied({ ...defaultView, count:48 },desks,1)
+  const next = cycleOccupied(first,desks,1)
+  expect(next).toMatchObject({ row:1,team:0 })
+  expect(cycleOccupied(next,desks,-1)).toEqual(first)
+  const last = cycleOccupied(first,desks,-1)
+  expect(last).toMatchObject({ row:3,team:3 })
+  expect(cycleOccupied(last,desks,1)).toEqual(first)
+  expect(cycleOccupied(first,[],1)).toEqual(first)
+})
+
 function roster(n: number): TeamSnapshot {
   const employees = Array.from({ length:n }, (_,i) => ({
     ...workforce[i%workforce.length]!.profile, id:String(i), archived:false,

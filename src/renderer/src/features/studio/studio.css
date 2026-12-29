@@ -1,0 +1,27 @@
+.studio-side {
+  display:grid;
+  grid-template-rows:minmax(0,1fr);
+  gap:12px;
+  min-height:0;
+  min-width:0;
+}
+.studio-side[data-both=true] { grid-template-rows:minmax(0,1fr) minmax(0,1.2fr); }
+.studio-side[data-both=true][data-idle=true] { grid-template-rows:106px minmax(0,1fr); }
+.studio-side > .pane { min-height:0; grid-template-rows:auto minmax(0,1fr); overflow:hidden; }
+.studio-side .bar { padding:8px 12px; gap:8px; }
+.studio-side .bar button {
+  display:flex; align-items:center; gap:8px; min-height:32px;
+  flex:1; white-space:nowrap; cursor:pointer; font-size:14px;
+}
+.studio-side .bar button:hover { color:var(--primary); }
+.studio-side .bar button svg:last-child { margin-left:auto; width:15px; color:var(--muted-foreground); }
+.studio-side .bar strong { color:var(--primary); background:#303d20; padding:1px 7px; border-radius:5px; font-size:12px; }
+.studio-side .bar input { width:clamp(46px,5vw,78px); }
+@container (width < 860px) {
+  .game-content .studio-side { height:360px; }
+  .game-content .studio-side[data-both=true] { height:560px; }
+}
+@media (max-width:900px) {
+  .studio-side { height:360px; }
+  .studio-side[data-both=true] { height:560px; }
+}

@@ -28,3 +28,15 @@ export function cycle(v: LoftView, step: number) {
   const next = (v.row*4 + from + step + total)%total
   return focus({...v,row:Math.floor(next/4)}, next%4)
 }
+
+// Coordinates are fractions of one attic, relative to the destination view.
+// Keep both edges touching throughout the pan, even when starting zoomed out.
+export function rowTravel(from: LoftView, to: LoftView) {
+  const side = Math.sign(to.row - from.row)
+  if (!side || to.team < 0 || from.count !== to.count) return null
+  const scale = from.zoom / to.zoom
+  const x = to.x - from.x * scale
+  const y = to.y - from.y * scale
+  const duration = Math.abs((side + to.x - from.x) * to.zoom) > 2 ? 950 : 420
+  return { side, scale, x, y, duration }
+}

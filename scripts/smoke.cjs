@@ -98,7 +98,7 @@ app.once('browser-window-created', (_event, window) => {
       }
       await until('document.querySelector(".office img")?.naturalWidth > 0')
       await until('!!document.querySelector(".office canvas")')
-      await require('./smoke-loft.cjs')({ evaluate, click, until })
+      await require('./smoke-loft.cjs')({ evaluate, click, until, snapshot })
       await snapshot('smoke')
       await click('[aria-label="Expand studio"]')
       await until('!!document.querySelector("dialog.office[open] canvas")')
@@ -227,14 +227,12 @@ app.once('browser-window-created', (_event, window) => {
       await click('[data-select-project]')
       await until('document.querySelector(".toolbar h1")?.textContent==="Summit"')
       await until('!!document.querySelector(".office canvas")')
-      assert.equal(
-        await evaluate(
-          `document.querySelector('[aria-label="Simulate worker activity"]').getAttribute('aria-pressed')`,
-        ),
-        'false',
-      )
+      await until(`!!document.querySelector('.loft-frame[data-capacity="24"] [data-seat="4"][data-occupant]')`)
+      assert.equal(await evaluate('!!document.querySelector(".office select, [data-open-seating], [data-origin=demo]")'), false)
       await click('[data-seat="4"]')
       await until(`document.querySelector('.loft-status').textContent.includes('Desk 5')`)
+      await until('!!document.querySelector("[data-close-profile]")')
+      await click('[data-close-profile]')
       assert.equal((await evaluate('window.studio.loft(' + JSON.stringify(id) + ',null)')).desk, 4)
       for (const w of [865, 1120]) {
         window.setContentSize(w, 760)
@@ -284,14 +282,24 @@ app.once('browser-window-created', (_event, window) => {
       })
       await click('nav a[href="/studio"]')
       await until('!!document.querySelector(".office")')
-      await click('[aria-label="View original artwork"]')
-      await until('document.querySelector("dialog").open')
-      await click('dialog button')
-      await until('!document.querySelector("dialog").open')
-      await click('.toolbar button:last-child')
-      assert.equal(await evaluate('!!document.querySelector("aside")'), false)
-      await click('.toolbar button:first-of-type')
-      assert.equal(await evaluate('document.querySelectorAll(".pane").length'), 0)
+      const panels = async (workers, feed) => {
+        const visible = await evaluate(`[
+          !!document.querySelector('section[aria-label="Active workers"]'),
+          !!document.querySelector('aside[aria-label="Studio feed"]'),
+          !!document.querySelector('[aria-label="Checklist height"]'),
+        ]`)
+        assert.deepEqual(visible, [workers, feed, false])
+      }
+      await panels(true, true)
+      await click('[aria-label="Collapse active workers"]')
+      await panels(false, true)
+      await click('[aria-label="Collapse studio feed"]')
+      await panels(false, false)
+      await click('[aria-label="Expand active workers"]')
+      await panels(true, false)
+      await click('[aria-label="Expand studio feed"]')
+      await panels(true, true)
+      await click('[aria-label="Collapse studio feed"]')
       await click('nav a[href="/settings"]')
       await until('!!document.querySelector("[data-runtime=ready]")')
       assert.deepEqual(
@@ -302,6 +310,7 @@ app.once('browser-window-created', (_event, window) => {
       await until('!!document.querySelector("[data-runtime=ready]")')
       await until('!!document.querySelector("[data-persistence=saved]")')
       assert.equal(await evaluate('document.querySelector("[data-pref=feed]").checked'), false)
+      assert.equal(await evaluate('document.querySelector("[data-pref=workers]").checked'), true)
       await click('[data-pref-reset]')
       await until('!!document.querySelector("[data-pref=feed]:checked")')
       await until('!!document.querySelector("[data-persistence=saved]")')
@@ -319,15 +328,22 @@ app.once('browser-window-created', (_event, window) => {
       contents.sendInputEvent({ type: 'keyUp', keyCode: 'Tab', modifiers: ['shift'] })
       await until('document.activeElement.getAttribute("href") === "/studio"')
       await key('Enter')
-      await until('document.querySelectorAll(".pane").length === 2')
+      await until('!!document.querySelector(".loft-frame[data-motion=false]")')
+      await panels(true, true)
       await until('document.querySelector(".office canvas")?.dataset.playing === "false"')
       assert.equal(await evaluate('document.querySelectorAll(".office canvas").length'), 1)
       await evaluate('document.querySelector(".loft-frame").focus()')
+      await key('Left')
+      await until(`!!document.querySelector('.loft-frame[data-row="1"] [data-seat="23"]')`)
+      assert.equal(await evaluate('!!document.querySelector(".loft-outgoing")'), false)
       await key('Right')
       await until('document.querySelector(".loft-status").textContent === "World Art"')
       await key('Home')
       await until('document.querySelector(".loft-status").textContent === "All teams"')
-      const range = 'document.querySelector("aside input")'
+      await evaluate(`Array.from(document.querySelectorAll('.toolbar button'))
+        .find(button => button.textContent.trim() === 'Checklist').click()`)
+      await until(`!!document.querySelector('[aria-label="Checklist height"]')`)
+      const range = `document.querySelector('[aria-label="Feed width"]')`
       await evaluate(range + '.focus()')
       contents.sendInputEvent({ type: 'keyDown', keyCode: 'Right' })
       contents.sendInputEvent({ type: 'keyUp', keyCode: 'Right' })
@@ -344,6 +360,11 @@ app.once('browser-window-created', (_event, window) => {
           true,
         )
         assert.equal(await evaluate('document.querySelector(".office").clientHeight >= 210'), true)
+        assert.ok(await evaluate(`(() => {
+          const workers = document.querySelector('section[aria-label="Active workers"]').getBoundingClientRect()
+          const feed = document.querySelector('aside[aria-label="Studio feed"]').getBoundingClientRect()
+          return workers.height > 0 && workers.bottom <= feed.top && feed.height > 0
+        })()`), 'Worker and feed panels overlap at width ' + width)
         assert.equal(
           await evaluate(
             'document.querySelector(".office").getBoundingClientRect().bottom <= document.querySelector(".center .pane").getBoundingClientRect().top',

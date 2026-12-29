@@ -34,7 +34,7 @@ module.exports = async ({ game, other, window, evaluate, click, until, snapshot,
     (await evaluate('window.studio.team(' + json(game.id) + ',{type:"read"})')).team
   const employeeId = (await team()).members.find((m) => m.desk === 1).employeeId
   const occupant = '[data-occupant="' + employeeId + '"]'
-  const follow = '[data-follow-select]'
+  const page = name => click('.game-pages a[href$="/' + name + '"]')
   const pose = (mode) => occupant + '[data-origin="report"][data-mode="' + mode + '"]'
   const examples = {
     modelling: 'Shaping the cabin door frame',
@@ -70,14 +70,10 @@ module.exports = async ({ game, other, window, evaluate, click, until, snapshot,
   await shown(pose('modelling') + '[data-event-id="' + marker.eventId + '"]')
   await until('window.beforeFrame!==window.checkedCanvas.toDataURL()')
   assert.match(await evaluate(query(occupant) + '.ariaLabel'), /Reported · Modelling/)
-  await click('[aria-label="Simulate worker activity"]')
-  await shown(occupant + '[data-origin="demo"][data-worker-pose="preview"]')
-  await click('[aria-label="Simulate worker activity"]')
-  await shown(pose('modelling'))
-  await select(follow, employeeId)
-  await shown(occupant + '[aria-pressed="true"]')
-  await shown('.loft-status [data-mode="modelling"]')
+  await until(query('[data-active-workers] [role=status]') + '?.textContent.includes("No active workers")')
+  assert.equal(await evaluate('!!' + query('[data-worker-session]')), false)
   await click(occupant)
+  await shown(occupant + '[aria-pressed="true"]')
   await select('[data-manual-status]', 'offline')
   await shown(occupant + '[data-origin="manual"][data-worker-pose="rest"]')
   await select('[data-manual-status]', '')
@@ -86,34 +82,41 @@ module.exports = async ({ game, other, window, evaluate, click, until, snapshot,
   update('work.progress', 'testing')
   await shown(pose('testing'))
   await snapshot('activity-office')
-  const place = async (desk) => {
+  assert.equal(await evaluate('window.checkedCanvas===document.querySelector(".office canvas")'), true)
+  const place = async desk => {
+    await page('team')
+    await shown('[data-open-seating]:enabled')
     await click('[data-open-seating]')
     await select('[data-seat-select="' + employeeId + '"]', desk)
     await click('[data-seat-save="' + employeeId + '"]')
     await shown('[data-saved=true]')
-    await click('[data-seat-close]')
+    if (desk === '') {
+      await click('[data-seat-close]')
+      await page('studio')
+    } else {
+      await click('[data-seat-find="' + employeeId + '"]')
+    }
   }
   await place('')
-  await until(query('.loft-status') + '.textContent.includes("Unseated")')
-  await shown('.loft-status [data-mode="testing"]')
+  await shown('[data-seat="1"]:not([data-occupant])')
+  assert.equal((await team()).members.find(m => m.employeeId === employeeId).desk, null)
   assert.equal(await evaluate('!!' + query(occupant)), false)
   await place('47')
   await shown(pose('testing') + '[data-seat="47"][aria-pressed="true"]')
-  assert.equal(await evaluate(query('[aria-label="Floor and row"]') + '.value'), '3')
+  await shown('.loft-frame[data-capacity="48"][data-row="3"]')
+  await shown('.office canvas[data-playing=false]')
+  await evaluate('window.checkedCanvas=document.querySelector(".office canvas");void 0')
   update('work.blocked')
   await shown(pose('attention'))
-  await snapshot('activity-follow')
+  await snapshot('activity-desk')
   await press('.loft-frame', 'Right')
-  await until(query(follow) + '.value===""')
   await shown('[data-seat="0"]')
-  await select(follow, employeeId)
-  await shown(pose('attention'))
+  await press('.loft-frame', 'Left')
+  await shown(pose('attention') + '[data-seat="47"]')
   update('work.progress', 'typing')
   await shown(pose('typing') + '[data-worker-pose="work"]')
-  await click('[aria-label="Play animation"]')
-  await shown('canvas[data-playing=true]')
-  await click('[aria-label="Pause animation"]')
-  await shown('canvas[data-playing=false]')
+  await shown('.loft-frame[data-motion=false] canvas[data-playing=false]')
+  assert.equal(await evaluate('!!document.querySelector(".loft-outgoing")'), false)
   update('work.completed')
   await shown(occupant + '[data-origin="idle"][data-worker-pose="idle"]')
   assert.equal(
@@ -131,30 +134,24 @@ module.exports = async ({ game, other, window, evaluate, click, until, snapshot,
   })
   await shown(pose('testing') + '[data-event-id="' + expiring.eventId + '"]')
   await shown(occupant + '[data-origin="idle"][data-worker-pose="idle"]')
-  await click('[aria-label="Stop following"]')
-  assert.equal(await evaluate('document.activeElement.matches("[data-follow-select]")'), true)
-  await select(follow, employeeId)
   update('work.progress', 'waiting')
   await shown(pose('waiting'))
   window.setContentSize(680, 640)
   await wait(250)
-  assert.equal(
-    await evaluate(
-      'document.querySelector(".caption").scrollWidth<=document.querySelector(".caption").clientWidth+1',
-    ),
-    true,
-  )
-  await snapshot('activity-follow-small')
+  const widths = await evaluate(`Array.from(
+    document.querySelectorAll('.office,.loft-scene,.caption,.loft-options,.dept-bar,.dept-strip,.loft-actions'),
+    el => [el.className, el.clientWidth, el.scrollWidth]
+  )`)
+  assert.ok(widths[0][2] <= widths[0][1] + 1, 'Compact studio overflow ' + JSON.stringify(widths))
+  await snapshot('activity-desk-small')
   window.setContentSize(1300, 850)
   await switchGame(other)
   await until('window.checkedCanvas.dataset.released==="true"')
   await shown(occupant + '[data-origin="idle"]')
-  assert.equal(await evaluate(query(follow) + '.value'), '')
+  await shown('.loft-frame[data-row="0"][data-capacity="24"]')
   await switchGame(game)
-  await shown(follow)
-  await select(follow, employeeId)
   await shown(pose('waiting') + '[data-seat="47"]')
   console.log(
-    'Office activity passed: reports, static frame, manual and demo, follow, unseated, floor two, keyboard, idle, isolation and disposal',
+    'Office activity passed: raw reports, reduced motion, manual status, unseated, fourth row, keyboard, idle, isolation and disposal',
   )
 }

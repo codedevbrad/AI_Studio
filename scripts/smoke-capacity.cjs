@@ -46,20 +46,14 @@ module.exports = async ({ team, other, evaluate, maya, click, select, page, unti
   await reload()
   await open()
   assert.equal(await evaluate('document.querySelector("[data-manual-status]").value'),'offline')
-  await click('[data-close-profile]')
-  await page('studio')
+  await click('[data-locate-profile]')
   const desk = person(await team({type:'read'})).desk
   assert.notEqual(desk,null)
   await rendered('.office canvas')
-  const row = '[aria-label="Floor and row"]'
-  await rendered(row)
-  await select(row,String(Math.floor(desk/12)))
+  await rendered('.loft-frame[data-row="' + Math.floor(desk / 12) + '"]')
   const seat = '[data-occupant="' + maya + '"][data-worker-status="offline"]'
   await rendered(seat+'[data-worker-pose="rest"]')
-  await click('[aria-label="Simulate worker activity"]')
-  await rendered(seat+'[data-worker-pose="preview"]')
-  await click('[aria-label="Simulate worker activity"]')
-  await rendered(seat+'[data-worker-pose="rest"]')
+  await rendered(seat + '[aria-pressed=true]')
   await click(seat)
   await rendered('[data-profile="' + maya + '"]')
   await click('[data-close-profile]')

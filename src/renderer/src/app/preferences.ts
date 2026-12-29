@@ -29,9 +29,9 @@ async function flush() {
   try {
     while (pending) {
       pending = undefined
-      const { width, height, feed, checklist, motion, expandWork, operationsFilter } = usePreferences.getState()
+      const { width, height, workers, feed, checklist, motion, expandWork, operationsFilter } = usePreferences.getState()
       const result = await window.studio.integration({
-        type: 'save', preferences: { width, height, feed, checklist, motion, expandWork, operationsFilter },
+        type: 'save', preferences: { width, height, workers, feed, checklist, motion, expandWork, operationsFilter },
       }).catch(() => null)
       if (!pending) {
         usePreferences.setState({ persistence: result?.ok && result.type === 'preferences' ? 'saved' : 'error' })
