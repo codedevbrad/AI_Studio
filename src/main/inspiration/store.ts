@@ -45,7 +45,7 @@ function list(value: unknown, limit: number, options?: string[]) {
 }
 
 // Whitelist editable fields even if a client sends back the complete item.
-export function readMetadata(value: Metadata, collections: string[]): Metadata {
+function readMetadata(value: Metadata, collections: string[]): Metadata {
   check(value && typeof value === 'object' && typeof value.favourite === 'boolean')
   return {
     title: text(value.title, 160), favourite: value.favourite,
@@ -152,6 +152,14 @@ export class InspirationStore {
 
   private collections() {
     return this.db.prepare('SELECT name FROM collections ORDER BY rowid').all().map(row => String(row.name))
+  }
+
+  // A multi-file drop validates each draft against the current collection
+  // vocabulary without repeatedly materialising the entire gallery.
+  prepareImport(metadata: Metadata) {
+    return this.transaction(() => ({
+      ...this.location(), fields: readMetadata(metadata, this.collections()),
+    }), false)
   }
 
   read(): Library {
