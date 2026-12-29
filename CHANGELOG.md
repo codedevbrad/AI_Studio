@@ -2,9 +2,11 @@
 
 ## Inspiration Library
 
-- Move style browsing into Categories. Combine a whole family or individual art style with an optional theme across the 17 cards and their galleries. Keep Art Direction as a category.
+- Retire Art Direction from the category picker and grid, leaving 16 categories. Keep other classifications when opening older libraries and backups. Use General Inspiration when Art Direction was the only category.
 
-- Browse 17 category cards with icons, descriptions and live counts. Open a category to search its references or add new ones with the category preselected.
+- Move style browsing into Categories. Combine a whole family or individual art style with an optional theme across the cards and their galleries.
+
+- Browse category cards with icons, descriptions and live counts. Open a category to search its references or add new ones with the category preselected.
 
 - 14.1 Add global navigation and the art direction vocabulary.
 

@@ -76,11 +76,21 @@ function parseItem(item: Item, collections: string[]): Item {
 
 export type Catalogue = Pick<Library, 'items' | 'collections'>
 
+const retiredCategory = 'Art Direction'
+const backupCategories = [...categories, retiredCategory]
+
 export function readCatalogue(input: unknown): Catalogue {
   const raw = input as Catalogue
   check(raw && Array.isArray(raw.items) && raw.items.length <= maxItems, 'Invalid inspiration catalogue.')
   const collections = list(raw.collections, maxCollections)
-  const items = Array.from(raw.items, item => parseItem(item, collections))
+  const items = Array.from(raw.items, item => {
+    // Validate the complete old vocabulary first. Removing a retired label must
+    // never hide duplicates, invalid values or an oversized category list.
+    const names = list(item?.categories, backupCategories.length, backupCategories)
+    if (!names.includes(retiredCategory)) return parseItem(item, collections)
+    const kept = names.filter(name => name !== retiredCategory)
+    return parseItem({ ...item, categories: kept.length ? kept : ['General Inspiration'] }, collections)
+  })
   check(new Set(items.map(i => i.id)).size === items.length && new Set(items.map(i => i.hash)).size === items.length,
     'The catalogue contains duplicate media.')
   return { items, collections }
@@ -122,12 +132,31 @@ export class InspirationStore {
         if (version === 0) {
           this.db.exec(schema)
           this.db.prepare('INSERT INTO library VALUES (1,?,0)').run(defaultRoot)
-        } else check(version === 1, 'This Inspiration Library needs another app version.')
+        } else {
+          check(version === 1, 'This Inspiration Library needs another app version.')
+          this.cleanCategories()
+        }
       })
     } catch (error) {
       this.close()
       throw error
     }
+  }
+
+  // An older desktop or CLI can still write this label between opens.
+  // Keep this data-only change in the opening transaction, leaving schema v1 intact.
+  private cleanCategories() {
+    const where = "field='categories' AND name=?"
+    if (!this.db.prepare('SELECT 1 FROM labels WHERE ' + where + ' LIMIT 1').get(retiredCategory)) return
+    this.db.prepare(`
+      UPDATE labels AS old SET name='General Inspiration'
+      WHERE ${where} AND NOT EXISTS (
+        SELECT 1 FROM labels AS other
+        WHERE other.item=old.item AND other.field='categories' AND other.name<>old.name
+      )
+    `).run(retiredCategory)
+    this.db.prepare('DELETE FROM labels WHERE ' + where).run(retiredCategory)
+    this.db.exec('UPDATE library SET revision=revision+1')
   }
 
   close() { this.db.close() }

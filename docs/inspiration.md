@@ -4,7 +4,7 @@
 
 Open Inspiration from the global navigation, even with an empty Projects library. Discover, Categories, Collections and Favourites belong to the studio. References are independent of game projects. The project wizard and M01 stay unchanged.
 
-Open **Categories** to browse all 17 cards, including **Art Direction**. The two pickers above the cards work independently.
+Open **Categories** to browse all 16 cards. The two pickers above the cards work independently.
 
 - **Art style** groups 53 styles into six families. Browse a family, then choose an individual style or **Select whole family**. A family matches any of its styles.
 - **Thematic style** groups 34 themes with example games. Choose a theme alone or combine it with the art style.
@@ -16,7 +16,9 @@ A reference counts once in the total and once per matching category. Open a card
 
 Use a local SQLite catalogue separate from game records. Keep relative paths, stable identities, file hashes, source notes, generation prompts and many-to-many classifications. Category or collection changes never move the original. Store media outside the checkout under `C:\coding\codex\inspiration` by default. Select storage in Settings. The desktop verifies each copy before switching and retains the original folder for recovery.
 
-The supplied vocabulary has 17 categories, 53 visual styles in six families and 34 independent thematic aesthetics. Game names illustrate the vocabulary. They are not bundled artwork.
+The library has 16 categories, 53 visual styles in six families and 34 independent thematic aesthetics. Game names illustrate the vocabulary. They are not bundled artwork.
+
+When opening an older library or restoring a backup, AI Studio removes the retired Art Direction category from references and keeps their other categories. If it was their only category, they move to General Inspiration. This leaves media files, collections and the Game Art Direction planning card in each game untouched.
 
 ## Media workflow
 

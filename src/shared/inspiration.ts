@@ -1,5 +1,4 @@
 export const categories: string[] = [
-  "Art Direction",
   "Environments",
   "Architecture",
   "Characters",

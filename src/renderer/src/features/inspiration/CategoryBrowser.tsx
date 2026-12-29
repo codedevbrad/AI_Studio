@@ -8,7 +8,6 @@ import { categoryCounts, filterStyles, type StyleSelection } from './styleFilter
 import { Organise } from './Organise'
 
 const cards: Record<string, [string, string]> = {
-  'Art Direction': ['🎨', "Define the game's visual identity"],
   Environments: ['🌍', 'Inspire the game world'],
   Architecture: ['🏛️', 'Buildings and constructed spaces'],
   Characters: ['🧑', 'People, costumes and appearances'],

@@ -78,7 +78,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [12 · Codex Conversations](12-codex-conversations.md) | Search selected chats and link discussions to games, features and tasks | 03, 06, 07 | Planned | `phase-twelve` |
 | [13 · Windows release](13-windows-release.md) | Tested desktop distribution and recovery instructions | 01–12 | Planned | `phase-thirteen` |
 | [14 · Studio Inspiration Library](14-library.md) | Build a shared reference library usable without selecting or creating a game. | 02, 03, 10 | Complete | `feature/inspiration-library` |
-| [14.1 · Navigation and catalogue](14.1-catalogue.md) | Add global navigation, 17 categories, six style families and a separate theme vocabulary. | 02, 03, 10 | Complete | Inherit |
+| [14.1 · Navigation and catalogue](14.1-catalogue.md) | Add global navigation, 16 categories, six style families and a separate theme vocabulary. | 02, 03, 10 | Complete | Inherit |
 | [14.2 · SQLite and metadata](14.2-records.md) | Store stable IDs, tags, prompts, favourites, sources and reusable collections outside game records. | 14.1 | Complete | Inherit |
 | [14.3 · Storage and recovery](14.3-storage.md) | Configure external storage, verify hashes, move safely and back up originals and metadata. | 14.2 | Complete | Inherit |
 | [14.4 · Media and desktop bridge](14.4-media.md) | Import through native selection, drop and clipboard. Expose bounded preview access through the isolated desktop bridge. | 14.3 | Complete | Inherit |

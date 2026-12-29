@@ -186,7 +186,7 @@ async function exercise(window) {
   await importFile('study.png', title, Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
     'base64',
-  ), { categories: ['Characters', 'Art Direction'], styles: ['Cel-Shaded'], themes: ['Industrial'] })
+  ), { categories: ['Characters', 'Lighting'], styles: ['Cel-Shaded'], themes: ['Industrial'] })
   // Do not change tabs or press refresh. The CLI import should appear automatically.
   await show(card(title))
   await until(get('[data-ins-card] canvas') + '?.width === 1')
@@ -229,16 +229,17 @@ async function exercise(window) {
   await fits(680, 640)
   await tab('Categories')
   await fits(680, 640)
-  assert.equal(await read('document.querySelectorAll("[data-ins-category]").length'), 17)
+  assert.equal(await read('document.querySelectorAll("[data-ins-category]").length'), 16)
+  assert.equal(await read(get('[data-ins-category="Art Direction"]')), null)
   await fits(1280, 820)
   await snapshot('inspiration-categories')
   assert.equal(await read(get('[data-ins-tab="Art direction"]')), null)
   const characters = '[data-ins-category="Characters"]'
-  const direction = '[data-ins-category="Art Direction"]'
+  const lighting = '[data-ins-category="Lighting"]'
   const count = (selector, number) => until(get(selector) + '?.textContent.includes("' + number + ' reference")')
   await count(characters, 3)
-  await count(direction, 1)
-  await click(direction)
+  await count(lighting, 1)
+  await click(lighting)
   await show(card(title))
   assert.equal(await read('document.querySelectorAll("[data-ins-card]").length'), 1)
   await click('[data-ins-all-categories]')
@@ -253,6 +254,9 @@ async function exercise(window) {
   await show('.ins-gallery-empty')
   await click('[data-ins-generate]')
   await until(get('dialog[open] .ins-fields + .ins-fields select') + '?.value === "Animation"')
+  const options = await read('Array.from(' + get('dialog[open] .ins-fields + .ins-fields select') + '.options, o => o.value)')
+  assert.equal(options.length, 16)
+  assert.ok(!options.includes('Art Direction'))
   await click('dialog[open] button[type="button"]')
   await click('[data-ins-all-categories]')
 
@@ -303,7 +307,7 @@ async function exercise(window) {
   await option('Industrial')
   await finishPicker('apply')
   await count(characters, 1)
-  await count(direction, 1)
+  await count(lighting, 1)
   await read(get('.ins-page') + '.scrollIntoView({block:"start"})')
   await snapshot('inspiration-categories-filtered')
   await click(characters)
@@ -358,6 +362,9 @@ async function exercise(window) {
   await until('document.querySelectorAll("[data-ins-card]").length === 1')
   await show(card(title))
   await click('[data-ins-edit]')
+  await show('[data-ins-editor]')
+  assert.equal(await read('document.querySelectorAll("[data-ins-editor] input[name=categories]").length'), 16)
+  assert.equal(await read(get('[data-ins-editor] input[value="Art Direction"]')), null)
   await click('[data-ins-editor] input[name=collections][value=Mood]')
   await click('[data-ins-editor] [data-ins-save]')
   await until('!' + get('[data-ins-editor]'))
