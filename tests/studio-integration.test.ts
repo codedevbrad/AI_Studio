@@ -108,7 +108,7 @@ it('diagnoses only the selected game and rechecks local descriptor health withou
 })
 
 const saved: StudioPreferences = {
-  feed: false, checklist: false, motion: true, expandWork: false,
+  workers: false, feed: false, checklist: false, motion: true, expandWork: false,
   width: 28, height: 23, operationsFilter: 'attention',
 }
 
@@ -128,7 +128,7 @@ it('persists exact workflow preferences across restarts and rejects malformed or
   const badPreferences = [
     null, [], {}, Object.create(saved),
     ...Object.keys(saved).map(key => Object.fromEntries(Object.entries(saved).filter(([k]) => k !== key))),
-    ...['motion', 'feed', 'checklist', 'expandWork'].map(key => ({ ...saved, [key]: 1 })),
+    ...['motion', 'workers', 'feed', 'checklist', 'expandWork'].map(key => ({ ...saved, [key]: 1 })),
     ...[27, 43, 31.5, NaN, '32'].map(width => ({ ...saved, width })),
     ...[22, 43, 27.5, Infinity, '26'].map(height => ({ ...saved, height })),
     ...['pending', 'ALL', null, ['open']].map(operationsFilter => ({ ...saved, operationsFilter })),
@@ -144,6 +144,9 @@ it('persists exact workflow preferences across restarts and rejects malformed or
   await close()
   const restarted = open()
   expect(await restarted.invoke(read)).toEqual({ ok: true, ...read, preferences: saved })
+  const legacy = Object.fromEntries(Object.entries(saved).filter(([key]) => key !== 'workers'))
+  restarted.db.setSetting(preferencesKey, JSON.stringify(legacy))
+  expect(await restarted.invoke(read)).toEqual({ ok: true, ...read, preferences: { ...saved, workers: true } })
   for (const corrupt of ['{', JSON.stringify({ ...saved, autoApprove: true })]) {
     restarted.db.setSetting(preferencesKey, corrupt)
     expect((await restarted.invoke(read)).ok).toBe(false)

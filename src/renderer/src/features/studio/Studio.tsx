@@ -1,14 +1,19 @@
+import { useActiveWorkers } from './ActiveWorkers'
+import './studio.css'
 import { Loft } from './loft/Loft'
 import { ActivityFeed } from '@/features/activity/ActivityFeed'
 import { Health } from '@/features/projects/common'
 import { useLibrary } from '@/features/projects/store'
-import { Activity, ClipboardCheck, ListChecks, PanelRight } from 'lucide-react'
+import { Activity, ClipboardCheck, ListChecks, PanelRight, ChevronUp, Users } from 'lucide-react'
 import { usePreferences } from '@/app/preferences'
 import { Button } from '@/components/ui/button'
 
 export function Studio() {
-  const { feed, checklist, width, height, update } = usePreferences()
+  const { workers, feed, checklist, width, height, update } = usePreferences()
   const active = useLibrary((state) => state.projects.find((p) => p.id === state.activeId))
+  const work = useActiveWorkers(active?.id)
+  const count = work.loading || work.error ? '–' : work.active
+  const sidebar = workers || feed
   return (
     <div className="workspace">
       <div className="toolbar">
@@ -24,14 +29,14 @@ export function Studio() {
           <ListChecks />
           Checklist
         </Button>
-        <Button size="sm" variant="outline" aria-pressed={feed} onClick={() => update({ feed: !feed })}>
-          <PanelRight />
-          Feed
-        </Button>
+        {!workers && <Button size="sm" variant="outline" aria-label="Expand active workers"
+          aria-expanded={false} onClick={() => update({ workers: true })}><Users /> Workers · {count}</Button>}
+        {!feed && <Button size="sm" variant="outline" aria-label="Expand studio feed"
+          aria-expanded={false} onClick={() => update({ feed: true })}><PanelRight /> Feed</Button>}
       </div>
       <div
         className="panes"
-        style={{ gridTemplateColumns: feed ? 'minmax(0,1fr) ' + width + '%' : '1fr' }}
+        style={{ gridTemplateColumns: sidebar ? 'minmax(0,1fr) max(275px, ' + width + '%)' : 'minmax(0,1fr)' }}
       >
         <div
           className="center"
@@ -62,11 +67,23 @@ export function Studio() {
             </section>
           )}
         </div>
+        {sidebar && <div className="studio-side" data-both={workers && feed} data-idle={!work.sessions.length}>
+        {workers && (
+          <section className="panel pane" aria-label="Active workers">
+            <div className="bar">
+              <button aria-label="Collapse active workers" aria-expanded onClick={() => update({ workers: false })}>
+                <Users /> Active workers <strong>{count}</strong> <ChevronUp />
+              </button>
+            </div>
+            <div className="studio-workers">{work.sessions.map(item => <p key={item.id}>{item.employee}</p>)}</div>
+          </section>
+        )}
         {feed && (
           <aside className="panel pane" aria-label="Studio feed">
             <div className="bar">
-              <Activity />
-              <h2>Studio feed</h2>
+              <button aria-label="Collapse studio feed" aria-expanded onClick={() => update({ feed: false })}>
+                <Activity /> Studio feed <ChevronUp />
+              </button>
               <input
                 type="range"
                 title="Feed width"
@@ -88,6 +105,7 @@ export function Studio() {
             )}
           </aside>
         )}
+        </div>}
       </div>
     </div>
   )

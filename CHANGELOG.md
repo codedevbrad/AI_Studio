@@ -2,6 +2,7 @@
 
 ## Studio redesign
 
+- Remember worker and feed visibility independently. The playtest checklist starts collapsed for new profiles. Existing preferences are preserved.
 - Added a project-scoped Active Workers list using open work sessions, with blocked, interrupted, stale and stop-pending attempts grouped separately.
 - Keep all project departments in one scrollable strip. Arrows follow occupied desk groups across every row.
 - Size the office automatically from assigned desks and manage seating from Team. Preserve saved desk assignments when rows change.

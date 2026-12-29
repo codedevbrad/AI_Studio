@@ -33,6 +33,7 @@ function Preferences() {
         <legend className="sr-only">Workspace layout</legend>
         {(
           [
+            ['workers', 'Show active workers'],
             ['feed', 'Show studio feed'],
             ['checklist', 'Show playtest checklist'],
             ['motion', 'Reduce motion'],

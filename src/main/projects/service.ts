@@ -311,7 +311,7 @@ export class ProjectService {
       if (input.type === 'preferences') {
         fields(input, ['type'])
         const saved = this.db.getSetting(preferencesKey)
-        return { ok: true, type: 'preferences', preferences: saved === null ? { ...defaults } : preferences(JSON.parse(saved)) }
+        return { ok: true, type: 'preferences', preferences: saved === null ? { ...defaults } : preferences(JSON.parse(saved), true) }
       }
       if (input.type === 'save') {
         fields(input, ['type', 'preferences'])

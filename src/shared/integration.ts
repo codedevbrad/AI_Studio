@@ -3,6 +3,7 @@ import type { WorkFilter } from './work-sessions'
 export const integrationChannel = 'studio:integration'
 
 export interface StudioPreferences {
+  workers: boolean
   feed: boolean
   checklist: boolean
   motion: boolean
@@ -13,7 +14,7 @@ export interface StudioPreferences {
 }
 
 export const defaults: StudioPreferences = {
-  feed: true, checklist: true, motion: false, width: 32, height: 26,
+  workers: true, feed: true, checklist: false, motion: false, width: 32, height: 26,
   expandWork: true, operationsFilter: 'all',
 }
 
