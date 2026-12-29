@@ -21,10 +21,18 @@ import {
   workspaceChannel,
   repositoryChannel,
 } from '../shared/projects'
-import { contextBridge, ipcRenderer } from 'electron'
+import { inspirationChannel } from '../shared/inspiration'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { runtimeChannel, type StudioBridge } from '../shared/studio'
 
 const bridge: StudioBridge = {
+  inspiration: (command) => {
+    if ((command.type as string) === 'drop') throw new Error('Use the file drop target.')
+    return ipcRenderer.invoke(inspirationChannel, command)
+  },
+  importReferences: (files, metadata) => ipcRenderer.invoke(inspirationChannel, {
+    type: 'drop', metadata, paths: files.map(file => webUtils.getPathForFile(file)),
+  }),
   ideas: (command) => ipcRenderer.invoke(ideasChannel, command),
   openIdeaSource: (id) => ipcRenderer.invoke(ideaSourceChannel, id),
   controlSession: (id, action) => ipcRenderer.invoke(sessionControlChannel, id, action),

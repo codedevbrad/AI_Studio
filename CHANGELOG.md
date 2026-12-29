@@ -8,6 +8,8 @@
 
 - 14.3 Verify external media storage and portable library moves, backups and restoration.
 
+- 14.4 Connect native imports, streaming previews and Settings through the isolated bridge.
+
 ## Studio redesign
 
 - Fixed unread Studio feed entries extending the application window with blank scroll space.

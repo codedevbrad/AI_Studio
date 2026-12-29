@@ -1,3 +1,4 @@
+import type { InspirationCommand, InspirationReply, Metadata } from './inspiration'
 import type { IdeasCommand, IdeasReply, IdeaSourceReply } from './ideas'
 import type { IntegrationAction, IntegrationReply } from './integration'
 import type { WorkChange } from './work-change'
@@ -30,6 +31,8 @@ export interface RuntimeInfo {
 }
 
 export interface StudioBridge {
+  inspiration(command: InspirationCommand): Promise<InspirationReply>
+  importReferences(files: File[], metadata: Metadata): Promise<InspirationReply>
   ideas(command: IdeasCommand): Promise<IdeasReply>
   openIdeaSource(id: string): Promise<IdeaSourceReply>
   workforce(): Promise<WorkforceSnapshot | null>

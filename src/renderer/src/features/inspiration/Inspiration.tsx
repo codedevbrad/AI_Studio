@@ -1,15 +1,47 @@
-import { families, themes } from '../../../../shared/inspiration'
+import { useState } from 'react'
+import { ImagePlus, Images } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { metadata } from '../../../../shared/inspiration'
+import { useInspiration } from './useInspiration'
+import { LibraryFeedback } from './LibraryStorage'
+import { AddMedia } from './AddMedia'
+import './inspiration.css'
 
 export function Inspiration() {
+  const state = useInspiration()
+  const { library, busy } = state
+  const [files, setFiles] = useState<File[] | null>(null)
+  const [over, setOver] = useState(false)
+
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-6">
-      <h1 className="text-2xl font-bold">Inspiration</h1>
-      <h2>Art direction</h2>
-      {families.map(f => <details className="panel p-4" key={f.name}>
-        <summary>{f.name}</summary>
-        {f.entries.map(e => <p key={e.name}>{e.name} · {e.description} · {e.games}</p>)}
-      </details>)}
-      <p>{themes.join(' · ')}</p>
+    <div className="ins-page" data-ins-ready={library ? true : undefined} data-over={over}
+      onDragOver={e => {
+        e.preventDefault()
+        if (e.dataTransfer.types.includes('Files')) setOver(true)
+      }}
+      onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false) }}
+      onDrop={e => {
+        e.preventDefault()
+        setOver(false)
+        if (!busy && e.dataTransfer.files.length) setFiles(Array.from(e.dataTransfer.files))
+      }}
+      onPaste={e => {
+        if (busy || files || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+        if (Array.from(e.clipboardData.items).some(item => item.type.startsWith('image/'))) {
+          e.preventDefault()
+          void state.run({ type: 'paste', metadata: { ...metadata(''), source: 'Clipboard' } })
+        }
+      }}>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="mr-auto">
+          <h1 className="text-3xl font-semibold tracking-tight">Inspiration</h1>
+          <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"><Images size={15} /> Studio library · All games</p>
+        </div>
+        <Button disabled={!library || busy} onClick={() => setFiles([])}><ImagePlus /> Add media</Button>
+      </div>
+      {files && <AddMedia state={state} close={() => setFiles(null)} files={files} />}
+      <LibraryFeedback state={state} />
+      {library && <p>{library.items.length} references · Drop files here or paste an image.</p>}
     </div>
   )
 }

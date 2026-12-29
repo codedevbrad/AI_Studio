@@ -81,8 +81,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [14.1 · Navigation and catalogue](14.1-catalogue.md) | Add global navigation, 17 categories, six style families and a separate theme vocabulary. | 02, 03, 10 | Complete | Inherit |
 | [14.2 · SQLite and metadata](14.2-records.md) | Store stable IDs, tags, prompts, favourites, sources and reusable collections outside game records. | 14.1 | Complete | Inherit |
 | [14.3 · Storage and recovery](14.3-storage.md) | Configure external storage, verify hashes, move safely and back up originals and metadata. | 14.2 | Complete | Inherit |
-| [14.4 · Media and desktop bridge](14.4-media.md) | Import through native selection, drop and clipboard. Expose bounded preview access through the isolated desktop bridge. | 14.3 | Current | Inherit |
-| [14.5 · Gallery and viewer](14.5-gallery.md) | Browse responsive thumbnails and open larger images or playable motion media. | 14.4 | Planned | Inherit |
+| [14.4 · Media and desktop bridge](14.4-media.md) | Import through native selection, drop and clipboard. Expose bounded preview access through the isolated desktop bridge. | 14.3 | Complete | Inherit |
+| [14.5 · Gallery and viewer](14.5-gallery.md) | Browse responsive thumbnails and open larger images or playable motion media. | 14.4 | Current | Inherit |
 | [14.6 · Organisation and moodboards](14.6-organise.md) | Search, categorise, tag and favourite media and curate named collections. | 14.5 | Planned | Inherit |
 | [14.7 · Art direction explorer](14.7-direction.md) | Explore supplied definitions, game references, styles and themes alongside matching media. | 14.6 | Planned | Inherit |
 | [14.8 · Codex handoff](14.8-codex.md) | Prepare a generation brief and register finished artwork from an active Codex conversation. | 14.7 | Planned | Inherit |
