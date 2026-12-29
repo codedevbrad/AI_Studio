@@ -5,13 +5,14 @@ import { metadata } from '../../../../shared/inspiration'
 import { useInspiration } from './useInspiration'
 import { LibraryFeedback } from './LibraryStorage'
 import { AddMedia } from './AddMedia'
-import { Gallery } from './Gallery'
+import { Organise } from './Organise'
 import './inspiration.css'
 
 export function Inspiration() {
   const state = useInspiration()
   const { library, busy } = state
   const [files, setFiles] = useState<File[] | null>(null)
+  const [tab, setTab] = useState<'Discover' | 'Collections' | 'Favourites'>('Discover')
   const [over, setOver] = useState(false)
 
   return (
@@ -42,7 +43,11 @@ export function Inspiration() {
       </div>
       {files && <AddMedia state={state} close={() => setFiles(null)} files={files} />}
       <LibraryFeedback state={state} />
-      {library && <Gallery items={library.items} library={library} edit={state.edit} />}
+      <div className="ins-tabs" role="group" aria-label="Library view">
+        {(['Discover', 'Collections', 'Favourites'] as const).map(name =>
+          <button key={name} data-ins-tab={name} aria-pressed={name === tab} onClick={() => setTab(name)}>{name}</button>)}
+      </div>
+      {library && <Organise key={tab} library={library} edit={state.edit} tab={tab} />}
     </div>
   )
 }

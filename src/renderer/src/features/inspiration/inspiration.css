@@ -9,5 +9,9 @@
   min-width:0; width:100%; background:var(--background); border:1px solid var(--border); color:var(--foreground);
   border-radius:6px; padding:9px 10px; font-size:14px;
 }
+.ins-tabs { display:flex; gap:clamp(10px,2vw,28px); flex-wrap:wrap; border-bottom:1px solid var(--border); }
+.ins-tabs button { font-size:14px; font-weight:600; padding:8px 0 12px; color:var(--muted-foreground); border-bottom:2px solid transparent; cursor:pointer; }
+.ins-tabs button[aria-pressed=true] { color:var(--primary); border-color:var(--primary); }
+.ins-tabs button:hover { color:var(--foreground); }
 .ins-form textarea { resize:vertical; }
 .ins-form select, .ins-fields select { cursor:pointer; }

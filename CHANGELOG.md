@@ -12,6 +12,8 @@
 
 - 14.5 Browse adaptive posters and open stills, GIFs and video in the media viewer.
 
+- 14.6 Organise media into moodboards with searchable classifications, notes and favourites.
+
 ## Studio redesign
 
 - Fixed unread Studio feed entries extending the application window with blank scroll space.
