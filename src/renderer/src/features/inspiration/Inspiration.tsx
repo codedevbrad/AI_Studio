@@ -5,6 +5,7 @@ import { metadata } from '../../../../shared/inspiration'
 import { useInspiration } from './useInspiration'
 import { LibraryFeedback } from './LibraryStorage'
 import { AddMedia } from './AddMedia'
+import { Gallery } from './Gallery'
 import './inspiration.css'
 
 export function Inspiration() {
@@ -35,13 +36,13 @@ export function Inspiration() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
           <h1 className="text-3xl font-semibold tracking-tight">Inspiration</h1>
-          <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"><Images size={15} /> Studio library · All games</p>
+          <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"><Images size={15} /> Studio library · Drop files or paste an image</p>
         </div>
         <Button disabled={!library || busy} onClick={() => setFiles([])}><ImagePlus /> Add media</Button>
       </div>
       {files && <AddMedia state={state} close={() => setFiles(null)} files={files} />}
       <LibraryFeedback state={state} />
-      {library && <p>{library.items.length} references · Drop files here or paste an image.</p>}
+      {library && <Gallery items={library.items} library={library} edit={state.edit} />}
     </div>
   )
 }

@@ -10,6 +10,8 @@
 
 - 14.4 Connect native imports, streaming previews and Settings through the isolated bridge.
 
+- 14.5 Browse adaptive posters and open stills, GIFs and video in the media viewer.
+
 ## Studio redesign
 
 - Fixed unread Studio feed entries extending the application window with blank scroll space.
