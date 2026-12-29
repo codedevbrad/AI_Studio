@@ -76,7 +76,6 @@ export function Loft({ project }: { project: string | undefined }) {
   const [profile, setProfile] = useState<{ employeeId: string; queue: boolean }>()
   const queues = useEmployeeQueues(project)
   const pendingFocus = useRef<number | null>(null)
-  const seatingButton = useRef<HTMLButtonElement>(null)
   const { team, run, refresh, busy, error: rosterError } = useTeam(project)
   const [seating, setSeating] = useState<{ employeeId?: string } | null>(null)
   const activity = useEmployeeActivity(project, team)
@@ -87,8 +86,10 @@ export function Loft({ project }: { project: string | undefined }) {
   useEffect(() => {
     if (team && following && !trackedName) follow('')
   }, [team, following, trackedName])
-  const minimum = team ? requiredDesks(team) : rowSize
-  const base = project && view.count < minimum ? {...view, count:minimum} : view
+  const capacity = project ? (team ? requiredDesks(team) : view.count) : 2 * rowSize
+  const base = view.row * rowSize >= capacity
+    ? { ...defaultView, count: capacity }
+    : { ...view, count: capacity }
   const target = tracked?.desk
   const v = target === undefined ? base : target === null ? focus(base, -1)
     : focus({...base, row:Math.floor(target/rowSize)}, Math.floor(target%rowSize/3), target%rowSize)
@@ -128,7 +129,7 @@ export function Loft({ project }: { project: string | undefined }) {
         return
       }
       setProfile(undefined)
-      seatingButton.current?.focus({ preventScroll: true })
+      frame.current?.focus({ preventScroll: true })
       setSeating({ employeeId })
     } else if (occupants?.get(member.desk)?.employee.id === employeeId) {
       focusDesk(member.desk)
@@ -268,7 +269,7 @@ export function Loft({ project }: { project: string | undefined }) {
       {seating && team && <SeatingDialog team={team} busy={busy} error={rosterError} run={run}
         employeeId={seating.employeeId} close={() => setSeating(null)} focusDesk={focusDesk} refresh={refresh}/>}
       <div className="loft-scene">
-        <div ref={frame} className="loft-frame" data-motion={!paused} tabIndex={0} role="group"
+        <div ref={frame} className="loft-frame" data-row={v.row} data-capacity={v.count} data-motion={!paused} tabIndex={0} role="group"
           aria-label="Studio camera. Left and right cycle teams. Shift and arrows pan. Plus and minus zoom. Home resets."
           onPointerDown={e => {
             if (e.button !== 0) return
@@ -360,19 +361,7 @@ export function Loft({ project }: { project: string | undefined }) {
       <div className="caption">
         <div className="loft-options">
           {team && team.members.length>0 && <FollowPicker team={team} states={activity} value={following} follow={follow} />}
-          {project && <button ref={seatingButton} data-open-seating disabled={busy || (!team && !rosterError)}
-            aria-label={team ? 'Manage seating' : 'Retry team'} onClick={() => team ? setSeating({}) : refresh()}>
-            <Users/>{team ? 'Seating' : rosterError ? 'Retry' : 'Loading'}
-          </button>}
-          <select aria-label={project ? 'Office capacity' : 'Preview seats'} value={v.count}
-            onChange={e => update({...defaultView,count:Number(e.target.value)})}>
-            {(project ? [12,24,36,48] : [0,4,8,12,16,24,36,48]).map(n => <option key={n} value={n} disabled={!!project && n < minimum}>{n} seats</option>)}
-          </select>
-          {v.count>12 && <select aria-label="Floor and row" value={v.row}
-            onChange={e => update({...defaultView,count:v.count,row:Number(e.target.value)})}>
-            {Array.from({length:Math.ceil(v.count/12)},(_,i) =>
-              <option key={i} value={i}>F{Math.floor(i/2)+1} · Row {i%2+1}</option>)}
-          </select>}
+          {rosterError && <button onClick={refresh}>Retry team</button>}
         </div>
         <div className="loft-actions">
           <button title={full ? 'Restore studio' : 'Expand studio'} aria-label={full ? 'Restore studio' : 'Expand studio'}

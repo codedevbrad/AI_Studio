@@ -2,6 +2,7 @@
 
 ## Studio redesign
 
+- Size the office automatically from assigned desks and manage seating from Team. Preserve saved desk assignments when rows change.
 - Removed the reference image, playback, simulated pose and zoom buttons. Use the wheel or keyboard to zoom. Studio respects system and application motion preferences.
 
 ## Studio camera prototype

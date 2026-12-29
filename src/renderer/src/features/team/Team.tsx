@@ -1,3 +1,4 @@
+import { SeatingDialog } from '../studio/loft/SeatingDialog'
 import { Departments } from './Departments'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
@@ -27,6 +28,7 @@ type View = (typeof tabs)[number][0]
 export function Team({ project }: { project: ProjectView }) {
   const navigate = useNavigate()
   const location = useLocation()
+  const [seating, setSeating] = useState(false)
   const [profile, setProfile] = useState<{ employeeId: string; queue: boolean }>()
   const queues = useEmployeeQueues(project.id)
   const [libraryKey, setLibraryKey] = useState(0)
@@ -66,6 +68,10 @@ export function Team({ project }: { project: ProjectView }) {
           </span>
           <h1>Team management</h1>
         </div>
+        {view === 'team' && team && (
+          <Button className="ml-auto" variant="outline" size="sm" data-open-seating
+            disabled={busy} onClick={() => setSeating(true)}>Manage seating</Button>
+        )}
         <Button
           variant="outline"
           size="sm"
@@ -129,6 +135,15 @@ export function Team({ project }: { project: ProjectView }) {
           busy={busy}
           error={error}
           run={run}
+        />
+      )}
+      {team && seating && (
+        <SeatingDialog team={team} busy={busy} error={error} refresh={refresh} run={run}
+          close={() => setSeating(false)}
+          focusDesk={desk => {
+            const member = team.members.find(item => item.desk === desk)
+            if (member) void navigate(projectURL(project.id) + '/studio', { state: { locate: member.employeeId } })
+          }}
         />
       )}
       {team && profile && (
