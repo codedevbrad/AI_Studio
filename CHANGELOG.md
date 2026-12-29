@@ -4,6 +4,8 @@
 
 - 14.1 Add global navigation and the art direction vocabulary.
 
+- 14.2 Persist studio references and collection memberships in a dedicated SQLite catalogue.
+
 ## Studio redesign
 
 - Fixed unread Studio feed entries extending the application window with blank scroll space.
