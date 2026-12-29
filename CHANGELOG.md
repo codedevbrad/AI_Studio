@@ -14,6 +14,8 @@
 
 - 14.6 Organise media into moodboards with searchable classifications, notes and favourites.
 
+- 14.7 Explore visual styles and thematic aesthetics and classify artwork on import.
+
 ## Studio redesign
 
 - Fixed unread Studio feed entries extending the application window with blank scroll space.

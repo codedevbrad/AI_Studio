@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ClipboardPaste, FolderOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { categories, metadata, styles, themes, type Metadata } from '../../../../shared/inspiration'
+import { categories, styles, themes, type Metadata } from '../../../../shared/inspiration'
 import type { InspirationState } from './useInspiration'
 
 export function ReferenceFields({ value, change, collections }: {
@@ -28,12 +28,13 @@ export function ReferenceFields({ value, change, collections }: {
   )
 }
 
-export function AddMedia({ state, close, files }: {
+export function AddMedia({ state, close, files, initial }: {
   state: InspirationState
   close: () => void
   files: File[]
+  initial: Metadata
 }) {
-  const [info, setInfo] = useState(() => metadata(''))
+  const [info, setInfo] = useState(initial)
   async function add(type: 'pick' | 'paste' | 'drop') {
     const fields = { ...info, source: info.source || (type === 'paste' ? 'Clipboard' : 'Local import') }
     const ok = await (type === 'drop' ? state.drop(files, fields) : state.run({ type, metadata: fields }))

@@ -5,6 +5,7 @@ import { metadata } from '../../../../shared/inspiration'
 import { useInspiration } from './useInspiration'
 import { LibraryFeedback } from './LibraryStorage'
 import { AddMedia } from './AddMedia'
+import { Direction, initialDirection } from './Direction'
 import { Organise } from './Organise'
 import './inspiration.css'
 
@@ -12,7 +13,11 @@ export function Inspiration() {
   const state = useInspiration()
   const { library, busy } = state
   const [files, setFiles] = useState<File[] | null>(null)
-  const [tab, setTab] = useState<'Discover' | 'Collections' | 'Favourites'>('Discover')
+  const [choice, setChoice] = useState(initialDirection)
+  const [tab, setTab] = useState<'Discover' | 'Art direction' | 'Collections' | 'Favourites'>('Discover')
+  const selected = tab === 'Art direction'
+    ? { ...metadata(''), categories: ['Art Direction'], styles: [choice.style], themes: choice.theme ? [choice.theme] : [] }
+    : metadata('')
   const [over, setOver] = useState(false)
 
   return (
@@ -31,7 +36,7 @@ export function Inspiration() {
         if (busy || files || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
         if (Array.from(e.clipboardData.items).some(item => item.type.startsWith('image/'))) {
           e.preventDefault()
-          void state.run({ type: 'paste', metadata: { ...metadata(''), source: 'Clipboard' } })
+          void state.run({ type: 'paste', metadata: { ...selected, source: 'Clipboard' } })
         }
       }}>
       <div className="flex flex-wrap items-center gap-3">
@@ -41,13 +46,15 @@ export function Inspiration() {
         </div>
         <Button disabled={!library || busy} onClick={() => setFiles([])}><ImagePlus /> Add media</Button>
       </div>
-      {files && <AddMedia state={state} close={() => setFiles(null)} files={files} />}
+      {files && <AddMedia initial={selected} state={state} close={() => setFiles(null)} files={files} />}
       <LibraryFeedback state={state} />
       <div className="ins-tabs" role="group" aria-label="Library view">
-        {(['Discover', 'Collections', 'Favourites'] as const).map(name =>
-          <button key={name} data-ins-tab={name} aria-pressed={name === tab} onClick={() => setTab(name)}>{name}</button>)}
+        {(['Discover', 'Art direction', 'Collections', 'Favourites'] as const).map(name =>
+          <button key={name} data-ins-tab={name} aria-pressed={name === tab} onClick={() => { setFiles(null); setTab(name) }}>{name}</button>)}
       </div>
-      {library && <Organise key={tab} library={library} edit={state.edit} tab={tab} />}
+      {library && (tab === 'Art direction'
+        ? <Direction library={library} edit={state.edit} choice={choice} change={setChoice} add={() => setFiles([])} />
+        : <Organise key={tab} library={library} edit={state.edit} tab={tab} />)}
     </div>
   )
 }
