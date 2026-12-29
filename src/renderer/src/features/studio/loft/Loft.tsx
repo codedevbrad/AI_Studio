@@ -11,7 +11,7 @@ import { SeatingDialog } from './SeatingDialog'
 import { groupLabels, occupiedDesks } from './occupancy'
 import { requiredDesks, rowSize } from '../../../../../shared/seating'
 import { useMemo, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { ChevronLeft, ChevronRight, Image, Maximize2, Minimize2, Minus, Pause, Play, Plus, Scan, Users } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Scan, Users } from 'lucide-react'
 import { usePreferences } from '@/app/preferences'
 import { camera, cycle, defaultView, desks, focus, rowTravel, teams, width, type LoftView } from './layout'
 import { panRows } from './travel'
@@ -51,17 +51,18 @@ function useView(id?: string) {
   return {view, update, error, ready}
 }
 
-export function Loft({ artwork, project }: { artwork: () => void; project: string | undefined }) {
+export function Loft({ project }: { project: string | undefined }) {
   const host = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDialogElement>(null)
   const drag = useRef<Drag | null>(null)
   const reduced = usePreferences(s => s.motion)
-  const [paused, setPaused] = useState(() => reduced || matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [systemReduced, setSystemReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const paused = reduced || systemReduced
   const [full, setFull] = useState(false)
   const [stage, setStage] = useState<Stage>()
   const [failed, setFailed] = useState(false)
-  const [demo,setDemo] = useState(!project)
+  const demo = !project
   const {view,update:saveView,error,ready} = useView(project)
   const [following, follow] = useState('')
   // Follow is temporary. An explicit camera move takes back control.
@@ -178,7 +179,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
   useLayoutEffect(() => {
     const travel = crossing.current
     crossing.current = null
-    if (travel && stage && host.current && !paused && !reduced &&
+    if (travel && stage && host.current && !paused &&
         !matchMedia('(prefers-reduced-motion: reduce)').matches)
       return panRows(host.current, stage, travel)
     return undefined
@@ -195,7 +196,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
 
   useEffect(() => {
     const query = matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => { if (query.matches) setPaused(true) }
+    const sync = () => { setSystemReduced(query.matches) }
     query.addEventListener('change',sync)
     return () => query.removeEventListener('change',sync)
   }, [])
@@ -203,6 +204,19 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
   function zoom(factor: number) {
     update(camera(v,v.zoom*factor,v.x,v.y))
   }
+  const wheelZoom = useEffectEvent((direction: number) => zoom(direction < 0 ? 1.15 : 1 / 1.15))
+  useEffect(() => {
+    const el = frame.current
+    if (!el) return
+    function wheel(e: WheelEvent) {
+      if (e.ctrlKey || e.metaKey || !e.deltaY) return
+      e.preventDefault()
+      wheelZoom(e.deltaY)
+    }
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => el.removeEventListener('wheel', wheel)
+  }, [full])
+
   function key(e: KeyboardEvent) {
     if (seating || profile || e.target instanceof HTMLSelectElement || e.ctrlKey || e.metaKey || e.altKey) return
     const step = .12/v.zoom
@@ -254,7 +268,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
       {seating && team && <SeatingDialog team={team} busy={busy} error={rosterError} run={run}
         employeeId={seating.employeeId} close={() => setSeating(null)} focusDesk={focusDesk} refresh={refresh}/>}
       <div className="loft-scene">
-        <div ref={frame} className="loft-frame" data-motion={!paused && !reduced} tabIndex={0} role="group"
+        <div ref={frame} className="loft-frame" data-motion={!paused} tabIndex={0} role="group"
           aria-label="Studio camera. Left and right cycle teams. Shift and arrows pan. Plus and minus zoom. Home resets."
           onPointerDown={e => {
             if (e.button !== 0) return
@@ -330,9 +344,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
             )}
         </div>
         <div className="loft-tools">
-          <button title="Zoom out (−)" aria-label="Zoom out" disabled={v.zoom<=1} onClick={() => zoom(.8)}><Minus/></button>
           <button title="Reset view (Home)" aria-label="Reset view" onClick={() => update(focus(v,-1))}><Scan/></button>
-          <button title="Zoom in (+)" aria-label="Zoom in" disabled={v.zoom>=4} onClick={() => zoom(1.25)}><Plus/></button>
         </div>
         {v.count>3 && <>
           <button className="loft-prev" aria-label="Previous team" onClick={() => stepTeam(-1)}><ChevronLeft/></button>
@@ -352,9 +364,6 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
             aria-label={team ? 'Manage seating' : 'Retry team'} onClick={() => team ? setSeating({}) : refresh()}>
             <Users/>{team ? 'Seating' : rosterError ? 'Retry' : 'Loading'}
           </button>}
-          <button aria-label="Simulate worker activity" title={demo ? 'End the pose preview' : 'Preview gestures without changing employee status'} aria-pressed={demo} onClick={() => setDemo(!demo)}>
-            {project ? (demo ? 'Simulated preview' : 'Preview poses') : (demo ? 'Demo · Preview' : 'Demo · Idle')}
-          </button>
           <select aria-label={project ? 'Office capacity' : 'Preview seats'} value={v.count}
             onChange={e => update({...defaultView,count:Number(e.target.value)})}>
             {(project ? [12,24,36,48] : [0,4,8,12,16,24,36,48]).map(n => <option key={n} value={n} disabled={!!project && n < minimum}>{n} seats</option>)}
@@ -366,10 +375,6 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
           </select>}
         </div>
         <div className="loft-actions">
-          <button aria-label="View original artwork" title="Original attic" onClick={artwork}><Image/></button>
-          <button disabled={!stage} aria-label={paused ? 'Play animation' : 'Pause animation'} onClick={() => setPaused(!paused)}>
-            {paused ? <Play /> : <Pause />}<b>{paused ? 'Play' : 'Pause'}</b>
-          </button>
           <button title={full ? 'Restore studio' : 'Expand studio'} aria-label={full ? 'Restore studio' : 'Expand studio'}
             onClick={() => setFull(!full)}>{full ? <Minimize2 /> : <Maximize2 />}</button>
         </div>

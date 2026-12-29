@@ -1,5 +1,9 @@
 # Change history
 
+## Studio redesign
+
+- Removed the reference image, playback, simulated pose and zoom buttons. Use the wheel or keyboard to zoom. Studio respects system and application motion preferences.
+
 ## Studio camera prototype
 
 - The Studio arrows and keyboard now pan across adjoining rows. Moving beyond the final group returns the camera to the beginning. Paused and reduced-motion views switch immediately.

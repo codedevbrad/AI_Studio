@@ -2,16 +2,13 @@ import { Loft } from './loft/Loft'
 import { ActivityFeed } from '@/features/activity/ActivityFeed'
 import { Health } from '@/features/projects/common'
 import { useLibrary } from '@/features/projects/store'
-import { useRef } from 'react'
-import { Activity, ClipboardCheck, ListChecks, PanelRight, X } from 'lucide-react'
+import { Activity, ClipboardCheck, ListChecks, PanelRight } from 'lucide-react'
 import { usePreferences } from '@/app/preferences'
 import { Button } from '@/components/ui/button'
-import attic from '../../../../../docs/design/studiofeel/attic-studio.png'
 
 export function Studio() {
   const { feed, checklist, width, height, update } = usePreferences()
   const active = useLibrary((state) => state.projects.find((p) => p.id === state.activeId))
-  const preview = useRef<HTMLDialogElement>(null)
   return (
     <div className="workspace">
       <div className="toolbar">
@@ -42,7 +39,7 @@ export function Studio() {
             gridTemplateRows: checklist ? 'minmax(220px,1fr) max(144px, ' + height + '%)' : '1fr',
           }}
         >
-          <Loft key={active?.id ?? "preview"} project={active?.id} artwork={() => preview.current?.showModal()} />
+          <Loft key={active?.id ?? "preview"} project={active?.id} />
           {checklist && (
             <section className="panel pane">
               <div className="bar">
@@ -92,15 +89,6 @@ export function Studio() {
           </aside>
         )}
       </div>
-      <dialog ref={preview} aria-label="Rainy loft artwork">
-        <img src={attic} alt="Full studio design reference" />
-        <form method="dialog">
-          <Button aria-label="Close artwork">
-            <X />
-            Close
-          </Button>
-        </form>
-      </dialog>
     </div>
   )
 }
