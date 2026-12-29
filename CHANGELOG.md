@@ -1,5 +1,17 @@
 # Change history
 
+## Dev
+
+- **Dev → Ideas** collects suggestions across games. Add a title, create categories and rank cards by dragging or using the arrow keys on a grip. Board and List share one local collection. Undo restores the last deletion while Ideas stays open.
+- Ask Codex to [save an idea](docs/codex.md#save-a-dev-idea) with a summary, rationale and source. Open the original local chat when available or find it by title and date.
+- **Dev → Roadmap** retains phase links, plans and exit checks. Follow an optional link in either direction without changing progress.
+
+### Acceptance checks
+
+- Run `npm test` for capture receipts, rejected input, source destinations, concurrent writes, game switching, restart persistence and unchanged phase checks.
+- After building, run `npm run smoke` for quick entry, category creation and filtering, keyboard and drag ranking, editing, List, Undo, round-trip links and comparison with the local roadmap files.
+- For a live chat check, explicitly save a suggestion from a local Codex thread and use **Open chat** in the idea. Confirm that the original conversation opens.
+
 ## App navigation
 
 - The shared header keeps branding, workspace links and the project switcher on top. A slim second row holds Back, Forward and a clickable path. Use Alt+Left and Alt+Right to revisit screens. Narrow windows group intermediate links under **Show parent locations**.

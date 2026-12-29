@@ -24,5 +24,5 @@ export type RoadmapReply =
   | { ok: true; plans: PhasePlan[]; git: BranchReport }
   | { ok: false; error: string }
 
-export type RoadmapTarget = 'repository' | `phase:${string}`
+export type RoadmapTarget = 'repository' | `phase:${string}` | `plan:${string}`
 export type RoadmapLinkReply = { ok: true } | { ok: false; error: string }

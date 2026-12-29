@@ -24,14 +24,17 @@ export async function openRoadmapLink(
 ): Promise<RoadmapLinkReply> {
   let url = repository
   if (target !== 'repository') {
-    if (typeof target !== 'string' || !target.startsWith('phase:') || !phaseParts(target.slice(6)))
+    const match = typeof target === 'string' && /^(phase|plan):([\d.]+)$/.exec(target)
+    if (!match || !match[2] || !phaseParts(match[2]))
       return { ok: false, error: 'Unknown roadmap destination.' }
     const reply = await getRoadmap(root)
     if (!reply.ok) return reply
-    const plan = reply.plans.find((row) => 'phase:' + row.number === target)
-    if (!plan || !reply.git.originMatches || !reply.git.branches[plan.branch]?.tracked)
+    const plan = reply.plans.find((row) => row.number === match[2])
+    if (!plan) return { ok: false, error: 'Unknown roadmap destination.' }
+    if (match[1] === 'plan') url += '/blob/develop/docs/roadmap/' + plan.file
+    else if (!reply.git.originMatches || !reply.git.branches[plan.branch]?.tracked)
       return { ok: false, error: 'No matching branch on origin. Refresh the roadmap to check again.' }
-    url += '/tree/' + encodeURIComponent(plan.branch)
+    else url += '/tree/' + encodeURIComponent(plan.branch)
   }
   try {
     await open(url)

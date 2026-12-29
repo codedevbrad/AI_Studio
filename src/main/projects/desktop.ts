@@ -1,3 +1,5 @@
+import { ideaSourceChannel, ideasChannel } from '../../shared/ideas'
+import { readPlans } from '../roadmap/plans'
 import { liveReviewChannel } from '../../shared/live-review'
 import { integrationChannel } from '../../shared/integration'
 import { workChangedChannel } from '../../shared/work-change'
@@ -18,7 +20,7 @@ import { workspaceChannel, repositoryChannel } from '../../shared/projects'
 import { teamChannel, workforceChannel } from '../../shared/team'
 import { loftChannel } from '../../shared/loft'
 import { join } from 'node:path'
-import { app, clipboard, Notification, dialog, nativeImage, type BrowserWindow } from 'electron'
+import { app, clipboard, Notification, dialog, nativeImage, shell, type BrowserWindow } from 'electron'
 import { changedChannel, projectChannel, type ProjectReply } from '../../shared/projects'
 import { checkRequest } from '../policy'
 import { ProjectDatabase } from './database'
@@ -181,6 +183,16 @@ export function registerProjects(window: BrowserWindow, page: string) {
       return service.request(args[0])
     },
   )
+  contents.ipc.handle(ideaSourceChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
+    return library?.ideas.openSource(args[0], url => shell.openExternal(url)) ??
+      { ok: false, error: 'The local library is unavailable.' }
+  })
+  contents.ipc.handle(ideasChannel, (event, ...args: unknown[]) => {
+    checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
+    return library?.ideas.request(args[0], () => readPlans(join(__dirname, '../..'))) ??
+      { ok: false, error: 'The local library is unavailable.' }
+  })
   contents.ipc.handle(integrationChannel, (event, ...args: unknown[]) => {
     checkRequest(event.senderFrame, contents.mainFrame, page, args, 1)
     return service?.integration(args[0]) ?? { ok: false, error: 'The local library is unavailable.' }

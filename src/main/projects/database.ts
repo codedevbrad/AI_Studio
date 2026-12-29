@@ -1,3 +1,4 @@
+import { IdeaStore } from '../studio/ideas.ts'
 import { integrationStatus } from '../studio/integration.ts'
 import { workCursor, type WorkCursor } from '../studio/work-monitor.ts'
 import { controlSchema, controlSession } from '../studio/session-control.ts'
@@ -257,6 +258,7 @@ export class ProjectDatabase {
   private readonly db: DatabaseSync
 
   readonly live: LiveStore
+  readonly ideas: IdeaStore
   readonly runs: RunLedger
   readonly file: string
 
@@ -265,6 +267,7 @@ export class ProjectDatabase {
     if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true })
     this.db = new DatabaseSync(file, { enableForeignKeyConstraints: true, timeout: 3000 })
     this.live = new LiveStore(this.db)
+    this.ideas = new IdeaStore(this.db)
     this.runs = new RunLedger(this.db)
     try {
       migrate(this.db, file)

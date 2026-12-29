@@ -60,9 +60,12 @@ module.exports = async function checkRoadmap(window, { evaluate, click, until, s
     const invalid = await evaluate('window.studio.openRoadmapLink("https://example.invalid")')
     assert.equal(invalid.ok, false)
     assert.equal(opened.length, 0)
-    await click('.road-head button:last-child')
+    await click('.road-head button[aria-label*="GitHub"]')
     const repository = 'https://github.com/codedevbrad/AI_Studio'
     assert.deepEqual(opened, [repository])
+    await click('.road-head button:last-child')
+    const brief = roadmap.plans.find(plan => plan.number === '09.10')
+    assert.equal(opened[1], repository + '/blob/develop/docs/roadmap/' + brief.file)
     let checkedLink = false
     for (const [i, plan] of roadmap.plans.entries()) {
       await click('[data-phase="' + plan.number + '"]')

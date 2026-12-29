@@ -45,7 +45,7 @@ To staff an older game, open **Team → Departments → Fill missing departments
 
 ## Game workspace
 
-**Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Team, Game Build, Game Files, Source Control and Project Settings. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev Roadmap** in the top bar always tracks AI Studio.
+**Open Studio** starts at the animated office. Use the sidebar to switch between Studio, Team, Game Build, Game Files, Source Control and Project Settings. Collapse to icons when you want more room. Click the game's initial or name for another active game or the project library. Switching games here or reopening the app restores the last page and sidebar for that game. **Dev → Roadmap** in the top bar always tracks AI Studio.
 
 ### Game Build
 

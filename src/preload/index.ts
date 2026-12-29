@@ -1,3 +1,4 @@
+import { ideaSourceChannel, ideasChannel } from '../shared/ideas'
 import { liveReviewChannel } from '../shared/live-review'
 import { integrationChannel } from '../shared/integration'
 import { workChangedChannel, type WorkChange } from '../shared/work-change'
@@ -24,6 +25,8 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { runtimeChannel, type StudioBridge } from '../shared/studio'
 
 const bridge: StudioBridge = {
+  ideas: (command) => ipcRenderer.invoke(ideasChannel, command),
+  openIdeaSource: (id) => ipcRenderer.invoke(ideaSourceChannel, id),
   controlSession: (id, action) => ipcRenderer.invoke(sessionControlChannel, id, action),
   workSessions: (id, query) => ipcRenderer.invoke(workSessionsChannel, id, query),
   executionBrief: (id, action) => ipcRenderer.invoke(briefChannel, id, action),

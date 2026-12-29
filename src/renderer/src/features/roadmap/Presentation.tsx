@@ -100,7 +100,7 @@ export function PhaseList({
   return (
     <section className="road-index" aria-label="Phases">
       <div className="road-labels">
-        <span>Phases</span>
+        <span>Development phases</span>
         <span>Checks</span>
       </div>
       <ol>

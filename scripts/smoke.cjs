@@ -39,6 +39,8 @@ app.once('browser-window-created', (_event, window) => {
       assert.equal(contents.getURL(), server ? new URL(server).href : 'studio://app/index.html')
       assert.equal(await evaluate("typeof require + '/' + typeof process"), 'undefined/undefined')
       assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
+        'ideas',
+        'openIdeaSource',
         'controlSession',
         'workSessions',
         'executionBrief',
@@ -254,6 +256,7 @@ app.once('browser-window-created', (_event, window) => {
       await until('!!document.querySelector("[data-select-project]")')
       await click('[data-select-project]')
       await until(`document.querySelector('.loft-status')?.textContent.includes('Desk 5')`)
+      await require('./smoke-ideas.cjs')({ evaluate, click, until, snapshot })
       await require('./smoke-roadmap.cjs')(window, { evaluate, click, until, snapshot })
       assert.equal((await action('refresh')).activeId, id)
       await click('.project-switcher a')

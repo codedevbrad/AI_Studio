@@ -1,7 +1,9 @@
 import { useSelection } from '@/app/selection'
-import { useSearchParams } from 'react-router'
+import { DevHeader } from '@/features/DevHeader'
+import type { Idea } from '../../../../shared/ideas'
+import { Link, useSearchParams } from 'react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, BookMarked, CircleAlert, FileText, GitBranch, RefreshCw } from 'lucide-react'
+import { ArrowUpRight, BookMarked, Link2, CircleAlert, FileText, GitBranch, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type {
   BranchReport,
@@ -37,15 +39,34 @@ function Branch({ plan, git, open }: { plan: PhasePlan; git: BranchReport; open:
   )
 }
 
-function PhaseDetails({ plan, git, open }: { plan: PhasePlan; git: BranchReport; open: OpenLink }) {
+function PhaseDetails({ plan, git, open, ideas }: {
+  ideas: Idea[] | null | undefined
+  plan: PhasePlan
+  git: BranchReport
+  open: OpenLink
+}) {
   return (
     <article className="road-detail" aria-labelledby="road-phase-title">
       <Banner plan={plan} />
+      <progress className="road-phase-progress" aria-label="Exit checks complete"
+        max={plan.checks.length} value={doneCount(plan)} />
       <div className="road-meta">
         <Branch plan={plan} git={git} open={open} />
         <span>{plan.dependsOn === '—' ? 'No prerequisites' : 'Depends on ' + plan.dependsOn}</span>
       </div>
-      <Checklist key={plan.number} plan={plan} />
+      <Checklist plan={plan} />
+      <section className="border-t px-6 py-4" aria-label="Linked ideas">
+        <h3 className="mb-2 flex items-center gap-2 text-base font-semibold"><Link2 size={17} /> Linked ideas</h3>
+        <div className="flex flex-wrap gap-2 text-muted-foreground">
+          {ideas === null ? 'Ideas unavailable. Refresh to retry.' : !ideas ? 'Reading ideas…' :
+            !ideas.length ? 'No linked ideas.' : ideas.map(idea => (
+              <Link className="flex items-center gap-2 rounded-md border px-3 py-2 text-foreground hover:border-primary"
+                key={idea.id} to={'/ideas?idea=' + idea.id}>
+                {idea.title}<ArrowUpRight size={15} />
+              </Link>
+            ))}
+        </div>
+      </section>
       <footer>
         <span>
           <FileText />
@@ -64,6 +85,7 @@ function PhaseDetails({ plan, git, open }: { plan: PhasePlan; git: BranchReport;
 }
 
 export function Roadmap() {
+  const [ideas, setIdeas] = useState<Idea[] | null>()
   const [data, setData] = useState<RoadmapReply>()
   const [params, setParams] = useSearchParams()
   const selected = params.get('phase')
@@ -74,6 +96,11 @@ export function Roadmap() {
     const id = Symbol()
     request.current = id
     setLoading(true)
+    void window.studio.ideas({ type: 'list' }).then(result => {
+      if (request.current === id) setIdeas(result.ok ? result.snapshot.ideas : null)
+    }).catch(() => {
+      if (request.current === id) setIdeas(null)
+    })
     setLinkError('')
     try {
       const result = await window.studio.getRoadmap()
@@ -111,10 +138,9 @@ export function Roadmap() {
     plans[0]
   useSelection(selected && plan ? 'Phase ' + plan.number : undefined)
   return (
-    <div className="road-page">
-      <div className="road-head">
-        <h1>Development roadmap</h1>
-        <div className="flex items-center gap-2">
+    <>
+      <DevHeader>
+        <div className="road-head">
           <Button
             variant="outline"
             aria-label="Refresh roadmap"
@@ -130,38 +156,50 @@ export function Roadmap() {
             aria-label="Open codedevbrad/AI_Studio on GitHub"
             onClick={() => void open('repository')}
           >
-            <BookMarked /> codedevbrad/AI_Studio <ArrowUpRight />
+            <BookMarked /> <span className="max-[900px]:hidden">codedevbrad/AI_Studio</span> <ArrowUpRight />
+          </Button>
+          <Button variant="outline" disabled={!plan} title="View plan on GitHub · develop"
+            onClick={() => plan && void open(`plan:${plan.number}`)}>
+            Open plan <ArrowUpRight />
           </Button>
         </div>
-      </div>
-      {linkError && <p role="alert">{linkError}</p>}
-      {!data && <p role="status">Reading AI Studio roadmap…</p>}
-      {data && !data.ok && (
-        <div className="panel flex items-center gap-4 p-5" role="alert">
-          <CircleAlert className="shrink-0" />
-          <p className="grow">{data.error}</p>
-          <Button variant="outline" onClick={refresh} disabled={loading}>
-            Retry
-          </Button>
-        </div>
-      )}
-      {data?.ok && !plan && <p role="status">No phases in the roadmap.</p>}
-      {data?.ok && plan && (
-        <>
-          <Progress plans={plans} />
-          <div className="road-body" aria-busy={loading}>
-            <PhaseList
-              plans={plans}
-              selected={plan.number}
-              select={(id) => {
-                setParams({ phase: id })
-                setLinkError('')
-              }}
-            />
-            <PhaseDetails plan={plan} git={data.git} open={open} />
+      </DevHeader>
+      <div className="road-page">
+        {linkError && <p role="alert">{linkError}</p>}
+        {!data && <p role="status">Reading AI Studio roadmap…</p>}
+        {data && !data.ok && (
+          <div className="panel flex items-center gap-4 p-5" role="alert">
+            <CircleAlert className="shrink-0" />
+            <p className="grow">{data.error}</p>
+            <Button variant="outline" onClick={refresh} disabled={loading}>
+              Retry
+            </Button>
           </div>
-        </>
-      )}
-    </div>
+        )}
+        {data?.ok && !plan && <p role="status">No phases in the roadmap.</p>}
+        {data?.ok && plan && (
+          <>
+            <Progress plans={plans} />
+            <div className="road-body" aria-busy={loading}>
+              <PhaseList
+                plans={plans}
+                selected={plan.number}
+                select={(id) => {
+                  setParams({ phase: id })
+                  setLinkError('')
+                }}
+              />
+              <PhaseDetails
+                key={plan.number}
+                ideas={ideas ? ideas.filter(i => i.phase === plan.number) : ideas}
+                plan={plan}
+                git={data.git}
+                open={open}
+              />
+            </div>
+          </>
+        )}
+      </div>
+    </>
   )
 }

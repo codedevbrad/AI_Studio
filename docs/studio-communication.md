@@ -2,6 +2,8 @@
 
 ## Local commands
 
+To save an AI Studio suggestion, follow [Save a Dev idea](codex.md#save-a-dev-idea). The `idea` command works independently of the game commands below.
+
 Run `npm run --silent studio -- project` in the AI Studio checkout to identify the selected game. Open Studio once after an upgrade. The CLI refuses to create or migrate a library. All other commands take one UTF-8 JSON object on standard input (up to 64 KiB). A successful call prints a JSON object with `ok: true`. A rejected command returns a nonzero exit code and `ok: false`.
 
 | Read command | Fields | Returns |
