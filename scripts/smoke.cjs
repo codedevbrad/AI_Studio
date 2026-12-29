@@ -98,7 +98,7 @@ app.once('browser-window-created', (_event, window) => {
       }
       await until('document.querySelector(".office img")?.naturalWidth > 0')
       await until('!!document.querySelector(".office canvas")')
-      await require('./smoke-loft.cjs')({ evaluate, click, until })
+      await require('./smoke-loft.cjs')({ evaluate, click, until, snapshot })
       await snapshot('smoke')
       await click('[aria-label="Expand studio"]')
       await until('!!document.querySelector("dialog.office[open] canvas")')

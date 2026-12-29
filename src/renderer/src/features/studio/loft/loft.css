@@ -17,11 +17,15 @@
 }
 .loft-frame:active { cursor:grabbing; }
 .loft-frame:focus-visible, .caption select:focus-visible { outline:2px solid var(--primary); outline-offset:-2px; }
+:is(.loft-layers,.loft-outgoing) { transform-origin:top left; }
+.loft-frame[data-travelling] .loft-seat { visibility:hidden; }
+.loft-outgoing, .loft-outgoing img, .loft-outgoing canvas,
 .loft-layers, .loft-layers img, .loft-layers canvas { position:absolute; max-width:none; max-height:none; pointer-events:none; }
+.loft-outgoing img, .loft-outgoing canvas,
 .loft-layers img, .loft-layers canvas { inset:0; width:100%; height:100%; }
-.loft-layers :is(img,canvas) { image-rendering:pixelated; }
+:is(.loft-layers,.loft-outgoing) :is(img,canvas) { image-rendering:pixelated; }
 @media (prefers-reduced-motion: no-preference) {
-  .loft-frame[data-motion=true]:not(:active) :is(.loft-layers,.loft-seat) {
+  .loft-frame[data-motion=true]:not(:active, [data-travelling]) :is(.loft-layers,.loft-seat) {
     transition: left .26s ease-out, top .26s ease-out, width .26s ease-out, height .26s ease-out;
   }
 }

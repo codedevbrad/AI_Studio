@@ -1,4 +1,4 @@
-import { camera, cycle, defaultView, desks, focus, width } from '../src/renderer/src/features/studio/loft/layout'
+import { camera, cycle, defaultView, desks, focus, rowTravel, width } from '../src/renderer/src/features/studio/loft/layout'
 import { validView } from '../src/shared/loft'
 import { expect, it } from 'vitest'
 import { bounds, panes, pose, sampleState } from '../src/renderer/src/features/studio/loft/motion'
@@ -67,4 +67,39 @@ it('clamps pan and zoom and rejects malformed layouts', () => {
   expect(camera(defaultView,.1,.7,.2)).toEqual(defaultView)
   for (const patch of [{count:49},{row:1},{team:4},{y:NaN},{desk:1},{extra:1},{zoom:Infinity}])
     expect(validView({...defaultView,...patch})).toBe(false)
+})
+
+it.each([16,24,36,48])('continues across every row and rewinds at the end of %i seats', count => {
+  const first = focus({ ...defaultView, count }, 0)
+  const total = Math.ceil(count / 3)
+  let from = first
+  for (let i = 1; i <= total; i++) {
+    const to = cycle(from, 1)
+    const pan = rowTravel(from, to)
+    if (from.row === to.row) {
+      expect(pan).toBeNull()
+    } else {
+      const direction = i === total ? -1 : 1
+      expect(pan!.side).toBe(direction)
+      expect(Math.sign(pan!.x + pan!.side)).toBe(direction)
+      expect(pan!.scale).toBe(1)
+      expect(pan!.y).toBe(0)
+      const back = rowTravel(to, cycle(to, -1))!
+      expect(back.side).toBe(-direction)
+      expect(back.x).toBeCloseTo(-pan!.x)
+    }
+    from = to
+  }
+  expect(from).toEqual(first)
+})
+
+it('aligns both rows from a zoomed and panned view and skips layout resets', () => {
+  const from = camera(focus({ ...defaultView, count: 24 }, 3), 2, .68, .6)
+  const to = cycle(from, 1)
+  const pan = rowTravel(from, to)!
+  expect((to.x - pan.x) * to.zoom).toBeCloseTo(from.x * from.zoom)
+  expect((to.y - pan.y) * to.zoom).toBeCloseTo(from.y * from.zoom)
+  expect(pan.scale * to.zoom).toBeCloseTo(from.zoom)
+  expect(rowTravel(from, focus(to, -1))).toBeNull()
+  expect(rowTravel(from, { ...to, count: 36 })).toBeNull()
 })

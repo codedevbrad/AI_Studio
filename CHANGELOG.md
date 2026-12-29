@@ -1,5 +1,9 @@
 # Change history
 
+## Studio camera prototype
+
+- The Studio arrows and keyboard now pan across adjoining rows. Moving beyond the final group returns the camera to the beginning. Paused and reduced-motion views switch immediately.
+
 ## Dev
 
 - **Dev → Ideas** collects suggestions across games. Add a title, create categories and rank cards by dragging or using the arrow keys on a grip. Board and List share one local collection. Undo restores the last deletion while Ideas stays open.

@@ -68,8 +68,8 @@ export async function createLoft() {
   const light = layer(350,175,lamps)
   const hardware = layer(520,182,c => furniture(c,seats))
   const mugs = layer(540,70,c => coffee(c,time,cups))
-  const staff = layer(505,200,c => {
-    for (const {id,x,facing,occupant,activity,report} of seats) {
+  function paintStaff(c: Context, row: Seat[]) {
+    for (const {id,x,facing,occupant,activity,report} of row) {
       if (!simulated && report) reportBadge(c, x, report)
       c.save()
       c.translate(x-facing*20,598)
@@ -79,7 +79,8 @@ export async function createLoft() {
       else worker(c,id,time,simulated ? sampleState(id,time) : activity,occupant?.look)
       c.restore()
     }
-  })
+  }
+  const staff = layer(505,200,c => paintStaff(c,seats))
   const foreground = layer(700,60,c => cat(c,time))
   function draw(seconds: number) {
     time += seconds
@@ -96,6 +97,27 @@ export async function createLoft() {
   app.ticker.add((ticker) => draw(ticker.deltaMS / 1000))
   return {
     canvas,
+    // Retain the departing row for one pan. Share the animation clock and
+    // drawing routines without creating another Pixi application or ticker.
+    departingRow(target: HTMLCanvasElement) {
+      const previous = seats
+      const mugs = cups
+      target.width = width
+      target.height = height
+      const c = target.getContext('2d')!
+      const render = () => {
+        c.clearRect(0,0,width,height)
+        rain(c,time)
+        lamps(c)
+        furniture(c,previous)
+        coffee(c,time,mugs)
+        paintStaff(c,previous)
+        cat(c,time)
+      }
+      render()
+      app.ticker.add(render)
+      return () => { app.ticker.remove(render) }
+    },
     arrange(count: number, row: number, preview: boolean, occupants?: Occupants) {
       const layout = count !== capacity || row !== floorRow
       let furnitureChanged = layout

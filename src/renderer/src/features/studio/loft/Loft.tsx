@@ -13,7 +13,8 @@ import { requiredDesks, rowSize } from '../../../../../shared/seating'
 import { useMemo, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight, Image, Maximize2, Minimize2, Minus, Pause, Play, Plus, Scan, Users } from 'lucide-react'
 import { usePreferences } from '@/app/preferences'
-import { camera, cycle, defaultView, desks, focus, teams, width, type LoftView } from './layout'
+import { camera, cycle, defaultView, desks, focus, rowTravel, teams, width, type LoftView } from './layout'
+import { panRows } from './travel'
 import attic from './attic.png'
 import './loft.css'
 
@@ -90,6 +91,12 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
   const target = tracked?.desk
   const v = target === undefined ? base : target === null ? focus(base, -1)
     : focus({...base, row:Math.floor(target/rowSize)}, Math.floor(target%rowSize/3), target%rowSize)
+  const crossing = useRef<ReturnType<typeof rowTravel>>(null)
+  function stepTeam(direction: number) {
+    const next = cycle(v,direction)
+    crossing.current = rowTravel(v,next)
+    update(next)
+  }
   const seats = desks(v.count,v.row)
   const available = occupants ? groupLabels(occupants,v.row) : teams.slice(0,Math.ceil(seats.length/3))
   const selectedId = v.row * rowSize + v.desk
@@ -167,6 +174,15 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
     if (stage) host.current?.append(stage.canvas)
     if (full && !panel.current?.open) panel.current?.showModal()
   }, [stage,full])
+  // Start the departing layer before arrange replaces the current workers.
+  useLayoutEffect(() => {
+    const travel = crossing.current
+    crossing.current = null
+    if (travel && stage && host.current && !paused && !reduced &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return panRows(host.current, stage, travel)
+    return undefined
+  }, [stage,full,paused,reduced,v.count,v.row,v.team,v.desk,v.zoom,v.x,v.y])
   useLayoutEffect(() => {
     stage?.arrange(v.count,v.row,demo,occupants)
   },[stage,v.count,v.row,demo,occupants])
@@ -194,7 +210,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
       case 'ArrowLeft': case 'ArrowRight': {
         const direction = e.key === 'ArrowLeft' ? -1 : 1
         if (e.shiftKey) update(camera(v,v.zoom,v.x+step*direction,v.y))
-        else update(cycle(v,direction))
+        else stepTeam(direction)
         break
       }
       case 'ArrowDown': case 'ArrowUp':
@@ -238,7 +254,7 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
       {seating && team && <SeatingDialog team={team} busy={busy} error={rosterError} run={run}
         employeeId={seating.employeeId} close={() => setSeating(null)} focusDesk={focusDesk} refresh={refresh}/>}
       <div className="loft-scene">
-        <div ref={frame} className="loft-frame" data-motion={!paused} tabIndex={0} role="group"
+        <div ref={frame} className="loft-frame" data-motion={!paused && !reduced} tabIndex={0} role="group"
           aria-label="Studio camera. Left and right cycle teams. Shift and arrows pan. Plus and minus zoom. Home resets."
           onPointerDown={e => {
             if (e.button !== 0) return
@@ -319,8 +335,8 @@ export function Loft({ artwork, project }: { artwork: () => void; project: strin
           <button title="Zoom in (+)" aria-label="Zoom in" disabled={v.zoom>=4} onClick={() => zoom(1.25)}><Plus/></button>
         </div>
         {v.count>3 && <>
-          <button className="loft-prev" aria-label="Previous team" onClick={() => update(cycle(v,-1))}><ChevronLeft/></button>
-          <button className="loft-next" aria-label="Next team" onClick={() => update(cycle(v,1))}><ChevronRight/></button>
+          <button className="loft-prev" aria-label="Previous team" onClick={() => stepTeam(-1)}><ChevronLeft/></button>
+          <button className="loft-next" aria-label="Next team" onClick={() => stepTeam(1)}><ChevronRight/></button>
         </>}
         {available.length>0 && <div className="loft-teams" role="group" aria-label="Teams">
           {available.map((name,i) => <button key={i} data-team={i} title={name}
