@@ -168,6 +168,7 @@ export type Edit =
 
 export type InspirationCommand =
   | { type: 'read'; revision?: number }
+  | { type: 'brief'; metadata: Metadata; format: string }
   | (Edit & { revision: number })
   | { type: 'pick' | 'paste'; metadata: Metadata }
   | { type: 'verify' | 'move' | 'backup' | 'restore' | 'open' }

@@ -2,6 +2,7 @@ import { app, clipboard, dialog, protocol, shell, type BrowserWindow } from 'ele
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import { inspirationChannel, type InspirationCommand, type InspirationReply, type Metadata } from '../../shared/inspiration'
+import { creativeBrief } from '../../shared/inspiration-brief'
 import { checkRequest } from '../policy'
 import { mediaResponse } from './media'
 import { InspirationStore, InspirationError, check } from './store'
@@ -42,6 +43,11 @@ async function execute(window: BrowserWindow, db: InspirationStore, cmd: Request
       check(Number.isSafeInteger(cmd.revision))
       db.edit(cmd, cmd.revision)
       return ''
+    case 'brief': {
+      const { fields } = db.prepareImport(cmd.metadata)
+      await clipboard.writeText(creativeBrief(fields, cmd.format))
+      return 'Brief copied. Paste it into an active Codex chat to create the reference.'
+    }
     case 'pick': {
       const result = await dialog.showOpenDialog(window, {
         title: 'Add studio references',

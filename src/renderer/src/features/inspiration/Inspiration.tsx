@@ -1,11 +1,12 @@
-import { useState } from 'react'
-import { ImagePlus, Images } from 'lucide-react'
+import { useEffect, useEffectEvent, useState } from 'react'
+import { ImagePlus, Images, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { metadata } from '../../../../shared/inspiration'
 import { useInspiration } from './useInspiration'
 import { LibraryFeedback } from './LibraryStorage'
 import { AddMedia } from './AddMedia'
 import { Direction, initialDirection } from './Direction'
+import { Generate } from './Generate'
 import { Organise } from './Organise'
 import './inspiration.css'
 
@@ -13,12 +14,27 @@ export function Inspiration() {
   const state = useInspiration()
   const { library, busy } = state
   const [files, setFiles] = useState<File[] | null>(null)
+  const [generate, setGenerate] = useState(false)
   const [choice, setChoice] = useState(initialDirection)
   const [tab, setTab] = useState<'Discover' | 'Art direction' | 'Collections' | 'Favourites'>('Discover')
   const selected = tab === 'Art direction'
     ? { ...metadata(''), categories: ['Art Direction'], styles: [choice.style], themes: choice.theme ? [choice.theme] : [] }
     : metadata('')
   const [over, setOver] = useState(false)
+
+  const paste = useEffectEvent((event: ClipboardEvent) => {
+    if (busy || files || generate || document.querySelector('dialog[open]') ||
+        event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
+    if (Array.from(event.clipboardData?.items ?? []).some(item => item.type.startsWith('image/'))) {
+      event.preventDefault()
+      void state.run({ type: 'paste', metadata: { ...selected, source: 'Clipboard' } })
+    }
+  })
+  useEffect(() => {
+    const listen = (event: ClipboardEvent) => paste(event)
+    document.addEventListener('paste', listen)
+    return () => document.removeEventListener('paste', listen)
+  }, [])
 
   return (
     <div className="ins-page" data-ins-ready={library ? true : undefined} data-over={over}
@@ -31,21 +47,16 @@ export function Inspiration() {
         e.preventDefault()
         setOver(false)
         if (!busy && e.dataTransfer.files.length) setFiles(Array.from(e.dataTransfer.files))
-      }}
-      onPaste={e => {
-        if (busy || files || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-        if (Array.from(e.clipboardData.items).some(item => item.type.startsWith('image/'))) {
-          e.preventDefault()
-          void state.run({ type: 'paste', metadata: { ...selected, source: 'Clipboard' } })
-        }
       }}>
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
           <h1 className="text-3xl font-semibold tracking-tight">Inspiration</h1>
           <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"><Images size={15} /> Studio library · Drop files or paste an image</p>
         </div>
+        <Button variant="outline" disabled={!library || busy} onClick={() => setGenerate(true)}><Sparkles /> Generate with Codex</Button>
         <Button disabled={!library || busy} onClick={() => setFiles([])}><ImagePlus /> Add media</Button>
       </div>
+      {generate && <Generate state={state} initial={selected} close={() => setGenerate(false)} />}
       {files && <AddMedia initial={selected} state={state} close={() => setFiles(null)} files={files} />}
       <LibraryFeedback state={state} />
       <div className="ins-tabs" role="group" aria-label="Library view">

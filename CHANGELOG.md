@@ -16,6 +16,8 @@
 
 - 14.7 Explore visual styles and thematic aesthetics and classify artwork on import.
 
+- 14.8 Prepare creative briefs and import completed Codex artwork into the open studio library.
+
 ## Studio redesign
 
 - Fixed unread Studio feed entries extending the application window with blank scroll space.

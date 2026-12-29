@@ -85,8 +85,8 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [14.5 · Gallery and viewer](14.5-gallery.md) | Browse responsive thumbnails and open larger images or playable motion media. | 14.4 | Complete | Inherit |
 | [14.6 · Organisation and moodboards](14.6-organise.md) | Search, categorise, tag and favourite media and curate named collections. | 14.5 | Complete | Inherit |
 | [14.7 · Art direction explorer](14.7-direction.md) | Explore supplied definitions, game references, styles and themes alongside matching media. | 14.6 | Complete | Inherit |
-| [14.8 · Codex handoff](14.8-codex.md) | Prepare a generation brief and register finished artwork from an active Codex conversation. | 14.7 | Current | Inherit |
-| [14.9 · Desktop verification](14.9-verification.md) | Verify the studio-wide workflow and document limits and recovery. | 14.8 | Planned | Inherit |
+| [14.8 · Codex handoff](14.8-codex.md) | Prepare a generation brief and register finished artwork from an active Codex conversation. | 14.7 | Complete | Inherit |
+| [14.9 · Desktop verification](14.9-verification.md) | Verify the studio-wide workflow and document limits and recovery. | 14.8 | Current | Inherit |
 
 ## How to use these plans
 
