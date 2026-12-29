@@ -42,7 +42,8 @@
 .shell {
   height: 100dvh;
   display: grid;
-  grid-template-rows: 64px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 header {
   display: grid;
@@ -53,9 +54,30 @@ header {
   border-bottom: 1px solid var(--border);
 }
 .shell > header {
-  grid-template-columns: auto auto minmax(0, 1fr) fit-content(13vw);
-  gap: 18px;
+  --inset: 22px;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-rows: 54px 44px;
+  column-gap: clamp(16px, 4vw, 60px);
+  padding: 0;
   white-space: nowrap;
+  background: var(--background);
+}
+.shell > header > strong {
+  margin-left: var(--inset);
+}
+.shell > header > nav a {
+  color: var(--foreground);
+}
+.shell > header > nav a:hover {
+  color: var(--primary);
+}
+.shell > header > nav svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+.shell > header .project-switcher {
+  margin-right: var(--inset);
 }
 nav,
 .toolbar,
@@ -258,16 +280,40 @@ dialog::backdrop {
   }
 }
 .app-navigation {
+  grid-column: 1 / -1;
+  align-self: stretch;
+  padding-inline: calc(var(--inset) - 6px) var(--inset);
+  border-top: 1px solid var(--border);
+  background: var(--card);
   container-type: inline-size;
 }
 .app-navigation > button {
   flex: none;
+  border: none;
+  background: transparent;
+  outline-offset: -2px;
+}
+.app-navigation > button:enabled:hover {
+  background: var(--muted);
+}
+.app-navigation > button:disabled {
+  opacity: 0.45;
+}
+.app-navigation > button svg {
+  width: 21px;
+  height: 21px;
+}
+.history-divider {
+  flex: none;
+  height: 22px;
+  width: 1px;
+  margin-inline: 10px;
+  background: #474d54;
 }
 .breadcrumbs {
   min-width: 0;
-  margin-left: 6px;
   gap: 0;
-  font-size: 14px;
+  font-size: 15px;
 }
 .breadcrumbs svg {
   display: block;
@@ -282,7 +328,7 @@ dialog::backdrop {
 }
 .parent-location a {
   display: block;
-  padding: 5px 3px;
+  padding: 5px 8px;
   border: none;
   font-size: inherit;
   font-weight: 400;
@@ -290,14 +336,14 @@ dialog::backdrop {
   text-overflow: ellipsis;
 }
 .breadcrumbs strong {
-  margin-left: 3px;
+  margin-left: 8px;
   font-weight: 700;
 }
 .collapsed-parents {
   display: none;
   flex: none;
 }
-@container (max-width: 430px) {
+@container (max-width: 660px) {
   .collapsed-parents {
     display: flex;
   }
@@ -305,43 +351,57 @@ dialog::backdrop {
     display: none;
   }
 }
-@media (max-width: 1260px) {
+@media (max-width: 930px) {
   .shell > header {
-    padding-inline: 12px;
-    gap: 12px;
+    --inset: 12px;
+    column-gap: 12px;
   }
   .shell > header > nav {
     gap: 0;
   }
   .shell > header > nav a {
-    padding-inline: 9px;
+    padding-inline: 8px;
+    gap: 6px;
     font-size: 14px;
   }
+}
+@media (max-width: 740px) {
+  .shell > header {
+    --inset: 10px;
+    grid-template-rows: 48px 40px;
+    column-gap: 8px;
+  }
+  .shell > header > strong {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .shell > header > nav a {
+    padding-inline: 5px;
+    gap: 4px;
+    font-size: 13px;
+  }
   .shell > header > nav svg {
-    display: none;
+    width: 16px;
+    height: 16px;
+  }
+  .project-switcher {
+    gap: 4px;
+    padding: 0;
+  }
+  .breadcrumbs {
+    font-size: 14px;
   }
 }
-@media (max-width: 1080px) {
+@media (max-width: 600px) {
   .shell > header > strong {
     font-size: 0;
     gap: 0;
   }
 }
-@media (max-width: 840px) {
-  .shell > header {
-    grid-template-columns: auto auto minmax(0, 1fr) minmax(88px, 15vw);
-    padding-inline: 8px;
-    gap: 8px;
-  }
+@media (max-width: 490px) {
   .shell > header > nav a {
+    padding-inline: 9px;
     gap: 0;
     font-size: 0;
-  }
-  .shell > header > nav svg {
-    display: block;
-  }
-  .project-switcher {
-    gap: 4px;
-    padding: 0;
   }
 }

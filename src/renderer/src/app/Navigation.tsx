@@ -89,6 +89,7 @@ export function Navigation({ crumbs, back, forward }: NavigationProps) {
       >
         <ArrowRight aria-hidden="true" />
       </Button>
+      <span aria-hidden="true" className="history-divider" />
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         {first && <ParentLink {...first} />}
         {middle.length > 0 && (

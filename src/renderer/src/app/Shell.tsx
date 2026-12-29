@@ -87,11 +87,6 @@ export function Shell() {
             Settings
           </NavLink>
         </nav>
-        <Navigation
-          crumbs={crumbs}
-          back={back ? () => navigate(-1) : undefined}
-          forward={forward ? () => navigate(1) : undefined}
-        />
         <div className="project-switcher">
           <Link
             to={active ? projectURL(active.id) : routes.projects}
@@ -113,6 +108,11 @@ export function Shell() {
             </button>
           )}
         </div>
+        <Navigation
+          crumbs={crumbs}
+          back={back ? () => navigate(-1) : undefined}
+          forward={forward ? () => navigate(1) : undefined}
+        />
       </header>
       <main ref={main} tabIndex={-1}>
         {warning && (

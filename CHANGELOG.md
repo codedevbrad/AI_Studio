@@ -2,7 +2,7 @@
 
 ## App navigation
 
-- The shared header shows Back, Forward and a clickable path. Use Alt+Left and Alt+Right to revisit screens. Narrow windows group intermediate links under **Show parent locations**.
+- The shared header keeps branding, workspace links and the project switcher on top. A slim second row holds Back, Forward and a clickable path. Use Alt+Left and Alt+Right to revisit screens. Narrow windows group intermediate links under **Show parent locations**.
 - Back follows the route you took. Opening a task from Activity and choosing **Tasks** instead takes you to the task list. Switching games starts a fresh history.
 - Editors with unsaved changes ask before leaving. Missing tasks return to the list and removed projects drop out of history.
 

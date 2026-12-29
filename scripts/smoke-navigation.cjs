@@ -25,18 +25,44 @@ module.exports = async ({ window, page, rendered, evaluate, until }) => {
   await key('Space', forward + ':enabled')
   await rendered('[data-tasks-empty]')
   await rendered(forward + ':disabled')
-  window.setContentSize(640, 620)
-  await until('document.querySelector(' + JSON.stringify(menu) + ')?.getClientRects().length')
-  const layout = await evaluate(`(() => {
-    const header = document.querySelector('.shell > header')
-    const crumb = header.querySelector('${current}')
-    return {
-      fits: header.scrollWidth <= header.clientWidth + 1,
-      visible: crumb.getBoundingClientRect().width > 0,
-      label: crumb.textContent,
-    }
-  })()`)
-  assert.deepEqual(layout, { fits: true, visible: true, label: 'Tasks' })
+  for (const width of [1440, 1024, 768, 640]) {
+    window.setContentSize(width, 620)
+    await until('innerWidth === ' + width)
+    const layout = await evaluate(`(() => {
+      const header = document.querySelector('.shell > header')
+      const strip = header.querySelector('.app-navigation')
+      const crumb = strip.querySelector('${current}')
+      const project = header.querySelector('.project-switcher a')
+      const links = Array.from(header.querySelectorAll(':scope > nav a'))
+      const brand = header.querySelector(':scope > strong')
+      const rect = node => node.getBoundingClientRect()
+      const row = rect(strip)
+      const label = crumb.textContent
+      const name = project.textContent
+      try {
+        crumb.textContent = label.repeat(100)
+        project.textContent = name.repeat(100)
+        return {
+          fits: [header, strip].every(el => el.scrollWidth <= el.clientWidth + 1),
+          fullWidth: row.left === 0 && row.right === innerWidth,
+          secondRow: [brand, ...links, project].every(el => rect(el).bottom <= row.top) &&
+            rect(strip.querySelector('button')).top >= row.top && rect(crumb).top >= row.top,
+          visible: rect(crumb).width > 60 && rect(project).width > 20 &&
+            parseFloat(getComputedStyle(brand).fontSize) > 0 &&
+            links.length === 4 && links.every(el =>
+              parseFloat(getComputedStyle(el).fontSize) > 0 && rect(el.querySelector('svg')).width > 0),
+          menu: !!strip.querySelector('${menu}')?.getClientRects().length,
+          label,
+        }
+      } finally {
+        crumb.textContent = label
+        project.textContent = name
+      }
+    })()`)
+    assert.deepEqual(layout, {
+      fits: true, fullWidth: true, secondRow: true, visible: true, menu: width === 640, label: 'Tasks',
+    }, 'Shared header at ' + width + 'px: ' + JSON.stringify(layout))
+  }
   await key('Enter', menu)
   await rendered('[role=menuitem]')
   await key('Down')
