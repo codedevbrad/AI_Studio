@@ -1,5 +1,11 @@
 # AI Studio architecture
 
+## Studio Inspiration Library
+
+[Inspiration](docs/inspiration.md) has a dedicated SQLite file in Electron userData and an independent media root. [The store](src/main/inspiration/store.ts) serialises updates, validates classifications and rejects stale writes. [Local storage](src/main/inspiration/storage.ts) resolves IDs against the active root, verifies media copies and switches roots after validation. The catalogue stores relative file names and hashes. A portable backup includes originals and a manifest, excluding game records.
+
+[Desktop integration](src/main/inspiration/desktop.ts) accepts bounded actions from the checked main frame. The preload resolves dropped File objects. The renderer cannot request an arbitrary path. The inspiration scheme accepts a registered ID and streams supported media with byte ranges. The page checks the revision while visible so [Codex imports](scripts/inspiration.mjs) appear without a restart. Gallery canvases hold temporary posters. Cloud synchronisation and provider execution are outside this boundary.
+
 ## Dev
 
 [Dev](src/renderer/src/features/DevHeader.tsx) groups Ideas at `/ideas` and the existing Roadmap at `/roadmap`. Neither route requires a game. An idea can reference a phase number. Main verifies new links against local plans. The phase view filters a separate snapshot for backlinks. Only the Markdown plans supply progress. Open plan resolves a known phase to the file on GitHub’s develop branch.

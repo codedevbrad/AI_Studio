@@ -97,7 +97,7 @@
 .ins-gallery-empty[data-new=true] {
   min-height:280px; border-style:solid; color:#dad9e6;
   background:linear-gradient(90deg,#10121af5 10%,#191628bb 50%,#10131d17),url('./dusk.svg') right center/cover;
-  text-align:left; justify-items:start; align-items:flex-start; padding:clamp(20px,4vw,60px);
+  text-align:left; justify-content:start; justify-items:start; align-items:flex-start; padding:clamp(20px,4vw,60px);
 }
 .ins-gallery-empty[data-new=true] p { max-width:310px; }
 .ins-gallery-empty[data-new=true] svg { color:var(--primary); }

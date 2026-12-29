@@ -49,6 +49,7 @@
     "smoke:activity-scale": "node scripts/smoke-activity-scale.cjs",
     "verify:activity": "npm run verify && npm run smoke:activity && npm run smoke:activity-scale",
     "verify:tasks": "npm run verify && npm run smoke:task-restart && npm run smoke:task-scale",
+    "smoke:inspiration": "electron scripts/smoke-inspiration.cjs",
     "smoke:game": "electron scripts/smoke.cjs --game-only",
     "smoke": "electron-vite preview --entry scripts/smoke.cjs",
     "smoke:dev": "electron-vite dev --entry scripts/smoke.cjs",

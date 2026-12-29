@@ -26,7 +26,7 @@ The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan 
 
 **Phase 10 complete** — [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) connects an active Codex conversation to the selected game. Follow assignments in Studio, Tasks, Operations and Activity. [Settings](docs/roadmap/10.8-settings.md) shows the latest report and local diagnostics. The [integration checks](docs/studio-verification.md) cover recovery, independent review and manual approval.
 
-**Active work · Phase 14** — [Studio Inspiration Library](docs/roadmap/14-library.md). Phase numbers remain stable for existing Dev Ideas links.
+**Phase 14 complete** — [Studio Inspiration Library](docs/roadmap/14-library.md). Phase numbers remain stable for existing Dev Ideas links.
 
 | Sequence | Product outcome |
 | --- | --- |

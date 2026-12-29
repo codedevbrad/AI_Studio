@@ -49,7 +49,8 @@ module.exports = async ({ window, page, rendered, evaluate, until }) => {
             rect(strip.querySelector('button')).top >= row.top && rect(crumb).top >= row.top,
           visible: rect(crumb).width > 60 && rect(project).width > 20 &&
             parseFloat(getComputedStyle(brand).fontSize) > 0 &&
-            links.length === 4 && links.every(el =>
+            links.length === 5 && links.some(el => el.getAttribute('href') === '/inspiration') &&
+            links.every(el =>
               parseFloat(getComputedStyle(el).fontSize) > 0 && rect(el.querySelector('svg')).width > 0),
           menu: !!strip.querySelector('${menu}')?.getClientRects().length,
           label,

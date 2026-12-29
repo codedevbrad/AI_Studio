@@ -77,7 +77,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [11 · Usage](11-usage.md) | Measured usage, labelled estimates and budgets | 08, 09, 10 | Planned | `phase-eleven` |
 | [12 · Codex Conversations](12-codex-conversations.md) | Search selected chats and link discussions to games, features and tasks | 03, 06, 07 | Planned | `phase-twelve` |
 | [13 · Windows release](13-windows-release.md) | Tested desktop distribution and recovery instructions | 01–12 | Planned | `phase-thirteen` |
-| [14 · Studio Inspiration Library](14-library.md) | Build a shared reference library usable without selecting or creating a game. | 02, 03, 10 | Current | `feature/inspiration-library` |
+| [14 · Studio Inspiration Library](14-library.md) | Build a shared reference library usable without selecting or creating a game. | 02, 03, 10 | Complete | `feature/inspiration-library` |
 | [14.1 · Navigation and catalogue](14.1-catalogue.md) | Add global navigation, 17 categories, six style families and a separate theme vocabulary. | 02, 03, 10 | Complete | Inherit |
 | [14.2 · SQLite and metadata](14.2-records.md) | Store stable IDs, tags, prompts, favourites, sources and reusable collections outside game records. | 14.1 | Complete | Inherit |
 | [14.3 · Storage and recovery](14.3-storage.md) | Configure external storage, verify hashes, move safely and back up originals and metadata. | 14.2 | Complete | Inherit |
@@ -86,7 +86,7 @@ Each row links to a delivery plan. **Current** identifies the active scope. **Pl
 | [14.6 · Organisation and moodboards](14.6-organise.md) | Search, categorise, tag and favourite media and curate named collections. | 14.5 | Complete | Inherit |
 | [14.7 · Art direction explorer](14.7-direction.md) | Explore supplied definitions, game references, styles and themes alongside matching media. | 14.6 | Complete | Inherit |
 | [14.8 · Codex handoff](14.8-codex.md) | Prepare a generation brief and register finished artwork from an active Codex conversation. | 14.7 | Complete | Inherit |
-| [14.9 · Desktop verification](14.9-verification.md) | Verify the studio-wide workflow and document limits and recovery. | 14.8 | Current | Inherit |
+| [14.9 · Desktop verification](14.9-verification.md) | Verify the studio-wide workflow and document limits and recovery. | 14.8 | Complete | Inherit |
 
 ## How to use these plans
 

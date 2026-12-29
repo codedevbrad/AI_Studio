@@ -53,7 +53,7 @@ export function Inspiration() {
           <h1 className="text-3xl font-semibold tracking-tight">Inspiration</h1>
           <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"><Images size={15} /> Studio library · Drop files or paste an image</p>
         </div>
-        <Button variant="outline" disabled={!library || busy} onClick={() => setGenerate(true)}><Sparkles /> Generate with Codex</Button>
+        <Button data-ins-generate variant="outline" disabled={!library || busy} onClick={() => setGenerate(true)}><Sparkles /> Generate with Codex</Button>
         <Button disabled={!library || busy} onClick={() => setFiles([])}><ImagePlus /> Add media</Button>
       </div>
       {generate && <Generate state={state} initial={selected} close={() => setGenerate(false)} />}

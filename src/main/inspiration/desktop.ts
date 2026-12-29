@@ -1,5 +1,5 @@
 import { app, clipboard, dialog, protocol, shell, type BrowserWindow } from 'electron'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { lstat, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import { inspirationChannel, type InspirationCommand, type InspirationReply, type Metadata } from '../../shared/inspiration'
 import { creativeBrief } from '../../shared/inspiration-brief'
@@ -75,9 +75,12 @@ async function execute(window: BrowserWindow, db: InspirationStore, cmd: Request
       const problems = await verifyLibrary(db)
       return problems.length ? 'Missing or changed (' + problems.length + ') · ' + problems.join(', ') : 'All originals verified.'
     }
-    case 'open':
-      check(!(await shell.openPath(db.location().root)), 'The media folder is unavailable. Import a reference or choose a new folder.')
+    case 'open': {
+      const { root } = db.location()
+      const directory = await lstat(root).catch(() => null)
+      check(directory?.isDirectory() && !(await shell.openPath(root)), 'The media folder is unavailable. Import a reference or choose a new folder.')
       return ''
+    }
     case 'backup':
     case 'move':
     case 'restore': {

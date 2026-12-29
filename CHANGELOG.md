@@ -18,6 +18,8 @@
 
 - 14.8 Prepare creative briefs and import completed Codex artwork into the open studio library.
 
+- 14.9 Verify the library with a project-free Electron walkthrough and document recovery.
+
 ## Studio redesign
 
 - Fixed unread Studio feed entries extending the application window with blank scroll space.
