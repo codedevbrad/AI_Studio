@@ -178,9 +178,10 @@ function Boards({ library, edit, selected, choose }: Context & { selected: strin
   )
 }
 
-export function Organise({ library, edit, tab, category }: Context & {
+export function Organise({ library, edit, tab, category, scope = library.items }: Context & {
   tab: 'Discover' | 'Collections' | 'Favourites' | 'Categories'
   category?: string
+  scope?: Item[]
 }) {
   const [filters, filter] = useState<Filters>({})
   const [query, search] = useState('')
@@ -190,9 +191,9 @@ export function Organise({ library, edit, tab, category }: Context & {
     tags: useMemo(() => uniqueNames(library.items.flatMap(item => item.tags)).sort(), [library.items]),
   }
   const active = facets.filter(key => filters[key])
-  const items = useMemo(() => references(library.items,
+  const items = useMemo(() => references(scope,
     category ? { ...filters, categories: category } : filters, query, tab === 'Favourites'),
-    [library.items, filters, category, query, tab])
+    [scope, filters, category, query, tab])
   return (
     <div className="ins-organise">
       {tab === 'Collections' && <Boards library={library} edit={edit} selected={filters.collections ?? ''}
@@ -204,10 +205,10 @@ export function Organise({ library, edit, tab, category }: Context & {
           <SlidersHorizontal /> Filters {active.length || ''}
         </Button>
         {(active.length > 0 || query) && <Button variant="outline" data-ins-reset
-          onClick={() => { search(''); filter({}) }}>Clear all</Button>}
+          onClick={() => { search(''); filter({}) }}>{category ? 'Clear search filters' : 'Clear all'}</Button>}
       </div>
       {expanded && <div className="ins-facets">
-        {facets.filter(key => !category || key !== 'categories').map(key => (
+        {facets.filter(key => !category || !['categories', 'styles', 'themes'].includes(key)).map(key => (
           <select aria-label={labels[key]} key={key} data-ins-filter={key} value={filters[key] ?? ''}
             onChange={e => filter({ ...filters, [key]: e.target.value })}>
             <option value="">All {labels[key].toLowerCase()}</option>

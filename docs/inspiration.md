@@ -2,9 +2,15 @@
 
 [Phase 14](roadmap/14-library.md) · Branch `feature/inspiration-library`
 
-Open Inspiration from the global navigation, even with an empty Projects library. Discover, Categories, Art Direction, Collections and Favourites belong to the studio. References are independent of game projects. The project wizard and M01 stay unchanged.
+Open Inspiration from the global navigation, even with an empty Projects library. Discover, Categories, Collections and Favourites belong to the studio. References are independent of game projects. The project wizard and M01 stay unchanged.
 
-Open **Categories** to browse all 17 cards. Each reference counts once in each category it belongs to. Select a card to search within that category. **Clear all** resets the search and additional filters. **All categories** returns to the cards. Add media and Generate with Codex start with the open category selected. The Art Direction card shows saved references, while the Art direction tab explores visual styles.
+Open **Categories** to browse all 17 cards, including **Art Direction**. The two pickers above the cards work independently.
+
+- **Art style** groups 53 styles into six families. Browse a family, then choose an individual style or **Select whole family**. A family matches any of its styles.
+- **Thematic style** groups 34 themes with example games. Choose a theme alone or combine it with the art style.
+- **Apply** updates the counts and gallery. **Cancel** or Escape discards the draft. **Clear style filters** removes both selections.
+
+A reference counts once in the total and once per matching category. Open a card to search its matching references. **Clear search filters** resets only the local search and extra filters. **All categories** returns to the cards with your style selections intact. Switching to Discover, Collections or Favourites leaves those views unfiltered by the pickers.
 
 ## Library design
 
@@ -26,7 +32,7 @@ Back up media plus portable catalogue metadata to a separate folder. Check conte
 2. Images and GIFs are limited to 64 MiB each, 64 megapixels and 16,384 pixels per side. Use JPEG, PNG, WebP, GIF, MP4 or WebM. Video is limited to 2 GiB each. Playback depends on Electron codec support. Use rendered clips for animation. No Blender scenes or Unreal assets are loaded.
 3. Compare the grid and masonry views, change thumbnail size and open a reference. Use Left, Right and Escape in the viewer. Start video or GIF playback explicitly. Previews near the viewport are decoded locally. Missing media keeps its record.
 4. Use the heart for Favourites. Create a named moodboard in **Collections**, then edit a reference with the pencil to assign multiple boards, categories, styles, themes, notes and tags. Removing a collection keeps the media. A duplicate file is skipped by content hash.
-5. Search text or combine filters. **Art direction** shows definitions and game references. Select a family, style and optional theme, then **Add to this style** to prefill an import. A direction selection is a browse filter, never a change to a game.
+5. From Categories, **Add media** and **Generate with Codex** prefill the open category, individual art style and theme. A whole family is a browsing choice only. Choose a specific style when importing to make the new item appear in that family. These filters never change a game.
 
 ## Generate with Codex
 

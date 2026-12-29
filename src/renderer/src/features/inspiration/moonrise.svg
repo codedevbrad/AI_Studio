@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 68" preserveAspectRatio="xMaxYMid slice" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#282050"/><stop offset=".53" stop-color="#a87fc9"/><stop offset=".88" stop-color="#f7ab9c"/>
+    </linearGradient>
+    <path id="fir" d="M0 0l-3 7h2l-4 6h2l-4 7h14l-4-7h2l-4-6h2Z"/>
+    <path id="tower" d="M0 0h9v-23h1l-5-11-6 11h1Z"/>
+  </defs>
+  <path fill="url(#night)" d="M0 0H240V68H0Z"/>
+  <g fill="#ffe5ad">
+    <circle cx="124" cy="25" r="10"/>
+    <path d="M90 19h1v1h-1zM96 6h2v2h-2zM144 9h1v1h-1zM117 7h1v1h-1zM71 14h2v2h-2zM157 22h1v1h-1zM203 9h2v2h-2zM230 13h1v1h-1zM192 15h1v1h-1zM132 4h1v1h-1z"/>
+  </g>
+  <path fill="#d3a3cd" d="M72 26h27v-2h10v2h10v1H72zM120 31h18v-2h14v3h-32zM180 26h32v-2h10v3h-42z"/>
+  <path fill="#795699" d="M0 40l50-14 23 12 15-7 23 11 21-6 14 4 14-7 22 11 35-20 23 9v35H0Z"/>
+  <path fill="#4d3679" d="M0 42l44-6 14 7 9-5 39 12 29-7 14 4 25-9 18 8 28-12 20 4v30H0Z"/>
+  <g fill="#251b45">
+    <use href="#tower" x="146" y="60"/><use href="#tower" x="155" y="52"/>
+    <use href="#tower" x="165" y="43"/><use href="#tower" x="176" y="54"/>
+    <use href="#tower" x="184" y="60"/>
+    <path d="M149 37h38v23h-38zM169 15V4h1v11zM100 68l35-16 14-4 21-4 23 2 28 12 19-6v16Z"/>
+    <use href="#fir" x="138" y="39"/><use href="#fir" x="199" y="37"/>
+  </g>
+  <path fill="#ffc784" d="M170 4h9v4h-9zM149 39h2v4h-2zM158 31h2v4h-2zM168 22h2v5h-2zM179 34h2v4h-2zM187 39h2v4h-2zM165 38h2v3h-2zM171 38h2v3h-2z"/>
+  <g fill="#13162e">
+    <path d="M0 45l76 2 41 12 18 2 24-5 17 3 29-8 35-7v24H0Z"/>
+    <use href="#fir" x="102" y="43"/><use href="#fir" x="113" y="48"/><use href="#fir" x="94" y="38"/>
+    <use href="#fir" x="208" y="38"/><use href="#fir" x="222" y="32"/><use href="#fir" x="233" y="29"/>
+  </g>
+</svg>

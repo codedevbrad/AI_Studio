@@ -26,7 +26,7 @@ app.on('quit', () => {
 })
 
 const prompt = 'Study contrasting silhouettes in motion.'
-function importFile(name, title, bytes) {
+function importFile(name, title, bytes, tags) {
   const path = join(temp, name)
   writeFileSync(path, bytes, { flag: 'wx' })
   return new Promise((done, fail) => {
@@ -36,7 +36,7 @@ function importFile(name, title, bytes) {
       windowsHide: true, timeout: 15000,
       env: { ...process.env, APPDATA: temp, ELECTRON_RUN_AS_NODE: '1' },
     }, error => error ? fail(error) : done())
-    child.stdin.end(JSON.stringify({ path, title, categories: ['Characters'], prompt }))
+    child.stdin.end(JSON.stringify({ path, title, categories: ['Characters'], prompt, ...tags }))
   })
 }
 
@@ -163,7 +163,7 @@ async function exercise(window) {
     window.setContentSize(width, height)
     await until('Math.abs(innerWidth - ' + width + ') <= 1')
     await wait(150)
-    const sizes = await read(`[document.scrollingElement, document.querySelector('main')]
+    const sizes = await read(`[document.scrollingElement, document.querySelector('main'), ...document.querySelectorAll('dialog[open]')]
       .map(el => [el.clientWidth, el.scrollWidth])`)
     for (const [client, content] of sizes) assert.ok(content <= client + 1, JSON.stringify(sizes))
   }
@@ -186,7 +186,7 @@ async function exercise(window) {
   await importFile('study.png', title, Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
     'base64',
-  ))
+  ), { categories: ['Characters', 'Art Direction'], styles: ['Cel-Shaded'], themes: ['Industrial'] })
   // Do not change tabs or press refresh. The CLI import should appear automatically.
   await show(card(title))
   await until(get('[data-ins-card] canvas') + '?.width === 1')
@@ -211,12 +211,14 @@ async function exercise(window) {
   const gif = Buffer.from('47494638396101000100800000000000ffffff' +
     '21f904000a0000002c0000000001000100000202440100' +
     '21f904000a0000002c00000000010001000002024c01003b', 'hex')
-  await importFile('motion.gif', 'Motion', gif)
+  await importFile('motion.gif', 'Motion', gif, { styles: ['Cel-Shaded'], themes: ['Gothic'] })
   await click(card('Motion'))
   await click('[aria-label="Play GIF"]')
   await until(get('[data-ins-viewer] img') + '?.naturalHeight === 1')
   await close()
-  await importFile('clip.webm', 'Clip', Buffer.from(await read(videoFixture)))
+  await importFile('clip.webm', 'Clip', Buffer.from(await read(videoFixture)), {
+    styles: ['Cartoon'], themes: ['Industrial'],
+  })
   await click(card('Clip'))
   await click('[aria-label="Play video"]')
   await until(get('[data-ins-viewer] video') + '?.videoWidth === 64')
@@ -230,8 +232,16 @@ async function exercise(window) {
   assert.equal(await read('document.querySelectorAll("[data-ins-category]").length'), 17)
   await fits(1280, 820)
   await snapshot('inspiration-categories')
+  assert.equal(await read(get('[data-ins-tab="Art direction"]')), null)
   const characters = '[data-ins-category="Characters"]'
-  await until(get(characters) + '.textContent.includes("3 references")')
+  const direction = '[data-ins-category="Art Direction"]'
+  const count = (selector, number) => until(get(selector) + '?.textContent.includes("' + number + ' reference")')
+  await count(characters, 3)
+  await count(direction, 1)
+  await click(direction)
+  await show(card(title))
+  assert.equal(await read('document.querySelectorAll("[data-ins-card]").length'), 1)
+  await click('[data-ins-all-categories]')
   await click(characters)
   await show(card(title))
   await click('[data-ins-all-categories]')
@@ -245,15 +255,60 @@ async function exercise(window) {
   await until(get('dialog[open] .ins-fields + .ins-fields select') + '?.value === "Animation"')
   await click('dialog[open] button[type="button"]')
   await click('[data-ins-all-categories]')
-  await tab('Art direction')
+
+  const style = '[data-ins-picker="style"]'
+  const theme = '[data-ins-picker="theme"]'
+  const group = name => click('dialog[open] [data-ins-group="' + name + '"]')
+  const option = name => click('dialog[open] [data-ins-option="' + name + '"]')
+  async function finishPicker(action) {
+    await click('dialog[open] [data-ins-' + action + ']')
+    await until('!' + get('dialog[open]'))
+  }
+  // The previous card had focus farther down the page. Exercise keyboard dismissal
+  // from the actual picker, keeping the selection and the focus return target.
+  await read(get('.ins-page') + '.scrollIntoView({block:"start"})')
+  await read(get(style) + '.focus()')
+  await click(style)
+  await group('Realism')
+  await option('Photorealistic')
+  await read('document.querySelector("dialog[open]").requestClose()')
+  await until('document.activeElement === ' + get(style))
+  await count(characters, 3)
+  await click(style)
+  await group('Stylised 3D')
+  await click('dialog[open] [data-ins-whole-family]')
+  await finishPicker('apply')
+  await until(get(style) + '.textContent.includes("Stylised 3D")')
+  await count(characters, 3)
+  await click(style)
+  await group('Stylised 3D')
+  await option('Cel-Shaded')
+  await fits(680, 640)
   await fits(1280, 820)
-  await snapshot('inspiration-direction')
-  await click('[data-ins-style="Cel-Shaded"]')
-  await read(`(() => {
-    const field = document.querySelector('[data-ins-theme]')
-    field.value = 'Industrial'
-    field.dispatchEvent(new Event('change', { bubbles: true }))
-  })()`)
+  await snapshot('inspiration-style-picker')
+  await finishPicker('apply')
+  await count(characters, 2)
+
+  // Previewing a change must not alter either applied filter.
+  await click(theme)
+  await group('Places & eras')
+  await option('Industrial')
+  await fits(680, 640)
+  await fits(1280, 820)
+  await snapshot('inspiration-theme-picker')
+  await finishPicker('cancel')
+  await count(characters, 2)
+  await click(theme)
+  await group('Places & eras')
+  await option('Industrial')
+  await finishPicker('apply')
+  await count(characters, 1)
+  await count(direction, 1)
+  await read(get('.ins-page') + '.scrollIntoView({block:"start"})')
+  await snapshot('inspiration-categories-filtered')
+  await click(characters)
+  await show(card(title))
+  assert.equal(await read('document.querySelectorAll("[data-ins-card]").length'), 1)
   const previousWrite = clipboard.writeText
   let copied = ''
   try {
@@ -268,10 +323,29 @@ async function exercise(window) {
     })()`)
     await click(dialog + ' button[type=submit]:enabled')
     await until('!' + get(dialog))
-    assert.ok(['Cel-Shaded', 'Industrial', 'Explore bold shadows'].every(text => copied.includes(text)))
+    assert.ok(['Characters', 'Cel-Shaded', 'Industrial', 'Explore bold shadows'].every(text => copied.includes(text)))
   } finally {
     clipboard.writeText = previousWrite
   }
+  await click('[data-ins-all-categories]')
+  await count(characters, 1)
+  await tab('Discover')
+  await until('document.querySelectorAll("[data-ins-card]").length === 3')
+  await tab('Categories')
+  await count(characters, 1)
+  await click('[data-ins-clear-styles]')
+  await count(characters, 3)
+  await click(theme)
+  await group('Places & eras')
+  await option('Industrial')
+  await finishPicker('apply')
+  await count(characters, 2)
+  await click(characters)
+  await show(card('Clip'))
+  await show(card(title))
+  assert.equal(await read('document.querySelectorAll("[data-ins-card]").length'), 2)
+  await click('[data-ins-all-categories]')
+  await click('[data-ins-clear-styles]')
   await fits(680, 640)
   await tab('Collections')
   await fits(680, 640)
@@ -316,7 +390,7 @@ app.once('browser-window-created', (_event, window) => {
   contents.once('did-finish-load', async () => {
     try {
       await exercise(window)
-      console.log('Inspiration passed with CLI import, live update, PNG, GIF, WebM, favourites, reload, search, collections, tabs, settings, picker, clipboard, drop rejection, move and restore')
+      console.log('Inspiration passed with CLI import, live update, PNG, GIF, WebM, favourites, reload, search, category filters, style and theme pickers, brief, collections, tabs, settings, picker, clipboard, drop rejection, move and restore')
       window.close()
     } catch (error) {
       console.error(await contents.executeJavaScript('document.body.innerText.slice(0, 700)').catch(() => ''))
