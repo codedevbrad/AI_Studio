@@ -2,6 +2,8 @@
 
 ## Studio redesign
 
+- Fixed unread Studio feed entries extending the application window with blank scroll space.
+
 - Keep the department strip within compact windows. Desktop tests exercise panel persistence, desk links, live progress, attention states and project isolation.
 - Jump from a worker to their desk, profile, task or operation. Department activity counts follow the same live sessions as the worker list.
 - Remember worker and feed visibility independently. The playtest checklist starts collapsed for new profiles. Existing preferences are preserved.

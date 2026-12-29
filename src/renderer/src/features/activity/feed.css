@@ -45,6 +45,8 @@
   color: var(--destructive);
 }
 .feed-list {
+  /* Keep absolutely positioned unread labels inside the scrollable list. */
+  position: relative;
   overflow: auto;
   overflow-anchor: none;
   overscroll-behavior: contain;

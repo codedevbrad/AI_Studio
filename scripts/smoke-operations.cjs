@@ -140,6 +140,38 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     assert.deepEqual(layout, [true, true, true])
   }
 
+  async function checkStudioScroll() {
+    const [window] = require('electron').BrowserWindow.getAllWindows()
+    const original = window.getContentSize()
+    const checklist = '.toolbar button[aria-pressed]'
+    await show('[data-feed-event][data-unread=true] .sr-only')
+    try {
+      for (const [width, height] of [[1280, 820], [680, 640], [1104, 720]]) {
+        window.setContentSize(width, height)
+        await until('Math.abs(innerWidth - ' + width + ') <= 1')
+        if (width === 1104) await open(checklist + '[aria-pressed="false"]')
+        // Unread labels below the fold must not push out the document.
+        // The compact game workspace may scroll to reveal its stacked panes.
+        const checkFrame = async () => {
+          const frame = await evaluate(`[document.scrollingElement, document.querySelector('main')]
+            .map(el => [el.clientHeight, el.scrollHeight, el.scrollTop, el.scrollWidth - el.clientWidth])`)
+          for (const [visible, total, y, xOverflow] of frame)
+            assert.ok(total <= visible + 1 && y === 0 && xOverflow <= 1, width + 'px Studio ' + JSON.stringify(frame))
+        }
+        await evaluate('document.querySelector("[data-feed-list]").scrollTop = 0')
+        await checkFrame()
+        await evaluate('document.querySelector("[data-feed-event]").focus()')
+        for (const type of ['keyDown', 'keyUp']) window.webContents.sendInputEvent({ type, keyCode: 'End' })
+        await until('document.activeElement === Array.from(document.querySelectorAll("[data-feed-event]")).at(-1)')
+        await until('document.querySelector("[data-feed-list]").scrollTop > 0')
+        await checkFrame()
+      }
+      await open(checklist + '[aria-pressed="true"]')
+    } finally {
+      window.setContentSize(...original)
+    }
+  }
+
   async function closed(owner, { review, evidence, changes, resubmission, estimate }, path) {
     await open('[data-work-session="' + owner.sessionId + '"]')
     const evidenceText = find(report(evidence.eventId)) + '?.textContent.includes(' + JSON.stringify(path) + ')'
@@ -163,6 +195,7 @@ module.exports = ({ game, task, action, employeeId, call, evaluate, until, show,
     await page('studio')
     await until(find('[data-active-workers] [role=status]') + '?.textContent.includes("No active workers")')
     assert.equal(await evaluate('!!document.querySelector("[data-worker-session]")'), false)
+    await checkStudioScroll()
     await page('operations')
     await open('[data-work-history]')
     await show('[data-history-empty]')
