@@ -464,7 +464,9 @@ export class ProjectService {
       })
     }
     const needsRoot =
-      request.type === 'link' || (request.type === 'revision' && !!request.value.commit)
+      request.type === 'link' || request.type === 'file-note' ||
+      (request.type === 'scene' && !!request.value) ||
+      (request.type === 'revision' && !!request.value.commit)
     return this.selected<BuildReply>(id, needsRoot, async (project) => {
       if (request.type === 'approve' || request.type === 'reopen') {
         // Show trusted names from the selected game's current snapshot.
@@ -503,12 +505,32 @@ export class ProjectService {
         )
         if (!confirmed) return current
       }
-      if (request.type === 'link') {
-        try {
-          await checkedGameFile(project, request.path)
-        } catch {
-          return { ok: false, error: 'File unavailable. Refresh Game Files and try again.' }
+      // Existing references remain editable when a source goes missing.
+      // Never trust new paths, including previously linked but unverified pins.
+      try {
+        if (request.type === 'link') await checkedGameFile(project, request.path)
+        if (request.type === 'file-note' || (request.type === 'scene' && request.value)) {
+          const current = this.db.gameBuild(project.id, { type: 'read' })
+          if (!current.ok) return current
+          if (current.build.version !== request.version)
+            return { ok: false, error: 'Game Build changed. Refresh before saving.' }
+          if (request.type === 'file-note') {
+            const { path, inputs } = request.value
+            const saved = current.build.fileNotes?.find(note => note.path === path)
+            if (!saved) await checkedGameFile(project, path)
+            for (const input of inputs)
+              if (!saved?.inputs.includes(input)) await checkedGameFile(project, input)
+          } else if (request.value) {
+            const { featureId, image, pins } = request.value
+            const saved = current.build.scenes?.find(scene => scene.featureId === featureId)
+            if (saved?.image !== image) await preview(project, image)
+            const known = new Set(saved?.pins.map(pin => pin.path))
+            for (const pin of pins)
+              if (!known.has(pin.path)) await checkedGameFile(project, pin.path)
+          }
         }
+      } catch {
+        return { ok: false, error: 'File unavailable. Refresh Game Files and try again.' }
       }
       if (
         request.type === 'revision' &&
