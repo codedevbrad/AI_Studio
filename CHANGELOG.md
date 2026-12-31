@@ -2,6 +2,7 @@
 
 ## Game Files redesign
 
+- Warn during technical approval when reported files are missing from the task’s feature. Keep approval available while offline.
 - Record the approved submission, reviewer findings, technical decision and linked paths in the Game Build timeline.
 - Link verified delivery files and previews to their feature on desktop or Codex submission. Keep missing outputs visible in the original evidence.
 

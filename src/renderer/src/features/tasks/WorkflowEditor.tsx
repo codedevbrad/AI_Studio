@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AlertTriangle, ArrowRight, Link2, PauseCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { HoldKind, SubmissionLinks, Task, TaskStatus, TaskChange, TaskEvent } from '../../../../shared/tasks'
-import type { Feature } from '../../../../shared/game-build'
+import type { BuildSnapshot } from '../../../../shared/game-build'
 import {
   canEditTask,
   dependencyError,
@@ -117,7 +117,7 @@ export function WorkflowSummary({
 export function WorkflowEditor({
   task,
   tasks,
-  features,
+  build,
   history,
   operation,
   save,
@@ -125,7 +125,7 @@ export function WorkflowEditor({
 }: {
   task: Task
   tasks: Task[]
-  features: Feature[]
+  build: BuildSnapshot
   history: TaskEvent[]
   operation: Operation
   save: SaveTask
@@ -137,7 +137,7 @@ export function WorkflowEditor({
   const [links, setLinks] = useState<SubmissionLinks>({})
   const [ids, setIds] = useState(task.dependencies)
   const [search, setSearch] = useState('')
-  const featureNames = new Map(features.map((f) => [f.id, f.title]))
+  const featureNames = new Map(build.features.map((f) => [f.id, f.title]))
   const base = { id: task.id, reason: reason.trim() }
   const action: TaskChange =
     operation === 'transition'
@@ -285,6 +285,7 @@ export function WorkflowEditor({
       )}
       {operation === 'transition' ? (
         <ReviewNote
+          build={build}
           history={history}
           id="workflow-reason"
           task={task}

@@ -234,7 +234,7 @@ export function FeatureTasks({
           <WorkflowEditor
             task={editor.task}
             tasks={snapshot.tasks}
-            features={build.features}
+            build={build}
             history={snapshot.history}
             operation={editor.operation}
             save={save}

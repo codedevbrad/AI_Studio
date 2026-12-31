@@ -380,6 +380,7 @@ function Workspace({ project, build, refresh }: BuildSession & { project: Projec
             )}
             {dialog && (
               <TaskMoveDialog
+                build={build}
                 initial={dialog.move}
                 items={dialog.items}
                 tasks={dialog.snapshot.tasks}
