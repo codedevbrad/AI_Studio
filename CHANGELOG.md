@@ -1,5 +1,31 @@
 # Change history
 
+## Inspiration Library
+
+- Retire Art Direction from the category picker and grid, leaving 16 categories. Keep other classifications when opening older libraries and backups. Use General Inspiration when Art Direction was the only category.
+
+- Move style browsing into Categories. Combine a whole family or individual art style with an optional theme across the cards and their galleries.
+
+- Browse category cards with icons, descriptions and live counts. Open a category to search its references or add new ones with the category preselected.
+
+- 14.1 Add global navigation and the art direction vocabulary.
+
+- 14.2 Persist studio references and collection memberships in a dedicated SQLite catalogue.
+
+- 14.3 Verify external media storage and portable library moves, backups and restoration.
+
+- 14.4 Connect native imports, streaming previews and Settings through the isolated bridge.
+
+- 14.5 Browse adaptive posters and open stills, GIFs and video in the media viewer.
+
+- 14.6 Organise media into moodboards with searchable classifications, notes and favourites.
+
+- 14.7 Explore visual styles and thematic aesthetics and classify artwork on import.
+
+- 14.8 Prepare creative briefs and import completed Codex artwork into the open studio library.
+
+- 14.9 Verify the library with a project-free Electron walkthrough and document recovery.
+
 ## Studio redesign
 
 - Fixed unread Studio feed entries extending the application window with blank scroll space.

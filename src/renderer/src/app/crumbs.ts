@@ -24,6 +24,7 @@ export function breadcrumbs(path: string, search: string, game: string | undefin
     add(path === routes.roadmap ? 'Roadmap' : 'Ideas', path)
     if (name) add(name)
   } else if (path === routes.settings) add('Settings')
+  else if (path === routes.inspiration) add('Inspiration')
   else if (!path.startsWith(routes.projects)) add('Studio')
   else {
     add('Projects', routes.projects)

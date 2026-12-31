@@ -9,6 +9,7 @@ import { defaults } from '../../../../shared/integration'
 import type { WorkFilter } from '../../../../shared/work-sessions'
 import { Integration } from './Integration'
 import { Runtime } from './Runtime'
+import { LibraryStorage } from '../inspiration/LibraryStorage'
 import { Storage } from './Storage'
 
 const savingState = {
@@ -144,6 +145,7 @@ export function Settings() {
         <div className="grid min-w-0 content-start gap-4">
           <Integration key={game} projectId={game} />
           <Storage />
+          <LibraryStorage />
         </div>
         <div className="grid min-w-0 content-start gap-4">
           <Preferences />

@@ -39,6 +39,8 @@ app.once('browser-window-created', (_event, window) => {
       assert.equal(contents.getURL(), server ? new URL(server).href : 'studio://app/index.html')
       assert.equal(await evaluate("typeof require + '/' + typeof process"), 'undefined/undefined')
       assert.deepEqual(await evaluate('Object.keys(window.studio)'), [
+        'inspiration',
+        'importReferences',
         'ideas',
         'openIdeaSource',
         'controlSession',

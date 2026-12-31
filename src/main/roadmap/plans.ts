@@ -7,7 +7,7 @@ export class PlanError extends Error {}
 
 const maxBytes = 64 * 1024
 const indexName = 'README.md'
-const branchCell = /^`(phase-[a-z]+(?:-[a-z]+)*)`$/
+const branchCell = /^`((?:phase-|feature\/)[a-z]+(?:-[a-z]+)*)`$/
 
 async function readDocument(folder: string, file: string): Promise<string[]> {
   const path = join(folder, file)

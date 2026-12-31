@@ -259,6 +259,11 @@ dialog::backdrop {
 .project-switcher button:hover {
   color: var(--foreground);
 }
+@media (max-width: 1030px) {
+  .shell > header { column-gap: 12px; --inset: 12px; }
+  .shell > header > nav { gap: 0; }
+  .shell > header > nav a { padding-inline: 8px; gap: 5px; }
+}
 @media (max-width: 760px) {
   nav svg {
     display: none;

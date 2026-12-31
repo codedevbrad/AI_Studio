@@ -1,5 +1,7 @@
 # AI Studio
 
+Open [Inspiration](docs/inspiration.md) from the global navigation to collect studio-wide images, GIFs and motion clips. No game is required. Manage copies and manual backups in **Settings → Inspiration storage**.
+
 A local Windows companion for Unreal Engine. Plan and review work here, then open the game yourself in Unreal for playtesting.
 
 **Phase 3 adds a persistent project library.** Open Projects to create an independent game workspace, link an existing Unreal descriptor, or save a plan. Use Settings to choose the games folder and back up the library. The [project guide](docs/projects.md) covers Git setup, folder monitoring, manual testing and recovery.

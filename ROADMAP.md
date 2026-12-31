@@ -24,7 +24,9 @@ The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan 
 
 **Phase 9 complete** — [Agent orchestration](docs/roadmap/09-agent-orchestration.md) covers rehearsals, recovery and the [authorised chat-led design review](docs/roadmap/09.10-live-codex.md#chat-led-trial). T-001 reached Awaiting approval. The [App Server provider](docs/orchestration.md#provider-readiness) remains unverified.
 
-**Phase 10 complete** — [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) connects an active Codex conversation to the selected game. Follow assignments in Studio, Tasks, Operations and Activity. [Settings](docs/roadmap/10.8-settings.md) shows the latest report and local diagnostics. The [integration checks](docs/studio-verification.md) cover recovery, independent review and manual approval. Next planned work is [Phase 11 · Usage](docs/roadmap/11-usage.md).
+**Phase 10 complete** — [AI Orchestration Redesign](docs/roadmap/10-ai-orchestration-redesign.md) connects an active Codex conversation to the selected game. Follow assignments in Studio, Tasks, Operations and Activity. [Settings](docs/roadmap/10.8-settings.md) shows the latest report and local diagnostics. The [integration checks](docs/studio-verification.md) cover recovery, independent review and manual approval.
+
+**Phase 14 complete** — [Studio Inspiration Library](docs/roadmap/14-library.md). Phase numbers remain stable for existing Dev Ideas links.
 
 | Sequence | Product outcome |
 | --- | --- |
@@ -35,5 +37,6 @@ The [milestone follow-up](docs/roadmap/06.2-milestones.md) adds a reusable plan 
 | 11 | [Usage](docs/roadmap/11-usage.md), estimates and budgets |
 | 12 | [Codex Conversations](docs/roadmap/12-codex-conversations.md) across the studio and individual games |
 | 13 | [Windows release](docs/roadmap/13-windows-release.md) and recovery |
+| 14 | [Studio-wide Inspiration](docs/inspiration.md) and media recovery |
 
 The **Dev Roadmap** page reads phase status from [the index](docs/roadmap/README.md) and progress from each linked brief’s exit checks. Mark a check done in the brief after verifying it. When all checks pass, record the outcome in [CHANGELOG.md](CHANGELOG.md) and update the index to Complete. See the [development guide](docs/development.md#maintaining-the-roadmap) for the required format.

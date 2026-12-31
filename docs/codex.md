@@ -2,6 +2,10 @@
 
 Open **this repository root** as the Codex workspace. Keep the project guidance and skills versioned with the app. Starting a new session here gives Codex the appropriate project context. No global skills or provider credentials are required.
 
+## Save a studio-wide inspiration reference
+
+When the user asks to save finished artwork to the shared Inspiration Library, follow [the import guide](inspiration.md#generate-with-codex). Use the library command once per authorised file, supplying its source, prompt and selected classifications. Report the returned ID and any skipped files. A generation request alone does not authorise importing unrelated media. Keep game files and tasks separate.
+
 ## Save a Dev idea
 
 With this AI Studio checkout open in Codex, describe the suggestion and say or type **“Add that to Dev Ideas.”** Open AI Studio once to initialise the local library. After that, Codex can save while Studio is closed. Find the record in **Dev → Ideas → Inbox** under **General**. Reopen Ideas to refresh if needed.

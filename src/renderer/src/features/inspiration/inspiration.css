@@ -1,0 +1,29 @@
+.ins-page { width:100%; min-height:100%; margin:auto; max-width:1760px; padding:clamp(16px,2.2vw,36px); }
+.ins-page > * + * { margin-top:18px; }
+.ins-page[data-over=true] { outline:2px dashed var(--primary); outline-offset:-8px; background:#bafa3407; }
+.ins-form { display:grid; min-width:0; gap:14px; padding:20px; }
+.ins-form > button { justify-self:start; }
+.ins-fields { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)); }
+.ins-form label, .ins-fields label { display:grid; gap:5px; min-width:0; font-size:13px; color:var(--muted-foreground); }
+.ins-form :is(input,textarea,select), .ins-fields select {
+  min-width:0; width:100%; background:var(--background); border:1px solid var(--border); color:var(--foreground);
+  border-radius:6px; padding:9px 10px; font-size:14px;
+}
+.ins-tabs { display:flex; gap:clamp(10px,2vw,28px); flex-wrap:wrap; border-bottom:1px solid var(--border); }
+.ins-tabs button { font-size:14px; font-weight:600; padding:8px 0 12px; color:var(--muted-foreground); border-bottom:2px solid transparent; cursor:pointer; }
+.ins-tabs button[aria-pressed=true] { color:var(--primary); border-color:var(--primary); }
+.ins-tabs button:hover { color:var(--foreground); }
+.ins-form textarea { resize:vertical; }
+.ins-form select, .ins-fields select { cursor:pointer; }
+.ins-categories {
+  display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));
+}
+.ins-categories button {
+  display:flex; flex-direction:column; gap:4px; padding:18px; cursor:pointer; text-align:left;
+  color:var(--muted-foreground); background:var(--card); border:1px solid var(--border); border-radius:12px;
+}
+.ins-categories button:is(:hover,:focus-visible) {
+  border-color:var(--primary); background:color-mix(in srgb,var(--primary) 5%,var(--card));
+}
+.ins-categories button:is(:hover,:focus-visible) svg { color:var(--primary); }
+.ins-categories button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }

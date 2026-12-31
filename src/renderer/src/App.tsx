@@ -1,3 +1,4 @@
+import { Inspiration } from './features/inspiration/Inspiration'
 import { Projects, NewProject, ProjectDetails } from '@/features/projects/Projects'
 import { SessionRouter } from '@/app/SessionRouter'
 import { Navigate, Route, Routes } from 'react-router'
@@ -32,6 +33,7 @@ export function App() {
             <Route path={routes.ideas} element={<Ideas />} />
             <Route path={routes.roadmap} element={<Roadmap />} />
           </Route>
+          <Route path={routes.inspiration} element={<Inspiration />} />
           <Route path={routes.settings} element={<Settings />} />
           <Route path="*" element={<Navigate to={routes.studio} replace />} />
         </Route>

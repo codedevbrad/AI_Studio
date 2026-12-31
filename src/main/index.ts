@@ -3,11 +3,13 @@ import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, net, protocol, session } from 'electron'
 import { runtimeChannel } from '../shared/studio'
 import { builtPage, checkRequest, developmentPage, rendererFile } from './policy'
+import { registerInspiration } from './inspiration/desktop'
 import { registerRoadmap } from './roadmap/desktop'
 import { registerProjects } from './projects/desktop'
 import { getRuntime } from './runtime'
 
 protocol.registerSchemesAsPrivileged([
+  { scheme: 'inspiration', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } },
   { scheme: 'studio', privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ])
 
@@ -55,6 +57,7 @@ async function openStudio(): Promise<void> {
 
   registerProjects(window, page)
   registerRoadmap(window, page)
+  registerInspiration(window, page)
   await window.loadURL(page)
   if (app.isPackaged || !app.commandLine.hasSwitch('studio-smoke')) window.show()
 }
