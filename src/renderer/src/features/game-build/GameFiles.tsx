@@ -1,6 +1,6 @@
 import { useWorkChange } from '@/features/activity/useWorkChange'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Folders, Scan, FileText, Folder, Link2, RefreshCw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Folders, Network, Scan, FileText, Folder, Link2, RefreshCw } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { featureURL, fileURL, folderURL } from './file-links'
@@ -81,15 +81,18 @@ function FilesPage(props: Props) {
     }
   }, [project.id, project.root, refresh, needsFiles])
   useEffect(() => {
+    if (params.has('scope') || params.has('locate')) return
     heading.current?.closest('.game-content')?.scrollTo(0, 0)
   }, [params])
 
   const switchView = (tab: string) => {
     const next = new URLSearchParams({ tab })
-    for (const key of ['folder', 'pick']) {
-      const value = params.get(key)
-      if (value) next.set(key, value)
-    }
+    // A file opened from Project tools, a revision or a task also has
+    // a useful selection when switching into any of the three views.
+    const folder = params.get('folder') ?? from?.id
+    const pick = selected ? selected.path : params.get('pick') ?? params.get('locate')
+    if (folder) next.set('folder', folder)
+    if (pick) next.set('pick', pick)
     navigate(next)
   }
   const open = (path: string) => {
@@ -108,17 +111,17 @@ function FilesPage(props: Props) {
             <option value="" disabled>Project tools</option>
             {sections.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select>
-        {needsFiles && (
-          <Button
-            variant="outline"
-            size="sm"
-            data-refresh-files
-            disabled={!catalog && !problem}
-            onClick={() => { void props.refresh(); setRefresh(n => n + 1) }}
-          >
-            <RefreshCw /> Refresh
-          </Button>
-        )}
+          {needsFiles && (
+            <Button
+              variant="outline"
+              size="sm"
+              data-refresh-files
+              disabled={!catalog && !problem}
+              onClick={() => { void props.refresh(); setRefresh(n => n + 1) }}
+            >
+              <RefreshCw /> Refresh
+            </Button>
+          )}
         </div>
       </div>
       <nav className="gb-tabs" aria-label="Game Files views">
@@ -127,6 +130,9 @@ function FilesPage(props: Props) {
         </button>
         <button data-file-tab="scene" aria-pressed={workspace && tab === 'scene'} onClick={() => switchView('scene')}>
           <Scan size={16} /> Scene inspector
+        </button>
+        <button data-file-tab="map" aria-pressed={workspace && tab === 'map'} onClick={() => switchView('map')}>
+          <Network size={16} /> Connection map
         </button>
       </nav>
       {from && (

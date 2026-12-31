@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
-  Archive, ArrowLeft, Box, FileCode2, FileText, Folder, FolderTree, ImageIcon,
-  Inbox, Layers, Link2, Music, Package, Plus, TriangleAlert,
+  Archive, ArrowLeft, Folder, FolderTree,
+  Inbox, Layers, Link2, Package, Plus,
 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -9,7 +9,9 @@ import type { GameFile } from '../../../../shared/game-files'
 import type { BuildSession } from './BuildProvider'
 import { lockedFeature } from './build-views'
 import { fileIndex, fileLabel, folderPath, isShared, resolveSelection,
-  type FileEntry, type FileFolder, type FileIndex, type WorkspaceView } from './file-workspace'
+  type FileFolder, type FileIndex, type WorkspaceView } from './file-workspace'
+import { ConnectionMap } from './ConnectionMap'
+import { FileGlyph } from './FileGlyph'
 import { FileTree } from './FileTree'
 import { SceneInspector } from './SceneInspector'
 import { FileInspector } from './FileInspector'
@@ -22,6 +24,15 @@ export function FileWorkspace({ build, save, files, refreshKey }: BuildSession &
   const { folder, entry } = resolveSelection(index, params.get('folder'), params.get('pick'))
   const mode = params.get('tab') ?? 'explorer'
   const tree = params.get('scope')
+  // Preserve the initial selection across refreshes and reclassification.
+  // Replace the implicit visit so Back still returns to the previous page.
+  useEffect(() => {
+    if (!entry || params.has('pick')) return
+    const next = new URLSearchParams(params)
+    next.set('folder', folder.id)
+    next.set('pick', entry.path)
+    navigate(next, { replace: true })
+  }, [entry, folder.id, params, navigate])
   function show(next: FileFolder, path: string, scope = tree) {
     const query = new URLSearchParams({ tab: mode, folder: next.id })
     if (path) query.set('pick', path)
@@ -51,16 +62,22 @@ export function FileWorkspace({ build, save, files, refreshKey }: BuildSession &
           <FileTree files={tree === 'full' ? files : folder.entries.flatMap(e => e.file ?? [])}
             open={select} locate={entry?.path ?? ''} />
         </div>
-      ) : mode === 'scene' ? (
+      ) : mode === 'scene' || mode === 'map' ? (
         <div className="fw-visual">
           <ViewPicker {...view} index={index} choose={choose} />
-          <SceneInspector key={refreshKey} {...view} />
+          {mode === 'scene' ? (
+            <SceneInspector key={refreshKey} {...view} />
+          ) : (
+            <ConnectionMap {...view} index={index} choose={choose} />
+          )}
         </div>
       ) : (
         <Explorer {...view} index={index} choose={choose} />
       )}
       {entry ? (
-        <FileInspector {...view} refreshKey={refreshKey} artwork={mode === 'explorer' && !tree} key={entry.path} entry={entry} choose={choose} tree={!!tree}
+        <FileInspector {...view} index={index} refreshKey={refreshKey}
+          artwork={mode === 'explorer' && !tree} map={mode === 'map' && !tree}
+          key={entry.path + ':' + mode + ':' + folder.id} entry={entry} choose={choose} tree={!!tree}
           locate={() => show(folder, entry.path, 'folder')}
           detail={() => {
             const query = new URLSearchParams(params)
@@ -80,14 +97,6 @@ export function FileWorkspace({ build, save, files, refreshKey }: BuildSession &
       )}
     </div>
   )
-}
-
-export function FileGlyph({ entry }: { entry: FileEntry }) {
-  const kind = entry.file?.kind
-  const Glyph = !kind ? TriangleAlert : fileLabel(entry) === 'Likely logic' || kind === 'logic'
-    ? FileCode2 : kind === 'image' ? ImageIcon : kind === 'audio' ? Music
-    : kind === 'asset' || kind === 'model' ? Box : FileText
-  return <span className="fw-icon" data-type={fileLabel(entry)}><Glyph size={17} /></span>
 }
 
 interface FolderNav {
@@ -179,7 +188,7 @@ function FolderFiles({ folder, entry, select }: Pick<WorkspaceView,'folder'|'ent
   if (entry && !visible.includes(entry) && files.includes(entry)) visible.unshift(entry)
   return (
     <>
-      {folder.entries.length > 12 && (
+      {(folder.entries.length > 12 || filter) && (
         <input type="search" className="gb-select" aria-label="Search in folder" placeholder="Search in folder"
           value={filter} onChange={e => { setFilter(e.target.value); setLimit(60) }} />
       )}
@@ -190,7 +199,7 @@ function FolderFiles({ folder, entry, select }: Pick<WorkspaceView,'folder'|'ent
       )}
       <div className="fw-list">
         {visible.map(item => (
-          <button key={item.path} className="fw-row" data-pick={item.path}
+          <button key={item.path} className="fw-row" data-pick={item.path} title={item.path}
             aria-pressed={item === entry} onClick={() => select(item.path)}>
             <FileGlyph entry={item} />
             <span><strong>{item.path.split('/').at(-1)}</strong>

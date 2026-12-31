@@ -19,6 +19,15 @@ Open **Studio → Game Files** for the active game. The three views follow one s
 - In **Connection map**, choose the inputs that the selected file uses. For example, a door Blueprint can use a door mesh and hinge sound. Selecting the sound then shows the Blueprint under **Used by**. Shared folders are separate from dependencies. A shared path or joint revision alone cannot establish a dependency.
 - Project records stay in the local Studio library. Include that library in backups. No folder, note, connection or marker operation edits source files. Previews use the existing [supported formats and limits](game-build.md#files-and-previews). Inspect actual Unreal behaviour in the editor.
 
+## Managing references
+
+- **Project tools** opens the guide, full asset gallery, game logic list, decisions or searchable tree. Select a file, then switch into one of the workspace views to inspect that file. **Preview & links** opens existing text and media previews and lets you link another feature.
+- **Edit details** saves a purpose, rationale, origin and up to 100 inputs per file. The reverse links update automatically. Only confirmed links count. Changing one file’s details affects every folder that shows it. Reopen any approved milestone using that file before editing.
+- A feature or pack can have one reference image and up to 100 numbered markers. Select **Use this image**, choose a linked file and select **Place marker**. Click the image or enter horizontal and vertical percentages, then save. Replacing or clearing the image clears the markers. Unlinking a file removes its marker. Unlinking the reference image removes the scene for that feature.
+- SQLite migration 27 takes a backup of an existing library before upgrading. The file notes, input links, scene and pack membership are local to that library. These annotations do not travel with the Git repository or the Markdown handoff. After a move or rename, check the old reference and update the links.
+
 ## Verification
+
+The [desktop walkthrough](../scripts/smoke-scenes.cjs) passed with a full-size PNG, marker placement and movement, reload, removal and shared-file navigation across all three views. It exercises 680, 1024 and 1440 pixel windows. The [record tests](../tests/game-file-records.test.ts) cover migration, backup recovery, cross-game isolation, milestone locks and unlinking. The [workspace tests](../tests/game-file-workspace.test.ts) cover case changes, missing files, explicit starter labels and a 5,000-file inventory.
 
 Run `npm run test:game` for storage and selection rules. Run `npm run check`, then `npm run smoke:game` for the built desktop workflow and `npm run smoke` for the wider application. Use disposable fixtures and leave personal game libraries untouched.

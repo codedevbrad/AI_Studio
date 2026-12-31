@@ -118,5 +118,9 @@ module.exports = async ({
     '// <img src=x> is data',
   )
   assert.equal(await evaluate('document.querySelector("[data-file-text] img")'), null)
+  await click('[data-file-tab="explorer"]')
+  await rendered('[data-inspected="Unreal/Noise.cpp"]')
+  await click('[data-refresh-files]')
+  await rendered('[data-pick="Unreal/Noise.cpp"][aria-pressed=true]')
   console.log('Game Files passed: selected game, navigation, tree search, missing file and unlink')
 }

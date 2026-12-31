@@ -2,7 +2,8 @@
 
 ## Game Files redesign
 
-- Track the [Game Files workspace](docs/game-files.md) on `feature/game-files-redesign` as a feature enhancement. Keep Unreal content in place while grouping related files by feature or reusable pack.
+- Open the [Game Files workspace](docs/game-files.md) on a feature or reusable pack. Follow a shared selection through the folder explorer, scene inspector, connection map and actual project tree. Find the original inventory views under Project tools.
+- Record purpose, rationale, confirmed starter content, explicit inputs and markers on a linked reference image in SQLite. Preserve on-disk Unreal files and approved work.
 
 ## Slate themes
 

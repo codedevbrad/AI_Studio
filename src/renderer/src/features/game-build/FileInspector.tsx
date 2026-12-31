@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowUpRight, FolderTree, Pencil, ScanEye } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { FileConnections, InputPicker } from './ConnectionMap'
 import { SceneThumbnail } from './SceneInspector'
 import { useDraft } from '@/app/drafts'
 import { sameGameFile } from '../../../../shared/game-files'
 import type { FileNote } from '../../../../shared/game-build'
-import { fileLabel, basename, type FileEntry, type FileFolder, type WorkspaceView } from './file-workspace'
+import { fileLabel, basename, type FileIndex, type FileEntry, type FileFolder, type WorkspaceView } from './file-workspace'
 import { lockedFeature } from './build-views'
 import { recordURL } from './Knowledge'
 
@@ -15,6 +16,8 @@ type Props = WorkspaceView & {
   choose: (folder: FileFolder) => void
   locate: () => void
   detail: () => void
+  index: FileIndex
+  map: boolean
   tree: boolean
   refreshKey: number
   artwork: boolean
@@ -55,12 +58,13 @@ export function FileInspector(props: Props) {
               </div>
             )}
             {locked ? <small>Linked to an approved milestone. Reopen it to edit.</small>
-              : entry.file && <button className="gf-link" data-edit-note onClick={() => setEditing(true)}>
-                <Pencil size={14} /> Edit details
+              : (entry.file || note) && <button className="gf-link" data-edit-note onClick={() => setEditing(true)}>
+                <Pencil size={14} /> {props.map ? 'Edit details & inputs' : 'Edit details'}
               </button>}
           </>
         )}
-        {!!linked.length && (
+        {!editing && !props.map && <FileConnections entry={entry} select={props.select} />}
+        {!!linked.length && !props.map && (
           <div className="fw-actions">
             <small>Also in</small>
             {linked.map(f => <button data-also-in={f.id} key={f.id} onClick={() => choose(f)}>{f.title} <ArrowUpRight size={13} /></button>)}
@@ -81,13 +85,15 @@ export function FileInspector(props: Props) {
   )
 }
 
-function EditNote({ entry, save, build, close }: Props & { close: () => void }) {
+function EditNote({ entry, save, build, close, index }: Props & { close: () => void }) {
   const [version] = useState(build.version)
   const [draft, setDraft] = useState<FileNote>(entry.note ?? {
     path: entry.path, purpose: '', reason: '', origin: 'unknown', inputs: [],
   })
   const [pending, setPending] = useState(false)
-  useDraft(true)
+  useDraft(pending || draft.purpose !== (entry.note?.purpose ?? '') ||
+    draft.reason !== (entry.note?.reason ?? '') || draft.origin !== (entry.note?.origin ?? 'unknown') ||
+    JSON.stringify(draft.inputs) !== JSON.stringify(entry.note?.inputs ?? []))
   const stale = version !== build.version
   return (
     <form className="gb-form gb-stack" onSubmit={async e => {
@@ -113,6 +119,8 @@ function EditNote({ entry, save, build, close }: Props & { close: () => void }) 
           <option value="modified">Modified starter content</option>
         </select>
       </label>
+      <InputPicker index={index} entry={entry} value={draft.inputs}
+        update={inputs => setDraft({ ...draft, inputs })} />
       {stale && <p role="alert">Game records changed. Copy your edits and reopen this form.</p>}
       <div className="gb-between">
         <Button type="button" size="sm" variant="outline" disabled={pending} onClick={close}>Cancel</Button>

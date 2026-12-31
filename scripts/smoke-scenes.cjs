@@ -2,7 +2,11 @@ const assert = require('node:assert/strict')
 
 // Uses the disposable audio, mesh and image written by smoke-previews.
 module.exports = async ({ game, feature, page, click, rendered, until, evaluate, fill, choose, read, fits, snapshot, reload }) => {
-  const picture = 'Assets/Preview/Leaf.png'
+  // Use a wide local illustration so placement also exercises image scaling.
+  const picture = 'Assets/Preview/Scene.png'
+  const { copyFileSync, constants } = require('node:fs')
+  const { join } = require('node:path')
+  copyFileSync('docs/design/studiofeel/attic-studio.png', join(game.root, picture), constants.COPYFILE_EXCL)
   const model = 'Assets/Preview/Cabin.blend'
   const sound = 'Assets/Preview/Silence.wav'
   const scene = async () => (await read()).scenes.find(s => s.featureId === feature.id)
@@ -60,4 +64,49 @@ module.exports = async ({ game, feature, page, click, rendered, until, evaluate,
   await until('!document.querySelector("[data-clear-scene]")')
   assert.equal(await scene(), undefined)
   console.log('Scene inspector passed: image, numbered pin, selection, move, reload, clear')
+
+  const other = (await read()).features.find(f => f.foundation === 'art')
+  await link(sound, other.id)
+  await page('game-build')
+  await rendered('[data-game-build]')
+  await page('game-files')
+  await rendered(select(model))
+  await click('[data-file-tab="map"]')
+  await rendered('[data-map-focus="' + model + '"]')
+  await click('[data-edit-note]')
+  await fill('file-input-search', 'Silence')
+  await click('[data-add-input="' + sound + '"]')
+  await rendered('[data-remove-input]')
+  await click('[data-save-note]')
+  const connected = path => '[data-connection="' + path + '"]'
+  await rendered(connected(sound))
+  await click(connected(sound))
+  await rendered(select(sound))
+  await rendered(connected(model))
+  await click('[data-map-folder="' + other.id + '"]')
+  await rendered('[data-map-folder="' + other.id + '"][aria-pressed=true]')
+  await rendered(select(sound))
+  await click('header button[aria-label="Back"]')
+  await rendered('[data-map-folder="' + feature.id + '"][aria-pressed=true]')
+  await click('header button[aria-label="Forward"]')
+  await rendered('[data-map-folder="' + other.id + '"][aria-pressed=true]')
+  await fits('Connection map')
+  await snapshot('game-files-map')
+  await click('[data-file-tab="scene"]')
+  await rendered(select(sound))
+  await click('[data-file-tab="explorer"]')
+  await rendered('[data-pick="' + sound + '"][aria-pressed=true]')
+  await click('[data-locate]')
+  await rendered('[data-file="' + sound + '"].gf-selected')
+  await click('[data-return-view]')
+  await click('[data-file-tab="map"]')
+  await rendered(connected(model))
+  await click(connected(model))
+  await rendered(connected(sound))
+  await click('[data-edit-note]')
+  await click('[data-remove-input]')
+  await click('[data-save-note]')
+  await rendered('[data-edit-note]')
+  assert.equal(await evaluate('document.querySelectorAll("[data-connection]").length'), 0)
+  console.log('Connection map passed: inputs, reverse links, shared folders, all views and navigation')
 }

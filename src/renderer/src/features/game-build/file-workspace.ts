@@ -1,6 +1,5 @@
-import type { BuildSnapshot, Feature, FileNote } from '../../../../shared/game-build'
+import type { BuildChange, BuildSnapshot, Feature, FileNote } from '../../../../shared/game-build'
 import { sameGameFile, type GameFile } from '../../../../shared/game-files'
-import type { BuildChange } from '../../../../shared/game-build'
 
 export interface FileFolder {
   id: string
