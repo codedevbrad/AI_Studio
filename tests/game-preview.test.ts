@@ -1,4 +1,4 @@
-import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished } from 'vitest'
@@ -30,6 +30,14 @@ async function fixture() {
     return preview(game, file)
   }
 }
+
+it('accepts a wide scene with many IDAT chunks and still checks later chunk integrity', async () => {
+  const send = await fixture()
+  const scene = await readFile('docs/design/studiofeel/attic-studio.png')
+  expect((await send('Scene.png', scene)).kind).toBe('image')
+  scene[scene.length - 18] = scene[scene.length - 18]! ^ 1
+  await expect(send('Damaged.png', scene)).rejects.toThrow()
+})
 
 function triangle(overrides: Record<string, unknown> = {}) {
   const spec = {
