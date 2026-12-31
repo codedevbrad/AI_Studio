@@ -2,6 +2,7 @@
 
 ## Game Files redesign
 
+- Restore verified links and approved revision history for a single empty legacy feature with a preview and checked backup.
 - Prioritise Unreal files in each feature or pack. Open linked models, renders and exports with **View source files**, and keep the saved scene visible after reload.
 - Warn during technical approval when reported files are missing from the task’s feature. Keep approval available while offline.
 - Record the approved submission, reviewer findings, technical decision and linked paths in the Game Build timeline.

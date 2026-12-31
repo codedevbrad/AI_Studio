@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process'
+import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { linkSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,10 +11,10 @@ const model = 'Assets/Frame.blend'
 const mesh = 'Unreal/Content/Frame.uasset'
 const render = 'Assets/Frame.png'
 
-async function deliveryFixture() {
+async function deliveryFixture(file?: string) {
   const root = mkdtempSync(join(tmpdir(), 'task-delivery-'))
   onTestFinished(() => rmSync(root, { recursive: true, force: true, maxRetries: 3 }))
-  const app = await setup()
+  const app = await setup(file)
   const { db, game, tasks, service, owner } = app
   const { id, featureId } = tasks().tasks[0]!
   for (const dir of ['.ai-studio', 'Assets', 'Unreal/Content'])
@@ -112,3 +114,51 @@ it('keeps approvals without file reports out of the file revision history', asyn
   tasks(next('Completed'))
   expect(build().revisions).toEqual([])
 })
+
+it('previews and restores approved deliveries for one empty feature once, with a usable backup', async () => {
+  const profile = mkdtempSync(join(tmpdir(), 'restore-deliveries-'))
+  const file = join(profile, 'AI Studio', 'studio.sqlite')
+  onTestFinished(() => rmSync(profile, { recursive: true, force: true, maxRetries: 3 }))
+  const { tasks, game, featureId, report, submit, build, next, manifest, owner } = await deliveryFixture(file)
+  expect((await submit(report([model, mesh], [render]))).ok).toBe(true)
+  tasks(next('Awaiting approval'))
+  const before = tasks(next('Completed'))
+  const original = build()
+  const legacy = new DatabaseSync(file)
+  try {
+    legacy.exec('DELETE FROM build_revisions; DELETE FROM build_links')
+  } finally {
+    legacy.close()
+  }
+  const empty = build()
+  function restore(apply: boolean, version = empty.version) {
+    return spawnSync(process.execPath, ['scripts/restore-deliveries.mjs', game, featureId, String(version),
+      ...(apply ? ['--apply'] : [])], {
+      env: { APPDATA: profile, SystemRoot: process.env.SystemRoot }, windowsHide: true,
+      encoding: 'utf8', timeout: 10000,
+    })
+  }
+  const preview = restore(false)
+  expect(preview.status, preview.stderr).toBe(0)
+  expect(JSON.parse(preview.stdout)).toMatchObject({ applied: false, deliveries: [{ files: [model, mesh, render] }] })
+  expect(restore(true, empty.version - 1).status).toBe(1)
+  writeFileSync(manifest, JSON.stringify({ id: randomUUID() }))
+  expect(restore(true).status).toBe(1)
+  expect(build()).toEqual(empty)
+  writeFileSync(manifest, JSON.stringify({ id: game }))
+  const saved = restore(true)
+  expect(saved.status, saved.stderr).toBe(0)
+  const backup = new DatabaseSync(JSON.parse(saved.stdout).backup, { readOnly: true })
+  try {
+    expect(backup.prepare('SELECT * FROM build_links').all()).toEqual([])
+    expect(backup.prepare('SELECT * FROM build_revisions').all()).toEqual([])
+    expect(backup.prepare('SELECT status FROM tasks').get()?.status).toBe('Completed')
+  } finally {
+    backup.close()
+  }
+  expect(build().revisions[0]?.employeeId).toBe(owner)
+  expect(build()).toEqual({ ...original, version: original.version + 1 })
+  expect(tasks()).toEqual({ ...before, version: before.version + 1 })
+  expect(restore(true, build().version).status).toBe(1)
+  expect(build().revisions).toHaveLength(1)
+}, 30000)
