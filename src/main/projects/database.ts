@@ -35,6 +35,7 @@ import type { TaskReply } from '../../shared/tasks'
 import { addTaskOrder, addTaskReviews, taskSchema, workflowSchema } from '../tasks/schema.ts'
 import { applyTaskAction, checkTaskSchema } from '../tasks/store.ts'
 import { TaskError } from '../tasks/validation.ts'
+import { prepareDelivery, type CheckedDelivery } from '../tasks/delivery.ts'
 import type { StaffingPlan } from '../../shared/staffing'
 import type { TeamReply } from '../../shared/team'
 import type { SkillSnapshot } from '../../shared/skills'
@@ -565,9 +566,13 @@ export class ProjectDatabase {
     return transaction(this.db, () => applyRuntimeAction(this.db, projectId, action))
   }
 
-  tasks(projectId: string, action: unknown): TaskReply {
+  prepareDelivery(project: Project, taskId: string, ids: string[]) {
+    return prepareDelivery(this.db, project, taskId, ids)
+  }
+
+  tasks(projectId: string, action: unknown, delivery?: CheckedDelivery): TaskReply {
     try {
-      const snapshot = transaction(this.db, () => applyTaskAction(this.db, projectId, action))
+      const snapshot = transaction(this.db, () => applyTaskAction(this.db, projectId, action, undefined, delivery))
       return { ok: true, snapshot }
     } catch (error) {
       return {

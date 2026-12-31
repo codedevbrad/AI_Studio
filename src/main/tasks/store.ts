@@ -19,6 +19,7 @@ import { applySkillAction } from '../team/skills.ts'
 import { applyTeamAction } from '../team/store.ts'
 import { checkDeliveryReports, checkRehearsal, context, credit, log, readReview } from './records.ts'
 import { ensureTask, parseTaskAction } from './validation.ts'
+import type { CheckedDelivery } from './delivery.ts'
 import { applyWorkflow } from './workflow.ts'
 
 function taskQuery(ordered: boolean) {
@@ -359,7 +360,9 @@ function assign(db: DatabaseSync, game: string, action: Extract<TaskChange, { ty
 
 // ProjectDatabase holds an immediate transaction across selection, version
 // comparison, task history and the resulting snapshot.
-export function applyTaskAction(db: DatabaseSync, projectId: string, input: unknown, actor?: string): TaskSnapshot {
+export function applyTaskAction(
+  db: DatabaseSync, projectId: string, input: unknown, actor?: string, delivery?: CheckedDelivery,
+): TaskSnapshot {
   ensureTask(typeof projectId === 'string', 'Open this game first.')
   const active = db.prepare(queries.selected).get(projectId)
   ensureTask(active, 'Open this game first.')
@@ -381,6 +384,6 @@ export function applyTaskAction(db: DatabaseSync, projectId: string, input: unkn
       })
     }
   } else if (action.type === 'assign') assign(db, projectId, action)
-  else applyWorkflow(db, projectId, readTasks(db, projectId), action, actor)
+  else applyWorkflow(db, projectId, readTasks(db, projectId), action, actor, delivery)
   return snapshot(db, projectId, action.version + 1)
 }

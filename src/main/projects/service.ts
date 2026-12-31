@@ -43,7 +43,7 @@ import { ProjectDatabase } from './database'
 import { createWorkspace, setupGit, workspaceDestination } from './workspace'
 import {
   checkManifest,
-  readDescriptor,
+  verifyGameFolder,
   directory,
   moveRoot,
   projectView,
@@ -443,7 +443,10 @@ export class ProjectService {
               return { ok: false, error: 'Approval cancelled. The task remains open.' }
           }
         }
-        return this.db.tasks(project.id, request)
+        const delivery = (request.type === 'transition' || request.type === 'move') && request.reportIds
+          ? await this.db.prepareDelivery(project, request.id, request.reportIds)
+          : undefined
+        return this.db.tasks(project.id, request, delivery)
       })
     } catch (error) {
       return {
@@ -561,16 +564,7 @@ export class ProjectService {
         throw new Error('Select this game in Studio first.')
       const project = this.db.get(id)
       if (project.archived) throw new Error('Archived game.')
-      if (verifyFolder && project.root) {
-        if ((await realpath(project.root)) !== project.root) throw new Error('Relink game folder.')
-        if (project.kind === 'workspace') await checkManifest(project.root, id)
-        if (project.kind === 'import') {
-          const file = project.descriptor
-          if (!file || (await realpath(file)) !== file || !within(project.root, file))
-            throw new Error('Relink game descriptor.')
-          await readDescriptor(file)
-        }
-      }
+      if (verifyFolder && project.root) await verifyGameFolder(project)
       return run(project)
     })
     this.pending = task.then(

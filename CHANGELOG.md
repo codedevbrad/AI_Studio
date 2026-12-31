@@ -2,6 +2,8 @@
 
 ## Game Files redesign
 
+- Link verified delivery files and previews to their feature on desktop or Codex submission. Keep missing outputs visible in the original evidence.
+
 - Open the [Game Files workspace](docs/game-files.md) on a feature or reusable pack. Follow a shared selection through the folder explorer, scene inspector, connection map and actual project tree. Find the original inventory views under Project tools.
 - Record purpose, rationale, confirmed starter content, explicit inputs and markers on a linked reference image in SQLite. Preserve on-disk Unreal files and approved work.
 

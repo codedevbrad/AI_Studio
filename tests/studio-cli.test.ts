@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { expect, it, onTestFinished } from 'vitest'
@@ -222,6 +222,29 @@ it('keeps evidence and reviewer credit across reopening and leaves technical app
   } finally {
     reopened.close()
   }
+}, 30000)
+
+it('links verified owner evidence through the CLI once, including after a lost receipt', async () => {
+  const { run, ids, request, game, db, file, tasks, within } = await library()
+  const root = join(dirname(file), 'Pines')
+  mkdirSync(join(root, 'Assets'), { recursive: true })
+  const descriptor = join(root, 'Pines.uproject')
+  writeFileSync(descriptor, JSON.stringify({ FileVersion: 3 }))
+  db.update({ ...db.get(game), kind: 'import', root, descriptor })
+  const path = 'Assets/Frame.blend'
+  writeFileSync(join(root, path), 'test')
+  const session = run('start', request(run('context', ids).revision, 'Check frame.'))
+  const work = within(session.sessionId)
+  const checked = run('checklist', { ...work(session, 'Verified.'), criteria: [1] })
+  const receipt = run('evidence', { ...work(checked, 'Frame.'), files: [path, 'Assets/missing.fbx'] })
+  const submit = { ...work(receipt, 'Prepared frame.'), reportIds: [receipt.eventId] }
+  const version = tasks().version
+  const result = run('submit', submit)
+  expect(result.status).toBe('Internal review')
+  expect(run('submit', submit)).toEqual(result)
+  expect(db.gameBuild(game, { type: 'read' })).toMatchObject({
+    ok: true, build: { version: version + 1, links: [{ featureId: tasks().tasks[0]!.featureId, path }] },
+  })
 }, 30000)
 
 it('releases an interrupted session only after confirming the latest event', async () => {
