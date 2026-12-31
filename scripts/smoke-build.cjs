@@ -158,6 +158,7 @@ module.exports = async ({
   })
   await require('./smoke-previews.cjs')({
     game,
+    choose,
     page,
     until,
     rendered,

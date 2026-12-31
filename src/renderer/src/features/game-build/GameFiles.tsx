@@ -1,9 +1,11 @@
 import { useWorkChange } from '@/features/activity/useWorkChange'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, FileText, Folder, Link2, RefreshCw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Folders, FileText, Folder, Link2, RefreshCw } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { projectURL } from '@/features/projects/common'
+import { featureURL, fileURL, folderURL } from './file-links'
+import { FileWorkspace } from './FileWorkspace'
+export { featureURL, fileURL } from './file-links'
 import type { Project } from '../../../../shared/projects'
 import { sameGameFile, type GameCatalog, type GameFile } from '../../../../shared/game-files'
 import type { Feature } from '../../../../shared/game-build'
@@ -22,19 +24,6 @@ const sections = [
   ['decisions', 'Decisions'],
   ['tree', 'File tree'],
 ] as const
-
-export function fileURL(id: string, path: string, featureId = '') {
-  const params = new URLSearchParams({ tab: 'tree' })
-  if (path) params.set('file', path)
-  if (featureId) params.set('for', featureId)
-  return projectURL(id) + '/game-files?' + params
-}
-
-export function featureURL(id: string, featureId: string) {
-  return (
-    projectURL(id) + '/game-build?' + new URLSearchParams({ tab: 'features', feature: featureId })
-  )
-}
 
 export function GameFiles({ project }: { project: Project }) {
   return (
@@ -55,7 +44,9 @@ function FilesPage(props: Props) {
   const catalog = inventory?.root === project.root ? inventory?.catalog : undefined
   const [problem, setProblem] = useState('')
   const [refresh, setRefresh] = useState(0)
-  const tab = params.get('tab') ?? 'guide'
+  const tab = params.get('tab') ?? 'explorer'
+  const tool = sections.find(([name]) => name === tab)
+  const workspace = !tool && !params.has('file')
   const path = params.get('file')
   const files = catalog?.files ?? []
   const selected = path && files.find((f) => sameGameFile(f.path, path))
@@ -93,6 +84,14 @@ function FilesPage(props: Props) {
     heading.current?.closest('.game-content')?.scrollTo(0, 0)
   }, [params])
 
+  const switchView = (tab: string) => {
+    const next = new URLSearchParams({ tab })
+    for (const key of ['folder', 'pick']) {
+      const value = params.get(key)
+      if (value) next.set(key, value)
+    }
+    navigate(next)
+  }
   const open = (path: string) => {
     const next = new URLSearchParams(params)
     if (path) next.set('file', path)
@@ -103,29 +102,29 @@ function FilesPage(props: Props) {
     <section className="project-page game-build game-files" data-game-files>
       <div className="gb-between">
         <h1 ref={heading}>Game Files</h1>
+        <div className="fw-actions">
+          <select id="file-tools" className="gb-select" aria-label="Project tools"
+            value={tool?.[0] ?? ''} onChange={event => navigate({ tab: event.target.value })}>
+            <option value="" disabled>Project tools</option>
+            {sections.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
         {needsFiles && (
           <Button
             variant="outline"
             size="sm"
             data-refresh-files
             disabled={!catalog && !problem}
-            onClick={() => setRefresh((n) => n + 1)}
+            onClick={() => { void props.refresh(); setRefresh(n => n + 1) }}
           >
             <RefreshCw /> Refresh
           </Button>
         )}
+        </div>
       </div>
       <nav className="gb-tabs" aria-label="Game Files views">
-        {sections.map(([key, label]) => (
-          <button
-            key={key}
-            data-file-tab={key}
-            aria-pressed={tab === key}
-            onClick={() => navigate({ tab: key })}
-          >
-            {label}
-          </button>
-        ))}
+        <button data-file-tab="explorer" aria-pressed={workspace && tab === 'explorer'} onClick={() => switchView('explorer')}>
+          <Folders size={16} /> Folder explorer
+        </button>
       </nav>
       {from && (
         <Link className="gf-link" to={featureURL(project.id, from.id)}>
@@ -153,11 +152,13 @@ function FilesPage(props: Props) {
           5,000 files is shown.
         </p>
       )}
-      {path ? (
+      {workspace ? (
+        (catalog || problem || !project.root) && <FileWorkspace {...props} files={files} />
+      ) : path ? (
         <div className="gb-stack">
           <div className="gb-between">
             <Button size="sm" variant="outline" data-close-file onClick={() => open('')}>
-              <ArrowLeft /> Back to list
+              <ArrowLeft /> {params.has('pick') ? 'Back to workspace' : 'Back to list'}
             </Button>
             {selected && (
               <Button
@@ -402,7 +403,9 @@ export function FileLinks({ build, save, feature }: BuildSession & { feature: Fe
   return (
     <section className="gb-panel gb-stack">
       <div className="gb-between">
-        <h3>Game files · {links.length}</h3>
+        <Link className="gf-link" data-open-folder to={folderURL(build.projectId, feature.id)}>
+          <Folders size={16} /> Game files · {links.length}
+        </Link>
         {!locked && (
           <Button asChild size="sm" variant="outline">
             <Link data-find-file to={fileURL(build.projectId, '', feature.id)}>

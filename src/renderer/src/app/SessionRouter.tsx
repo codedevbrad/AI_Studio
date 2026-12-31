@@ -22,7 +22,7 @@ export function SessionRouter({ children }: { children: ReactNode }) {
       let url = href(to)
       const active = useLibrary.getState().activeId
       if (url === '/studio' && active) url = '/projects/' + encodeURIComponent(active) + '/studio'
-      if (url.endsWith('/game-build?tab=overview') || url.endsWith('/game-files?tab=guide')) {
+      if (url.endsWith('/game-build?tab=overview') || url.endsWith('/game-files?tab=explorer')) {
         url = url.slice(0, url.indexOf('?'))
       }
       if (url !== currentUrl && !confirmLeave()) return

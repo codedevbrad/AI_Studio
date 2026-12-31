@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronRight, FileText, Folder } from 'lucide-react'
 import type { GameFile } from '../../../../shared/game-files'
 
@@ -91,6 +91,14 @@ export function FileTree({
   open: (path: string) => void
   locate: string
 }) {
+  const container = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!locate) return
+    const frame = requestAnimationFrame(() => {
+      container.current?.querySelector('.gf-selected')?.scrollIntoView({ block: 'nearest' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [locate])
   const [query, setQuery] = useState('')
   const needle = query.trim().toLowerCase()
   const matching = useMemo(
@@ -116,7 +124,7 @@ export function FileTree({
           {matching.length} of {files.length} files
         </small>
       </div>
-      <div className="gf-tree gb-panel" data-file-tree>
+      <div ref={container} className="gf-tree gb-panel" data-file-tree>
         {matching.length ? (
           <Branch
             key={needle + ':' + locate}
