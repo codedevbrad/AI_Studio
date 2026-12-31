@@ -8,7 +8,7 @@ import {
   unmetDependencies,
 } from '../../shared/task-workflow.ts'
 import { checkDeliveryReports, checkRehearsal, context, credit, log, reviewFor } from './records.ts'
-import { linkDelivery, type CheckedDelivery } from './delivery.ts'
+import { linkDelivery, recordDeliveryRevision, type CheckedDelivery } from './delivery.ts'
 import { ensureTask, TaskError } from './validation.ts'
 
 type WorkflowAction = Extract<TaskChange, { type: 'dependencies' | 'hold' | 'transition' | 'move' }>
@@ -198,4 +198,6 @@ export function applyWorkflow(
   }
   db.prepare('UPDATE tasks SET updated_at=? WHERE project_id=? AND id=?').run(at, game, action.id)
   log(db, game, action.id, at, feature, event.message, event.reason, event.review, actor)
+  if (event.review?.kind === 'Approved' && current.assignment)
+    recordDeliveryRevision(db, game, current, current.assignment.ownerId)
 }

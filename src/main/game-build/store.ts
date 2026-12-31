@@ -337,10 +337,7 @@ function move(db: DatabaseSync, game: string, action: Extract<BuildChange, { typ
 }
 
 function report(db: DatabaseSync, game: string, value: RevisionInput) {
-  const { featureId, title, kind, independent, reason, verification, employeeId, commit, paths } =
-    value
-  const card = feature(db, game, featureId, independent)
-  const outside = independent || card.milestone_id === null
+  const { employeeId } = value
   let employeeName: string | null = null
   if (employeeId !== null) {
     const member = db
@@ -352,6 +349,17 @@ function report(db: DatabaseSync, game: string, value: RevisionInput) {
     ensureBuild(member, 'Choose a current member of this game.')
     employeeName = String(member.name)
   }
+  insertRevision(db, game, value, employeeName, new Date().toISOString())
+}
+
+// Task approvals use the assignment and timestamp preserved in review history.
+// Manual entries must first resolve a current employee in report().
+export function insertRevision(
+  db: DatabaseSync, game: string, value: RevisionInput, employeeName: string | null, at: string,
+) {
+  const { featureId, title, kind, independent, reason, verification, employeeId, commit, paths } = value
+  const card = feature(db, game, featureId, independent)
+  const outside = independent || card.milestone_id === null
   const number = Number(
     db
       .prepare(
@@ -367,7 +375,7 @@ function report(db: DatabaseSync, game: string, value: RevisionInput) {
   ).run(
     game,
     number,
-    new Date().toISOString(),
+    at,
     featureId,
     String(card.title),
     outside ? null : (card.milestone ?? null),

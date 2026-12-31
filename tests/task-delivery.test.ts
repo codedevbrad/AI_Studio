@@ -75,3 +75,40 @@ it('does not attach files from a replacement workspace or stop review while offl
   expect((await submit(report([model]))).ok).toBe(true)
   expect(build().links).toEqual([])
 })
+
+it('records the approved round once, with original credit, verified links and review notes', async () => {
+  const { tasks, build, report, submit, next, owner, game, db, featureId } = await deliveryFixture()
+  const assigned = tasks().tasks[0]!.assignment!
+  expect((await submit(report([model]))).ok).toBe(true)
+  tasks({ ...next('In progress'), reason: 'Revise frame.' })
+  expect(build().revisions).toEqual([])
+  expect((await submit(report([mesh, render], [render]))).ok).toBe(true)
+  tasks({ ...next('Awaiting approval'), reason: 'Verified clearance in Blender.' })
+  expect(build().revisions).toEqual([])
+  const before = build()
+  const remove = { type: 'unlink', version: before.version, featureId, path: render }
+  expect(db.gameBuild(game, remove).ok).toBe(true)
+  const approve = { ...next('Completed'), type: 'move' as const, beforeId: null, reason: 'Accepted geometry.' }
+  const done = tasks(approve)
+  expect(build().revisions).toHaveLength(1)
+  const revision = build().revisions[0]!
+  expect(revision).toMatchObject({
+    createdAt: done.history[0]!.at, title: 'T-001 · Check the terrain palette',
+    employeeId: owner, employeeName: assigned.ownerName, featureId,
+    paths: [mesh], reason: 'Review the mesh.', commit: null,
+  })
+  expect(revision.verification).toContain('Verified clearance in Blender.')
+  expect(revision.verification).toContain('Accepted geometry.')
+  expect(revision.verification).toContain('unlinked')
+  expect(() => tasks(approve)).toThrow()
+  expect(db.gameBuild(game, { ...remove, version: done.version, path: mesh }).ok).toBe(true)
+  expect(build().revisions).toEqual([revision])
+})
+
+it('keeps approvals without file reports out of the file revision history', async () => {
+  const { tasks, build, next } = await deliveryFixture()
+  tasks(next('Internal review'))
+  tasks(next('Awaiting approval'))
+  tasks(next('Completed'))
+  expect(build().revisions).toEqual([])
+})

@@ -6,6 +6,8 @@ Open a task and expand **Work sessions**. Each attempt shows its credited employ
 
 The owner confirms checklist items and reports delivery paths. Submission advances to Internal review. The reviewer starts a separate attempt and records findings. A request for changes returns work to In progress. A successful review waits for your approval. Original evidence and decisions remain visible after resubmission and completion.
 
+At technical approval, submissions with file evidence create a Game Build revision. Studio records the task number, assigned owner, submission note, reviewer findings, approval note and linked paths from that round. The revision records how many reported paths were unlinked. Very large submissions use numbered groups of up to 100 files. Rejected rounds remain in task history. Later unlinking keeps the approved revision intact.
+
 The [command guide](studio-communication.md) covers reporting, interruptions and recovery.
 
 [Dev Roadmap](roadmap/07-tasks.md) · [Game Build](game-build.md) · [Employees](core-team.md)

@@ -22,6 +22,8 @@ The [bridge](src/shared/ideas.ts) accepts validated commands. Only CLI capture s
 
 ## 10.9 · Verifying the handoff
 
+The [delivery workflow](src/main/tasks/delivery.ts) checks the selected workspace and file metadata asynchronously before the task transaction. Desktop and CLI submissions revalidate the task and report IDs in the write transaction and link only verified paths from those records. Technical approval snapshots the current submission’s paths and review notes in Game Build under the same version change. The activity importer cannot change feature membership.
+
 The [integration checks](docs/studio-verification.md) exercise independent command clients and Electron launches against temporary libraries. Progress writes validate the assignment and capture the resulting revision in one transaction. Progress changes only the last event on the attempt, so the writer can reuse the validated brief. Commands that change assignment data still read the resulting brief. Settings resolves the latest work event before reading its activity timestamp to avoid joining the full report history on every update.
 
 ## 10.8 · Local Settings
