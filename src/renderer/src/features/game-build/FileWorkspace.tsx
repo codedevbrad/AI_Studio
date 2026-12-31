@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import {
   Archive, ArrowLeft, Folder, FolderTree,
   Inbox, Layers, Link2, Package, Plus,
@@ -8,12 +8,12 @@ import { Button } from '@/components/ui/button'
 import type { GameFile } from '../../../../shared/game-files'
 import type { BuildSession } from './BuildProvider'
 import { lockedFeature } from './build-views'
-import { fileIndex, fileLabel, folderPath, isShared, resolveSelection,
+import { fileIndex, fileLabel, folderFiles, folderPath, isShared, isUnreal, resolveSelection,
   type FileFolder, type FileIndex, type WorkspaceView } from './file-workspace'
 import { ConnectionMap } from './ConnectionMap'
 import { FileGlyph } from './FileGlyph'
 import { FileTree } from './FileTree'
-import { SceneInspector } from './SceneInspector'
+import { SceneInspector, SceneThumbnail } from './SceneInspector'
 import { FileInspector } from './FileInspector'
 import { featureURL, fileURL } from './file-links'
 import './file-workspace.css'
@@ -22,8 +22,12 @@ export function FileWorkspace({ build, save, files, refreshKey }: BuildSession &
   const [params, navigate] = useSearchParams()
   const index = useMemo(() => fileIndex(build, files), [build, files])
   const { folder, entry } = resolveSelection(index, params.get('folder'), params.get('pick'))
+  const lists = folderFiles(folder, entry)
+  const sourceOnly = lists.sources.length > 0 && lists.linked.length === 0 && !params.has('pick')
   const mode = params.get('tab') ?? 'explorer'
   const tree = params.get('scope')
+  const reference = sourceOnly && mode === 'explorer' && !tree
+    ? build.scenes?.find(scene => scene.featureId === folder.id)?.image : undefined
   // Preserve the initial selection across refreshes and reclassification.
   // Replace the implicit visit so Back still returns to the previous page.
   useEffect(() => {
@@ -72,7 +76,7 @@ export function FileWorkspace({ build, save, files, refreshKey }: BuildSession &
           )}
         </div>
       ) : (
-        <Explorer {...view} index={index} choose={choose} />
+        <Explorer {...view} index={index} choose={choose} lists={lists} />
       )}
       {entry ? (
         <FileInspector {...view} index={index} refreshKey={refreshKey}
@@ -88,10 +92,21 @@ export function FileWorkspace({ build, save, files, refreshKey }: BuildSession &
           }} />
       ) : (
         <div className="fw-panel fw-empty">
-          <FolderTree />
-          <h3>{params.has('pick') ? 'File outside inventory' : 'No files in this folder'}</h3>
-          {params.has('pick') && <code>{params.get('pick')}</code>}
-          <p>Choose a file in the explorer or link one from the project tree.</p>
+          {reference
+            ? <SceneThumbnail key={refreshKey} id={build.projectId} path={reference} />
+            : <FolderTree />}
+          {sourceOnly ? (
+            <>
+              <h3 data-source-only>No Unreal files linked yet</h3>
+              <p>This folder only has source files in Assets/. Choose View source files to inspect them.</p>
+            </>
+          ) : (
+            <>
+              <h3>{params.has('pick') ? 'File outside inventory' : 'No files in this folder'}</h3>
+              {params.has('pick') && <code>{params.get('pick')}</code>}
+              <p>Choose a file in the explorer or link one from the project tree.</p>
+            </>
+          )}
           <Link className="gf-link" to={fileURL(build.projectId, '', folder.feature?.id)}>Browse project tree</Link>
         </div>
       )}
@@ -135,7 +150,10 @@ function ViewPicker({ index, folder, choose, entry, select }: WorkspaceView & Fo
   )
 }
 
-function Explorer({ build, save, index, folder, entry, select, choose }: WorkspaceView & FolderNav) {
+function Explorer({ build, save, index, folder, entry, select, choose, lists }: WorkspaceView & FolderNav & {
+  lists: ReturnType<typeof folderFiles>
+}) {
+  const { sources, linked, viewingSources, visible } = lists
   const feature = folder.feature
   const pack = folder.group === 'Reusable packs'
   const locked = feature && lockedFeature(build, feature)
@@ -174,39 +192,59 @@ function Explorer({ build, save, index, folder, entry, select, choose }: Workspa
             </div>
           ))}
         </div>
-        <FolderFiles key={folder.id} folder={folder} entry={entry} select={select} />
+        {sources.length > 0 && (
+          <button className="fw-sources"
+            data-view-sources={!viewingSources || undefined}
+            data-return-linked={viewingSources || undefined}
+            onClick={() => select(viewingSources ? linked[0]?.path ?? '' : sources[0]!.path)}>
+            {viewingSources ? <ArrowLeft size={16} /> : <Folder size={16} />}
+            {viewingSources ? 'Back to linked files' : 'View source files'}
+            <small>{viewingSources ? linked.length : sources.length}</small>
+          </button>
+        )}
+        <FolderFiles key={folder.id + ':' + viewingSources} folder={folder} entry={entry}
+          entries={visible} sources={viewingSources} select={select} />
       </div>
     </div>
   )
 }
 
-function FolderFiles({ folder, entry, select }: Pick<WorkspaceView,'folder'|'entry'|'select'>) {
+function FolderFiles({ folder, entry, select, entries, sources }: Pick<WorkspaceView,'folder'|'entry'|'select'> & {
+  entries: FileFolder['entries']
+  sources: boolean
+}) {
   const [limit, setLimit] = useState(60)
   const [filter, setFilter] = useState('')
-  const files = folder.entries.filter(e => e.path.toLowerCase().includes(filter.toLowerCase().trim()))
+  const query = filter.trim().toLowerCase()
+  const files = entries.filter(e => e.path.toLowerCase().includes(query))
   const visible = files.slice(0, limit)
   if (entry && !visible.includes(entry) && files.includes(entry)) visible.unshift(entry)
   return (
     <>
-      {(folder.entries.length > 12 || filter) && (
+      {(entries.length > 12 || filter) && (
         <input type="search" className="gb-select" aria-label="Search in folder" placeholder="Search in folder"
           value={filter} onChange={e => { setFilter(e.target.value); setLimit(60) }} />
       )}
-      {!files.length && (
+      {!files.length && (filter || !folder.entries.length) && (
         <p className="fw-hint">
           {filter ? 'No matches.' : folder.id === 'starter' ? 'Confirm the origin in Edit details to group template files here.' : 'No files yet.'}
         </p>
       )}
       <div className="fw-list">
-        {visible.map(item => (
-          <button key={item.path} className="fw-row" data-pick={item.path} title={item.path}
-            aria-pressed={item === entry} onClick={() => select(item.path)}>
-            <FileGlyph entry={item} />
-            <span><strong>{item.path.split('/').at(-1)}</strong>
-              <small>{fileLabel(item)}{item.note?.origin === 'modified' && ' · Modified'}</small>
-            </span>
-            {isShared(item) && <Link2 size={15} aria-label="Shared" />}
-          </button>
+        {visible.map((item, i) => (
+          <Fragment key={item.path}>
+            {folder.feature && (!i || isUnreal(item) !== isUnreal(visible[i - 1]!)) && (
+              <h4 className="fw-label">{sources ? 'Source files · Assets/' : isUnreal(item) ? 'Unreal files' : 'Other linked files'}</h4>
+            )}
+            <button className="fw-row" data-pick={item.path} title={item.path}
+              aria-pressed={item === entry} onClick={() => select(item.path)}>
+              <FileGlyph entry={item} />
+              <span><strong>{item.path.split('/').at(-1)}</strong>
+                <small>{fileLabel(item)}{item.note?.origin === 'modified' && ' · Modified'}</small>
+              </span>
+              {isShared(item) && <Link2 size={15} aria-label="Shared" />}
+            </button>
+          </Fragment>
         ))}
         {files.length > limit && <Button variant="outline" size="sm" onClick={() => setLimit(limit + 60)}>Show more</Button>}
       </div>

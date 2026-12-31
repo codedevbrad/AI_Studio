@@ -25,6 +25,31 @@ export interface WorkspaceView {
   select: (path: string) => void
 }
 
+// Only the top-level Assets directory holds external sources. Assets under
+// Unreal/Content and similarly named folders stay in the ordinary linked list.
+// Imported Unreal games can have Content/ right at the project root.
+export const isUnreal = (entry: FileEntry) =>
+  /^(?:unreal\/|content\/.*\.(?:umap|uasset)$)/i.test(entry.path)
+const isSource = (entry: FileEntry) => /^assets\//i.test(entry.path)
+
+function order(entry: FileEntry) {
+  return isUnreal(entry) ? 0 : isSource(entry) ? 2 : 1
+}
+
+export function folderFiles(folder: FileFolder, entry?: FileEntry) {
+  const sources = folder.feature ? folder.entries.filter(isSource) : []
+  const linked = sources.length ? folder.entries.filter(item => !isSource(item)) : folder.entries
+  // The path, already in browser history, determines which list to reveal
+  // after returning from a scene, the tree or a connection.
+  const viewingSources = !!entry && sources.includes(entry)
+  return { sources, linked, viewingSources, visible: viewingSources ? sources : linked }
+}
+
+function initialFile(folder: FileFolder) {
+  const first = folder.entries[0]
+  return first && folder.feature && isSource(first) ? undefined : first
+}
+
 export function fileIndex(build: BuildSnapshot, files: GameFile[]) {
   // One path can be visible in many folders. Keep missing references without
   // ever treating an annotation as evidence of a readable file.
@@ -59,6 +84,7 @@ export function fileIndex(build: BuildSnapshot, files: GameFile[]) {
     const folder = byId.get(link.featureId)
     if (folder) attach(folder, resolve(link.path))
   }
+  for (const folder of folders) folder.entries.sort((a, b) => order(a) - order(b))
   for (const note of build.fileNotes ?? []) {
     const entry = resolve(note.path)
     entry.note = note
@@ -83,8 +109,11 @@ export function resolveSelection(index: FileIndex, id: string | null, path: stri
   const found = path ? index.entries.get(path.toLowerCase()) : undefined
   // A path wins if a saved link or starter classification just changed.
   const folder = requested && (!found || found.folders.includes(requested)) ? requested
-    : found?.folders[0] ?? index.folders.find(f => f.entries.length) ?? index.unassigned
-  return { folder, entry: found ?? (path ? undefined : folder.entries[0]) }
+    : found?.folders[0]
+      ?? index.folders.find(f => f.feature && f.entries[0] && isUnreal(f.entries[0]))
+      ?? index.folders.find(f => f.entries.length)
+      ?? index.unassigned
+  return { folder, entry: found ?? (path ? undefined : initialFile(folder)) }
 }
 
 export const basename = (path: string) => path.split('/').at(-1) ?? path
@@ -103,5 +132,5 @@ export const isShared = (entry: FileEntry) => entry.folders.filter(f => f.featur
 
 export function folderPath(folder: FileFolder, entry: FileEntry | undefined) {
   return entry && folder.entries.some(e => sameGameFile(e.path, entry.path))
-    ? entry.path : folder.entries[0]?.path ?? ''
+    ? entry.path : initialFile(folder)?.path ?? ''
 }

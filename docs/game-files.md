@@ -9,6 +9,10 @@ Open **Studio → Game Files** for the active game. The three views follow one s
 3. **Scene inspector** — use a linked PNG or JPEG as a reference. Place, move and remove numbered markers for linked files. Check reload, keyboard access, unavailable references and selection across views.
 4. **Connection map** — follow explicit inputs and reverse uses. Cross to another folder that shares the same file. Test the complete workflow in Electron with a disposable game, including narrow layouts and history.
 
+## Unreal and source files
+
+The folder explorer puts files under Unreal/ first. It also recognises .uasset and .umap files under Content/ in directly imported projects. **View source files** opens the linked files under the game's Assets directory. Source models, exports and renders remain there, ready to reuse. Use the project tree to check the exact locations of both the original and the imported Unreal package.
+
 ## How to organise a game
 
 - Use **Game Build** to create a feature. Link files from its detail page or from Game Files. Every feature has a virtual folder, even when empty. Mark reusable work as a pack. A single file can belong to several folders and remains in its original location.

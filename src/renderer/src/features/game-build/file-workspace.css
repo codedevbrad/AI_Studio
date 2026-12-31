@@ -22,6 +22,23 @@
   margin-bottom: 6px;
 }
 .fw-folders .fw-label { margin: 3px 9px 7px; }
+.fw-list .fw-label { margin: 12px 9px 5px; }
+.fw-sources {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  padding: 9px;
+  gap: 7px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--card);
+  border-radius: var(--control-radius);
+  margin-bottom: 7px;
+}
+.fw-sources:hover { background: var(--selected); }
+.fw-sources small { margin-left: auto; }
 .fw-row {
   display: flex;
   gap: 9px;
