@@ -1,5 +1,7 @@
 # AI Studio
 
+Choose a theme in [Settings → Appearance](docs/appearance.md) or use the palette button in the top navigation. AI Studio starts with Mineral and Cyan.
+
 Open [Inspiration](docs/inspiration.md) from the global navigation to collect studio-wide images, GIFs and motion clips. No game is required. Manage copies and manual backups in **Settings → Inspiration storage**.
 
 A local Windows companion for Unreal Engine. Plan and review work here, then open the game yourself in Unreal for playtesting.

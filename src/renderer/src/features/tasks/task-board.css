@@ -105,7 +105,7 @@
   min-width: 0;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   padding: 7px 10px;
   font-size: 13px;
   color: var(--foreground);
@@ -113,8 +113,8 @@
   text-overflow: ellipsis;
 }
 .tasks-filter-fields [data-filtered='true'] {
-  border-color: #6b8247;
-  background: #21291a;
+  border-color: var(--primary);
+  background: var(--selected);
 }
 .tasks-search input {
   padding-left: 35px;
@@ -128,7 +128,7 @@
   color: var(--destructive);
 }
 .tasks-page [data-stage] {
-  --stage: #b7c0ca;
+  --stage: var(--muted-foreground);
 }
 .tasks-page [data-stage='Planning'] {
   --stage: #9fbaf9;
@@ -215,7 +215,7 @@
   gap: 8px;
   font-size: 16px;
   font-weight: 620;
-  background: #1f2326;
+  background: var(--frame);
   align-items: center;
   padding: 12px 16px;
 }
@@ -236,7 +236,7 @@
   gap: 10px;
   padding: 12px 16px;
   align-items: center;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
   font-size: 13px;
 }
 .tasks-update {
@@ -256,7 +256,7 @@
   height: 6px;
 }
 .tasks-distribution progress::-webkit-progress-bar {
-  background: #343a40;
+  background: var(--muted);
   border-radius: 4px;
 }
 .tasks-distribution progress::-webkit-progress-value {
@@ -282,22 +282,22 @@
   min-width: 0;
   overflow-x: auto;
   padding-bottom: 12px;
-  scrollbar-color: #525b65 #171a1d;
+  scrollbar-color: #ffffff52 transparent;
 }
 .tasks-lane {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 292px;
-  border-radius: 12px;
-  border: 1px solid #2c3136;
-  background: #16191c;
+  border-radius: var(--panel-radius);
+  border: 1px solid transparent;
+  background: var(--frame);
   padding: 0 9px 9px;
   gap: 10px;
 }
 .tasks-lane[data-target='true'] {
-  background: #1e251c;
-  border-color: #7f9e50;
+  background: var(--selected);
+  border-color: var(--primary);
 }
 .tasks-list {
   overflow: hidden;
@@ -314,7 +314,7 @@
   justify-content: start;
   gap: 9px;
   padding: 10px 14px;
-  background: #1e2226;
+  background: var(--card);
 }
 .tasks-page :is(.tasks-lane, .tasks-group) h3 span:first-child {
   display: flex;
@@ -333,15 +333,15 @@
   font-size: 12px;
   padding: 0 7px;
   border-radius: 5px;
-  background: #2a2e33;
-  color: #c7cdd4;
+  background: var(--muted);
+  color: var(--muted-foreground);
 }
 .tasks-lane article {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   position: relative;
   border: 1px solid var(--border);
-  background: #1e2226;
+  background: var(--card);
   border-radius: 9px;
 }
 .tasks-lane article[draggable='true'] {
@@ -357,14 +357,14 @@
   background: var(--primary);
 }
 .tasks-lane article:hover {
-  border-color: #6b8247;
+  border-color: var(--primary);
 }
 .tasks-link {
   display: grid;
   text-align: left;
   gap: 10px;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -397,7 +397,7 @@
 }
 .tasks-flags [data-level='High'],
 .tasks-risk {
-  color: #ffca84;
+  color: var(--warning);
 }
 .tasks-flags [data-level='Critical'] {
   color: var(--destructive);
@@ -414,7 +414,7 @@
 }
 .tasks-lane .tasks-move-buttons {
   padding: 5px 9px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .tasks-move-buttons button {
   justify-content: center;
@@ -424,7 +424,7 @@
   border-radius: 5px;
   font-weight: 550;
   font-size: 12px;
-  color: #c7cdd4;
+  color: var(--muted-foreground);
 }
 .tasks-move-buttons button:disabled {
   color: #737e89;
@@ -434,7 +434,7 @@
 }
 .tasks-move-buttons button:enabled:hover {
   color: var(--primary);
-  background: #2a3326;
+  background: var(--selected);
 }
 .tasks-drop-end {
   padding-block: 12px;
@@ -445,14 +445,14 @@
 .tasks-drop-end[data-insert='true'] {
   color: var(--primary);
   border: 1px dashed currentColor;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
 }
 .tasks-group article {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 10px 0 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .tasks-group .tasks-link {
   flex: 1;

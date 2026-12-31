@@ -1,5 +1,9 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { ImagePlus, Images, Sparkles } from 'lucide-react'
+import { useSearchParams } from 'react-router'
+import type { Filters } from './filters'
+import { useSelection } from '@/app/selection'
+import { Frame } from '@/app/Frame'
+import { ImagePlus, Images, Sparkles, Compass, LayoutGrid, FolderHeart, Folder, Heart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { metadata } from '../../../../shared/inspiration'
 import { useInspiration } from './useInspiration'
@@ -11,7 +15,7 @@ import { Organise } from './Organise'
 import { CategoryBrowser } from './CategoryBrowser'
 import './inspiration.css'
 
-const tabs = ['Discover', 'Categories', 'Collections', 'Favourites'] as const
+const tabs = { Discover: Compass, Categories: LayoutGrid, Collections: FolderHeart, Favourites: Heart }
 
 export function Inspiration() {
   const state = useInspiration()
@@ -19,7 +23,16 @@ export function Inspiration() {
   const [files, setFiles] = useState<File[] | null>(null)
   const [generate, setGenerate] = useState(false)
   const [choice, setChoice] = useState<StyleSelection>({ style: '', theme: '' })
-  const [tab, setTab] = useState<typeof tabs[number]>('Discover')
+  const [params, setParams] = useSearchParams()
+  const tab = (Object.keys(tabs) as Array<keyof typeof tabs>).find(name => name === params.get('view')) ?? 'Discover'
+  const [filters, setFilters] = useState<Filters>({})
+  useSelection(tab)
+  function openView(view: keyof typeof tabs, collection = '') {
+    setFiles(null)
+    setCategory('')
+    setFilters(collection ? { collections: collection } : {})
+    setParams(view === 'Discover' ? {} : { view })
+  }
   const [category, setCategory] = useState('')
   const selected = metadata('')
   if (tab === 'Categories') {
@@ -44,6 +57,29 @@ export function Inspiration() {
   }, [])
 
   return (
+    <Frame sidebar={<>
+      <h2>Library</h2>
+      <div className="game-pages" role="group" aria-label="Library view">
+        {(Object.keys(tabs) as Array<keyof typeof tabs>).map(name => {
+          const Icon = tabs[name]
+          return <button key={name} data-ins-tab={name} aria-pressed={name === tab}
+            className={name === tab ? 'active' : ''}
+            onClick={() => openView(name)}><Icon /> {name}</button>
+        })}
+      </div>
+      {!!library?.collections.length && <>
+        <h3>Moodboards</h3>
+        <div className="game-pages">
+          {library.collections.map(name => {
+            const active = tab === 'Collections' && filters.collections === name
+            return <button key={name} title={name} aria-pressed={active} className={active ? 'active' : ''}
+              onClick={() => openView('Collections', name)}>
+              <Folder /><span className="truncate">{name}</span>
+            </button>
+          })}
+        </div>
+      </>}
+    </>}>
     <div className="ins-page" data-ins-ready={library ? true : undefined} data-over={over}
       onDragOver={e => {
         e.preventDefault()
@@ -66,15 +102,12 @@ export function Inspiration() {
       {generate && <Generate state={state} initial={selected} close={() => setGenerate(false)} />}
       {files && <AddMedia initial={selected} state={state} close={() => setFiles(null)} files={files} />}
       <LibraryFeedback state={state} />
-      <div className="ins-tabs" role="group" aria-label="Library view">
-        {tabs.map(name =>
-          <button key={name} data-ins-tab={name} aria-pressed={name === tab}
-            onClick={() => { setFiles(null); setCategory(''); setTab(name) }}>{name}</button>)}
-      </div>
       {library && (tab === 'Categories'
         ? <CategoryBrowser library={library} edit={state.edit} category={category}
             choice={choice} change={setChoice} choose={name => { setFiles(null); setCategory(name) }} />
-        : <Organise key={tab} library={library} edit={state.edit} tab={tab} />)}
+        : <Organise key={tab} library={library} edit={state.edit} tab={tab}
+            selection={tab === 'Collections' ? [filters, setFilters] : undefined} />)}
     </div>
+    </Frame>
   )
 }

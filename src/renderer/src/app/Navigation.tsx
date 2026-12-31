@@ -64,7 +64,7 @@ export function Navigation({ crumbs, back, forward }: NavigationProps) {
   const [first, ...middle] = crumbs.slice(0, -1).filter((crumb): crumb is Parent => !!crumb.to)
   const current = crumbs.at(-1)
   return (
-    <div className="app-navigation flex min-w-0 items-center gap-1">
+    <header className="app-navigation flex min-w-0 items-center gap-1">
       <Button
         variant="outline"
         size="sm"
@@ -107,6 +107,6 @@ export function Navigation({ crumbs, back, forward }: NavigationProps) {
           </strong>
         )}
       </nav>
-    </div>
+    </header>
   )
 }

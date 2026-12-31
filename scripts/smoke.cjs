@@ -100,6 +100,11 @@ app.once('browser-window-created', (_event, window) => {
       }
       await until('document.querySelector(".office img")?.naturalWidth > 0')
       await until('!!document.querySelector(".office canvas")')
+      await require('./smoke-themes.cjs')({ window, click, until, evaluate, snapshot })
+      if (process.argv.includes('--themes-only')) {
+        window.close()
+        return
+      }
       await require('./smoke-loft.cjs')({ evaluate, click, until, snapshot })
       await snapshot('smoke')
       await click('[aria-label="Expand studio"]')

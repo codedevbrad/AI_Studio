@@ -1,104 +1,93 @@
 .game-workspace {
-  display: grid;
-  grid-template-columns: 222px minmax(0, 1fr);
-  height: 100%;
-  min-height: 0;
+  display:grid;
+  grid-template-columns:var(--rail) minmax(0,1fr);
+  height:100%;
+  min-height:0;
+  padding:0 12px 12px 0;
 }
-.game-content {
-  min-width: 0;
-  overflow: auto;
-  container-type: inline-size;
+.game-workspace[data-collapsed=true] { grid-template-columns:68px minmax(0,1fr); }
+.game-workspace:not(:has(.game-sidebar)) { grid-template-columns:minmax(0,1fr); padding-left:12px; }
+.surface {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  min-height:0;
+  background:var(--background);
+  border-radius:26px;
+  overflow:hidden;
+}
+.game-content, .global-content {
+  min-width:0;
+  overflow:auto;
+  container-type:inline-size;
 }
 .game-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 16px 10px;
-  background: #151719;
-  border-right: 1px solid var(--border);
-  overflow: auto;
-  font-size: 14px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  padding:8px 12px 12px;
+  overflow:auto;
+  font-size:clamp(14px,1.06vw,17px);
+  font-weight:600;
+  min-width:0;
 }
-.game-sidebar svg {
-  width: 17px;
-  height: 17px;
-  flex: none;
+.game-sidebar h2 { font-size:1.25em; margin:6px 10px 0; }
+.game-sidebar h3 { font-size:.9em; margin:8px 10px -12px; color:var(--muted-foreground); }
+.game-sidebar svg { width:1.2em; height:1.2em; flex:none; }
+.game-sidebar :is(.game-identity,.game-pages a,.game-pages button,.rail-toggle), .game-picker .game-option {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  text-align:left;
+  padding:clamp(9px,1.4vh,15px) 12px;
+  border-radius:13px;
 }
-.game-sidebar button {
-  cursor: pointer;
-}
-.game-sidebar :is(.game-identity, .game-pages a, .rail-toggle, .game-option) {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  padding: 11px 10px;
-  color: #c5c9cd;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  font-weight: 550;
-}
-.game-sidebar .game-identity {
-  background: #1d2023;
-  border-color: var(--border);
-  color: var(--foreground);
-  padding: 11px 8px;
-}
+.game-picker .game-option:hover { background:var(--muted); }
+.game-identity, .game-sidebar :is(button,a):hover { background:var(--card); }
+.game-identity { flex:none; }
 .game-mark {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: none;
-  place-items: center;
-  background: linear-gradient(145deg, #475e2a, #233022);
-  color: var(--primary);
-  font: bold 16px monospace;
-  border-radius: 6px;
+  display:grid;
+  width:32px;
+  height:32px;
+  flex:none;
+  place-items:center;
+  background:var(--selected);
+  color:var(--primary);
+  font-weight:700;
+  border-radius:10px;
 }
-.game-identity small {
-  font-weight: 400;
-  color: var(--muted-foreground);
-}
-.game-pages {
-  display: grid;
-  gap: 4px;
-}
+.game-identity small { font-weight:400; color:var(--muted-foreground); }
+.game-pages { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; }
 .game-sidebar .game-pages .active {
-  color: var(--primary);
-  background: #29341e;
-  border-color: #48582c;
+  color:var(--primary);
+  background:var(--selected);
+  box-shadow:inset 4px 0 var(--primary);
 }
-.game-sidebar :is(button, a):hover {
-  background: var(--muted);
-  color: var(--foreground);
+.game-sidebar .rail-toggle { margin-top:auto; }
+.game-picker { width:min(420px,90vw); padding:12px; max-height:76vh; }
+.game-picker .game-option { width:100%; }
+.game-picker button.game-option { justify-content:space-between; }
+.game-picker a.game-option { margin-top:10px; color:var(--primary); }
+.game-workspace[data-collapsed=true] .rail-copy { display:none; }
+.game-workspace[data-collapsed=true] :is(.game-identity, .rail-toggle, .game-pages a) {
+  justify-content:center;
+  padding-inline:4px;
 }
-.game-sidebar .rail-toggle {
-  margin-top: auto;
-}
-.game-picker {
-  width: min(420px, 90vw);
-  padding: 12px;
-  max-height: 76vh;
-}
-.game-picker .game-option {
-  width: 100%;
-}
-.game-picker button.game-option {
-  justify-content: space-between;
-}
-.game-picker a.game-option {
-  margin-top: 10px;
-  color: var(--primary);
-}
-.game-workspace[data-collapsed='true'] {
-  grid-template-columns: 64px minmax(0, 1fr);
-}
-.game-workspace[data-collapsed='true'] .rail-copy {
-  display: none;
-}
-.game-workspace[data-collapsed='true'] :is(.game-identity, .rail-toggle, .game-pages a) {
-  justify-content: center;
-  padding-inline: 4px;
+@media (max-width:940px) {
+  .game-workspace { grid-template-columns:minmax(0,1fr); padding-left:12px; }
+  .game-sidebar[popover]:not(:popover-open) { display:none; }
+  .game-sidebar[popover] {
+    inset:52px auto auto 8px;
+    width:240px;
+    max-height:calc(100dvh - 62px);
+    background:var(--frame);
+    color:var(--foreground);
+    border-radius:18px;
+    box-shadow:0 12px 32px #0007;
+    gap:10px;
+  }
+  .game-sidebar .rail-toggle { display:none; }
+  .surface { border-radius:20px; }
 }
 @container (width < 860px) {
   .game-content .panes {
@@ -110,7 +99,7 @@
     min-height: 100%;
   }
   .game-content .project-page {
-    padding: 20px 14px;
+    padding: 8px 14px 20px;
   }
   .game-content .project-profile {
     grid-template-columns: minmax(0, 1fr);
@@ -119,39 +108,8 @@
     max-height: 150px;
   }
 }
-@media (max-width: 860px) {
-  .game-workspace[data-collapsed='false'] {
-    grid-template-columns: 178px minmax(0, 1fr);
-  }
-  .game-sidebar {
-    font-size: 13px;
-  }
-  .game-content .toolbar {
-    flex-wrap: wrap;
-    min-height: 64px;
-    height: auto;
-    gap: 5px;
-  }
-  .game-content .toolbar h1 {
-    max-width: 100px;
-  }
-  .game-content .workspace {
-    grid-template-rows: auto minmax(390px, 1fr);
-    padding-inline: 10px;
-  }
-}
-@media (max-width: 620px) {
-  .game-workspace[data-collapsed='false'] {
-    grid-template-columns: 124px minmax(0, 1fr);
-  }
-  .game-sidebar {
-    padding: 8px 4px;
-    font-size: 11px;
-  }
-  .game-pages a {
-    overflow-wrap: anywhere;
-  }
-  .game-content .toolbar {
-    padding-block: 6px;
-  }
+@container (width < 680px) {
+  .toolbar { flex-wrap:wrap; min-height:54px; gap:6px; padding-bottom:6px; }
+  .toolbar h1 { max-width:160px; }
+  .workspace { grid-template-rows:auto minmax(390px,1fr); }
 }

@@ -53,7 +53,7 @@
   flex: 1;
 }
 .project-error {
-  color: #ffb0a9;
+  color: var(--destructive);
   background: #281c1c;
   border: 1px solid #70413d;
   border-radius: 10px;
@@ -85,7 +85,7 @@
   border: 1px solid var(--border);
   width: 100%;
   min-width: 0;
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   padding: 9px 12px;
   cursor: text;
   font-size: 14px;
@@ -141,13 +141,13 @@
   color: #9acaff;
 }
 .project-health[data-health='Attention'] {
-  color: #ffcc84;
+  color: var(--warning);
 }
 .project-health[data-health='Connected'] {
   color: var(--primary);
 }
 .project-health[data-health='Disconnected'] {
-  color: #ff9085;
+  color: var(--destructive);
 }
 .project-create {
   max-width: 940px;
@@ -175,8 +175,8 @@
   border-color: var(--muted-foreground);
 }
 .project-modes label:has(:checked) {
-  background: #23291e;
-  border-color: #91bc37;
+  background: var(--selected);
+  border-color: var(--primary);
 }
 .project-modes label:has(:checked) span {
   color: var(--primary);

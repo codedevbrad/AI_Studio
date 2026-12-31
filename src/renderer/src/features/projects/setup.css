@@ -29,10 +29,10 @@
   border-color: var(--primary);
 }
 .setup-progress li[data-complete='true'] {
-  border-color: #5c7a33;
+  border-color: var(--primary);
 }
 .setup-progress span {
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   background: var(--muted);
   display: grid;
   place-items: center;

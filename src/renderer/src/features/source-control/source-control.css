@@ -23,7 +23,7 @@
   padding: 10px 0;
 }
 .source-control li + li {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .source-control details summary {
   color: var(--primary);
@@ -46,7 +46,7 @@
   width: 100%;
   margin-top: 6px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   display: block;
   background: var(--background);
   padding: 10px;

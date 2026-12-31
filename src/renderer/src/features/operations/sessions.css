@@ -21,7 +21,7 @@
   font-size: 13px;
   font-weight: 580;
   cursor: pointer;
-  border-radius: 7px;
+  border-radius: var(--control-radius);
 }
 .ops-tabs a[aria-current],
 .ops-filters button[aria-pressed='true'] {
@@ -65,7 +65,7 @@
   padding-inline: 10px;
   gap: 8px;
   background: var(--card);
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   border: 1px solid var(--border);
 }
 .ops-search input {
@@ -82,7 +82,7 @@
   color: var(--primary);
 }
 .ops-session + .ops-session {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .ops-select {
   display: grid;
@@ -156,11 +156,11 @@
   appearance: none;
 }
 .ops-percent progress::-webkit-progress-bar, .work-attempt progress::-webkit-progress-bar {
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   background: var(--muted);
 }
 .ops-percent progress::-webkit-progress-value, .work-attempt progress::-webkit-progress-value {
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   background: var(--primary);
 }
 .ops-status {
@@ -175,14 +175,14 @@
   color: var(--muted-foreground);
 }
 .ops-session[data-attention='true'] .ops-status, .ops-control [data-op-pending] strong {
-  color: #ffcb79;
+  color: var(--warning);
 }
 .ops-expand {
   display: grid;
   grid-template-columns: minmax(230px, .85fr) minmax(0, 1.6fr);
   gap: 22px;
   padding: 18px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
   background: var(--background);
 }
 .ops-expand aside, .ops-control {
@@ -192,14 +192,14 @@
   min-width: 0;
 }
 .ops-control {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
   padding-top: 15px;
 }
 .ops-control button {
   justify-self: start;
 }
 .ops-control [data-op-stop] {
-  color: #ffcb79;
+  color: var(--warning);
 }
 .ops-expand h3 {
   font-size: 14px;

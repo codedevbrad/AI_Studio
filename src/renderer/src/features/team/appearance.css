@@ -36,7 +36,7 @@ dialog.emp-dialog:has(.look-editor) {
 }
 .look-preview .emp-portrait {
   width: 46px;
-  border-radius: 7px;
+  border-radius: var(--control-radius);
 }
 .look-preview :is(h3, p) {
   overflow: hidden;
@@ -82,7 +82,7 @@ dialog.emp-dialog:has(.look-editor) {
 .look-accessories label {
   background: var(--background);
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--control-radius);
 }
 .look-strip label,
 .look-strip button {
@@ -120,7 +120,7 @@ dialog.emp-dialog:has(.look-editor) {
 .look-editor .look-strip button[aria-pressed='true'],
 .look-accessories label:has(input:checked) {
   color: var(--primary);
-  background: #29351e;
+  background: var(--selected);
 }
 .look-editor :is(label, button) svg:not(.emp-portrait) {
   height: 16px;

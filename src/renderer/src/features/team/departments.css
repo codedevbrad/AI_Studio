@@ -13,7 +13,7 @@
 .dept-panel :where(select, input, textarea) {
   padding: 7px 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   background: var(--background);
   max-width: 100%;
   min-width: 0;
@@ -66,7 +66,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--separator);
 }
 .dept-index > div {
   padding: 6px;
@@ -82,15 +82,15 @@
   font-size: 13px;
   font-weight: 600;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
 }
 .dept-index button:hover {
   background: var(--muted);
 }
 .dept-index button[aria-pressed='true'] {
   color: var(--primary);
-  background: #29341e;
-  border-color: #48582c;
+  background: var(--selected);
+  border-color: var(--primary);
 }
 .dept-index button span:last-child {
   font:
@@ -104,13 +104,13 @@
   width: 26px;
   height: 26px;
   background: color-mix(in srgb, currentColor 10%, transparent);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
 }
 .dept-summary {
   display: grid;
   gap: 15px;
   padding: 18px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--separator);
 }
 .dept-metric {
   font-size: 12px;
@@ -126,7 +126,7 @@
   overflow: hidden;
 }
 .dept-metric progress::-webkit-progress-bar {
-  background: var(--border);
+  background: var(--background);
 }
 .dept-metric progress::-webkit-progress-value {
   background: var(--primary);
@@ -139,7 +139,7 @@
   padding: 13px 18px;
 }
 .dept-person + .dept-person {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .dept-actions {
   display: flex;
@@ -166,7 +166,7 @@
 }
 .dept-tag {
   padding: 2px 5px;
-  background: #29341e;
+  background: var(--selected);
   color: var(--primary);
   font-size: 10px;
   font-weight: 500;

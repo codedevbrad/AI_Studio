@@ -14,7 +14,7 @@
 .gb-panel {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
   padding: 18px;
   min-width: 0;
 }
@@ -45,7 +45,7 @@
   font-size: 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #d0d6da;
+  color: var(--muted-foreground);
 }
 [data-build-status] {
   font-size: 13px;
@@ -57,7 +57,7 @@
   color: #8dcfff;
 }
 [data-build-status='In review'] {
-  color: #ffcb88;
+  color: var(--warning);
 }
 .game-build .build-header {
   padding-bottom: 0;
@@ -70,7 +70,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 18px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--separator);
 }
 .gb-tabs button {
   cursor: pointer;
@@ -87,7 +87,7 @@
   border-color: currentColor;
 }
 .gb-history {
-  border-left: 1px solid #414845;
+  border-left: 1px solid var(--separator);
   padding-left: 22px;
   margin-left: 8px;
 }
@@ -116,7 +116,7 @@
 .gb-history button:hover,
 .gb-decision-grid button:hover {
   background: var(--muted);
-  border-color: #727d68;
+  border-color: var(--primary);
 }
 .gb-history button::before {
   position: absolute;
@@ -130,7 +130,7 @@
   box-shadow: 0 0 0 4px var(--background);
 }
 .gb-history [data-kind='Fix']::before {
-  background: #ffcb88;
+  background: var(--warning);
 }
 .gb-history [data-kind='Asset creation']::before {
   background: var(--primary);
@@ -151,7 +151,7 @@
   background: var(--background);
   padding: 9px 11px;
   color: var(--foreground);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   font-weight: 400;
   min-width: 0;
   max-width: 100%;

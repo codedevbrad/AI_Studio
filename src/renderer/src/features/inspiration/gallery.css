@@ -29,7 +29,7 @@
 }
 .ins-gallery-toolbar button, .ins-view-bar button, .ins-view-tools button {
   padding: 7px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   font-size: 13px;
 }
 .ins-gallery-toolbar button:hover, .ins-view-bar button:enabled:hover, .ins-view-tools button:enabled:hover {
@@ -46,7 +46,7 @@
 .ins-gallery [data-ins-card] {
   position: relative;
   border: 1px solid var(--ins-line);
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
   overflow: hidden;
   background: var(--card);
 }
@@ -55,7 +55,7 @@
 .ins-open { text-align: left; }
 .ins-open canvas {
   object-fit: cover;
-  background: linear-gradient(135deg, #222931, #121517);
+  background: var(--frame);
   aspect-ratio: 4 / 3;
   max-height: 65vh;
 }
@@ -68,7 +68,7 @@
   background: #101214df;
   gap: 6px;
   border: 1px solid #ffffff24;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   font-size: 12px;
 }
 .ins-motion { top: 9px; left: 9px; padding: 4px 8px; pointer-events: none; }
@@ -93,7 +93,7 @@
   color: var(--muted-foreground);
   font-size: 13px;
 }
-.ins-gallery-empty { border: 1px dashed var(--border); border-radius: 12px; }
+.ins-gallery-empty { border: 1px dashed var(--border); border-radius: var(--panel-radius); }
 .ins-gallery-empty[data-new=true] {
   min-height:280px; border-style:solid; color:#dad9e6;
   background:linear-gradient(90deg,#10121af5 10%,#191628bb 50%,#10131d17),url('./dusk.svg') right center/cover;
@@ -108,10 +108,10 @@ dialog.ins-viewer {
   width: 96vw;
   max-width: 96vw;
   height: 94dvh;
-  max-height: 94dvh;
+  max-height: min(94dvh, var(--dialog-space));
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--panel-radius);
   background: #0b0d0f;
 }
 .ins-viewer[open] {
@@ -123,7 +123,7 @@ dialog.ins-viewer {
   grid-column: 1 / -1;
   padding: 10px 14px;
   background: var(--card);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--separator);
 }
 .ins-view-bar strong { margin: 0 auto; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .ins-view-bar span { white-space: nowrap; font-size: 13px; color: var(--muted-foreground); }
@@ -142,13 +142,13 @@ dialog.ins-viewer {
 .ins-zoom { overflow: auto; }
 .ins-zoom img { max-width: none; max-height: none; object-fit: contain; }
 .ins-view-tools { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); box-shadow: 0 2px 18px #0005; white-space: nowrap; }
-.ins-details { min-width: 0; overflow: auto; padding: 20px; background: var(--card); border-left: 1px solid var(--border); overflow-wrap: anywhere; }
+.ins-details { min-width: 0; overflow: auto; padding: 20px; background: var(--card); border-left: 1px solid var(--separator); overflow-wrap: anywhere; }
 .ins-details small { color: var(--primary); font-size: 12px; font-weight: 600; }
 .ins-details h2 { font-size: 19px; font-weight: 640; }
-.ins-details dl > div { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 12px; }
+.ins-details dl > div { border-top: 1px solid var(--separator); margin-top: 16px; padding-top: 12px; }
 .ins-details dt { font-size: 12px; color: var(--muted-foreground); margin-bottom: 4px; }
 .ins-details dd { font-size: 14px; white-space: pre-wrap; }
 @media (width < 790px) {
   .ins-viewer[open] { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) 24%; }
-  .ins-details { padding: 12px; border: 0; border-top: 1px solid var(--border); }
+  .ins-details { padding: 12px; border: 0; border-top: 1px solid var(--separator); }
 }

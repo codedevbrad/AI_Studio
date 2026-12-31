@@ -15,7 +15,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   padding-bottom: 20px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--separator);
 }
 
 .build-header span,
@@ -30,7 +30,7 @@
 .game-build summary {
   cursor: pointer;
   list-style: none;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
 }
 .game-build summary:focus-visible {
   outline: 2px solid var(--primary);
@@ -80,12 +80,12 @@
 }
 .build-card {
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
   background: var(--card);
 }
 .build-card:hover,
 .build-card[open] {
-  border-color: #61734b;
+  border-color: var(--primary);
 }
 .build-card > summary {
   display: block;
@@ -109,7 +109,7 @@
   color: #fff;
   background: #0f1116e6;
   border: 1px solid #ffffff26;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
 }
 .build-card-text {
   padding: 18px 20px 20px;
@@ -130,7 +130,7 @@
 .build-brief {
   margin-inline: 20px;
   padding-block: 16px 20px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
   display: grid;
   justify-items: start;
   gap: 16px;

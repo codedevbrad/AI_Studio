@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { ArrowRight, LayoutGrid, List, MessageSquare, Plus, X } from 'lucide-react'
+import { ArrowRight, LayoutGrid, List, MessageSquare, Plus, Tag, X } from 'lucide-react'
 import { useDraft } from '@/app/drafts'
 import { useSelection } from '@/app/selection'
 import { Button } from '@/components/ui/button'
-import { DevHeader } from '@/features/DevHeader'
+import { DevHeader, DevLayout } from '@/features/DevHeader'
 import type { IdeasCommand, IdeasSnapshot, IdeaStatus } from '../../../../shared/ideas'
 import { IdeaBoard } from './IdeaBoard'
 import { IdeaDialog, type Editor } from './IdeaDialog'
@@ -108,7 +108,18 @@ export function Ideas() {
     setModal({ kind: 'idea', category: category || 'General', status })
   }
   return (
-    <>
+    <DevLayout sidebar={data && <>
+      <h3>Categories</h3>
+      <div className="game-pages" role="group" aria-label="Idea categories">
+        {['', ...data.categories].map(name => (
+          <button key={name} disabled={busy} aria-pressed={name === category}
+            className={name === category ? 'active' : ''} title={name || 'All categories'}
+            onClick={() => setCategory(name)}>
+            <Tag /><span className="truncate">{name || 'All categories'}</span>
+          </button>
+        ))}
+      </div>
+    </>}>
       <DevHeader>
         <Button onClick={() => add('inbox')} disabled={!data || busy}><Plus /> New idea</Button>
       </DevHeader>
@@ -156,6 +167,6 @@ export function Ideas() {
         <p role="status" className="sr-only">{notice}</p>
         {editor && <IdeaDialog data={data} editor={editor} busy={busy} error={error} close={close} save={save}/>}
       </>}
-    </>
+    </DevLayout>
   )
 }

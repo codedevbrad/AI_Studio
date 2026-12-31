@@ -23,11 +23,16 @@ export function breadcrumbs(path: string, search: string, game: string | undefin
     add('Dev', routes.ideas)
     add(path === routes.roadmap ? 'Roadmap' : 'Ideas', path)
     if (name) add(name)
-  } else if (path === routes.settings) add('Settings')
-  else if (path === routes.inspiration) add('Inspiration')
-  else if (!path.startsWith(routes.projects)) add('Studio')
+  } else if (path === routes.settings) {
+    add('Settings', routes.settings)
+    add(name || 'Appearance')
+  } else if (path === routes.inspiration) {
+    add('Inspiration', name ? routes.inspiration : undefined)
+    if (name) add(name)
+  } else if (!path.startsWith(routes.projects)) add('Studio')
   else {
     add('Projects', routes.projects)
+    if (path === routes.projects && query.has('archived')) add('Archived')
     if (path === routes.newProject) add('New project')
     else if (id) add(game ?? 'Unavailable project', routes.projects + '/' + id)
     if (section) {

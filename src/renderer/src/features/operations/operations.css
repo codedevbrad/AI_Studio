@@ -38,7 +38,7 @@
   color: #c3cbff;
   background: #232840;
   border: 1px solid #414968;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
 }
 .op-alert {
   padding: 13px 16px;
@@ -76,11 +76,11 @@
   border-radius: 5px;
   padding: 0 6px;
   background: var(--muted);
-  color: #cad1d6;
+  color: var(--muted-foreground);
   font-size: 12px;
 }
 .op-row {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .op-summary {
   display: flex;
@@ -90,7 +90,7 @@
 }
 .op-summary:has([aria-expanded='true']),
 .op-summary:hover {
-  background: #212529;
+  background: var(--frame);
 }
 .op-toggle {
   display: flex;
@@ -123,7 +123,7 @@
 }
 .op-state {
   font-weight: 650;
-  color: #c0c7cf;
+  color: var(--muted-foreground);
 }
 .op-row:is([data-state='delivered'], [data-state='completed']) .op-state {
   color: var(--primary);
@@ -133,7 +133,7 @@
 }
 .op-row:is([data-state='waiting'], [data-state='stopping'], [data-state='interrupted']) .op-state,
 .operations .op-warning {
-  color: #ffcf7d;
+  color: var(--warning);
 }
 .op-row:is([data-state='timed-out'], [data-state='failed']) .op-state {
   color: var(--destructive);
@@ -150,9 +150,9 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
   padding: 16px;
-  background: #141619;
+  background: var(--background);
   font-size: 12px;
 }
 .op-detail :is(h3, h4) {

@@ -27,7 +27,8 @@ function Workspace({ active }: { active: ProjectView | undefined }) {
     <div className="workspace">
       <div className="toolbar">
         <h1 className="min-w-0 truncate text-xl font-semibold">{active?.name ?? 'Studio'}</h1>
-        {active && <Health status={active.status} />}
+        {active ? <Health status={active.status} /> :
+          <span className="rounded-lg bg-card px-2 py-1 text-xs font-semibold">Demo</span>}
         <span className="mr-auto" />
         <Button
           size="sm"

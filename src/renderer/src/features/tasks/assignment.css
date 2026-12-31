@@ -1,6 +1,6 @@
 .task-meta [data-task-status='Assigned'] {
   color: var(--primary);
-  background: #2a351c;
+  background: var(--selected);
 }
 .task-assignment,
 .task-match,
@@ -11,7 +11,7 @@
   background: var(--background);
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
 }
 .task-assignment small {
   display: flex;
@@ -44,8 +44,8 @@
   margin-bottom: 7px;
 }
 .task-match {
-  border-color: #465d31;
-  background: #21291b;
+  border-color: var(--primary);
+  background: var(--selected);
 }
 .task-match strong {
   color: var(--primary);
@@ -62,7 +62,7 @@
   color: var(--muted-foreground);
 }
 .task-skill:has(input:checked) {
-  border-color: #718d3f;
+  border-color: var(--primary);
 }
 .task-skill label {
   display: flex;

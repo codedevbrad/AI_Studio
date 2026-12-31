@@ -10,13 +10,13 @@
   display: grid;
   place-items: center;
   padding: 15px;
-  border-radius: 6px;
-  background: radial-gradient(#333c41, #202428);
+  border-radius: var(--control-radius);
+  background: radial-gradient(var(--muted), var(--background));
 }
 .gf-icon .bv-icon {
   width: 52px;
   height: 52px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
 }
 .gf-link {
   display: inline-flex;
@@ -59,7 +59,7 @@ a.gf-link:hover {
   cursor: pointer;
 }
 :is(button, a).gf-card:hover {
-  border-color: #75835a;
+  border-color: var(--primary);
   background: var(--muted);
 }
 .gf-tree {
@@ -71,7 +71,7 @@ a.gf-link:hover {
   margin-left: clamp(5px, 1cqw, 14px);
 }
 .gf-tree details {
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--separator);
 }
 .gf-tree button,
 .gf-tree summary {
@@ -97,7 +97,7 @@ a.gf-link:hover {
   background: var(--muted);
 }
 .gf-tree .gf-selected {
-  background: #273318;
+  background: var(--selected);
   color: var(--primary);
 }
 .game-files code {
@@ -124,7 +124,7 @@ a.gf-link:hover {
   padding: 14px;
   line-height: 1.6;
   font-size: 13px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   color: #cfe1ed;
   overflow-wrap: anywhere;
   white-space: pre-wrap;

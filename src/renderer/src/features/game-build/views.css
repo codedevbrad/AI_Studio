@@ -22,7 +22,7 @@
   min-height: clamp(132px, 16cqw, 176px);
   padding: 20px 24px;
   border-radius: 11px;
-  border: 1px solid #3e424b;
+  border: 1px solid var(--separator);
   text-shadow: 0 1px 5px #11121c;
 }
 .bv-hero h2 {
@@ -72,7 +72,7 @@
 }
 .bv-heading button {
   font-size: 13px;
-  color: #cdd4d8;
+  color: var(--muted-foreground);
   border-radius: 5px;
   padding: 6px 3px;
 }
@@ -95,7 +95,7 @@
 .bv-view .panel .bv-heading,
 .bv-results summary {
   padding: 10px 14px;
-  background: #1d2124;
+  background: var(--frame);
 }
 .bv-row {
   position: relative;
@@ -104,7 +104,7 @@
   min-height: 66px;
   text-align: left;
   width: 100%;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .bv-row:hover {
   background: var(--muted);
@@ -112,7 +112,7 @@
 .bv-icon {
   width: 40px;
   height: 40px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   flex: none;
 }
 .bv-description {
@@ -147,7 +147,7 @@
   width: 1px;
   top: 0;
   bottom: -1px;
-  background: #4b555d;
+  background: var(--muted);
 }
 .bv-history:first-of-type::before {
   top: 21px;
@@ -168,10 +168,10 @@
   background: #c8aff5;
 }
 .bv-history[data-kind='Asset creation']::after {
-  background: #b1e07e;
+  background: var(--success);
 }
 .bv-history[data-kind='Fix']::after {
-  background: #ffca84;
+  background: var(--warning);
 }
 .bv-filters {
   display: grid;
@@ -188,7 +188,7 @@
 .bv-filters select {
   width: 100%;
   min-width: 0;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   border: 1px solid var(--border);
   background: var(--card);
   padding: 8px 10px;
@@ -199,7 +199,7 @@
   justify-content: space-between;
 }
 .bv-results details + details {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .bv-results details:not([open]) svg {
   transform: rotate(-90deg);
@@ -224,7 +224,7 @@
   align-self: end;
 }
 .bv-group progress::-webkit-progress-bar {
-  background: #394044;
+  background: var(--muted);
   border-radius: 3px;
 }
 .bv-group progress::-webkit-progress-value {

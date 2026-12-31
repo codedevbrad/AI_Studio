@@ -72,7 +72,7 @@ dialog.seat-dialog {
 .seat-message {
   background: var(--background);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   padding: 7px 9px;
   min-width: 0;
 }
@@ -100,7 +100,7 @@ dialog.seat-dialog {
 .seat-roster {
   min-height: 0;
   overflow: auto;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
   padding: 0 6px 8px;
 }
 .seat-row {
@@ -112,13 +112,13 @@ dialog.seat-dialog {
   font-size: 13px;
 }
 .seat-row + .seat-row {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .seat-person .emp-portrait {
   flex: none;
   width: 36px;
   height: 36px;
-  border-radius: 7px;
+  border-radius: var(--control-radius);
 }
 .seat-person > div {
   min-width: 0;

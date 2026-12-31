@@ -32,7 +32,7 @@
 .emp-field :is(input, textarea, select) {
   background: var(--background);
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   min-width: 0;
   color: var(--foreground);
   font: inherit;
@@ -57,7 +57,7 @@
 }
 .emp-layout [aria-pressed='true'],
 .emp-controls button[aria-expanded='true'] {
-  background: #2a3420;
+  background: var(--selected);
   color: var(--primary);
 }
 
@@ -157,7 +157,7 @@
 }
 .emp-card:hover,
 .emp-card:focus-within {
-  border-color: #59626b;
+  border-color: var(--separator);
 }
 
 .emp-intro {
@@ -197,7 +197,7 @@
 .emp-actions {
   gap: 6px;
   padding-top: 12px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .emp-actions button {
   padding-inline: 10px;
@@ -284,7 +284,7 @@ dialog.emp-dialog {
   border-bottom: 2px solid var(--border);
 }
 .emp-steps li[data-reached='true'] {
-  border-color: #64823a;
+  border-color: var(--primary);
   color: var(--foreground);
 }
 .emp-steps li[aria-current='step'] {
@@ -331,7 +331,7 @@ dialog.emp-dialog {
   grid-template-columns: 32% minmax(0, 1fr);
   gap: 12px;
   padding: 10px 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .emp-review dt {
   color: var(--muted-foreground);
@@ -340,7 +340,7 @@ dialog.emp-dialog {
   white-space: pre-wrap;
 }
 .emp-dialog-actions {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
   padding-top: 16px;
   margin-top: 4px;
 }

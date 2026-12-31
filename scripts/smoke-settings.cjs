@@ -9,6 +9,7 @@ const { dialog } = require('electron')
 const defaults = {
   feed: true, workers: true, checklist: false, motion: false, width: 32, height: 26,
   expandWork: true, operationsFilter: 'all',
+  base: 'Mineral', accent: '#64f4fa',
 }
 const query = input => 'window.studio.integration(' + JSON.stringify(input) + ')'
 const find = selector => 'document.querySelector(' + JSON.stringify(selector) + ')'

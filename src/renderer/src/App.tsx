@@ -29,10 +29,8 @@ export function App() {
           <Route path={routes.projects} element={<Projects />} />
           <Route path={routes.newProject} element={<NewProject />} />
           <Route path={routes.project} element={<ProjectDetails />} />
-          <Route element={<DevLayout />}>
-            <Route path={routes.ideas} element={<Ideas />} />
-            <Route path={routes.roadmap} element={<Roadmap />} />
-          </Route>
+          <Route path={routes.ideas} element={<Ideas />} />
+          <Route path={routes.roadmap} element={<DevLayout><Roadmap /></DevLayout>} />
           <Route path={routes.inspiration} element={<Inspiration />} />
           <Route path={routes.settings} element={<Settings />} />
           <Route path="*" element={<Navigate to={routes.studio} replace />} />

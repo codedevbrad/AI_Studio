@@ -1,5 +1,11 @@
 # Change history
 
+## Slate themes
+
+- Give Studio, Projects, Inspiration, Dev and Settings a continuous slate frame. Move the breadcrumb into the rounded workspace and keep Windows controls in the navigation row.
+- Start with Mineral and Cyan. Preview four bases, twelve accents and a custom colour in [Appearance](docs/appearance.md). Apply a choice across games or cancel without saving.
+- Use the compact navigation menu on smaller windows. Find recent projects, moodboards, idea categories and Settings sections in their sidebars.
+
 ## Inspiration Library
 
 - Retire Art Direction from the category picker and grid, leaving 16 categories. Keep other classifications when opening older libraries and backups. Use General Inspiration when Art Direction was the only category.

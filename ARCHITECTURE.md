@@ -208,9 +208,9 @@ Migration 8 adds stable employee agent IDs, immutable skill revisions, studio an
 
 ## Phase 2 workspace
 
-[Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.
+[Shell](src/renderer/src/app/Shell.tsx) owns global navigation and the Windows drag region. [Frame](src/renderer/src/app/Frame.tsx) places the history controls and breadcrumb inside the workspace on every page. Sidebars use a native popover at compact widths. Electron keeps the Windows caption controls in the header. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features.
 
-The [session store](src/renderer/src/app/preferences.ts) retains panel sizes, visibility and motion preferences across route changes until reload. The [loft artwork](docs/design/studiofeel/attic-studio.png) remains available from Studio. Runtime diagnostics live in Settings.
+The [preferences store](src/renderer/src/app/preferences.ts) saves appearance, workflow and panel preferences through the existing integration bridge. Main validates the base and hex accent and fills in Mineral and Cyan for older records. [Appearance](src/renderer/src/app/Appearance.tsx) keeps previews separate from writes. It applies the [palette](src/renderer/src/app/theme.ts) as CSS properties on the document root, including controls rendered in portals. The [loft artwork](docs/design/studiofeel/attic-studio.png) remains available from Studio. Runtime diagnostics live in Settings.
 
 ## Phase 4 studio
 
@@ -220,7 +220,7 @@ The [layout model](src/renderer/src/features/studio/loft/layout.ts) maps logical
 
 ## Phase 4.5 game workspaces
 
-[ProjectShell](src/renderer/src/app/ProjectShell.tsx) scopes six pages to the active game. Routes live under `/projects/:projectId` with suffixes `studio`, `team`, `game-build`, `game-files`, `source-control` and `settings`. The unscoped application roadmap stays at `/roadmap`. The animated office releases its renderer on route changes. Reload and game switching read the destination and sidebar state from SQLite. Older saved inspiration links resolve to Game Build. The [Game Build screen](src/renderer/src/features/game-build/GameBuild.tsx) keeps its project overview alongside the two planning foundations.
+[ProjectShell](src/renderer/src/app/ProjectShell.tsx) scopes nine pages to the active game. Routes live under `/projects/:projectId` with suffixes `studio`, `team`, `game-build`, `tasks`, `operations`, `activity`, `game-files`, `source-control` and `settings`. The unscoped application roadmap stays at `/roadmap`. The animated office releases its renderer on route changes. Reload and game switching read the destination and sidebar state from SQLite. Older saved inspiration links resolve to Game Build. The [Game Build screen](src/renderer/src/features/game-build/GameBuild.tsx) keeps its project overview alongside the two planning foundations.
 
 The window-scoped [IPC handlers](src/main/projects/desktop.ts) verify the frame and argument count. Main checks the active ID again inside the project queue before repository work. Application-level account and access checks accept no game paths. SQLite migration 3 adds per-game preferences and setup checkpoints with cascading removal. Older file-backed databases get a snapshot before migration. Project setup stores user choices and the next step. The Git repository remains authoritative for the actual connection. Recovery rechecks the destination before repeating a step.
 

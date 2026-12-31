@@ -41,15 +41,15 @@
   color: #93ccff;
 }
 .milestone-strip [data-state='ready'] .milestone-state {
-  color: #ffca84;
+  color: var(--warning);
 }
 .milestone-strip b {
   color: var(--foreground);
   font-weight: 600;
 }
 .milestone-strip button[aria-pressed='true'] {
-  background: #212a1b;
-  border-color: #718d3f;
+  background: var(--selected);
+  border-color: var(--primary);
   box-shadow: inset 0 2px var(--primary);
   color: var(--primary);
 }
@@ -65,7 +65,7 @@
   height: 4px;
 }
 .milestone-strip progress::-webkit-progress-bar {
-  background: #394044;
+  background: var(--muted);
   border-radius: 3px;
 }
 .milestone-strip progress::-webkit-progress-value {
@@ -73,7 +73,7 @@
   background: #93ccff;
 }
 .milestone-strip [data-state='ready'] progress::-webkit-progress-value {
-  background: #ffca84;
+  background: var(--warning);
 }
 .milestone-strip [data-state='approved'] progress::-webkit-progress-value {
   background: var(--primary);
@@ -109,7 +109,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  background: #1b2023;
+  background: var(--background);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 16px;
@@ -130,7 +130,7 @@
 .milestone-review p,
 .milestone-suggestions p {
   font-size: 13px;
-  color: #d0d6da;
+  color: var(--muted-foreground);
 }
 .milestone-suggestions {
   margin-top: 22px;
@@ -150,7 +150,7 @@
   align-items: start;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 12px;
-  border: 1px dashed #43484d;
+  border: 1px dashed var(--separator);
   border-radius: 10px;
   background: var(--card);
   padding: 14px;
@@ -167,7 +167,7 @@
   padding: 12px 14px;
 }
 .build-feature-list > li + li {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .build-feature-list [data-open-feature] {
   cursor: pointer;
@@ -189,7 +189,7 @@
   color: var(--primary);
 }
 .build-feature-status[data-status='In review'] {
-  color: #ffca84;
+  color: var(--warning);
 }
 .build-feature-status[data-status='In progress'] {
   color: #93ccff;
@@ -218,7 +218,7 @@ dialog.build-editor {
 .build-editor :is(input, select, textarea) {
   background: var(--background);
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   cursor: text;
   font-weight: 400;
   padding: 9px 11px;
