@@ -43,6 +43,8 @@ module.exports = async function checkThemes({ window, click, until, evaluate, sn
     })`), 'Appearance at ' + w)
     await snapshot('theme-' + w)
   }
+  // The matchMedia listener installs the popover after the resize event.
+  await until('!!document.querySelector("#sidebar[popover]")')
   await click('.compact-menu')
   await until('!!document.querySelector("#sidebar:popover-open")')
   await click('#sidebar button')
