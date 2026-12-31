@@ -22,11 +22,15 @@ function png(data: Buffer) {
   )
     return false
   let pixels = false
-  for (let offset = 8, count = 0; offset + 12 <= data.length && count < 512; count++) {
+  // Some renderers emit one IDAT per 4 KiB. A valid 12 MiB still can
+  // have over 3,000 chunks. Keep the tighter ceiling for non-pixel data.
+  let metadata = 0
+  for (let offset = 8, count = 0; offset + 12 <= data.length && count < 4096; count++) {
     const end = offset + 8 + data.readUInt32BE(offset)
     const type = data.toString('latin1', offset + 4, offset + 8)
     if (
       end + 4 > data.length ||
+      (type !== 'IDAT' && ++metadata > 512) ||
       (offset !== 8 && type === 'IHDR') ||
       type === 'acTL' ||
       crc32(data.subarray(offset + 4, end)) !== data.readUInt32BE(end)

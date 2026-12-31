@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
   padding: 9px;
   color: var(--primary);
   font-size: 13px;
@@ -11,7 +11,7 @@
   margin-top: auto;
 }
 .feed-to-history:hover {
-  background: #252d20;
+  background: var(--selected);
 }
 .activity-workspace {
   width: min(1320px, 100%);
@@ -44,7 +44,7 @@
 }
 .activity-head [aria-pressed='true'] {
   color: var(--primary);
-  border-color: #526635;
+  border-color: var(--primary);
 }
 .activity-workspace select,
 .activity-advanced input,
@@ -52,8 +52,8 @@
   height: 35px;
   min-width: 0;
   border: 1px solid var(--border);
-  border-radius: 7px;
-  background: #191c1f;
+  border-radius: var(--control-radius);
+  background: var(--frame);
   padding: 0 10px;
   color: var(--foreground);
   font-size: 13px;
@@ -66,7 +66,7 @@
   flex: 1 1 200px;
 }
 .activity-search svg {
-  color: #a4aab0;
+  color: var(--muted-foreground);
   flex: none;
 }
 .activity-search input {
@@ -88,7 +88,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
   align-items: end;
   gap: 10px 14px;
-  background: #16191c;
+  background: var(--background);
   border: 1px solid var(--border);
   padding: 14px;
   border-radius: 9px;
@@ -116,11 +116,11 @@
   font-size: 12px;
   font-weight: 550;
   cursor: pointer;
-  border-radius: 7px;
-  background: #191c1f;
+  border-radius: var(--control-radius);
+  background: var(--frame);
   border: 1px solid var(--border);
   padding: 6px 9px;
-  color: #d5d8db;
+  color: var(--muted-foreground);
 }
 .activity-groups button svg {
   color: var(--muted-foreground);
@@ -131,27 +131,27 @@
     monospace;
 }
 .activity-groups button:hover {
-  background: #22272b;
+  background: var(--frame);
 }
 .activity-groups button[aria-pressed='true'] {
-  background: #29341e;
+  background: var(--selected);
   color: var(--primary);
-  border-color: #506834;
+  border-color: var(--primary);
 }
 .activity-groups button[aria-pressed='true'] svg {
   color: inherit;
 }
 .activity-groups [data-activity-group='attention'] svg,
 .activity-signal[data-tone='wait'] {
-  color: #ffcf7d;
+  color: var(--warning);
 }
 .activity-groups [data-activity-group='failures'] svg,
 .activity-signal[data-tone='bad'],
 .activity-error {
-  color: #ff988b;
+  color: var(--destructive);
 }
 .activity-signal[data-tone='good'] {
-  color: #b7ee76;
+  color: var(--success);
 }
 .activity-signal[data-tone='review'] {
   color: #d7b8ff;
@@ -166,7 +166,7 @@
 .activity-timeline {
   border-radius: 10px;
   border: 1px solid var(--border);
-  background: #16191c;
+  background: var(--background);
   overflow: hidden;
   scroll-margin-block-start: 10px;
 }
@@ -183,12 +183,12 @@
   padding: 8px 16px;
   font-weight: 600;
   font-size: 12px;
-  color: #c9cfd4;
-  background: #1e2226;
+  color: var(--muted-foreground);
+  background: var(--card);
   border-block: 1px solid var(--border);
 }
 .activity-days li + li {
-  border-top: 1px solid #2c3136;
+  border-top: 1px solid var(--separator);
 }
 .activity-row {
   display: grid;
@@ -202,7 +202,7 @@
   font-size: 13px;
 }
 .activity-row:hover {
-  background: #202529;
+  background: var(--card);
 }
 .activity-row:focus-visible {
   outline: 2px solid var(--primary);
@@ -212,7 +212,7 @@
 .activity-row > svg,
 .activity-row small {
   font-size: 12px;
-  color: #a8afb7;
+  color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
 }
 .activity-signal,
@@ -245,7 +245,7 @@
   font-weight: 540;
 }
 .activity-by {
-  color: #d5dadd;
+  color: var(--muted-foreground);
   font-weight: 500;
   overflow: hidden;
 }
@@ -253,7 +253,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #2e3c49;
+  background: var(--muted);
   color: #c9e1ff;
   font-size: 11px;
   width: 29px;

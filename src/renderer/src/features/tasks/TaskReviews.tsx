@@ -1,10 +1,62 @@
-import { ClipboardCheck, ChevronRight } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { AlertTriangle, ClipboardCheck, ChevronRight } from 'lucide-react'
+import { fileURL, folderURL } from '@/features/game-build/file-links'
+import type { BuildSnapshot } from '../../../../shared/game-build'
+import { checkDeliveryLinks, type DeliveryCheck } from './delivery-check'
 import { latestReview, noteLabels, reviewKind, reviewPolicy } from '../../../../shared/task-review'
 import type { SubmissionLinks, Task, TaskEvent, TaskStatus } from '../../../../shared/tasks'
 import type { TaskItem } from './task-board'
 import { DeliveryLinks, DeliveryReports } from './DeliveryReports'
 import { RehearsalLink } from './RehearsalLink'
 import './reviews.css'
+
+function DeliveryWarning({ build, task, history }: {
+  build: BuildSnapshot
+  task: Task
+  history: TaskEvent[]
+}) {
+  const [check, setCheck] = useState<DeliveryCheck>()
+  useEffect(() => {
+    let active = true
+    setCheck(undefined)
+    void checkDeliveryLinks(window.studio, build, task, history)
+      .then(result => { if (active) setCheck(result) })
+      .catch(() => { if (active) setCheck({ unlinked: [], partial: true }) })
+    return () => { active = false }
+  }, [build, task, history])
+
+  if (!check) return <small role="status">Checking file links…</small>
+  if (!check.unlinked.length && !check.partial) return null
+  const count = check.unlinked.length
+  return (
+    <section className="review-record text-sm" role="status" data-delivery-warning>
+      <strong className="workflow-warning">
+        <AlertTriangle aria-hidden="true" />
+        {count ? count + (count === 1 ? ' reported file is' : ' reported files are') +
+          ' unlinked from this feature.' : 'Could not verify all file links.'}
+      </strong>
+      {check.partial && count > 0 && <span>Some reports could not be checked.</span>}
+      {count > 0 && (
+        <ul className="grid gap-1 max-h-28 overflow-auto">
+          {check.unlinked.map(path => (
+            <li key={path}>
+              <Link className="text-primary underline" to={fileURL(build.projectId, path, task.featureId)}>
+                {path}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <small>
+        You can still approve. Review links in{' '}
+        <Link className="text-primary underline" to={folderURL(build.projectId, task.featureId)}>
+          Game Files
+        </Link>. Opening a link closes this form without saving your note.
+      </small>
+    </section>
+  )
+}
 
 const hints = {
   Submitted: 'Describe the change, the file or revision, what you checked and the result.',
@@ -14,6 +66,7 @@ const hints = {
   Approved: 'Record the basis for approval. Confirm in the desktop prompt.',
 }
 export function ReviewNote({
+  build,
   task,
   history,
   to,
@@ -24,6 +77,7 @@ export function ReviewNote({
   links,
   setLinks,
 }: {
+  build: BuildSnapshot
   task: Task
   history: TaskEvent[]
   to: TaskStatus
@@ -59,6 +113,7 @@ export function ReviewNote({
           )}
         </div>
       )}
+      {kind === 'Approved' && <DeliveryWarning build={build} task={task} history={history} />}
       <label>
         {kind ? noteLabels[kind] : 'Reason'} {required ? '(required)' : '(optional)'}
         {kind && (

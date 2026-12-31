@@ -18,16 +18,16 @@
   display: flex;
   gap: 6px;
   align-items: center;
-  background: #16191c;
-  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  border-bottom: 1px solid var(--separator);
 }
 .feed-tools button {
   padding-inline: 7px;
   gap: 5px;
-  color: #d4d9dd;
+  color: var(--muted-foreground);
 }
 .feed-tools button[aria-pressed='true'] {
-  border-color: #657c3f;
+  border-color: var(--primary);
   color: var(--primary);
 }
 .feed-tools [data-feed-unread] {
@@ -55,7 +55,7 @@
   padding-inline: 6px;
 }
 .feed-list li + li {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .feed-list button {
   --event-colour: #acccff;
@@ -66,7 +66,7 @@
   gap: 10px;
   width: 100%;
   padding: 13px 8px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   cursor: pointer;
 }
 .feed-list button:hover,
@@ -74,13 +74,13 @@
   background: var(--muted);
 }
 .feed-list button[data-source='filesystem'] {
-  --event-colour: #b8c3ce;
+  --event-colour: var(--muted-foreground);
 }
 .feed-list button:is([data-kind='test.passed'], [data-kind='work.completed']) {
-  --event-colour: #99dda8;
+  --event-colour: var(--success);
 }
 .feed-list button[data-kind='work.blocked'] {
-  --event-colour: #ffcc88;
+  --event-colour: var(--warning);
 }
 .feed-list button[data-kind$='.failed'] {
   --event-colour: var(--destructive);
@@ -93,7 +93,7 @@
   place-items: center;
   color: var(--event-colour);
   background: color-mix(in srgb, var(--event-colour) 13%, var(--card));
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   font-weight: 650;
   font-size: 12px;
 }
@@ -147,7 +147,7 @@
   font-weight: 550;
 }
 .feed-summary {
-  color: #dde0e3;
+  color: var(--muted-foreground);
   line-height: 1.45;
   display: -webkit-box;
   -webkit-line-clamp: 2;

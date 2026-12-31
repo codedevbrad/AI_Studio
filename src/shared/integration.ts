@@ -2,7 +2,15 @@ import type { WorkFilter } from './work-sessions'
 
 export const integrationChannel = 'studio:integration'
 
-export interface StudioPreferences {
+export const themeBases = ['Mineral', 'Midnight', 'Graphite', 'Dusk'] as const
+export interface Theme {
+  base: typeof themeBases[number]
+  accent: string
+}
+
+export const defaultTheme: Theme = { base: 'Mineral', accent: '#64f4fa' }
+
+export interface StudioPreferences extends Theme {
   workers: boolean
   feed: boolean
   checklist: boolean
@@ -14,6 +22,7 @@ export interface StudioPreferences {
 }
 
 export const defaults: StudioPreferences = {
+  ...defaultTheme,
   workers: true, feed: true, checklist: false, motion: false, width: 32, height: 26,
   expandWork: true, operationsFilter: 'all',
 }

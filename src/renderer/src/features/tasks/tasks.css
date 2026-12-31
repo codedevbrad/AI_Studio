@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   padding-top: 16px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
   font-size: 14px;
 }
 .task-row h4 {
@@ -37,7 +37,7 @@
   background: #223242;
 }
 .task-meta [data-task-priority='High'] {
-  color: #ffca84;
+  color: var(--warning);
 }
 .task-meta [data-task-priority='Critical'] {
   color: var(--destructive);
@@ -57,7 +57,7 @@
 .task-check-list {
   background: var(--background);
   padding: 11px 14px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   font-size: 13px;
   min-width: 0;
 }
@@ -116,10 +116,10 @@ dialog.task-dialog {
   padding: 14px 22px;
 }
 .task-heading {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--separator);
 }
 .task-footer {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .task-footer [role='alert'] {
   max-height: 17dvh;
@@ -147,7 +147,7 @@ dialog.task-dialog {
   background: var(--background);
   padding: 8px 10px;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   font: inherit;
   font-weight: 400;
   cursor: text;
@@ -166,7 +166,7 @@ dialog.task-dialog {
   display: grid;
   min-width: 0;
   gap: 9px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
   padding-top: 12px;
 }
 .task-check-row {

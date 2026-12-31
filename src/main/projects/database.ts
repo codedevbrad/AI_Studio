@@ -27,13 +27,15 @@ import {
   type ActivityInput,
 } from '../activity/store.ts'
 import type { BuildReply } from '../../shared/game-build'
-import { buildSchema } from '../game-build/schema.ts'
+import { buildSchema, gameFileSchema } from '../game-build/schema.ts'
+import { checkFileRecordSchema } from '../game-build/file-records.ts'
 import { applyBuildAction, checkBuildSchema, seedPlanning, upgradePlanning } from '../game-build/store.ts'
 import { BuildError } from '../game-build/validation.ts'
 import type { TaskReply } from '../../shared/tasks'
 import { addTaskOrder, addTaskReviews, taskSchema, workflowSchema } from '../tasks/schema.ts'
 import { applyTaskAction, checkTaskSchema } from '../tasks/store.ts'
 import { TaskError } from '../tasks/validation.ts'
+import { prepareDelivery, type CheckedDelivery } from '../tasks/delivery.ts'
 import type { StaffingPlan } from '../../shared/staffing'
 import type { TeamReply } from '../../shared/team'
 import type { SkillSnapshot } from '../../shared/skills'
@@ -139,6 +141,7 @@ const migrations = [
   commandSchema,
   sessionSchema,
   controlSchema,
+  gameFileSchema,
 ]
 
 export const libraryVersion = migrations.length
@@ -219,6 +222,7 @@ function migrate(db: DatabaseSync, file: string) {
       else step(db, version)
     }
     checkBuildSchema(db)
+    checkFileRecordSchema(db)
     checkTaskSchema(db,migrations.length)
     checkActivitySchema(db)
     checkRuntimeSchema(db)
@@ -330,6 +334,7 @@ export class ProjectDatabase {
       if (version >= 23) checkLiveSchema(db)
       if (version >= 24) checkCommandSchema(db)
       if (version >= 25) checkSessionSchema(db, version)
+      if (version >= 27) checkFileRecordSchema(db)
       snapshot(db, destination)
     } finally {
       db.close()
@@ -561,9 +566,13 @@ export class ProjectDatabase {
     return transaction(this.db, () => applyRuntimeAction(this.db, projectId, action))
   }
 
-  tasks(projectId: string, action: unknown): TaskReply {
+  prepareDelivery(project: Project, taskId: string, ids: string[]) {
+    return prepareDelivery(this.db, project, taskId, ids)
+  }
+
+  tasks(projectId: string, action: unknown, delivery?: CheckedDelivery): TaskReply {
     try {
-      const snapshot = transaction(this.db, () => applyTaskAction(this.db, projectId, action))
+      const snapshot = transaction(this.db, () => applyTaskAction(this.db, projectId, action, undefined, delivery))
       return { ok: true, snapshot }
     } catch (error) {
       return {

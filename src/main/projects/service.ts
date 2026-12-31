@@ -43,7 +43,7 @@ import { ProjectDatabase } from './database'
 import { createWorkspace, setupGit, workspaceDestination } from './workspace'
 import {
   checkManifest,
-  readDescriptor,
+  verifyGameFolder,
   directory,
   moveRoot,
   projectView,
@@ -443,7 +443,10 @@ export class ProjectService {
               return { ok: false, error: 'Approval cancelled. The task remains open.' }
           }
         }
-        return this.db.tasks(project.id, request)
+        const delivery = (request.type === 'transition' || request.type === 'move') && request.reportIds
+          ? await this.db.prepareDelivery(project, request.id, request.reportIds)
+          : undefined
+        return this.db.tasks(project.id, request, delivery)
       })
     } catch (error) {
       return {
@@ -464,7 +467,9 @@ export class ProjectService {
       })
     }
     const needsRoot =
-      request.type === 'link' || (request.type === 'revision' && !!request.value.commit)
+      request.type === 'link' || request.type === 'file-note' ||
+      (request.type === 'scene' && !!request.value) ||
+      (request.type === 'revision' && !!request.value.commit)
     return this.selected<BuildReply>(id, needsRoot, async (project) => {
       if (request.type === 'approve' || request.type === 'reopen') {
         // Show trusted names from the selected game's current snapshot.
@@ -503,12 +508,32 @@ export class ProjectService {
         )
         if (!confirmed) return current
       }
-      if (request.type === 'link') {
-        try {
-          await checkedGameFile(project, request.path)
-        } catch {
-          return { ok: false, error: 'File unavailable. Refresh Game Files and try again.' }
+      // Existing references remain editable when a source goes missing.
+      // Never trust new paths, including previously linked but unverified pins.
+      try {
+        if (request.type === 'link') await checkedGameFile(project, request.path)
+        if (request.type === 'file-note' || (request.type === 'scene' && request.value)) {
+          const current = this.db.gameBuild(project.id, { type: 'read' })
+          if (!current.ok) return current
+          if (current.build.version !== request.version)
+            return { ok: false, error: 'Game Build changed. Refresh before saving.' }
+          if (request.type === 'file-note') {
+            const { path, inputs } = request.value
+            const saved = current.build.fileNotes?.find(note => note.path === path)
+            if (!saved) await checkedGameFile(project, path)
+            for (const input of inputs)
+              if (!saved?.inputs.includes(input)) await checkedGameFile(project, input)
+          } else if (request.value) {
+            const { featureId, image, pins } = request.value
+            const saved = current.build.scenes?.find(scene => scene.featureId === featureId)
+            if (saved?.image !== image) await preview(project, image)
+            const known = new Set(saved?.pins.map(pin => pin.path))
+            for (const pin of pins)
+              if (!known.has(pin.path)) await checkedGameFile(project, pin.path)
+          }
         }
+      } catch {
+        return { ok: false, error: 'File unavailable. Refresh Game Files and try again.' }
       }
       if (
         request.type === 'revision' &&
@@ -539,16 +564,7 @@ export class ProjectService {
         throw new Error('Select this game in Studio first.')
       const project = this.db.get(id)
       if (project.archived) throw new Error('Archived game.')
-      if (verifyFolder && project.root) {
-        if ((await realpath(project.root)) !== project.root) throw new Error('Relink game folder.')
-        if (project.kind === 'workspace') await checkManifest(project.root, id)
-        if (project.kind === 'import') {
-          const file = project.descriptor
-          if (!file || (await realpath(file)) !== file || !within(project.root, file))
-            throw new Error('Relink game descriptor.')
-          await readDescriptor(file)
-        }
-      }
+      if (verifyFolder && project.root) await verifyGameFolder(project)
       return run(project)
     })
     this.pending = task.then(

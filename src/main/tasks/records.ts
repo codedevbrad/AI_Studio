@@ -47,12 +47,16 @@ export function checkDeliveryReports(db: DatabaseSync, game: string, taskId: str
   const find = db.prepare(`SELECT event FROM activity_events
     WHERE project_id=? AND event_id=? AND json_extract(event,'$.taskId')=?`)
   const invalid = 'Choose reports recorded for this task in the current game.'
+  const files = new Set<string>()
   for (const eventId of ids) {
     const row = find.get(game, eventId, taskId)
     ensureTask(typeof row?.event === 'string', invalid)
     const event = parseActivity(JSON.parse(row.event), game, 'report')
     ensureTask(event.eventId === eventId && event.taskId === taskId, invalid)
+    for (const path of event.payload.files ?? []) files.add(path)
+    for (const path of event.payload.previews ?? []) files.add(path)
   }
+  return [...files]
 }
 
 // A rehearsal is supporting context only. Compare assignment IDs at submission,

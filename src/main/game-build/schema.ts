@@ -101,3 +101,57 @@ export function addPlanColumns(db: DatabaseSync) {
       ON build_features(project_id,suggestion_key) WHERE suggestion_key IS NOT NULL;
   `)
 }
+
+// Migration 27. Notes and input edges belong to files across the whole game.
+// A scene and each marker depend on a current link in that specific feature.
+export const gameFileSchema = `
+  CREATE TABLE IF NOT EXISTS feature_packs (
+    project_id TEXT NOT NULL,
+    feature_id TEXT NOT NULL,
+    PRIMARY KEY(project_id,feature_id),
+    FOREIGN KEY(project_id,feature_id) REFERENCES build_features(project_id,id) ON DELETE CASCADE
+  ) STRICT;
+
+  CREATE TABLE IF NOT EXISTS file_notes (
+    project_id TEXT NOT NULL REFERENCES build_state(project_id) ON DELETE CASCADE,
+    path_key TEXT NOT NULL,
+    path TEXT NOT NULL CHECK(length(path) BETWEEN 1 AND 512),
+    purpose TEXT NOT NULL CHECK(length(purpose)<=4000),
+    reason TEXT NOT NULL CHECK(length(reason)<=4000),
+    origin TEXT NOT NULL CHECK(origin IN ('unknown','starter','modified')),
+    PRIMARY KEY(project_id,path_key)
+  ) STRICT;
+
+  CREATE TABLE IF NOT EXISTS file_inputs (
+    project_id TEXT NOT NULL,
+    owner_key TEXT NOT NULL,
+    input_key TEXT NOT NULL CHECK(input_key<>owner_key),
+    path TEXT NOT NULL CHECK(length(path) BETWEEN 1 AND 512),
+    position INTEGER NOT NULL CHECK(position BETWEEN 0 AND 99),
+    PRIMARY KEY(project_id,owner_key,input_key),
+    UNIQUE(project_id,owner_key,position),
+    FOREIGN KEY(project_id,owner_key) REFERENCES file_notes(project_id,path_key) ON DELETE CASCADE
+  ) STRICT;
+
+  CREATE TABLE IF NOT EXISTS feature_scenes (
+    project_id TEXT NOT NULL,
+    feature_id TEXT NOT NULL,
+    image_key TEXT NOT NULL,
+    PRIMARY KEY(project_id,feature_id),
+    FOREIGN KEY(project_id,feature_id,image_key)
+      REFERENCES build_links(project_id,feature_id,path_key) ON DELETE CASCADE
+  ) STRICT;
+
+  CREATE TABLE IF NOT EXISTS scene_pins (
+    project_id TEXT NOT NULL,
+    feature_id TEXT NOT NULL,
+    path_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK(position BETWEEN 0 AND 99),
+    x REAL NOT NULL CHECK(x BETWEEN 0 AND 100),
+    y REAL NOT NULL CHECK(y BETWEEN 0 AND 100),
+    PRIMARY KEY(project_id,feature_id,path_key),
+    UNIQUE(project_id,feature_id,position),
+    FOREIGN KEY(project_id,feature_id) REFERENCES feature_scenes(project_id,feature_id) ON DELETE CASCADE,
+    FOREIGN KEY(project_id,feature_id,path_key)
+      REFERENCES build_links(project_id,feature_id,path_key) ON DELETE CASCADE
+  ) STRICT;`

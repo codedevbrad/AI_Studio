@@ -1,3 +1,5 @@
+import { Frame, ProjectsRail, Trail } from './Frame'
+import { ThemeSwitcher, ThemeSync } from './Appearance'
 import { Navigation } from './Navigation'
 import { useAvailability } from './SessionRouter'
 import { breadcrumbs, sections } from './crumbs'
@@ -5,7 +7,7 @@ import { Selection } from './selection'
 import { confirmLeave } from './drafts'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { Images, Folder, LayoutDashboard, Milestone, Settings2, X } from 'lucide-react'
+import { Images, Folder, LayoutDashboard, Milestone, Settings2, Menu, FolderX } from 'lucide-react'
 import { routes } from './routes'
 import { usePreferences } from './preferences'
 import { observeLibrary, useLibrary } from '@/features/projects/store'
@@ -23,6 +25,13 @@ export function Shell() {
   const project = projects.find(p => encodeURIComponent(p.id) === pathname.split('/')[2])
   const crumbs = breadcrumbs(pathname, search, project?.name, selection)
   const isStudio = pathname === routes.studio || pathname.endsWith('/studio')
+  const gamePage = !!pathname.split('/')[3]
+  const projectLibrary = !gamePage && pathname.startsWith(routes.projects)
+  const demo = !gamePage && isStudio
+  const navigation = (
+    <Navigation crumbs={crumbs} back={back ? () => navigate(-1) : undefined}
+      forward={forward ? () => navigate(1) : undefined} />
+  )
   useEffect(observeLibrary, [])
   useEffect(() => {
     main.current?.focus()
@@ -49,7 +58,9 @@ export function Shell() {
   }, [pathname, isStudio, active])
   return (
     <div className="shell" data-reduced={motion}>
+      <ThemeSync />
       <header>
+        {!demo && <button className="compact-menu" aria-label="Navigation" popoverTarget="sidebar"><Menu size={20} /></button>}
         <strong className="flex items-center gap-3 text-xl tracking-tight">
           <svg
             width="30"
@@ -67,13 +78,14 @@ export function Shell() {
         </strong>
         <nav aria-label="Workspace">
           <NavLink
-            title="Studio" to={routes.studio}
-            className={({ isActive }) => (isActive || isStudio ? 'active' : '')}
+            aria-label="Studio" title="Studio" to={routes.studio}
+            className={({ isActive }) => (isActive || isStudio || gamePage ? 'active' : '')}
           >
             <LayoutDashboard />
             Studio
           </NavLink>
           <NavLink
+            aria-label="Projects"
             title="Projects" to={routes.projects}
             className={() =>
               pathname === routes.projects ||
@@ -86,20 +98,21 @@ export function Shell() {
             <Folder />
             Projects
           </NavLink>
-          <NavLink title="Inspiration" to={routes.inspiration}>
+          <NavLink aria-label="Inspiration" title="Inspiration" to={routes.inspiration}>
             <Images />
             Inspiration
           </NavLink>
-          <NavLink title="Dev" to={routes.ideas}
+          <NavLink aria-label="Dev" title="Dev" to={routes.ideas}
             className={({ isActive }) => isActive || pathname === routes.roadmap ? 'active' : ''}>
             <Milestone />
             Dev
           </NavLink>
-          <NavLink title="Settings" to={routes.settings}>
+          <NavLink aria-label="Settings" title="Settings" to={routes.settings}>
             <Settings2 />
             Settings
           </NavLink>
         </nav>
+        <ThemeSwitcher key={pathname} />
         <div className="project-switcher">
           <Link
             to={active ? projectURL(active.id) : routes.projects}
@@ -117,15 +130,10 @@ export function Shell() {
               disabled={busy}
               onClick={() => { if (confirmLeave()) void run({ type: 'close' }) }}
             >
-              <X className="size-4" />
+              <FolderX className="size-4" />
             </button>
           )}
         </div>
-        <Navigation
-          crumbs={crumbs}
-          back={back ? () => navigate(-1) : undefined}
-          forward={forward ? () => navigate(1) : undefined}
-        />
       </header>
       <main ref={main} tabIndex={-1}>
         {warning && (
@@ -138,7 +146,12 @@ export function Shell() {
             {error} Open library
           </Link>
         )}
-        <Selection.Provider value={setSelection}><Outlet /></Selection.Provider>
+        <Selection.Provider value={setSelection}>
+          <Trail.Provider value={navigation}>
+            {projectLibrary ? <Frame sidebar={<ProjectsRail />}><Outlet /></Frame>
+              : demo ? <Frame><Outlet /></Frame> : <Outlet />}
+          </Trail.Provider>
+        </Selection.Provider>
       </main>
     </div>
   )

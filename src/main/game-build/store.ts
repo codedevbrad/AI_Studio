@@ -13,6 +13,7 @@ import type {
   RevisionInput,
 } from '../../shared/game-build'
 import { ensureBuild, parseBuildAction } from './validation.ts'
+import { readFileRecords, saveFileNote, saveScene } from './file-records.ts'
 
 // Restore validates v12 backups before upgrading a separate copy.
 function planQueries(current: boolean) {
@@ -98,6 +99,7 @@ function snapshot(db: DatabaseSync, projectId: string, version: number): BuildSn
     projectId,
     version,
     ...readPlan(db, projectId),
+    ...readFileRecords(db, projectId),
     revisions: revisions.map((r) => ({
       ...r,
       independent: r.independent === 1,
@@ -335,10 +337,7 @@ function move(db: DatabaseSync, game: string, action: Extract<BuildChange, { typ
 }
 
 function report(db: DatabaseSync, game: string, value: RevisionInput) {
-  const { featureId, title, kind, independent, reason, verification, employeeId, commit, paths } =
-    value
-  const card = feature(db, game, featureId, independent)
-  const outside = independent || card.milestone_id === null
+  const { employeeId } = value
   let employeeName: string | null = null
   if (employeeId !== null) {
     const member = db
@@ -350,6 +349,17 @@ function report(db: DatabaseSync, game: string, value: RevisionInput) {
     ensureBuild(member, 'Choose a current member of this game.')
     employeeName = String(member.name)
   }
+  insertRevision(db, game, value, employeeName, new Date().toISOString())
+}
+
+// Task approvals use the assignment and timestamp preserved in review history.
+// Manual entries must first resolve a current employee in report().
+export function insertRevision(
+  db: DatabaseSync, game: string, value: RevisionInput, employeeName: string | null, at: string,
+) {
+  const { featureId, title, kind, independent, reason, verification, employeeId, commit, paths } = value
+  const card = feature(db, game, featureId, independent)
+  const outside = independent || card.milestone_id === null
   const number = Number(
     db
       .prepare(
@@ -365,7 +375,7 @@ function report(db: DatabaseSync, game: string, value: RevisionInput) {
   ).run(
     game,
     number,
-    new Date().toISOString(),
+    at,
     featureId,
     String(card.title),
     outside ? null : (card.milestone ?? null),
@@ -437,6 +447,25 @@ function suggest(db: DatabaseSync, game: string, id: string, key: string | null)
 
 function change(db: DatabaseSync, game: string, action: BuildChange) {
   switch (action.type) {
+    case 'pack':
+      feature(db, game, action.featureId)
+      db.prepare(action.enabled
+        ? 'INSERT INTO feature_packs(project_id,feature_id) VALUES(?,?) ON CONFLICT DO NOTHING'
+        : 'DELETE FROM feature_packs WHERE project_id=? AND feature_id=?'
+      ).run(game, action.featureId)
+      return
+    case 'scene':
+      feature(db, game, action.featureId)
+      return saveScene(db, game, action.featureId, action.value)
+    case 'file-note': {
+      const approved = db.prepare(`SELECT 1 FROM build_links l
+        JOIN build_features f ON f.project_id=l.project_id AND f.id=l.feature_id
+        JOIN build_milestones m ON m.project_id=f.project_id AND m.id=f.milestone_id
+        WHERE l.project_id=? AND l.path_key=? AND m.approved_at IS NOT NULL LIMIT 1`)
+        .get(game, action.value.path.toLowerCase())
+      ensureBuild(!approved, locked)
+      return saveFileNote(db, game, action.value)
+    }
     case 'approve':
       return approve(db, game, action.id)
     case 'reopen': {

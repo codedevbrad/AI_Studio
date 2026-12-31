@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { signalTTL } from '../../shared/activity-state.ts'
-import { defaults, type IntegrationStatus, type StudioPreferences } from '../../shared/integration.ts'
+import { defaults, themeBases, type IntegrationStatus, type StudioPreferences } from '../../shared/integration.ts'
 import type { ProjectView } from '../../shared/projects'
 import { fields, requireStudio } from './input.ts'
 
@@ -11,6 +11,10 @@ export function preferences(input: unknown, stored = false): StudioPreferences {
   // Libraries saved before the worker panel have no workers key.
   const workers = stored && !Object.hasOwn(input, 'workers') ? defaults.workers : input.workers
   requireStudio(typeof workers === 'boolean')
+  const base = stored && !Object.hasOwn(input, 'base') ? defaults.base : input.base
+  const accent = stored && !Object.hasOwn(input, 'accent') ? defaults.accent : input.accent
+  const palette = themeBases.find(name => name === base)
+  requireStudio(palette && typeof accent === 'string' && /^#[0-9a-f]{6}$/i.test(accent))
   const { feed, checklist, motion, width, height, expandWork, operationsFilter } = input
   requireStudio(typeof feed === 'boolean' && typeof checklist === 'boolean' &&
     typeof motion === 'boolean' && typeof expandWork === 'boolean')
@@ -18,7 +22,7 @@ export function preferences(input: unknown, stored = false): StudioPreferences {
   requireStudio(typeof height === 'number' && Number.isInteger(height) && height >= 23 && height <= 42)
   requireStudio(operationsFilter === 'all' || operationsFilter === 'attention' ||
     operationsFilter === 'closed' || operationsFilter === 'open')
-  return { workers, feed, checklist, motion, width, height, expandWork, operationsFilter }
+  return { base: palette, accent, workers, feed, checklist, motion, width, height, expandWork, operationsFilter }
 }
 
 export function integrationStatus(

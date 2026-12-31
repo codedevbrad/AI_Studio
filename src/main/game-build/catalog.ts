@@ -1,10 +1,10 @@
-import { gamePathComponent as component } from '../../shared/game-path'
+import { gamePathComponent as component } from '../../shared/game-path.ts'
 import { constants } from 'node:fs'
 import { lstat, open, opendir, realpath } from 'node:fs/promises'
 import { extname, isAbsolute, join, parse } from 'node:path'
 import type { GameCatalog, GameFile } from '../../shared/game-files'
 import type { Project } from '../../shared/projects'
-import { safeText } from '../../shared/skill-validation'
+import { safeText } from '../../shared/skill-validation.ts'
 
 const maxFiles = 5000
 const metadataBatch = 8
@@ -173,14 +173,18 @@ export async function catalog(project: Project): Promise<GameCatalog> {
   return result
 }
 
+export function supportedGamePath(path: unknown): path is string {
+  if (typeof path !== 'string' || path.length > maxPath || !classify(path)) return false
+  const parts = path.split('/')
+  return parts.length <= maxDepth && parts.every(component)
+}
+
 // A stored link may have changed or disappeared. Validate again at the
 // point of use, including every parent directory on the route to the file.
 export async function checkedGameFile(project: Project, path: string): Promise<string> {
   try {
-    if (typeof path !== 'string' || path.length > maxPath || !classify(path))
-      throw new Error(unavailable)
+    if (!supportedGamePath(path)) throw new Error(unavailable)
     const parts = path.split('/')
-    if (parts.length > maxDepth || !parts.every(component)) throw new Error(unavailable)
     let dir = await gameRoot(project)
     for (const part of parts.slice(0, -1)) {
       dir = join(dir, part)

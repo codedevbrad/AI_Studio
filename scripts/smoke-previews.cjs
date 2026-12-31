@@ -31,15 +31,15 @@ function model(extra = {}) {
 }
 
 // Called only with the disposable game created by smoke-workspaces.
-module.exports = async ({ game, page, until, rendered, click, evaluate, fits, snapshot }) => {
+module.exports = async ({ game, choose, page, until, rendered, click, evaluate, fits, snapshot }) => {
   prepare(game)
 
   await page('game-build')
   await rendered('[data-game-build] h1')
   await page('game-files')
   await rendered('[data-game-files] h1')
-  await rendered('[data-file-tab="assets"]')
-  await click('[data-file-tab="assets"]')
+  await rendered('#file-tools')
+  await choose('file-tools', 'assets')
   const open = async (file) => {
     const target = '[data-asset="Assets/Preview/' + file + '"]'
     await rendered(target)

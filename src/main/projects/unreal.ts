@@ -1,6 +1,6 @@
 import { lstat, open, realpath } from 'node:fs/promises'
 import { basename, dirname, extname, isAbsolute, join, relative, sep } from 'node:path'
-import { pathKeys, type Project, type ProjectView } from '../../shared/projects'
+import { pathKeys, type Project, type ProjectView } from '../../shared/projects.ts'
 
 export async function isDirectory(folder: string): Promise<boolean> {
   try {
@@ -73,6 +73,18 @@ export async function checkManifest(root: string, id: string) {
   const path = join(root, '.ai-studio', 'project.json')
   if (!(await isDirectory(join(root, '.ai-studio'))) || (await readObject(path)).id !== id) {
     throw new Error('Choose the original game workspace containing its matching .ai-studio manifest.')
+  }
+}
+
+export async function verifyGameFolder(project: Project) {
+  if (!project.root || (await realpath(project.root)) !== project.root)
+    throw new Error('Relink game folder.')
+  if (project.kind === 'workspace') await checkManifest(project.root, project.id)
+  if (project.kind === 'import') {
+    const file = project.descriptor
+    if (!file || (await realpath(file)) !== file || !within(project.root, file))
+      throw new Error('Relink game descriptor.')
+    await readDescriptor(file)
   }
 }
 

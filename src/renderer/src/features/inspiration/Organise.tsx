@@ -178,12 +178,14 @@ function Boards({ library, edit, selected, choose }: Context & { selected: strin
   )
 }
 
-export function Organise({ library, edit, tab, category, scope = library.items }: Context & {
+export function Organise({ library, edit, tab, category, selection, scope = library.items }: Context & {
   tab: 'Discover' | 'Collections' | 'Favourites' | 'Categories'
   category?: string
   scope?: Item[]
+  selection?: [Filters, (filters: Filters) => void] | undefined
 }) {
-  const [filters, filter] = useState<Filters>({})
+  const local = useState<Filters>({})
+  const [filters, filter] = selection ?? local
   const [query, search] = useState('')
   const [expanded, expand] = useState(false)
   const options: Record<Facet, string[]> = {

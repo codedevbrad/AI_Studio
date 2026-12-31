@@ -9,7 +9,7 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { routes } from '@/app/routes'
 import { Button } from '@/components/ui/button'
 import { Cover } from './Cover'
@@ -93,7 +93,8 @@ function ProjectCard({ project, active }: { project: ProjectView; active: boolea
 
 export function Projects() {
   const { projects, activeId, loaded, busy, run } = useLibrary()
-  const [archived, setArchived] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const archived = params.has('archived')
   const [query, setQuery] = useState('')
   const visible = projects.filter((project) => project.archived === archived)
   const found = visible.filter((project) =>
@@ -139,7 +140,7 @@ export function Projects() {
                     variant="outline"
                     className="border-transparent aria-pressed:bg-muted aria-pressed:text-primary"
                     aria-pressed={archived === flag}
-                    onClick={() => setArchived(flag)}
+                    onClick={() => setParams(flag ? { archived: '1' } : {})}
                   >
                     {flag ? 'Archived' : 'Current'} ·{' '}
                     {projects.filter((p) => p.archived === flag).length}

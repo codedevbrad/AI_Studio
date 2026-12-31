@@ -160,6 +160,9 @@ module.exports = async ({ game, window, evaluate, click, until, snapshot, report
     (e) => e.taskId === id && e.review?.kind === 'Submitted',
   )
   assert.deepEqual(submitted.review.reportIds, [event])
+  const delivered = (await call('gameBuild')).build.links.filter(l => l.featureId === feature.id)
+  for (const path of previews)
+    assert.equal(delivered.some(l => l.path === path), !path.endsWith('Missing.png'))
   const attached = '[data-review-kind="Submitted"] [data-delivery-report="' + event + '"]'
   await show(attached)
   await click(attached)
@@ -186,6 +189,24 @@ module.exports = async ({ game, window, evaluate, click, until, snapshot, report
     (await read()).history.find((e) => e.taskId === id && e.review?.kind === 'Submitted'),
     submitted,
   )
+  await change({ type: 'transition', id, to: 'Awaiting approval', reason: 'Checked the previews.' })
+  await page('tasks')
+  await show('[data-tasks-view="list"]')
+  await click('[data-tasks-view="list"]')
+  const openTask = '[data-open-task="' + id + '"]'
+  await show(openTask)
+  await click(openTask)
+  await show(row + ' [data-task-status="Awaiting approval"]')
+  await click(row + ' [data-workflow]')
+  await show('[data-delivery-warning] li a')
+  assert.deepEqual(await evaluate(
+    'Array.from(document.querySelectorAll("[data-delivery-warning] li a"), link => link.textContent)',
+  ), ['Assets/Preview/Missing.png'])
+  for (const type of ['keyDown', 'keyUp'])
+    window.webContents.sendInputEvent({ type, keyCode: 'Escape' })
+  await until('!document.querySelector("[data-workflow-editor]")')
+  assert.equal((await read()).tasks.find(item => item.id === id).status, 'Awaiting approval')
+  console.log('Approval warning passed: verified previews linked, missing preview flagged, no approval')
   console.log(
     'Activity evidence passed: employee and task history, exact skill version, four media formats, invalid previews, explicit submission, feature and milestone',
   )

@@ -38,14 +38,14 @@
   text-align: left;
   width: 100%;
   padding: 12px;
-  background: #1e2226;
+  background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 .linked-history li button:hover {
-  background: #24292e;
+  background: var(--card);
 }
 .linked-history li :is(small, span),
 .linked-history > p {

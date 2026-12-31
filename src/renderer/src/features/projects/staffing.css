@@ -28,7 +28,7 @@
   margin-top: 6px;
 }
 .staff-warning {
-  color: #ffcc84;
+  color: var(--warning);
 }
 .staff-list {
   margin-top: 14px;
@@ -54,7 +54,7 @@
   text-align: center;
 }
 .staff-group {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
 }
 .staff-group:has(.staff-manage[aria-expanded='true']) {
   background-color: var(--card);
@@ -68,7 +68,7 @@
   flex: none;
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   background: color-mix(in srgb, currentColor 11%, transparent);
 }
 .staffing .dept-icon svg {
@@ -79,7 +79,7 @@
   flex: none;
   width: 34px;
   height: 34px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
 }
 .staff-person > span {
   min-width: 0;
@@ -136,7 +136,7 @@
 .staff-extras > div {
   padding: 6px 8px;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   justify-content: space-between;
 }
 .staff-options label {
@@ -149,7 +149,7 @@
   padding: 7px 8px;
   background: var(--background);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   text-overflow: ellipsis;
 }
 .staff-options select:disabled {

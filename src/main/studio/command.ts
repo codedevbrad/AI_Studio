@@ -1,13 +1,37 @@
 import type { DatabaseSync } from 'node:sqlite'
+import { prepareDelivery, type CheckedDelivery } from '../tasks/delivery.ts'
+import { deliveryReportIds } from '../tasks/validation.ts'
 import { readProject } from '../projects/database.ts'
-import { fields, fingerprint, identifier, requireStudio } from './input.ts'
+import { fields, fingerprint, identifier, requireStudio, StudioError } from './input.ts'
 import { query } from './queries.ts'
 import { updateWork, writes, type Action } from './work.ts'
 
 export { StudioError } from './input.ts'
 export const commands = ['project', 'tasks', 'context', 'employees', 'skills', 'session', ...writes]
 
-export function studioCommand(db: DatabaseSync, name: string, body: unknown) {
+// The CLI can verify submitted artifacts asynchronously before taking the
+// write lock. A receipt replay never depends on the files still existing.
+export async function runStudioCommand(db: DatabaseSync, name: string, body: unknown) {
+  let delivery: CheckedDelivery | undefined
+  if (name === 'submit' && body && typeof body === 'object') {
+    const request = body as Record<string, unknown>
+    const game = identifier(request.projectId)
+    const task = identifier(request.taskId)
+    const selected = db.prepare('SELECT 1 FROM selection WHERE singleton=1 AND project_id=?').get(game)
+    const prior = db.prepare('SELECT 1 FROM studio_receipts WHERE project_id=? AND request_id=?')
+      .get(game, identifier(request.requestId))
+    if (selected && !prior) {
+      try {
+        delivery = await prepareDelivery(db, readProject(db, game), task, deliveryReportIds(request.reportIds))
+      } catch {
+        throw new StudioError('Submit recorded deliveries from this task in the selected game.')
+      }
+    }
+  }
+  return studioCommand(db, name, body, delivery)
+}
+
+export function studioCommand(db: DatabaseSync, name: string, body: unknown, delivery?: CheckedDelivery) {
   requireStudio(commands.includes(name), 'Unknown Studio command.')
   requireStudio(body && typeof body === 'object' && !Array.isArray(body))
   fields(body, Object.keys(body))
@@ -29,7 +53,7 @@ export function studioCommand(db: DatabaseSync, name: string, body: unknown) {
         requireStudio(digest === prior.fingerprint, 'This request ID belongs to another change.')
         return JSON.parse(String(prior.receipt)) as Record<string, unknown>
       }
-      const result = updateWork(db, selected, name as Action, body)
+      const result = updateWork(db, selected, name as Action, body, delivery)
       db.prepare('INSERT INTO studio_receipts(project_id,request_id,task_id,fingerprint,receipt) VALUES(?,?,?,?,?)')
         .run(selected, key, result.taskId, digest, JSON.stringify(result))
       return result

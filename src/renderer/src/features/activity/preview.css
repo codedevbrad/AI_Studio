@@ -23,7 +23,7 @@
 }
 .activity-preview [data-activity-preview-view] {
   padding: 10px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   background: var(--background);
   font-size: 13px;
 }

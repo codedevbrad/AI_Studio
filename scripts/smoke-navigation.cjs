@@ -30,7 +30,7 @@ module.exports = async ({ window, page, rendered, evaluate, until }) => {
     await until('innerWidth === ' + width)
     const layout = await evaluate(`(() => {
       const header = document.querySelector('.shell > header')
-      const strip = header.querySelector('.app-navigation')
+      const strip = document.querySelector('.app-navigation')
       const crumb = strip.querySelector('${current}')
       const project = header.querySelector('.project-switcher a')
       const links = Array.from(header.querySelectorAll(':scope > nav a'))
@@ -44,14 +44,16 @@ module.exports = async ({ window, page, rendered, evaluate, until }) => {
         project.textContent = name.repeat(100)
         return {
           fits: [header, strip].every(el => el.scrollWidth <= el.clientWidth + 1),
-          fullWidth: row.left === 0 && row.right === innerWidth,
+          inset: row.left > 0 && row.right < innerWidth &&
+            row.left === rect(document.querySelector('.surface')).left,
+          compact: !!header.querySelector('.compact-menu').getClientRects().length,
           secondRow: [brand, ...links, project].every(el => rect(el).bottom <= row.top) &&
             rect(strip.querySelector('button')).top >= row.top && rect(crumb).top >= row.top,
           visible: rect(crumb).width > 60 && rect(project).width > 20 &&
-            parseFloat(getComputedStyle(brand).fontSize) > 0 &&
+            rect(brand.querySelector("svg")).width > 0 &&
             links.length === 5 && links.some(el => el.getAttribute('href') === '/inspiration') &&
             links.every(el =>
-              parseFloat(getComputedStyle(el).fontSize) > 0 && rect(el.querySelector('svg')).width > 0),
+              el.getAttribute('aria-label') && rect(el.querySelector('svg')).width > 0),
           menu: !!strip.querySelector('${menu}')?.getClientRects().length,
           label,
         }
@@ -61,7 +63,7 @@ module.exports = async ({ window, page, rendered, evaluate, until }) => {
       }
     })()`)
     assert.deepEqual(layout, {
-      fits: true, fullWidth: true, secondRow: true, visible: true, menu: width === 640, label: 'Tasks',
+      fits: true, inset: true, compact: width <= 940, secondRow: true, visible: true, menu: width === 640, label: 'Tasks',
     }, 'Shared header at ' + width + 'px: ' + JSON.stringify(layout))
   }
   await key('Enter', menu)
@@ -70,6 +72,13 @@ module.exports = async ({ window, page, rendered, evaluate, until }) => {
   await until(`document.activeElement.matches('[role="menuitem"]') && document.activeElement.textContent.includes('Moon')`)
   await key('Escape')
   await until('document.activeElement.matches(' + JSON.stringify(menu) + ')')
+  await key('Space', '.compact-menu')
+  await rendered('#sidebar:popover-open')
+  await key('Space', '.game-identity')
+  await rendered('.game-picker[open]')
+  await until('document.querySelector(".game-picker").getBoundingClientRect().height > 50')
+  await key('Escape')
+  await until('!document.querySelector(".game-picker[open], #sidebar:popover-open")')
   await page('activity')
   await rendered('[data-activity-workspace]')
   await key('Left', null, ['alt'])

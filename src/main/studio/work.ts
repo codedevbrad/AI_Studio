@@ -4,6 +4,7 @@ import type { Task, TaskCheck } from '../../shared/tasks'
 import { unmetDependencies } from '../../shared/task-workflow.ts'
 import { bindSession, executionFor, reportSession } from './sessions.ts'
 import { currentSession } from './session-read.ts'
+import type { CheckedDelivery } from '../tasks/delivery.ts'
 import { applyTaskAction } from '../tasks/store.ts'
 import { isBriefPath } from '../orchestration/compose.ts'
 import { assignment, workRevision } from './queries.ts'
@@ -44,7 +45,9 @@ function marked(task: Task, body: Fields) {
 
 // The caller holds BEGIN IMMEDIATE across assignment validation, task history,
 // activity insertion and receipt. Reports cannot invoke arbitrary task actions.
-export function updateWork(db: DatabaseSync, game: string, name: Action, body: Fields) {
+export function updateWork(
+  db: DatabaseSync, game: string, name: Action, body: Fields, delivery?: CheckedDelivery,
+) {
   fields(body, ['projectId','taskId','employeeId','revision','requestId','summary', ...(name === 'start' ? [] : ['sessionId']), ...options[name]])
   const taskId = identifier(body.taskId)
   const employeeId = identifier(body.employeeId)
@@ -86,7 +89,7 @@ export function updateWork(db: DatabaseSync, game: string, name: Action, body: F
   const sessionId = bindSession(db, update, scope)
   const change = (action: Fields) => applyTaskAction(db, game, {
     ...action, id: taskId, version: current.tasks.version, reason: summary,
-  }, credit[execution] + ' · ' + actor)
+  }, credit[execution] + ' · ' + actor, delivery)
   const payload: Fields = { summary }
   let type: string
   switch (name) {

@@ -34,7 +34,11 @@ async function openStudio(): Promise<void> {
     height: 760,
     minWidth: 640,
     minHeight: 560,
-    backgroundColor: '#111315',
+    backgroundColor: '#39444b',
+    ...(process.platform === 'win32' && {
+      titleBarStyle: 'hidden',
+      titleBarOverlay: { color: '#00000000', symbolColor: '#f6f9fc', height: 46 },
+    }),
     autoHideMenuBar: true,
     show: false,
     webPreferences: {

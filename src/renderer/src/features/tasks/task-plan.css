@@ -22,7 +22,7 @@ dialog.task-plan {
     monospace;
 }
 .task-plan #task-plan-prompt {
-  color: #c4ccd3;
+  color: var(--muted-foreground);
 }
 .task-plan .task-footer small {
   color: var(--muted-foreground);
@@ -37,7 +37,7 @@ dialog.task-plan {
   border-radius: 9px;
 }
 .task-plan-entry:has(input:checked) {
-  border-color: #617541;
+  border-color: var(--primary);
 }
 .task-plan-entry label {
   display: grid;
@@ -55,7 +55,7 @@ dialog.task-plan {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
   gap: 10px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
   margin-top: 4px;
   padding-top: 9px;
 }
@@ -71,7 +71,7 @@ dialog.task-plan {
   padding-left: 22px;
   list-style-type: decimal;
   margin-top: 5px;
-  color: #d0d6da;
+  color: var(--muted-foreground);
 }
 .task-plan-entry li + li {
   margin-top: 4px;

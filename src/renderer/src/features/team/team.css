@@ -21,7 +21,7 @@
   flex-wrap: wrap;
   margin: 16px 0 22px;
   gap: 4px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--separator);
 }
 .team-tabs button {
   display: inline-flex;
@@ -42,7 +42,7 @@
   border-color: currentColor;
 }
 .team-tabs span {
-  background: #25292e;
+  background: var(--card);
   padding: 1px 6px;
   border-radius: 5px;
   font: bold 12px/1.5 monospace;

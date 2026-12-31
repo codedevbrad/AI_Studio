@@ -59,6 +59,18 @@ export interface BuildLink {
   featureId: string
   path: string
 }
+export interface FileNote {
+  path: string
+  purpose: string
+  reason: string
+  origin: 'unknown' | 'starter' | 'modified'
+  inputs: string[]
+}
+export interface FileScene {
+  featureId: string
+  image: string
+  pins: { path: string; x: number; y: number }[]
+}
 export interface BuildSnapshot {
   projectId: string
   version: number
@@ -66,8 +78,14 @@ export interface BuildSnapshot {
   features: Feature[]
   revisions: BuildRevision[]
   links: BuildLink[]
+  packIds?: string[]
+  fileNotes?: FileNote[]
+  scenes?: FileScene[]
 }
 export type BuildChange =
+  | { type: 'pack'; featureId: string; enabled: boolean }
+  | { type: 'file-note'; value: FileNote }
+  | { type: 'scene'; featureId: string; value: FileScene | null }
   | { type: 'approve' | 'reopen'; id: string }
   | { type: 'suggest'; id: string; key: string | null }
   | { type: 'milestone'; id: string | null; value: MilestoneInput }

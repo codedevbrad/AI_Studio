@@ -3,8 +3,12 @@ import {
   statuses,
   workTypes,
   type BuildAction,
+  type FileNote,
+  type FileScene,
   type RevisionInput,
 } from '../../shared/game-build.ts'
+import { safeText } from '../../shared/skill-validation.ts'
+import { supportedGamePath } from './catalog.ts'
 
 export class BuildError extends Error {}
 
@@ -82,6 +86,60 @@ function path(value: unknown) {
   return value
 }
 
+function file(value: unknown) {
+  ensureBuild(supportedGamePath(value), 'Choose a supported file inside the game folder.')
+  return value
+}
+
+function distinct(paths: string[], source: string) {
+  const keys = new Set(paths.map(p => p.toLowerCase()))
+  ensureBuild(keys.size === paths.length && !keys.has(source.toLowerCase()),
+    'Choose distinct files and leave out the file itself.')
+}
+
+function entries(value: unknown, label: string): asserts value is unknown[] {
+  ensureBuild(Array.isArray(value) && value.length <= 100 && Object.keys(value).length === value.length,
+    'Choose up to 100 ' + label + '.')
+}
+
+function note(value: unknown): FileNote {
+  fields(value, 'path', 'purpose', 'reason', 'origin', 'inputs')
+  const path = file(value.path)
+  entries(value.inputs, 'inputs')
+  const inputs = Array.from(value.inputs, file)
+  distinct(inputs, path)
+  const purpose = text(value.purpose, 'file purpose')
+  const reason = text(value.reason, 'file reason')
+  try {
+    safeText(purpose, 4000, false)
+    safeText(reason, 4000, false)
+  } catch {
+    throw new BuildError('Remove possible credentials from the file note.')
+  }
+  return { path, purpose, reason, origin: pick(value.origin, ['unknown', 'starter', 'modified']), inputs }
+}
+
+function coordinate(value: unknown) {
+  ensureBuild(typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100,
+    'Place the marker within the reference image.')
+  return value
+}
+
+function scene(featureId: string, value: unknown): FileScene | null {
+  if (value === null) return null
+  fields(value, 'featureId', 'image', 'pins')
+  ensureBuild(value.featureId === featureId, 'Choose the same feature for the scene.')
+  const image = file(value.image)
+  ensureBuild(/\.(?:png|jpe?g)$/i.test(image), 'Choose a linked PNG or JPEG.')
+  entries(value.pins, 'scene pins')
+  const pins = Array.from(value.pins, pin => {
+    fields(pin, 'path', 'x', 'y')
+    return { path: file(pin.path), x: coordinate(pin.x), y: coordinate(pin.y) }
+  })
+  distinct(pins.map(pin => pin.path), image)
+  return { featureId, image, pins }
+}
+
 function revision(value: unknown): RevisionInput {
   fields(
     value,
@@ -139,6 +197,18 @@ export function parseBuildAction(action: unknown): BuildAction {
     'Refresh Game Build before saving.',
   )
   switch (type) {
+    case 'pack':
+      fields(action, 'type', 'featureId', 'enabled', 'version')
+      ensureBuild(typeof action.enabled === 'boolean', 'Choose whether this feature is a pack.')
+      return { type, version, featureId: id(action.featureId), enabled: action.enabled }
+    case 'file-note':
+      fields(action, 'type', 'value', 'version')
+      return { type, version, value: note(value) }
+    case 'scene': {
+      fields(action, 'type', 'featureId', 'value', 'version')
+      const featureId = id(action.featureId)
+      return { type, version, featureId, value: scene(featureId, value) }
+    }
     case 'approve':
     case 'reopen':
       fields(action, 'type', 'id', 'version')

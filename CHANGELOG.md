@@ -1,5 +1,22 @@
 # Change history
 
+## Game Files redesign
+
+- Restore verified links and approved revision history for a single empty legacy feature with a preview and checked backup.
+- Prioritise Unreal files in each feature or pack. Open linked models, renders and exports with **View source files**, and keep the saved scene visible after reload.
+- Warn during technical approval when reported files are missing from the task’s feature. Keep approval available while offline.
+- Record the approved submission, reviewer findings, technical decision and linked paths in the Game Build timeline.
+- Link verified delivery files and previews to their feature on desktop or Codex submission. Keep missing outputs visible in the original evidence.
+
+- Open the [Game Files workspace](docs/game-files.md) on a feature or reusable pack. Follow a shared selection through the folder explorer, scene inspector, connection map and actual project tree. Find the original inventory views under Project tools.
+- Record purpose, rationale, confirmed starter content, explicit inputs and markers on a linked reference image in SQLite. Preserve on-disk Unreal files and approved work.
+
+## Slate themes
+
+- Give Studio, Projects, Inspiration, Dev and Settings a continuous slate frame. Move the breadcrumb into the rounded workspace and keep Windows controls in the navigation row.
+- Start with Mineral and Cyan. Preview four bases, twelve accents and a custom colour in [Appearance](docs/appearance.md). Apply a choice across games or cancel without saving.
+- Use the compact navigation menu on smaller windows. Find recent projects, moodboards, idea categories and Settings sections in their sidebars.
+
 ## Inspiration Library
 
 - Retire Art Direction from the category picker and grid, leaving 16 categories. Keep other classifications when opening older libraries and backups. Use General Inspiration when Art Direction was the only category.

@@ -9,6 +9,7 @@ const tabs: Record<string, string> = {
   departments: 'Departments', directory: 'Employee directory', skills: 'Skills Library',
   archived: 'Archived', recruit: 'Recruitment', board: 'Board', list: 'List', reviews: 'Reviews',
   milestones: 'Milestones', features: 'Features', timeline: 'Timeline', categories: 'Categories',
+  guide: 'Project guide', explorer: 'Folder explorer', scene: 'Scene inspector', map: 'Connection map',
   assets: 'Assets', logic: 'Game logic', decisions: 'Decisions', tree: 'File tree', history: 'History',
 }
 
@@ -23,11 +24,16 @@ export function breadcrumbs(path: string, search: string, game: string | undefin
     add('Dev', routes.ideas)
     add(path === routes.roadmap ? 'Roadmap' : 'Ideas', path)
     if (name) add(name)
-  } else if (path === routes.settings) add('Settings')
-  else if (path === routes.inspiration) add('Inspiration')
-  else if (!path.startsWith(routes.projects)) add('Studio')
+  } else if (path === routes.settings) {
+    add('Settings', routes.settings)
+    add(name || 'Appearance')
+  } else if (path === routes.inspiration) {
+    add('Inspiration', name ? routes.inspiration : undefined)
+    if (name) add(name)
+  } else if (!path.startsWith(routes.projects)) add('Studio')
   else {
     add('Projects', routes.projects)
+    if (path === routes.projects && query.has('archived')) add('Archived')
     if (path === routes.newProject) add('New project')
     else if (id) add(game ?? 'Unavailable project', routes.projects + '/' + id)
     if (section) {

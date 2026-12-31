@@ -117,6 +117,21 @@ module.exports = async function checkFeed({
   await reload()
   await shown('[data-feed-event="' + fresh.eventId + '"][data-unread="false"]')
   await snapshot('activity-studio')
+  const [width, height] = window.getContentSize()
+  window.setContentSize(1600, 940)
+  await click('[aria-label="Collapse active workers"]')
+  await shown('[aria-label="Expand active workers"]')
+  await snapshot('mineral-studio')
+  await evaluate('document.querySelector("[data-feed-list]").scrollTop = 120')
+  await click('button[aria-label="Quick theme"]')
+  await click('input[aria-label="Graphite"]')
+  await click('input[aria-label="Amber"]')
+  await until('document.documentElement.dataset.base === "Graphite"')
+  await click('[aria-label="Close theme preview"]')
+  await until('document.documentElement.dataset.base === "Mineral"')
+  assert.equal(await evaluate('document.querySelector("[data-feed-list]").scrollTop'), 120)
+  await click('[aria-label="Expand active workers"]')
+  window.setContentSize(width, height)
   await require('./smoke-history.cjs')({
     window,
     game,

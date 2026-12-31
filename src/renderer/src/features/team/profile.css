@@ -10,7 +10,7 @@
   content: '';
   position: absolute;
   inset: -5px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   cursor: pointer;
 }
 .profile-link button:focus-visible {
@@ -23,16 +23,15 @@
   color: var(--primary);
 }
 dialog.profile-drawer {
-  inset: 0 0 0 auto;
+  inset: calc(var(--caption-height) + 8px) 8px auto auto;
   width: min(460px, 96vw);
   max-width: 96vw;
   height: 100dvh;
-  max-height: 100dvh;
+  max-height: var(--dialog-space);
   overflow: hidden;
   margin: 0;
   border: 0;
-  border-left: 1px solid var(--border);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   padding: 0;
   background: var(--card);
   color: var(--foreground);
@@ -64,7 +63,7 @@ dialog.profile-drawer {
 }
 .profile-heading {
   justify-content: space-between;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--separator);
   padding: 14px 22px;
   font-size: 16px;
   font-weight: 600;
@@ -85,7 +84,7 @@ dialog.profile-drawer {
   flex: none;
   width: 84px;
   height: 84px;
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
 }
 .profile-identity h3 {
   font-size: 22px;
@@ -131,7 +130,7 @@ dialog.profile-drawer {
 }
 .profile-drawer section {
   margin-top: 18px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--separator);
   padding-top: 16px;
 }
 .profile-drawer h4 {
@@ -162,7 +161,7 @@ dialog.profile-drawer {
   border-radius: 3px;
   display: flex;
   overflow: hidden;
-  background: var(--border);
+  background: var(--background);
 }
 .profile-load span:first-child,
 .profile-key span:first-child::before {
@@ -200,7 +199,7 @@ dialog.profile-drawer {
   min-width: 0;
   flex: 1;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   background: var(--background);
   cursor: pointer;
   padding: 6px 9px;
@@ -247,7 +246,7 @@ dialog.profile-drawer {
   white-space: nowrap;
   gap: 16px;
   padding-inline: 22px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--separator);
 }
 .profile-tabs button {
   font-size: 14px;

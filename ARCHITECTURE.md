@@ -22,6 +22,8 @@ The [bridge](src/shared/ideas.ts) accepts validated commands. Only CLI capture s
 
 ## 10.9 · Verifying the handoff
 
+The [delivery workflow](src/main/tasks/delivery.ts) checks the selected workspace and file metadata asynchronously before the task transaction. Desktop and CLI submissions revalidate the task and report IDs in the write transaction and link only verified paths from those records. Technical approval snapshots the current submission’s paths and review notes in Game Build under the same version change. The activity importer cannot change feature membership.
+
 The [integration checks](docs/studio-verification.md) exercise independent command clients and Electron launches against temporary libraries. Progress writes validate the assignment and capture the resulting revision in one transaction. Progress changes only the last event on the attempt, so the writer can reuse the validated brief. Commands that change assignment data still read the resulting brief. Settings resolves the latest work event before reading its activity timestamp to avoid joining the full report history on every update.
 
 ## 10.8 · Local Settings
@@ -168,7 +170,9 @@ SQLite migration 12 adds project-owned milestones, features, revisions and refer
 
 Each game has unique template and suggestion keys so moves and renames preserve associations. Only accepted suggestions and the seven initial cards become feature rows. Approve and reopen actions require a native confirmation using main-owned names. SQLite rechecks the selected project, version and milestone before saving. Approved scope is locked until reopened. Independent revisions remain possible.
 
-Game Files uses an explicit inventory refresh under the verified project root. The [catalog](src/main/game-build/catalog.ts) ignores generated, hidden and sensitive locations, rejects redirected and hard-linked files, and rechecks each read. A stored relative reference cannot authorise a file operation. Unlinking deletes the association alone. External folder mappings do not give the inventory additional access.
+The [Game Files workspace](docs/game-files.md) joins Game Build links and project-scoped SQLite annotations with the safe catalog by case-folded relative path. Game Build owns versioned edits. The renderer owns folder, view and file selection in the session router. A preview uses only the existing game file capability. Recorded scene markers and dependencies never grant access or imply that Studio parsed Unreal packages.
+
+Game Files uses an explicit inventory refresh under the verified project root. The [catalog](src/main/game-build/catalog.ts) ignores generated, hidden and sensitive locations, rejects redirected and hard-linked files, and rechecks each read. A stored relative reference cannot authorise a file operation. Unlinking removes the feature association and any dependent scene or marker for that feature. Project-wide notes, input relationships, revision history and disk files remain. External folder mappings do not give the inventory additional access.
 
 The asset browser uses validated PNG, JPEG, WAV or self-contained static GLB data only. The GLB reader consumes embedded geometry without fetching dependencies. A matching local GLB provides a Blender preview. The isolated renderer can play a local WAV blob. It releases media URLs and model controls when leaving the file.
 
@@ -208,9 +212,9 @@ Migration 8 adds stable employee agent IDs, immutable skill revisions, studio an
 
 ## Phase 2 workspace
 
-[Shell](src/renderer/src/app/Shell.tsx) wraps Studio, Projects, Roadmap and Settings. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features. Only working screens appear in navigation.
+[Shell](src/renderer/src/app/Shell.tsx) owns global navigation and the Windows drag region. [Frame](src/renderer/src/app/Frame.tsx) places the history controls and breadcrumb inside the workspace on every page. Sidebars use a native popover at compact widths. Electron keeps the Windows caption controls in the header. React Router uses memory history so internal navigation keeps the trusted document URL unchanged. [Routes](src/renderer/src/app/routes.ts) reserves paths for future features.
 
-The [session store](src/renderer/src/app/preferences.ts) retains panel sizes, visibility and motion preferences across route changes until reload. The [loft artwork](docs/design/studiofeel/attic-studio.png) remains available from Studio. Runtime diagnostics live in Settings.
+The [preferences store](src/renderer/src/app/preferences.ts) saves appearance, workflow and panel preferences through the existing integration bridge. Main validates the base and hex accent and fills in Mineral and Cyan for older records. [Appearance](src/renderer/src/app/Appearance.tsx) keeps previews separate from writes. It applies the [palette](src/renderer/src/app/theme.ts) as CSS properties on the document root, including controls rendered in portals. The [loft artwork](docs/design/studiofeel/attic-studio.png) remains available from Studio. Runtime diagnostics live in Settings.
 
 ## Phase 4 studio
 
@@ -220,7 +224,7 @@ The [layout model](src/renderer/src/features/studio/loft/layout.ts) maps logical
 
 ## Phase 4.5 game workspaces
 
-[ProjectShell](src/renderer/src/app/ProjectShell.tsx) scopes six pages to the active game. Routes live under `/projects/:projectId` with suffixes `studio`, `team`, `game-build`, `game-files`, `source-control` and `settings`. The unscoped application roadmap stays at `/roadmap`. The animated office releases its renderer on route changes. Reload and game switching read the destination and sidebar state from SQLite. Older saved inspiration links resolve to Game Build. The [Game Build screen](src/renderer/src/features/game-build/GameBuild.tsx) keeps its project overview alongside the two planning foundations.
+[ProjectShell](src/renderer/src/app/ProjectShell.tsx) scopes nine pages to the active game. Routes live under `/projects/:projectId` with suffixes `studio`, `team`, `game-build`, `tasks`, `operations`, `activity`, `game-files`, `source-control` and `settings`. The unscoped application roadmap stays at `/roadmap`. The animated office releases its renderer on route changes. Reload and game switching read the destination and sidebar state from SQLite. Older saved inspiration links resolve to Game Build. The [Game Build screen](src/renderer/src/features/game-build/GameBuild.tsx) keeps its project overview alongside the two planning foundations.
 
 The window-scoped [IPC handlers](src/main/projects/desktop.ts) verify the frame and argument count. Main checks the active ID again inside the project queue before repository work. Application-level account and access checks accept no game paths. SQLite migration 3 adds per-game preferences and setup checkpoints with cascading removal. Older file-backed databases get a snapshot before migration. Project setup stores user choices and the next step. The Git repository remains authoritative for the actual connection. Recovery rechecks the destination before repeating a step.
 

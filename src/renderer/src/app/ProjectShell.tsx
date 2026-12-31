@@ -1,3 +1,4 @@
+import { Frame } from './Frame'
 import { confirmLeave } from './drafts'
 import { RunTimelineProvider } from '@/features/operations/RunTimeline'
 import { useEffect, useRef, useState } from 'react'
@@ -98,7 +99,6 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
   const [warning, setWarning] = useState(false)
   const [switching, setSwitching] = useState(false)
   const chooser = useRef<HTMLDialogElement>(null)
-  const content = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -122,9 +122,6 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
       .then((saved) => setWarning(!saved))
       .catch(() => setWarning(true))
   }, [id, collapsed, path])
-  useEffect(() => {
-    content.current?.scrollTo(0, 0)
-  }, [page])
 
   async function switchTo(next: string) {
     chooser.current?.close()
@@ -135,8 +132,7 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
   }
 
   return (
-    <div className="game-workspace" data-collapsed={!!collapsed} data-game={id}>
-      <div className="game-sidebar" role="navigation" aria-label="Game workspace">
+    <Frame game={id} collapsed={collapsed ?? false} sidebar={<>
         <button
           className="game-identity"
           aria-label="Switch game"
@@ -153,6 +149,25 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
           </span>
           <ChevronDown className="rail-copy ml-auto" />
         </button>
+        <div className="game-pages">
+          {pages.map(([key, label, Icon]) => (
+            <NavLink key={key} to={base + '/' + key} aria-label={label} title={label}>
+              <Icon />
+              <span className="rail-copy">{label}</span>
+            </NavLink>
+          ))}
+        </div>
+        <button
+          className="rail-toggle"
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!collapsed}
+          onClick={() => setCollapsed(!collapsed)}
+        >
+          {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+          <span className="rail-copy">Collapse</span>
+        </button>
+    </>}>
         <dialog className="game-picker panel" ref={chooser} aria-label="Switch game">
           <div className="flex items-center justify-between p-3">
             <h2 className="text-lg font-semibold">Switch game</h2>
@@ -175,26 +190,6 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
             <FolderOpen /> Project library
           </Link>
         </dialog>
-        <div className="game-pages">
-          {pages.map(([key, label, Icon]) => (
-            <NavLink key={key} to={base + '/' + key} aria-label={label} title={label}>
-              <Icon />
-              <span className="rail-copy">{label}</span>
-            </NavLink>
-          ))}
-        </div>
-        <button
-          className="rail-toggle"
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!collapsed}
-          onClick={() => setCollapsed(!collapsed)}
-        >
-          {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-          <span className="rail-copy">Collapse</span>
-        </button>
-      </div>
-      <div ref={content} className="game-content">
         {error && page !== 'settings' && page !== 'studio' && (
           <p className="p-3 text-destructive" role="alert">
             {error}
@@ -214,7 +209,6 @@ function Workspace({ project, page }: { project: ProjectView; page: Page }) {
         {page === 'game-build' && <GameBuild project={project} />}
         {page === 'source-control' && <SourceControl project={project} />}
         {page === 'settings' && <ProjectDetails />}
-      </div>
-    </div>
+    </Frame>
   )
 }

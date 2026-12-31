@@ -19,12 +19,12 @@
   gap: 8px;
   padding: 10px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   overflow-wrap: anywhere;
 }
 .delivery-options li:has(:checked) {
-  border-color: #718d3f;
-  background: #21291b;
+  border-color: var(--primary);
+  background: var(--selected);
 }
 .task-dialog .delivery-options label {
   grid-template-columns: auto minmax(0, 1fr);

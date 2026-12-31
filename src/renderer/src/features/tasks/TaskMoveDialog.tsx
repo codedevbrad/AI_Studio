@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ReviewNote } from './TaskReviews'
 import { Button } from '@/components/ui/button'
+import type { BuildSnapshot } from '../../../../shared/game-build'
 import type { SubmissionLinks, Task, TaskEvent, TaskStatus } from '../../../../shared/tasks'
 import { needsReason, transitionError, transitions } from '../../../../shared/task-workflow'
 import { laneItems, unchanged, type Move, type TaskItem } from './task-board'
 
 interface Props {
+  build: BuildSnapshot
   initial: Move
   items: TaskItem[]
   tasks: Task[]
@@ -18,6 +20,7 @@ interface Props {
 }
 
 export function TaskMoveDialog({
+  build,
   initial,
   items,
   tasks,
@@ -119,6 +122,7 @@ export function TaskMoveDialog({
             )}
             {changing && (
               <ReviewNote
+                build={build}
                 id="tasks-move-reason"
                 history={history}
                 task={task}

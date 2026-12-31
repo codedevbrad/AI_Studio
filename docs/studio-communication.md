@@ -36,6 +36,8 @@ Read context first. Every change requires `projectId`, `taskId`, `employeeId`, t
 | submit | Include one to eight distinct reportIds from the current owner session's evidence receipts. Existing workflow rules enforce prerequisite and checklist completion. |
 | review | Use decision `changes` or `pass` and record independent findings in the summary. Passing stops at Awaiting approval. |
 
+At submission, Studio links supported files and previews in the selected reports to the task’s feature. Studio checks the workspace identity, path and regular file metadata. An offline workspace, missing output or unsupported format stays in the report for follow-up. Include each delivered path in the selected evidence, including any preview you want linked. Declaring an output, sending a progress update or dropping a report in the game folder does not attach a file.
+
 Only report actual work. The CLI accepts no approval, arbitrary SQL, command execution or file content. Activity and task changes persist even when the desktop is closed. Open views follow committed changes for the selected game. Reopening a view reads the latest saved state. A paused feed or selected historical page keeps its position until you resume or choose the latest records.
 
 ### Review rounds

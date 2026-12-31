@@ -3,7 +3,8 @@
   grid-template-columns:minmax(0,1fr);
   grid-template-rows:minmax(0,1fr) auto;
   overflow:hidden;
-  background:#100e16;
+  background:var(--card);
+  padding:8px 8px 0;
   container-type:inline-size;
 }
 .loft-scene { position:relative; container-type:size; display:grid; place-items:center; }
@@ -13,6 +14,7 @@
   aspect-ratio:1672/941;
   overflow:hidden;
   touch-action:none;
+  border-radius:14px;
   cursor:grab;
   user-select:none;
 }
@@ -36,10 +38,10 @@
 .office button { display:flex; align-items:center; justify-content:center; gap:6px; }
 .office button:disabled { opacity:.45; cursor:default; }
 .office svg { width:16px; height:16px; }
-.loft-seat { position:absolute; transform:translate(-50%,-50%); border-radius:7px; }
+.loft-seat { position:absolute; transform:translate(-50%,-50%); border-radius:var(--control-radius); }
 .loft-queue {
   position:absolute; top:0; right:0; min-width:18px; padding:0 4px; line-height:16px;
-  background:#17151f; border:1px solid #b9a7f4; color:#e4daff; border-radius:6px;
+  background:#17151f; border:1px solid #b9a7f4; color:#e4daff; border-radius:var(--control-radius);
   font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; pointer-events:none;
 }
 .loft-seat span {
@@ -53,9 +55,8 @@
   position:absolute;
   display:flex;
   align-items:center;
-  background:#101114eb;
-  border:1px solid #ffffff29;
-  border-radius:7px;
+  background:color-mix(in srgb,var(--background) 92%,transparent);
+  border-radius:var(--control-radius);
   font-size:12px;
   font-weight:600;
 }
@@ -68,11 +69,11 @@
 .loft-next svg,.loft-prev svg { width:26px; height:26px; stroke-width:3; }
 .loft-teams { bottom:8px; left:50%; transform:translateX(-50%); padding:3px; white-space:nowrap; gap:3px; }
 .loft-teams button { padding:6px 12px; border-radius:4px; color:#e4e0de; }
-.loft-teams button[aria-pressed=true] { color:var(--primary); background:#343e22; box-shadow:inset 0 0 0 1px var(--primary); }
+.loft-teams button[aria-pressed=true] { color:var(--primary); background:var(--selected); box-shadow:inset 0 0 0 1px var(--primary); }
 .office button:not(.loft-seat):enabled:hover { color:var(--primary); background:#ffffff10; }
 .office .caption {
   display:flex; align-items:center; justify-content:space-between; gap:4px;
-  padding:8px 10px; background:#18171c; border-top:1px solid var(--border);
+  padding:8px 10px; background:var(--frame); border-top: 1px solid var(--separator);
 }
 .loft-actions, .loft-options { display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
 .loft-seat small { display:block; overflow:hidden; text-overflow:ellipsis; color:#eee; }
@@ -96,7 +97,7 @@
   .loft-actions { margin-left:auto; }
 }
 .caption button {
-  background:#202126; border:1px solid #ffffff21; padding:0 8px; border-radius:5px;
+  background:var(--muted); padding:0 9px; border-radius:9px;
   font-size:12px; font-weight:550; height:30px;
 }
 .loft-options button[aria-pressed=true] { color:var(--primary); }
@@ -117,7 +118,7 @@
 .dept-strip { position:relative; display:flex; flex:1; min-width:0; overflow-x:auto; scrollbar-width:none; gap:5px; }
 .dept-bar button { flex:none; white-space:nowrap; gap:6px; }
 .dept-bar button:disabled { opacity:.5; }
-.dept-strip button[aria-pressed=true] { background:#303d20; color:var(--primary); border-color:#89bc32; }
+.dept-strip button[aria-pressed=true] { background:var(--primary); color:var(--background); }
 .dept-strip span { font-size:11px; font-variant-numeric:tabular-nums; color:var(--muted-foreground); }
 .dept-strip span[data-active=true] { color:var(--primary); }
-dialog.office { width:100vw; height:100dvh; max-width:none; max-height:none; border:none; border-radius:0; }
+dialog.office { width:100vw; height:calc(100dvh - var(--caption-height)); max-width:none; max-height:none; border:none; border-radius:0; }

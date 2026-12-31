@@ -1,0 +1,148 @@
+.project-page.game-build.game-files { max-width: 1550px; gap: 14px; }
+.fw-layout, .fw-explorer {
+  display: grid;
+  grid-template-columns: minmax(0,1.94fr) minmax(280px,1fr);
+  gap: 12px;
+  min-width: 0;
+  align-items: start;
+  font-size: 14px;
+}
+.fw-layout * { min-width: 0; }
+.fw-layout svg { flex: none; }
+.fw-explorer { grid-template-columns: minmax(0,.94fr) minmax(0,1.15fr); align-items: stretch; }
+.fw-panel { background: var(--frame); border-radius: var(--panel-radius); overflow-wrap: anywhere; }
+.fw-folders, .fw-files { padding: 12px 9px; }
+.fw-folders section + section { border-top: 1px solid var(--separator); padding-top: 12px; margin-top: 12px; }
+.fw-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.fw-folders .fw-label { margin: 3px 9px 7px; }
+.fw-list .fw-label { margin: 12px 9px 5px; }
+.fw-sources {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  padding: 9px;
+  gap: 7px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--card);
+  border-radius: var(--control-radius);
+  margin-bottom: 7px;
+}
+.fw-sources:hover { background: var(--selected); }
+.fw-sources small { margin-left: auto; }
+.fw-row {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 9px;
+  border-radius: var(--control-radius);
+  font-size: 13px;
+  font-weight: 550;
+}
+.fw-row > span:not(.fw-icon) { flex: 1; }
+.fw-row:hover { background: var(--card); }
+.fw-row[aria-pressed=true] {
+  background: var(--selected);
+  color: var(--primary);
+  box-shadow: inset 3px 0 var(--primary);
+}
+.fw-row strong, .fw-row small { display: block; }
+.fw-row strong { line-height: 1.35; font-weight: 600; }
+.fw-row small, .fw-layout small { font-size: 12px; color: var(--muted-foreground); font-weight: 450; }
+.fw-row > small { font-variant-numeric: tabular-nums; }
+.fw-row > svg { color: #9ac7ff; }
+.fw-row > .lucide-folder { color: var(--warning); fill: var(--warning); }
+.fw-row > .lucide-link-2 { color: var(--success); }
+.fw-hint { font-size: 13px; color: var(--muted-foreground); padding: 3px 9px 9px; }
+.fw-icon {
+  width: 30px;
+  height: 30px;
+  color: #83e5ff;
+  background: color-mix(in srgb,currentColor 12%,var(--frame));
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  flex: none;
+}
+.fw-icon:is([data-type="Likely logic"],[data-type=Logic]) { color: #d1b7ff; }
+.fw-icon[data-type=Image] { color: var(--success); }
+.fw-icon[data-type=Audio] { color: #fdbce0; }
+.fw-icon[data-type="Outside inventory"] { color: var(--warning); }
+.fw-heading { padding: 2px 7px 12px; border-bottom: 1px solid var(--separator); margin-bottom: 7px; }
+.fw-heading h3, .fw-tree h3 { font-size: 16px; font-weight: 650; }
+.fw-heading .fw-actions { margin-top: 9px; }
+.fw-heading p { color: var(--warning); font-size: 12px; }
+.fw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; }
+.fw-actions .gb-select { padding: 7px 9px; font-size: 13px; background: var(--card); }
+.fw-layout .fw-actions :is(a,button), .fw-layout .gf-link, .fw-reason a {
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.fw-layout :is(a,.gf-link,.fw-actions button):hover { text-decoration: underline; }
+.fw-files .gb-select { font-size: 13px; width: 100%; margin-bottom: 6px; }
+.fw-files [data-folder-picker] { display: none; }
+.fw-list, .fw-folders { max-height: max(380px, calc(100dvh - 360px)); overflow-y: auto; }
+.fw-folders { max-height: max(480px, calc(100dvh - 225px)); }
+.fw-info { overflow: hidden; }
+.fw-visual { display: grid; gap: 10px; grid-template-columns: minmax(0,1fr); }
+.fw-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.fw-picker select { flex: 1 1 165px; font-size: 13px; background: var(--frame); }
+.fw-picker [data-file-picker] { flex-grow: 1.5; color: var(--primary); }
+.fw-body, .fw-tree { display: grid; gap: 14px; padding: 17px; grid-template-columns:minmax(0,1fr); }
+.fw-info h2 { font-weight: 650; font-size: 18px; line-height: 1.3; letter-spacing: -.02em; }
+.fw-info p, .fw-empty p { color: var(--muted-foreground); white-space: pre-wrap; line-height: 1.55; }
+.fw-reason { border-left: 2px solid var(--primary); padding-left: 11px; font-size: 13px; }
+.fw-reason a { margin-top: 5px; }
+.fw-info .gf-link { justify-self: start; }
+.fw-path { border-top: 1px solid var(--separator); padding-top: 12px; }
+.game-files .fw-path code, .game-files .fw-empty code {
+  display: block;
+  padding: 9px 11px;
+  font: 12px/1.55 Consolas,monospace;
+  color: var(--muted-foreground);
+  background: var(--background);
+  border-radius: var(--control-radius);
+  margin-bottom: 9px;
+}
+.fw-empty { display: grid; justify-items: start; padding: 22px; gap: 10px; }
+.fw-empty > svg { color: var(--primary); }
+.fw-empty h3 { font-size: 16px; font-weight: 650; }
+.fw-tree .gf-tree { background: var(--background); }
+.fw-tree .gf-tree button { max-width: calc(100% - 14px); }
+.fw-tree .gf-tree details { margin-left: 3px; }
+.fw-info textarea { resize: vertical; }
+.fw-info .gb-form { gap: 10px; }
+@container (max-width: 920px) {
+  .fw-layout { grid-template-columns: minmax(0,1.82fr) minmax(245px,1fr); gap: 8px; }
+  .fw-explorer { gap: 8px; }
+  .fw-row { gap: 6px; padding: 8px 6px; font-size: 12.5px; }
+  .fw-files, .fw-folders { padding-inline: 6px; }
+  .fw-body, .fw-tree { padding: 13px; }
+}
+@container (max-width: 740px) {
+  .fw-folders { display: none; }
+  .fw-files [data-folder-picker] { display: block; }
+  .fw-explorer { grid-template-columns: minmax(0,1fr); }
+  .fw-layout { grid-template-columns: minmax(0,1.2fr) minmax(230px,1fr); }
+  .fw-files { padding: 10px; }
+}
+@container (max-width: 570px) {
+  .fw-layout { grid-template-columns: minmax(0,1fr); }
+  .fw-list { max-height: 245px; }
+}

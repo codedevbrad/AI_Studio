@@ -1,11 +1,11 @@
 .ins-organise, .ins-boards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.ins-boards { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.ins-boards { background: var(--card); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: 16px; }
 .ins-board-row, .ins-search, .ins-actions, .ins-board-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ins-board-row strong { margin-right: auto; font-size: 15px; }
 .ins-boards p, .ins-edit-dialog details p { font-size: 12px; color: var(--muted-foreground); grid-column: 1 / -1; }
 .ins-board-list { max-height: 170px; overflow: auto; padding: 3px; margin: -3px; }
 .ins-board-list button {
-  cursor: pointer; display: flex; align-items: center; gap: 10px; border-radius: 7px;
+  cursor: pointer; display: flex; align-items: center; gap: 10px; border-radius: var(--control-radius);
   border: 1px solid var(--border); background: var(--background); font-size: 13px;
   font-weight: 500; padding: 7px 11px; max-width: min(100%, 280px);
 }
@@ -18,13 +18,13 @@
 }
 .ins-search label {
   display: flex; align-items: center; gap: 10px; flex: 1 1 240px; min-width: 0; padding: 0 12px;
-  border: 1px solid var(--border); border-radius: 7px; background: var(--card); color: var(--muted-foreground);
+  border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--card); color: var(--muted-foreground);
 }
 .ins-search label:focus-within { border-color: var(--primary); }
 .ins-search input { color: var(--foreground); outline: none; height: 38px; min-width: 0; width: 100%; font-size: 14px; }
 .ins-facets { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr)); }
 .ins-facets select, .ins-edit-dialog input:not([type=checkbox]), .ins-edit-dialog textarea {
-  display: block; width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 7px;
+  display: block; width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: var(--control-radius);
   padding: 8px 10px; background: var(--background); color: var(--foreground); font-size: 13px; font-weight: 400;
 }
 .ins-facets select { cursor: pointer; text-overflow: ellipsis; }
@@ -33,19 +33,19 @@
 }
 dialog.ins-edit-dialog {
   width: min(92vw, 650px); max-height: 90vh; margin: auto; background: var(--card); color: var(--foreground);
-  border: 1px solid var(--border); border-radius: 14px; padding: 0; overflow: hidden; box-shadow: 0 20px 65px #0009;
+  border: 1px solid var(--border); border-radius: var(--panel-radius); padding: 0; overflow: hidden; box-shadow: 0 20px 65px #0009;
 }
 dialog.ins-edit-dialog[data-ins-collection-dialog] { width: min(92vw, 420px); }
 .ins-edit-dialog::backdrop { background: #020406b8; }
 .ins-edit-dialog form { position: static; display: flex; flex-direction: column; max-height: 89vh; }
-.ins-edit-dialog h2 { font-size: 18px; font-weight: 700; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.ins-edit-dialog h2 { font-size: 18px; font-weight: 700; padding: 16px 20px; border-bottom: 1px solid var(--separator); }
 .ins-edit-dialog fieldset {
   min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); padding: 18px 20px;
   gap: 12px; overflow-y: auto; overscroll-behavior: contain; font-size: 14px; overflow-wrap: anywhere;
 }
 .ins-edit-dialog label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
 .ins-edit-dialog textarea { resize: vertical; }
-.ins-edit-dialog details { border: 1px solid var(--border); border-radius: 7px; font-size: 13px; }
+.ins-edit-dialog details { border: 1px solid var(--border); border-radius: var(--control-radius); font-size: 13px; }
 .ins-edit-dialog summary { cursor: pointer; padding: 9px 12px; font-weight: 600; }
 .ins-edit-dialog summary::marker { color: var(--primary); }
 .ins-edit-dialog details div {
@@ -54,5 +54,5 @@ dialog.ins-edit-dialog[data-ins-collection-dialog] { width: min(92vw, 420px); }
 }
 .ins-edit-dialog label.ins-option { display: flex; align-items: center; font-weight: 400; cursor: pointer; min-height: 24px; }
 .ins-option input { accent-color: var(--primary); flex: none; }
-.ins-actions { justify-content: flex-end; padding: 14px 20px; border-top: 1px solid var(--border); }
-.ins-edit-dialog [role=alert] { padding: 10px 20px; color: #ffafa6; font-size: 13px; }
+.ins-actions { justify-content: flex-end; padding: 14px 20px; border-top: 1px solid var(--separator); }
+.ins-edit-dialog [role=alert] { padding: 10px 20px; color: var(--destructive); font-size: 13px; }

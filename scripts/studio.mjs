@@ -5,7 +5,7 @@ import { lstatSync } from 'node:fs'
 import { join, isAbsolute } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { libraryVersion } from '../src/main/projects/database.ts'
-import { studioCommand, StudioError, commands } from '../src/main/studio/command.ts'
+import { runStudioCommand, StudioError, commands } from '../src/main/studio/command.ts'
 import { captureIdea } from '../src/main/studio/ideas.ts'
 
 const available = [...commands, 'idea']
@@ -59,7 +59,7 @@ async function main() {
         throw new StudioError('Could not save the idea. Check the fields in docs/codex.md and library availability.')
       }
     }
-    return studioCommand(db, command, request)
+    return await runStudioCommand(db, command, request)
   } finally {
     db.close()
   }

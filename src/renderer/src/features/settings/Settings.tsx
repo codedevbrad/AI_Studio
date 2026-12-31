@@ -1,3 +1,8 @@
+import { useEffect, useRef, useState } from 'react'
+import { Database, Folder, Images, Monitor, Palette } from 'lucide-react'
+import { Appearance } from '@/app/Appearance'
+import { useSelection } from '@/app/selection'
+import { Frame } from '@/app/Frame'
 import { Link } from 'react-router'
 import { BookOpen, Check, RotateCcw, ShieldCheck, SlidersHorizontal, Users } from 'lucide-react'
 import { usePreferences } from '@/app/preferences'
@@ -117,12 +122,51 @@ function Employees({ game }: { game: string | null }) {
 }
 
 export function Settings() {
-  const { persistence, update } = usePreferences()
+  const { persistence, update, base, accent } = usePreferences()
   const game = useLibrary((state) => state.activeId)
+  const content = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState('appearance')
+  const sections = [
+    ['appearance', 'Appearance', Palette, <Appearance />],
+    ['workflow', 'Workflow', SlidersHorizontal, <Preferences />],
+    ['local', 'Local interface', Database, <Integration key={game} projectId={game} />],
+    ['storage', 'Project storage', Folder, <Storage />],
+    ['inspiration', 'Inspiration storage', Images, <LibraryStorage />],
+    ['employees', 'Employees & skills', Users, <Employees game={game} />],
+    ['runtime', 'Desktop runtime', Monitor, <Runtime />],
+  ] as const
+  useSelection(sections.find(([id]) => id === active)?.[1])
+  useEffect(() => {
+    const node = content.current!
+    const scroll = node.parentElement!
+    function follow() {
+      const top = scroll.getBoundingClientRect().top
+      const sections = Array.from(node.querySelectorAll<HTMLElement>('[data-section]'))
+      setActive(sections.findLast(section => section.getBoundingClientRect().top <= top + 24)?.id ?? 'appearance')
+    }
+    scroll.addEventListener('scroll', follow)
+    return () => scroll.removeEventListener('scroll', follow)
+  }, [])
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">
+    <Frame sidebar={<>
+      <h2>Settings</h2>
+      <div className="game-pages">
+        {sections.map(([id, label, Icon]) => (
+          <button key={id} className={id === active ? 'active' : ''} aria-current={id === active ? 'location' : undefined}
+            onClick={() => {
+              const section = document.getElementById(id)
+              section?.scrollIntoView()
+              section?.focus({ preventScroll: true })
+            }}><Icon /> {label}</button>
+        ))}
+      </div>
+    </>}>
+    <div ref={content} className="settings-page mx-auto w-full max-w-6xl px-4">
+      {sections.map(([id, , , element]) => (
+        <div data-section="" tabIndex={-1} key={id} id={id}>{element}</div>
+      ))}
       <section className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold">Settings</h1>
+
         <div className="flex flex-wrap items-center gap-3">
           <span
             role="status"
@@ -135,24 +179,13 @@ export function Settings() {
           <Button
             size="sm" variant="outline" data-pref-reset
             disabled={persistence === 'loading'}
-            onClick={() => update(defaults)}
+            onClick={() => update({ ...defaults, base, accent })}
           >
-            <RotateCcw /> Reset preferences
+            <RotateCcw /> Reset workflow preferences
           </Button>
         </div>
       </section>
-      <div className="grid gap-4 min-[880px]:grid-cols-[1.1fr_1fr]">
-        <div className="grid min-w-0 content-start gap-4">
-          <Integration key={game} projectId={game} />
-          <Storage />
-          <LibraryStorage />
-        </div>
-        <div className="grid min-w-0 content-start gap-4">
-          <Preferences />
-          <Employees game={game} />
-          <Runtime />
-        </div>
-      </div>
     </div>
+    </Frame>
   )
 }

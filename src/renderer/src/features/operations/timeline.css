@@ -3,9 +3,9 @@
   gap: 4px;
   padding: 12px;
   font-size: 13px;
-  background: #191d21;
+  background: var(--frame);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   max-height: 310px;
   overflow: auto;
   min-width: 0;
@@ -28,7 +28,7 @@
   line-height: 1.45;
 }
 .run-links a:is(:hover, :focus-visible) {
-  background: #292f35;
+  background: var(--card);
 }
 .run-links span {
   min-width: 0;
@@ -48,6 +48,6 @@
 }
 .run-links p,
 .run-links small {
-  color: #b6c2ca;
+  color: var(--muted-foreground);
   font-size: 12px;
 }

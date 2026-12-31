@@ -108,6 +108,7 @@ it('diagnoses only the selected game and rechecks local descriptor health withou
 })
 
 const saved: StudioPreferences = {
+  base: 'Dusk', accent: '#ecb1fe',
   workers: false, feed: false, checklist: false, motion: true, expandWork: false,
   width: 28, height: 23, operationsFilter: 'attention',
 }
@@ -133,6 +134,8 @@ it('persists exact workflow preferences across restarts and rejects malformed or
     ...[22, 43, 27.5, Infinity, '26'].map(height => ({ ...saved, height })),
     ...['pending', 'ALL', null, ['open']].map(operationsFilter => ({ ...saved, operationsFilter })),
     { ...saved, autoApprove: true }, { ...saved, tools: ['Blender'] },
+    ...['Mint', 'constructor', null, 1].map(base => ({ ...saved, base })),
+    ...['#abc', 'var(--card)', '#00000g', '#12345678', ['#abcdef']].map(accent => ({ ...saved, accent })),
   ]
   for (const action of [
     null, [], 0, {}, Object.create(read), { type: 'approve' }, { type: 'save' },
@@ -144,6 +147,9 @@ it('persists exact workflow preferences across restarts and rejects malformed or
   await close()
   const restarted = open()
   expect(await restarted.invoke(read)).toEqual({ ok: true, ...read, preferences: saved })
+  const old = Object.fromEntries(Object.entries(saved).filter(([key]) => !['base', 'accent'].includes(key)))
+  restarted.db.setSetting(preferencesKey, JSON.stringify(old))
+  expect(await restarted.invoke(read)).toEqual({ ok: true, ...read, preferences: { ...old, base: 'Mineral', accent: '#64f4fa' } })
   const legacy = Object.fromEntries(Object.entries(saved).filter(([key]) => key !== 'workers'))
   restarted.db.setSetting(preferencesKey, JSON.stringify(legacy))
   expect(await restarted.invoke(read)).toEqual({ ok: true, ...read, preferences: { ...saved, workers: true } })

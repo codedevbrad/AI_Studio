@@ -45,7 +45,7 @@ SQLite upgrades retain existing work. Games with untouched starter records recei
 
 ## Files and previews
 
-**Game Files** opens a project guide, assets, game logic, decisions and a searchable file tree. Select **Refresh** after changing files. For an imported game the root is the folder containing the linked project descriptor. For a studio-created workspace the inventory includes Unreal, editable source assets, documentation and references. External mappings, hidden locations, generated folders, redirected entries and unsupported extensions stay out of the inventory.
+**Game Files** opens the [folder explorer, scene inspector and connection map](game-files.md). Project guide, assets, game logic, decisions and the searchable file tree remain available. Select **Refresh** after changing files. For an imported game the root is the folder containing the linked project descriptor. For a studio-created workspace the inventory includes Unreal, editable source assets, documentation and references. External mappings, hidden locations, generated folders, redirected entries and unsupported extensions stay out of the inventory.
 
 The scanner limits each refresh to 5,000 supported files, 20,000 visited entries, 20 path components and 512 characters per relative path. A partial scan displays a warning. A missing reference can indicate an inaccessible or filtered file. Reconnect a moved game in Project Settings. Refresh after correcting a missing file or unlink the old path and link the new one.
 
