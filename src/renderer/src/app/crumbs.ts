@@ -9,7 +9,7 @@ const tabs: Record<string, string> = {
   departments: 'Departments', directory: 'Employee directory', skills: 'Skills Library',
   archived: 'Archived', recruit: 'Recruitment', board: 'Board', list: 'List', reviews: 'Reviews',
   milestones: 'Milestones', features: 'Features', timeline: 'Timeline', categories: 'Categories',
-  guide: 'Project guide', explorer: 'Folder explorer',
+  guide: 'Project guide', explorer: 'Folder explorer', scene: 'Scene inspector',
   assets: 'Assets', logic: 'Game logic', decisions: 'Decisions', tree: 'File tree', history: 'History',
 }
 

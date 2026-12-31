@@ -167,6 +167,9 @@ module.exports = async ({
     fits,
     snapshot,
   })
+  await require('./smoke-scenes.cjs')({
+    game, feature, page, click, rendered, until, evaluate, fill, choose, read, fits, snapshot, reload,
+  })
   const { dialog } = require('electron')
   const { readFileSync, readdirSync } = require('node:fs')
   const { join } = require('node:path')

@@ -1,4 +1,4 @@
-.project-page.game-files { max-width: 1550px; gap: 14px; }
+.project-page.game-build.game-files { max-width: 1550px; gap: 14px; }
 .fw-layout, .fw-explorer {
   display: grid;
   grid-template-columns: minmax(0,1.94fr) minmax(280px,1fr);
@@ -83,6 +83,10 @@
 .fw-list, .fw-folders { max-height: max(380px, calc(100dvh - 360px)); overflow-y: auto; }
 .fw-folders { max-height: max(480px, calc(100dvh - 225px)); }
 .fw-info { overflow: hidden; }
+.fw-visual { display: grid; gap: 10px; grid-template-columns: minmax(0,1fr); }
+.fw-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.fw-picker select { flex: 1 1 165px; font-size: 13px; background: var(--frame); }
+.fw-picker [data-file-picker] { flex-grow: 1.5; color: var(--primary); }
 .fw-body, .fw-tree { display: grid; gap: 14px; padding: 17px; grid-template-columns:minmax(0,1fr); }
 .fw-info h2 { font-weight: 650; font-size: 18px; line-height: 1.3; letter-spacing: -.02em; }
 .fw-info p, .fw-empty p { color: var(--muted-foreground); white-space: pre-wrap; line-height: 1.55; }

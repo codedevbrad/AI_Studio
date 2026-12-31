@@ -11,11 +11,12 @@ import { lockedFeature } from './build-views'
 import { fileIndex, fileLabel, folderPath, isShared, resolveSelection,
   type FileEntry, type FileFolder, type FileIndex, type WorkspaceView } from './file-workspace'
 import { FileTree } from './FileTree'
+import { SceneInspector } from './SceneInspector'
 import { FileInspector } from './FileInspector'
 import { featureURL, fileURL } from './file-links'
 import './file-workspace.css'
 
-export function FileWorkspace({ build, save, files }: BuildSession & { files: GameFile[] }) {
+export function FileWorkspace({ build, save, files, refreshKey }: BuildSession & { files: GameFile[]; refreshKey: number }) {
   const [params, navigate] = useSearchParams()
   const index = useMemo(() => fileIndex(build, files), [build, files])
   const { folder, entry } = resolveSelection(index, params.get('folder'), params.get('pick'))
@@ -50,11 +51,16 @@ export function FileWorkspace({ build, save, files }: BuildSession & { files: Ga
           <FileTree files={tree === 'full' ? files : folder.entries.flatMap(e => e.file ?? [])}
             open={select} locate={entry?.path ?? ''} />
         </div>
+      ) : mode === 'scene' ? (
+        <div className="fw-visual">
+          <ViewPicker {...view} index={index} choose={choose} />
+          <SceneInspector key={refreshKey} {...view} />
+        </div>
       ) : (
         <Explorer {...view} index={index} choose={choose} />
       )}
       {entry ? (
-        <FileInspector {...view} key={entry.path} entry={entry} choose={choose} tree={!!tree}
+        <FileInspector {...view} refreshKey={refreshKey} artwork={mode === 'explorer' && !tree} key={entry.path} entry={entry} choose={choose} tree={!!tree}
           locate={() => show(folder, entry.path, 'folder')}
           detail={() => {
             const query = new URLSearchParams(params)
@@ -99,6 +105,24 @@ function FolderPicker({ index, folder, choose }: FolderNav & { folder: FileFolde
         </optgroup>
       ))}
     </select>
+  )
+}
+
+function ViewPicker({ index, folder, choose, entry, select }: WorkspaceView & FolderNav) {
+  return (
+    <div className="fw-picker">
+      <FolderPicker folder={folder} index={index} choose={choose} />
+      <select className="gb-select" aria-label="Selected file" data-file-picker
+        value={entry?.path ?? ''} disabled={!folder.entries.length}
+        onChange={e => select(e.target.value)}>
+        {!entry && <option value="" disabled>Choose a file</option>}
+        {folder.entries.map(item => (
+          <option key={item.path} value={item.path}>
+            {item.path}{!item.file && ' · Outside inventory'}
+          </option>
+        ))}
+      </select>
+    </div>
   )
 }
 

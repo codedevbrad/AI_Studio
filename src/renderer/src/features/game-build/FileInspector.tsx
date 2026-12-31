@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowUpRight, FolderTree, Pencil, ScanEye } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { SceneThumbnail } from './SceneInspector'
 import { useDraft } from '@/app/drafts'
 import { sameGameFile } from '../../../../shared/game-files'
 import type { FileNote } from '../../../../shared/game-build'
@@ -15,6 +16,8 @@ type Props = WorkspaceView & {
   locate: () => void
   detail: () => void
   tree: boolean
+  refreshKey: number
+  artwork: boolean
 }
 
 export function FileInspector(props: Props) {
@@ -24,8 +27,11 @@ export function FileInspector(props: Props) {
   const locked = entry.folders.some(f => f.feature && lockedFeature(build, f.feature))
   const revision = build.revisions.find(r => r.paths.some(path => sameGameFile(path, entry.path)))
   const note = entry.note
+  const scene = props.artwork && build.scenes?.find(s => s.featureId === folder.id)
+  const image = scene && folder.entries.find(item => sameGameFile(item.path, scene.image))?.file
   return (
     <aside className="fw-panel fw-info" data-inspected={entry.path}>
+      {image && <SceneThumbnail key={props.refreshKey} id={build.projectId} path={image.path} />}
       <div className="fw-body">
         <header aria-live="polite">
           <div className="fw-label">{fileLabel(entry)}{note?.origin === 'modified'

@@ -1,6 +1,6 @@
 import { useWorkChange } from '@/features/activity/useWorkChange'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Folders, FileText, Folder, Link2, RefreshCw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Folders, Scan, FileText, Folder, Link2, RefreshCw } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { featureURL, fileURL, folderURL } from './file-links'
@@ -125,6 +125,9 @@ function FilesPage(props: Props) {
         <button data-file-tab="explorer" aria-pressed={workspace && tab === 'explorer'} onClick={() => switchView('explorer')}>
           <Folders size={16} /> Folder explorer
         </button>
+        <button data-file-tab="scene" aria-pressed={workspace && tab === 'scene'} onClick={() => switchView('scene')}>
+          <Scan size={16} /> Scene inspector
+        </button>
       </nav>
       {from && (
         <Link className="gf-link" to={featureURL(project.id, from.id)}>
@@ -153,7 +156,7 @@ function FilesPage(props: Props) {
         </p>
       )}
       {workspace ? (
-        (catalog || problem || !project.root) && <FileWorkspace {...props} files={files} />
+        (catalog || problem || !project.root) && <FileWorkspace {...props} files={files} refreshKey={refresh} />
       ) : path ? (
         <div className="gb-stack">
           <div className="gb-between">
