@@ -1,5 +1,9 @@
 # Change history
 
+## Game Files redesign
+
+- Track the [Game Files workspace](docs/game-files.md) on `feature/game-files-redesign` as a feature enhancement. Keep Unreal content in place while grouping related files by feature or reusable pack.
+
 ## Slate themes
 
 - Give Studio, Projects, Inspiration, Dev and Settings a continuous slate frame. Move the breadcrumb into the rounded workspace and keep Windows controls in the navigation row.
